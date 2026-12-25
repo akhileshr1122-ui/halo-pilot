@@ -49,7 +49,7 @@ final class Pill {
         capsule = ui.stack(false, Gravity.CENTER_VERTICAL);
         capsule.setBackground(ui.box(Ui.NIGHT, TALL / 2f));
         capsule.setClipToOutline(true);
-        capsule.setElevation(ui.dp(12));
+        capsule.setElevation(ui.dp(7));
         halo = new HaloView(s);
         capsule.addView(halo, ui.at(TALL, TALL, 0, 0, 0, 0));
         LinearLayout words = ui.stack(true, Gravity.CENTER_VERTICAL);

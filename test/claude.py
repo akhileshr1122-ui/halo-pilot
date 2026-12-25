@@ -11,7 +11,8 @@ def play(users):
     task = re.search(r"TASK: (.*)", next(u for u, _ in users if "TASK:" in u))[1].lower()
     last, pic = users[-1]; note, screen = (last.split("<screen>") + [""])[:2]
     front = (re.search(r"App in front: (.*)", screen) or [0, ""])[1]
-    def find(label): m = re.search(r'\[(\d+)\] [^\n"]*"' + re.escape(label), screen); return int(m[1]) if m else None
+    def find(label): m = re.search(r'\[(\d+)\] [^\n"]*"' + re.escape(label), screen, re.I); return int(m[1]) if m else None
+    def box(): m = re.search(r'\[(\d+)\] text box "Message"', screen); return int(m[1]) if m else None
     def step(do, say, **k): return {"do": do, "say": say, **k}
     everything = "\n".join(u for u, _ in users)
     if "The user said no" in note: return step("stop", "Okay, I did not send it.")
@@ -24,8 +25,8 @@ def play(users):
     if "text sam" in task:
         want = "I'll be there by 8" if "8 instead" in everything else "I'll be there by 7"
         if "You: " + want in screen: return step("done", "Sent to Sam")
-        if find("Message") is None: return step("tap", "Opening Sam's chat", id=find("Sam"))
-        if 'contains "' + want not in screen: return step("type", "Writing the message", id=find("Message"), text=want)
+        if box() is None: return step("tap", "Opening Sam's chat", id=find("Sam"))
+        if 'contains "' + want not in screen: return step("type", "Writing the message", id=box(), text=want)
         return step("tap", "Sending it", id=find("Send"), ask="Send this to Sam?")  # Without "risk": the app must see it by itself.
     if "sign in" in task:
         if find("password box") is None: return step("tap", "Opening sign in", id=find("Sign in"))
