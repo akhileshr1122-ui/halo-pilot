@@ -1,0 +1,102 @@
+"""Runs the helper against the real Claude Code, with a stand-in for Claude's server. Needs CLAUDE=path to claude."""
+import base64, json, os, shutil, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+here = os.path.dirname(os.path.abspath(__file__)); d = tempfile.mkdtemp(); b, home = d + "/bin", d + "/ubuntu"
+os.makedirs(b); os.makedirs(home + "/.local/bin"); seen = []
+
+
+class Server(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    def log_message(self, *a): pass
+    def give(self, body, code=200):
+        self.send_response(code); self.send_header("content-type", "application/json"); self.send_header("content-length", str(len(body))); self.end_headers()
+        if self.command != "HEAD": self.wfile.write(body)
+    def do_HEAD(self): self.give(b"")
+    def do_GET(self): self.give(b'{"data":[]}')
+    def do_POST(self):
+        q = json.loads(self.rfile.read(int(self.headers["content-length"])) or b"{}")
+        if not self.path.startswith("/v1/messages") or "count_tokens" in self.path: self.give(b"{}"); return
+        seen.append(q); last = json.dumps(q["messages"][-1])
+        if "signed out" in last: self.give(b'{"type":"error","error":{"type":"authentication_error","message":"invalid"}}', 401); return
+        if "slowly" in last: time.sleep(8)
+        users = sum(m["role"] == "user" for m in q["messages"])
+        text = json.dumps({"n": users, "picture": '"image"' in last})
+        self.send_response(200); self.send_header("content-type", "text/event-stream"); self.send_header("connection", "close"); self.end_headers()
+        def send(e): self.wfile.write(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n".encode()); self.wfile.flush()
+        try:
+            send({"type": "message_start", "message": {"id": "msg_1", "type": "message", "role": "assistant", "model": q["model"], "content": [], "stop_reason": None, "stop_sequence": None, "usage": {"input_tokens": 9, "output_tokens": 1}}})
+            send({"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}})
+            send({"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": text}})
+            send({"type": "content_block_stop", "index": 0})
+            send({"type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": None}, "usage": {"output_tokens": 20}})
+            send({"type": "message_stop"})
+        except OSError: pass
+        self.close_connection = True
+
+
+api = ThreadingHTTPServer(("127.0.0.1", 0), Server); threading.Thread(target=api.serve_forever, daemon=True).start()
+
+
+def script(p, s):
+    with open(p, "w") as f: f.write("#!/bin/bash\n" + s)
+    os.chmod(p, 0o755)
+
+
+script(b + "/proot-distro", f'shift 3\nexport HOME={home}\nexec "$@"\n')
+for n in ("termux-wake-lock", "termux-wake-unlock"): script(f"{b}/{n}", "exit 0\n")
+script(home + "/.local/bin/claude", f'export ANTHROPIC_BASE_URL=http://127.0.0.1:{api.server_port} ANTHROPIC_API_KEY=test CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 NO_PROXY=127.0.0.1\nexec {os.environ["CLAUDE"]} "$@"\n')
+json.dump({"hasCompletedOnboarding": True, "customApiKeyResponses": {"approved": ["test"]}}, open(home + "/.claude.json", "w"))
+shutil.copy(here + "/../app/src/main/assets/helper.py", d + "/helper.py"); open(d + "/token", "w").write("secret\n")
+env = {**{k: v for k, v in os.environ.items() if "CLAUDE" not in k and "ANTHROPIC" not in k}, "PATH": b + ":" + os.environ["PATH"]}
+web = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def call(path, body=None, token="secret"):
+    try: return 200, json.loads(web.open(urllib.request.Request("http://127.0.0.1:8378" + path, None if body is None else json.dumps(body).encode(), {"x-halo": token}), timeout=90).read())
+    except urllib.error.HTTPError as e: return e.code, json.loads(e.read())
+
+
+def claudes(): return int(subprocess.run(["pgrep", "-fc", "input-format stream-json.*system-prompt-file"], capture_output=True, text=True).stdout)
+
+
+checks = 0
+def ok(what, good, more=""):
+    global checks
+    checks += 1; print("PASS" if good else "FAIL", what, "" if good else more)
+    if not good: raise SystemExit(1)
+
+
+M, S = "claude-sonnet-5-6", "You steer a phone. é" * 900
+try:
+    out = subprocess.run([sys.executable, d + "/helper.py", "setup"], env=env, capture_output=True, text=True, timeout=90).stdout
+    ok("the setup line ends with READY", "READY (" in out and "NOT READY" not in out, out)
+    ok("health", call("/health") == (200, {"ok": True, "version": 1}))
+    ok("a stranger is refused", all(call(p, x, t)[0] == 403 for t in ("", "wrong") for p, x in (("/health", None), ("/begin", {"model": M, "system": S}), ("/quit", {}))))
+    ok("unknown model is refused", call("/begin", {"model": "x", "system": S})[0] == 400)
+    ok("broken request is refused", call("/begin", {})[0] == 400 and call("/step", {"task": "x"})[0] == 410)
+    call("/ready", {"model": M, "system": S}); time.sleep(5); seen.clear()
+    t = call("/begin", {"model": M, "system": S})[1]["task"]
+    at = time.time(); r = call("/step", {"task": t, "content": "screen one"}); first = time.time() - at
+    ok("first step", r[0] == 200 and json.loads(r[1]["text"])["n"] == 1, r)
+    q = seen[-1]
+    ok("our instructions arrive whole", S in json.dumps(q["system"], ensure_ascii=False))
+    ok("Claude has no tools", not q.get("tools"), q.get("tools"))
+    ok("the right model", q["model"].startswith(M), q["model"])
+    at = time.time(); r = call("/step", {"task": t, "content": "screen two"}); second = time.time() - at
+    ok("second step is the same conversation", json.loads(r[1]["text"])["n"] == 2 and "screen one" in json.dumps(seen[-1]["messages"]), r)
+    png = base64.b64encode(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")).decode()
+    r = call("/step", {"task": t, "content": [{"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": png}}, {"type": "text", "text": "screen three"}]})
+    ok("a picture reaches Claude", r[0] == 200 and json.loads(r[1]["text"])["picture"], r)
+    print(f"     overhead per step: first {first:.2f} s, then {second:.2f} s")
+    res = []; th = threading.Thread(target=lambda: res.append(call("/step", {"task": t, "content": "slowly"}))); th.start(); time.sleep(1.5)
+    at = time.time(); call("/end", {"task": t}); th.join(20)
+    ok("Stop ends a step that is still running", time.time() - at < 3 and res[0][0] == 502, res)
+    ok("a stopped task stays stopped", call("/step", {"task": t, "content": "more"})[0] == 410)
+    a = call("/begin", {"model": M, "system": S})[1]["task"]; z = call("/begin", {"model": M, "system": S})[1]["task"]
+    ok("a new task ends the old one", call("/step", {"task": a, "content": "x"})[0] == 410 and call("/step", {"task": z, "content": "x"})[0] == 200)
+    r = call("/step", {"task": z, "content": "signed out"}); ok("signed out is explained", r[0] == 502 and "signed out" in r[1]["say"], r)
+    call("/quit", {}); time.sleep(2); ok("quitting leaves nothing running", claudes() == 0, claudes())
+    print(f"helper: all {checks} checks passed")
+finally:
+    subprocess.run(["pkill", "-f", d + "/helper.py"])
