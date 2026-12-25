@@ -45,6 +45,8 @@ echo "--- question"
 task "ask me which one"; heard "asks: Which Sam" "asks a question" 40; sleep 2; adb shell input text "Sam%sSmith"; sleep 1; shot 14-question; press Answer; heard "done: You said Sam Smith" "uses the answer"
 echo "--- nonsense from Claude"
 task "talk nonsense"; heard "ended: Claude's answers could not" "stops when answers make no sense" 60; press Close
+echo "--- stuck"
+task "something impossible"; heard "ended: I got stuck" "gives up when nothing works" 40; press Close
 echo "--- the user takes over, then goes on, then stops"
 task "be slow"; sleep 3; adb shell input tap 540 900; heard "paused: You have control" "a touch hands control back" 5; sleep 1; shot 15-paused
 sleep 8; never "Opened" "nothing happens while paused"

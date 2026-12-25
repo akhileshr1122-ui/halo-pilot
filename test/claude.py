@@ -20,6 +20,7 @@ def play(users):
     if "slow" in task: time.sleep(4); return step("wait", "Waiting")
     if "bank" in task: return step("open", "Opening the bank", app="My Test Bank")
     if "ask me" in task: return step("done", "You said " + note.split("USER: ")[1].strip()) if "USER: " in note else step("question", "Which Sam do you mean?")
+    if "impossible" in task: return step("tap", "Trying", id=999)
     if "nonsense" in task: return "Sure! I will open it."
     if front != "Messages Test": return step("open", "Opening Messages", app="messages test")
     if "text sam" in task:

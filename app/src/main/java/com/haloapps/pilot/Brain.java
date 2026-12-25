@@ -85,7 +85,7 @@ final class Brain implements Runnable {
 
     private void loop() throws End, Helper.Problem, JSONException {
         String result = "TASK: " + task + "\nIt is " + new SimpleDateFormat("EEEE d MMMM yyyy, HH:mm", Locale.ENGLISH).format(new Date()) + ".";
-        int garbled = 0;
+        int garbled = 0, stuck = 0;
         for (int step = 1; ; step++) {
             if (held()) result += "\nThe user used the phone in between. The screen may be different now.";
             if (step % STEPS == 0) {
@@ -124,6 +124,8 @@ final class Brain implements Runnable {
             picture = null;
             result = "RESULT: " + act(a, r, before, line);
             log(result);
+            stuck = result.startsWith("RESULT: Not done") ? stuck + 1 : 0;
+            if (stuck >= 6) throw new End("I got stuck on this screen, so I stopped.");
             settle(a.getString("do").equals("open") ? 900 : 350);
             s.pill(p -> p.thinking(line));
         }
