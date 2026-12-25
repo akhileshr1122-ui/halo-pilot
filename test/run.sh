@@ -5,7 +5,7 @@ python3 test/claude.py $O/requests.jsonl > $O/claude.txt 2>&1 & S=$!
 follow; trap "kill $S $LC; pkill -f /tmp/host/helper.py" EXIT
 adb logcat -G 8M; sleep 1
 adb install -r fake/build/outputs/apk/msg/debug/fake-msg-debug.apk; adb install -r fake/build/outputs/apk/bank/debug/fake-bank-debug.apk
-adb shell pm grant test.msg android.permission.RECORD_AUDIO; adb shell appops set test.msg RECORD_AUDIO allow; adb shell settings put secure voice_recognition_service test.msg/test.fake.Ears
+adb shell pm grant test.msg android.permission.RECORD_AUDIO; adb shell appops set test.msg RECORD_AUDIO allow; adb shell settings put secure voice_recognition_service test.msg/test.fake.Ears; adb shell settings get secure voice_recognition_service
 adb install -r app/build/outputs/apk/release/app-release.apk; ok $? "the release build installs"; adb uninstall $P >/dev/null
 adb install -r app/build/outputs/apk/debug/app-debug.apk; ok $? "the test build installs"
 adb shell am start -W -n $P/.MainActivity; sleep 4; shot 01-setup

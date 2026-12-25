@@ -8,6 +8,7 @@ import android.widget.*;
 public final class Main extends Activity {
     private String at = "";
     @Override protected void onCreate(Bundle b) { super.onCreate(b); list(); }
+    @Override protected void onNewIntent(android.content.Intent i) { super.onNewIntent(i); list(); }
     @Override public void onBackPressed() { if (at.isEmpty()) super.onBackPressed(); else list(); }
     private LinearLayout page(String name) { at = name; LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setPadding(40, 260, 40, 160); setContentView(l); return l; }
     private TextView text(String s, int size) { TextView t = new TextView(this); t.setText(s); t.setTextSize(size); t.setPadding(0, 14, 0, 14); return t; }

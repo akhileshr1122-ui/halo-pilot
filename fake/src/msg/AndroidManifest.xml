@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <queries><package android:name="com.haloapps.pilot" /></queries>
+    <application>
+        <receiver android:name="test.fake.Say" android:exported="true"><intent-filter><action android:name="test.SAY" /></intent-filter></receiver>
+        <service android:name="test.fake.Ears" android:exported="true"><intent-filter><action android:name="android.speech.RecognitionService" /></intent-filter></service>
+    </application>
+</manifest>
