@@ -65,8 +65,8 @@ final class Eyes {
 
     Screen read() {
         Screen r = who();
-        // Right after a change there can be a moment with nothing to see.
-        for (int i = 0; i < 8 && r.is == Is.NOTHING; i++) { try { Thread.sleep(250); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return r; } r = who(); }
+        // While an app is still opening there is nothing to see.
+        for (int i = 0; i < 60 && r.is == Is.NOTHING; i++) { try { Thread.sleep(250); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return r; } r = who(); }
         if (r.is != Is.FINE) return r;
         StringBuilder out = new StringBuilder();
         for (AccessibilityWindowInfo w : s.getWindows()) {
