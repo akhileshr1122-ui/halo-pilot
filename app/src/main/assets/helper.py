@@ -10,6 +10,7 @@ HOME = os.path.dirname(os.path.abspath(__file__))
 TOKEN = open(os.path.join(HOME, "token")).read().strip()
 MODELS = ("claude-sonnet-5-6", "claude-haiku-5-5")
 VERSION = 1
+PROOF = os.path.join(HOME, "answered")  # Claude has answered on this phone at least once.
 SPARE_S, TASK_S, LIFE_S, SILENCE_S, MOST = 600, 900, 3600, 60, 8_000_000
 RUN = r'''
 export PATH="$HOME/.local/bin:$PATH" DISABLE_AUTOUPDATER=1 CLAUDE_CODE_MAX_RETRIES=2
@@ -118,7 +119,7 @@ class Web(BaseHTTPRequestHandler):
         self.say(403, {"error": "token"})
 
     def do_GET(self):
-        if self.ok(): self.say(200, {"ok": True, "version": VERSION})
+        if self.ok(): self.say(200, {"ok": True, "version": VERSION, "tested": os.path.exists(PROOF)})
 
     def do_POST(self):
         global used
@@ -136,7 +137,7 @@ class Web(BaseHTTPRequestHandler):
             elif self.path == "/step":
                 with lock: c = tasks.get(q["task"])
                 if not c: self.say(410, {"error": "over"}); return
-                self.say(200, {"text": c.ask(q["content"])})
+                text = c.ask(q["content"]); open(PROOF, "w").close(); self.say(200, {"text": text})
             elif self.path == "/end":
                 with lock: c = tasks.pop(q["task"], None)
                 if c: c.stop()

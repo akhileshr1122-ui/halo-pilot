@@ -1,0 +1,120 @@
+package com.haloapps.pilot;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.util.Base64;
+import android.util.Log;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.zip.GZIPOutputStream;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/** The way to the user's own Claude Code, which runs in Termux on this phone. See assets/helper.py. */
+final class Helper {
+    static final String TERMUX = "com.termux", MAY_START = "com.termux.permission.RUN_COMMAND", MODEL = "claude-sonnet-5-6";
+    static final int VERSION = 1;
+    private static final String FILES = "/data/data/com.termux/files/";
+
+    /** Something went wrong, in words the user can act on. */
+    static final class Problem extends Exception { Problem(String say) { super(say); } }
+
+    static boolean termux(Context c) {
+        try { c.getPackageManager().getPackageInfo(TERMUX, 0); return true; } catch (PackageManager.NameNotFoundException e) { return false; }
+    }
+
+    static boolean mayStart(Context c) { return c.checkSelfPermission(MAY_START) == PackageManager.PERMISSION_GRANTED; }
+
+    static String read(Context c, String asset) throws IOException {
+        try (InputStream in = c.getAssets().open(asset)) { return new String(in.readAllBytes(), StandardCharsets.UTF_8); }
+    }
+
+    private static String packed(Context c) throws IOException {
+        ByteArrayOutputStream z = new ByteArrayOutputStream();
+        try (InputStream in = c.getAssets().open("helper.py"); GZIPOutputStream g = new GZIPOutputStream(z)) { in.transferTo(g); }
+        return Base64.encodeToString(z.toByteArray(), Base64.NO_WRAP);
+    }
+
+    /** One line to paste in Termux. It installs the helper, lets this app start it, and asks Claude a test question. */
+    static String setup(Context c, Store s) throws IOException {
+        return "if [ \"$(id -u)\" = 0 ]; then echo 'You are inside Ubuntu. Type exit, press Enter, then paste this again.'; else "
+            + "mkdir -p ~/.halopilot ~/.termux && echo " + packed(c) + " | base64 -d | gzip -d > ~/.halopilot/helper.py && "
+            + "(umask 077; echo " + s.token() + " > ~/.halopilot/token) && "
+            + "(command -v python >/dev/null || pkg install -y python) && "
+            + "(grep -qE '^ *allow-external-apps *= *true' ~/.termux/termux.properties 2>/dev/null || printf '\\nallow-external-apps = true\\n' >> ~/.termux/termux.properties) && "
+            + "python ~/.halopilot/helper.py setup; fi\n";
+    }
+
+    private static HttpURLConnection connect(Store s, String path, int wait) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL("http://127.0.0.1:8378" + path).openConnection(java.net.Proxy.NO_PROXY);
+        c.setConnectTimeout(2000);
+        c.setReadTimeout(wait);
+        c.setRequestProperty("x-halo", s.token());
+        return c;
+    }
+
+    private static String all(InputStream in) throws IOException { if (in == null) return "{}"; try (in) { return new String(in.readAllBytes(), StandardCharsets.UTF_8); } }
+
+    /** What the helper says about itself, or null when it is not there. {"stranger":true} when it was set up for something else. */
+    static JSONObject health(Store s) {
+        try {
+            HttpURLConnection c = connect(s, "/health", 4000);
+            return c.getResponseCode() == 200 ? new JSONObject(all(c.getInputStream())) : new JSONObject().put("stranger", true);
+        } catch (IOException | JSONException e) { return null; }
+    }
+
+    static JSONObject post(Store s, String path, JSONObject body) throws Problem {
+        try {
+            HttpURLConnection c = connect(s, path, 90_000);
+            c.setRequestMethod("POST");
+            c.setDoOutput(true);
+            byte[] b = body.toString().getBytes(StandardCharsets.UTF_8);
+            c.setFixedLengthStreamingMode(b.length);
+            c.getOutputStream().write(b);
+            int code = c.getResponseCode();
+            JSONObject r = new JSONObject(all(code == 200 ? c.getInputStream() : c.getErrorStream()));
+            if (code == 200) return r;
+            throw new Problem(r.optString("say", "The helper in Termux did not accept this (" + code + ")."));
+        } catch (IOException | JSONException e) { throw new Problem("Claude stopped answering. Check that Termux is still open, then try again."); }
+    }
+
+    /** Writes the helper that belongs to this version of the app, then runs it. */
+    private static final String FRESH = "import sys,os,base64,gzip\np=sys.argv[1]\nopen(p,'wb').write(gzip.decompress(base64.b64decode(sys.argv[2])))\nos.execv(sys.executable,[sys.executable,p,'serve'])";
+
+    /** Starts the helper if it is not running. Not on the main thread. */
+    static void wake(Context c, Store s) throws Problem {
+        JSONObject is = health(s);
+        // Before the setup line has run, Termux would refuse and show an error of its own.
+        if (!s.connected() && is == null) throw new Problem("Claude is not connected yet. Open Halo Pilot and follow step 2.");
+        if (is != null && !is.optBoolean("stranger") && is.optInt("version") < VERSION && mayStart(c)) {
+            post(s, "/quit", new JSONObject());
+            pause(1200);
+            is = null;
+        }
+        if (is == null && mayStart(c)) {
+            try {
+                // Termux is usually asleep, and Android then only accepts a foreground start.
+                c.startForegroundService(new Intent("com.termux.RUN_COMMAND").setClassName(TERMUX, "com.termux.app.RunCommandService")
+                    .putExtra("com.termux.RUN_COMMAND_PATH", FILES + "usr/bin/python")
+                    .putExtra("com.termux.RUN_COMMAND_ARGUMENTS", new String[] {"-c", FRESH, FILES + "home/.halopilot/helper.py", packed(c)})
+                    .putExtra("com.termux.RUN_COMMAND_WORKDIR", FILES + "home")
+                    .putExtra("com.termux.RUN_COMMAND_BACKGROUND", true));
+                for (int i = 0; i < 50 && is == null; i++) { pause(200); is = health(s); }
+            } catch (IOException | RuntimeException e) { Log.w("halo", "Termux did not take the start request", e); }
+        }
+        if (is == null) throw new Problem("Claude is asleep. Open Termux once, then try again.");
+        if (is.optBoolean("stranger")) throw new Problem("The helper in Termux belongs to another setup. Open Halo Pilot and copy the setup line again.");
+    }
+
+    private static void pause(int ms) { try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
+
+    static JSONObject who(Context c) throws Problem {
+        try { return new JSONObject().put("model", MODEL).put("system", read(c, "pilot.txt")); }
+        catch (IOException | JSONException e) { throw new Problem("Halo Pilot is damaged. Install it again."); }
+    }
+}

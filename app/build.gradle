@@ -1,0 +1,21 @@
+plugins { id "com.android.application" }
+android {
+    namespace "com.haloapps.pilot"
+    compileSdk 35
+    defaultConfig {
+        applicationId "com.haloapps.pilot"
+        minSdk 33
+        targetSdk 35
+        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
+        versionName "0.1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // One key for every build, so an update installs over the last one. Only for installing by hand, not for Play.
+    signingConfigs { hand { storeFile file("../hand-install.jks"); storePassword "halo-pilot"; keyAlias "halo"; keyPassword "halo-pilot" } }
+    buildTypes {
+        debug { signingConfig signingConfigs.hand }
+        release { signingConfig signingConfigs.hand; minifyEnabled false }
+    }
+    lint { abortOnError false }
+}

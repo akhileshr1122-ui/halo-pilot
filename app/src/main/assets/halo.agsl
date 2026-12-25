@@ -1,0 +1,54 @@
+// The halo: a black disc with a corona of light. Drawn by HaloView.
+uniform float size, phase, flow, time, flare, spark, warm, dim, tick, voice, since;
+float hash(float3 p){ p = fract(p * 0.3183099 + float3(0.71, 0.113, 0.419)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(float3 x){ float3 i = floor(x), f = fract(x); f = f*f*f*(f*(f*6.0-15.0)+10.0);
+  return mix(mix(mix(hash(i), hash(i+float3(1.0,0.0,0.0)), f.x), mix(hash(i+float3(0.0,1.0,0.0)), hash(i+float3(1.0,1.0,0.0)), f.x), f.y),
+             mix(mix(hash(i+float3(0.0,0.0,1.0)), hash(i+float3(1.0,0.0,1.0)), f.x), mix(hash(i+float3(0.0,1.0,1.0)), hash(i+float3(1.0,1.0,1.0)), f.x), f.y), f.z); }
+float fbm(float3 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * noise(p); p = p * 2.03 + 3.7; a *= 0.5; } return s; }
+float2x2 rot(float a){ float c = cos(a), s = sin(a); return float2x2(c, -s, s, c); }
+float seg(float2 p, float2 a, float2 b, float k){ float2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0) * k); }
+half4 main(float2 at){
+  float2 u = float2(at.x, size - at.y) / size - 0.5;
+  float r = length(u), px = 1.0 / size, R = 0.235 * (1.0 + 0.035 * voice + 0.012 * sin(time * 1.6) + 0.02 * warm * sin(time * 3.0));
+  float2 dir = u / max(r, 1e-4);
+  float2 q = rot(phase + (r - R) * 5.0 * (0.5 + spark)) * dir;
+  float d = r - R;
+  float big = fbm(float3(q * 1.5, flow * 0.55));
+  float lick = fbm(float3(q * 3.1 + big, flow - d * 7.0));
+  float hair = fbm(float3(q * 9.5, flow * 0.8 - d * 3.0)); hair = pow(max(1.0 - abs(hair * 2.0 - 0.95), 0.0), 5.0);
+  float reach = 0.014 + (0.052 + 0.10 * voice) * flare * (0.35 + 2.3 * smoothstep(0.28, 0.72, big));
+  float o = max(d, 0.0);
+  float corona = exp(-o / reach) * (0.35 + 1.1 * smoothstep(0.22, 0.75, lick)) + 0.55 * hair * exp(-o / (reach * 1.8)) * flare * 1.6;
+  float rim = exp(-abs(d) / (0.0045 + 0.004 * flare)) * (0.55 + 0.75 * smoothstep(0.3, 0.7, big));
+  float ang = atan(q.y, q.x);
+  float head = mod(-ang, 6.2831853) / 6.2831853;
+  float tail = pow(1.0 - head, 5.0) * spark;
+  rim += tail * exp(-abs(d) / 0.009) * 1.5; corona += tail * exp(-o / 0.035) * 0.9;
+  float edge = (1.0 - smoothstep(0.36, 0.5, r));
+  corona *= edge;
+  float3 cobalt = float3(0.10, 0.24, 1.0), aqua = float3(0.05, 0.78, 1.0), mint = float3(0.18, 1.0, 0.72), rose = float3(1.0, 0.38, 0.52), amber = float3(1.0, 0.60, 0.10), gold = float3(1.0, 0.82, 0.38), ember = float3(1.0, 0.36, 0.16);
+  float h = 0.5 + 0.5 * sin(ang + 1.4 * big), h2 = 0.5 + 0.5 * sin(ang * 2.0 - flow * 0.7 + 3.0 * lick);
+  float3 cool = mix(mix(cobalt, aqua, smoothstep(0.15, 0.85, h)), mint, 0.55 * smoothstep(0.55, 1.0, h2));
+  cool = mix(cool, rose, 0.75 * smoothstep(0.62, 0.95, 1.0 - h) * smoothstep(0.35, 0.7, big));
+  float3 heat = mix(mix(amber, ember, h), gold, 0.7 * h2);
+  float3 hue = mix(cool, heat, warm);
+  hue = mix(hue, float3(0.62, 0.66, 0.74), dim);
+  float power = mix(1.0, 0.55, dim);
+  float ww = (d - 0.22 * (1.0 - exp(-since * 3.2))) / 0.016;
+  float wave = exp(-ww * ww) * exp(-since * 3.4) * 0.9 * edge;
+  float gem = exp(-length(u - R * float2(0.707, 0.707)) / (0.012 + 0.03 * exp(-since * 2.5))) * tick * exp(-since * 1.6) * 2.4;
+  float outside = smoothstep(-px, px, d);
+  float glow = (corona * outside + wave * outside) * power;
+  float a = 1.0 - exp(-1.9 * glow);
+  float3 c = hue * a + float3(1.0) * pow(a, 5.0) * 0.35;
+  float body = 1.0 - outside;
+  float3 inside = float3(0.018, 0.022, 0.040) + hue * (exp(d / 0.022) * 0.42 + 0.10 * smoothstep(0.45, 0.8, fbm(float3(u * 9.0, flow * 0.6))) * exp(d / 0.07)) * power;
+  c = mix(c, inside, body); a = max(a, body);
+  float l = clamp(rim * power, 0.0, 1.0); c += (mix(hue, float3(1.0), 0.72 - 0.25 * dim)) * l; a = max(a, l);
+  c += float3(1.0, 0.98, 0.95) * gem; a = max(a, clamp(gem, 0.0, 1.0));
+  float s = R * 1.0; float k = clamp(tick * 1.15, 0.0, 1.0);
+  float m = min(seg(u, s * float2(-0.36, -0.02), s * float2(-0.09, -0.28), min(k * 2.5, 1.0)), k > 0.4 ? seg(u, s * float2(-0.09, -0.28), s * float2(0.39, 0.27), (k - 0.4) / 0.6) : 1.0);
+  float line = (1.0 - smoothstep(-px * 1.4, px * 1.4, m - s * 0.055)) * step(0.02, k); c = mix(c, float3(1.0), line); a = max(a, line);
+  c = min(c, float3(1.0)); a = clamp(max(a, 0.0), 0.0, 1.0);
+  return half4(half3(min(c, float3(a))), half(a));
+}

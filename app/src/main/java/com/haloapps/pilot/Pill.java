@@ -1,0 +1,223 @@
+package com.haloapps.pilot;
+
+import android.animation.ValueAnimator;
+import android.graphics.PixelFormat;
+import android.text.TextUtils;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowManager;
+import android.view.WindowManager.LayoutParams;
+import android.view.accessibility.AccessibilityWindowInfo;
+import android.view.animation.OvershootInterpolator;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import java.util.function.Consumer;
+
+/** What floats over other apps during a task: the capsule with the halo, the panel that asks, and the ring where it presses. Main thread only. */
+final class Pill {
+    /** `text`: the real text from the screen. `risky`: yes, change or no. Otherwise a question to answer in words. */
+    record Sheet(String title, String where, String text, String yes, boolean risky) { }
+
+    private static final int WIDE = 350, TALL = 96, SHADE = 22;
+    private final PilotService s;
+    private final WindowManager wm;
+    private final Ui ui;
+    private final FrameLayout room;
+    private final LinearLayout capsule;
+    private final HaloView halo;
+    private final TextView title, more;
+    private final Button stop;
+    private final LayoutParams at;
+    private ValueAnimator grow;
+    private boolean shown, paused, over;
+    private View sheet, ring;
+    private final Runnable away = this::hide;
+
+    Pill(PilotService s) {
+        this.s = s;
+        ui = new Ui(s);
+        wm = s.getSystemService(WindowManager.class);
+        room = new FrameLayout(s);
+        room.setClipChildren(false);
+        capsule = ui.stack(false, Gravity.CENTER_VERTICAL);
+        capsule.setBackground(ui.box(Ui.NIGHT, TALL / 2f));
+        capsule.setClipToOutline(true);
+        capsule.setElevation(ui.dp(12));
+        halo = new HaloView(s);
+        capsule.addView(halo, ui.at(TALL, TALL, 0, 0, 0, 0));
+        LinearLayout words = ui.stack(true, Gravity.CENTER_VERTICAL);
+        title = ui.text("", 16, 21, 600, Ui.WHITE);
+        title.setMaxLines(2); title.setEllipsize(TextUtils.TruncateAt.END);
+        more = ui.text("", 14, 19, 400, Ui.MIST);
+        more.setSingleLine(); more.setEllipsize(TextUtils.TruncateAt.END);
+        words.addView(title);
+        words.addView(more, ui.at(Ui.WRAP, Ui.WRAP, 0, 3, 0, 0));
+        capsule.addView(words, ui.rest(Ui.WRAP));
+        stop = ui.button("Stop", Ui.RED, Ui.WHITE, 26, s::stop);
+        capsule.addView(stop, ui.at(Ui.WRAP, 52, 8, 0, 22, 0));
+        room.addView(capsule, new FrameLayout.LayoutParams(ui.dp(WIDE), ui.dp(TALL), Gravity.CENTER));
+        capsule.setOnClickListener(v -> { if (over) hide(); else if (paused) s.go(); else s.touched(); });
+        room.setOnTouchListener((v, e) -> { if (e.getActionMasked() == MotionEvent.ACTION_OUTSIDE || e.getActionMasked() == MotionEvent.ACTION_DOWN) { if (over) hide(); else s.touched(); } return false; });
+        at = params(ui.dp(WIDE + 2 * SHADE), ui.dp(TALL + 2 * SHADE), LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH | LayoutParams.FLAG_KEEP_SCREEN_ON);
+        at.setTitle("Halo Pilot");
+        at.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+    }
+
+    private static LayoutParams params(int w, int h, int flags) {
+        return new LayoutParams(w, h, LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, flags | LayoutParams.FLAG_HARDWARE_ACCELERATED | LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+    }
+
+    private void show() {
+        s.main.removeCallbacks(away);
+        closeSheet();
+        over = false;
+        boolean typing = false;
+        for (AccessibilityWindowInfo w : s.getWindows()) typing |= w.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD;
+        // The keyboard sits at the bottom, so the capsule moves up for it.
+        int gravity = (typing ? Gravity.TOP : Gravity.BOTTOM) | Gravity.CENTER_HORIZONTAL;
+        android.graphics.Insets in = wm.getCurrentWindowMetrics().getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+        int y = (typing ? in.top : in.bottom);
+        boolean moved = gravity != at.gravity || y != at.y;
+        at.gravity = gravity; at.y = y;
+        if (!shown) { wm.addView(room, at); shown = true; } else if (moved) wm.updateViewLayout(room, at);
+    }
+
+    private void wide(boolean is) {
+        int to = ui.dp(is ? WIDE : TALL), from = capsule.getLayoutParams().width;
+        title.setAlpha(is ? 1 : 0); more.setAlpha(is ? 1 : 0);
+        stop.setVisibility(is && !over ? View.VISIBLE : View.GONE);
+        if (grow != null) grow.cancel();
+        if (from == to) return;
+        grow = ValueAnimator.ofInt(from, to);
+        grow.setDuration(520);
+        grow.setInterpolator(new OvershootInterpolator(1.1f));
+        grow.addUpdateListener(a -> { capsule.getLayoutParams().width = Math.min((int) a.getAnimatedValue(), ui.dp(WIDE + SHADE)); capsule.requestLayout(); });
+        grow.start();
+    }
+
+    private void say(HaloView.Mode m, String big, String small) { halo.mode(m); title.setText(big); more.setText(small); more.setVisibility(small.isEmpty() ? View.GONE : View.VISIBLE); }
+
+    /** Before the first step there is nothing to tell, so only the halo shows. */
+    void thinking(String line) { show(); paused = false; say(HaloView.Mode.THINKING, line == null || line.isEmpty() ? "Thinking" : line, "Touch to take over"); wide(line != null); }
+    void working(String line) { show(); paused = false; say(HaloView.Mode.WORKING, line.isEmpty() ? "Working" : line, "Touch to take over"); wide(true); }
+    void paused(String big, String small) { show(); paused = true; say(HaloView.Mode.PAUSED, big, small); wide(true); }
+
+    void done(String text) {
+        if (text.length() > 46) { hide(); result("Done", text); return; }
+        show(); paused = false; over = true; say(HaloView.Mode.DONE, text, ""); wide(true);
+        s.main.postDelayed(away, 5000);
+    }
+
+    void failed(String text) { hide(); result("I stopped here", text); }
+
+    void hide() {
+        s.main.removeCallbacks(away);
+        closeSheet();
+        paused = over = false;
+        if (shown) { wm.removeView(room); shown = false; if (grow != null) grow.cancel(); capsule.getLayoutParams().width = ui.dp(TALL); halo.mode(HaloView.Mode.IDLE); }
+    }
+
+    void through(boolean is) {
+        int f = is ? at.flags | LayoutParams.FLAG_NOT_TOUCHABLE : at.flags & ~LayoutParams.FLAG_NOT_TOUCHABLE;
+        if (f != at.flags) { at.flags = f; if (shown) wm.updateViewLayout(room, at); }
+    }
+
+    /** A ring where it presses. Touches go through it. */
+    void point(int x, int y) {
+        if (ring != null) wm.removeView(ring);
+        int size = ui.dp(44);
+        View v = new View(s);
+        android.graphics.drawable.GradientDrawable g = ui.box(0x242347F5, 22);
+        g.setStroke(ui.dp(5), Ui.BLUE);
+        v.setBackground(g);
+        LayoutParams p = params(size, size, LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCHABLE | LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+        p.gravity = Gravity.TOP | Gravity.LEFT; p.x = x - size / 2; p.y = y - size / 2;
+        p.setFitInsetsTypes(0);
+        wm.addView(v, p);
+        ring = v;
+        s.main.postDelayed(() -> { if (ring == v) { wm.removeView(v); ring = null; } }, 700);
+    }
+
+    private void closeSheet() {
+        if (sheet == null) return;
+        s.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(sheet.getWindowToken(), 0);
+        wm.removeView(sheet);
+        sheet = null;
+    }
+
+    private LinearLayout open(boolean typing) {
+        FrameLayout all = new FrameLayout(s);
+        all.setBackgroundColor(0x61111318);
+        all.setClickable(true);
+        LinearLayout card = ui.stack(true, Gravity.NO_GRAVITY);
+        card.setBackground(ui.box(Ui.WHITE, 36));
+        card.setClickable(true);
+        card.setPadding(ui.dp(24), ui.dp(28), ui.dp(24), ui.dp(22));
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(Ui.FILL, Ui.WRAP, Gravity.BOTTOM);
+        p.setMargins(ui.dp(12), ui.dp(12), ui.dp(12), ui.dp(12));
+        all.addView(card, p);
+        all.setOnApplyWindowInsetsListener((v, i) -> { android.graphics.Insets in = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime() | WindowInsets.Type.displayCutout()); v.setPadding(in.left, in.top, in.right, in.bottom); return WindowInsets.CONSUMED; });
+        LayoutParams w = params(Ui.FILL, Ui.FILL, typing ? 0 : LayoutParams.FLAG_NOT_FOCUSABLE);
+        w.setFitInsetsTypes(0);
+        w.layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        w.softInputMode = LayoutParams.SOFT_INPUT_ADJUST_RESIZE | (typing ? LayoutParams.SOFT_INPUT_STATE_VISIBLE : 0);
+        w.flags |= LayoutParams.FLAG_KEEP_SCREEN_ON;
+        w.setTitle("Halo Pilot asks");
+        wm.addView(all, w);
+        sheet = all;
+        return card;
+    }
+
+    /** Long text scrolls, so the buttons always stay on the screen. */
+    private void body(LinearLayout card, String text, boolean field) {
+        TextView t = ui.text(text, 18, 26, 400, Ui.INK);
+        ScrollView v = new ScrollView(s) { @Override protected void onMeasure(int w, int h) { super.onMeasure(w, View.MeasureSpec.makeMeasureSpec(ui.dp(260), View.MeasureSpec.AT_MOST)); } };
+        if (field) { v.setBackground(ui.box(Ui.FIELD, 22)); t.setPadding(ui.dp(20), ui.dp(18), ui.dp(20), ui.dp(18)); }
+        v.addView(t);
+        card.addView(v, ui.at(Ui.FILL, Ui.WRAP, 0, field ? 22 : 10, 0, 0));
+    }
+
+    private void result(String head, String text) {
+        LinearLayout card = open(false);
+        card.addView(ui.text(head, 26, 32, 600, Ui.INK));
+        body(card, text, false);
+        card.addView(ui.button("Close", Ui.FIELD, Ui.INK, 28, this::hide), ui.at(Ui.FILL, 56, 0, 22, 0, 0));
+    }
+
+    /** `out` gets "" for yes, null for no, or the user's words. */
+    void ask(Sheet q, Consumer<String> out) {
+        hide();
+        if (!q.risky()) { write(q.title(), "Answer", out); return; }
+        LinearLayout card = open(false);
+        card.addView(ui.text(q.title(), 26, 32, 600, Ui.INK));
+        card.addView(ui.text(q.where(), 15, 21, 400, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 0));
+        if (!q.text().isEmpty()) body(card, q.text(), true);
+        Consumer<String> end = said -> { closeSheet(); out.accept(said); };
+        card.addView(ui.button(q.yes(), Ui.BLUE, Ui.WHITE, 28, () -> end.accept("")), ui.at(Ui.FILL, 56, 0, 22, 0, 0));
+        card.addView(ui.button("Change it", Ui.FIELD, Ui.INK, 28, () -> { closeSheet(); write("What should change?", "OK", out); }), ui.at(Ui.FILL, 56, 0, 10, 0, 0));
+        card.addView(ui.button(q.yes().equals("Send") ? "Don't send" : "No", Ui.WHITE, Ui.SOFT, 24, () -> end.accept(null)), ui.at(Ui.FILL, 48, 0, 10, 0, 0));
+    }
+
+    private void write(String head, String yes, Consumer<String> out) {
+        LinearLayout card = open(true);
+        card.addView(ui.text(head, 22, 29, 600, Ui.INK));
+        EditText e = new EditText(s);
+        ui.look(e, "", 17, 24, 400, Ui.INK);
+        e.setBackground(ui.box(Ui.FIELD, 22)); e.setPadding(ui.dp(20), ui.dp(16), ui.dp(20), ui.dp(16)); e.setMaxLines(5); e.setHint("Type here"); e.setHintTextColor(Ui.SOFT);
+        card.addView(e, ui.at(Ui.FILL, Ui.WRAP, 0, 18, 0, 0));
+        LinearLayout row = ui.stack(false, Gravity.CENTER_VERTICAL);
+        row.addView(ui.button("Cancel", Ui.FIELD, Ui.INK, 26, () -> { closeSheet(); out.accept(null); }), ui.rest(52));
+        LinearLayout.LayoutParams p = ui.rest(52);
+        p.leftMargin = ui.dp(10);
+        row.addView(ui.button(yes, Ui.BLUE, Ui.WHITE, 26, () -> { String t = e.getText().toString().trim(); if (!t.isEmpty()) { closeSheet(); out.accept(t); } }), p);
+        card.addView(row, ui.at(Ui.FILL, Ui.WRAP, 0, 18, 0, 0));
+        e.requestFocus();
+    }
+}

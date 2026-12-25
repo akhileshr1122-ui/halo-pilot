@@ -1,0 +1,10 @@
+plugins { id "com.android.application" }
+// Only for tests: a chat app with speech recognition, and a "bank".
+android {
+    namespace "test.fake"
+    compileSdk 35
+    defaultConfig { minSdk 33; targetSdk 35; versionCode 1; versionName "1" }
+    flavorDimensions "kind"
+    productFlavors { msg { dimension "kind"; applicationId "test.msg" }; bank { dimension "kind"; applicationId "test.bank" } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

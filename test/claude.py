@@ -1,0 +1,76 @@
+"""A stand-in for Claude's server for the automatic tests: plays Claude's part in a few tasks and writes down every request."""
+import json, re, sys, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+def words(c): return c if isinstance(c, str) else "\n".join(b.get("text", "") for b in c if b.get("type") == "text")
+def picture(c): return not isinstance(c, str) and any(b.get("type") == "image" for b in c)
+
+def play(users):
+    """users: what the phone sent, oldest first."""
+    if "ready" in users[-1][0].lower() and "TASK" not in users[-1][0]: return "I am ready."
+    task = re.search(r"TASK: (.*)", next(u for u, _ in users if "TASK:" in u))[1].lower()
+    last, pic = users[-1]; note, screen = (last.split("<screen>") + [""])[:2]
+    front = (re.search(r"App in front: (.*)", screen) or [0, ""])[1]
+    def find(label): m = re.search(r'\[(\d+)\] [^\n"]*"' + re.escape(label), screen); return int(m[1]) if m else None
+    def step(do, say, **k): return {"do": do, "say": say, **k}
+    everything = "\n".join(u for u, _ in users)
+    if "The user said no" in note: return step("stop", "Okay, I did not send it.")
+    if "slow" in task and len(users) == 1: time.sleep(7); return step("open", "Opening Messages", app="Messages Test")
+    if "slow" in task: time.sleep(4); return step("wait", "Waiting")
+    if "bank" in task: return step("open", "Opening the bank", app="My Test Bank")
+    if "ask me" in task: return step("done", "You said " + note.split("USER: ")[1].strip()) if "USER: " in note else step("question", "Which Sam do you mean?")
+    if "nonsense" in task: return "Sure! I will open it."
+    if front != "Messages Test": return step("open", "Opening Messages", app="messages test")
+    if "text sam" in task:
+        want = "I'll be there by 8" if "8 instead" in everything else "I'll be there by 7"
+        if "You: " + want in screen: return step("done", "Sent to Sam")
+        if find("Message") is None: return step("tap", "Opening Sam's chat", id=find("Sam"))
+        if 'contains "' + want not in screen: return step("type", "Writing the message", id=find("Message"), text=want)
+        return step("tap", "Sending it", id=find("Send"), ask="Send this to Sam?")  # Without "risk": the app must see it by itself.
+    if "sign in" in task:
+        if find("password box") is None: return step("tap", "Opening sign in", id=find("Sign in"))
+        if "Password boxes" not in everything: return step("type", "Typing", id=find("password box"), text="secret")
+        if "No picture" not in everything: return step("look", "Looking")
+        return step("stop", "This needs your password. Please sign in yourself.")
+    if "draw" in task:
+        if find("Drawing"): return step("tap", "Opening the drawing", id=find("Drawing"))
+        if "Done." in note and "RESULT" in note and "point" in everything_said: return step("done", "Drawn")
+        if not pic: return step("look", "Looking")
+        w, h = map(int, re.search(r"picture, (\d+) by (\d+)", note).groups()); return step("point", "Drawing a dot", x=w // 2, y=h // 2)
+    if "old chats" in task:
+        if "Scrolled" not in everything: return step("scroll", "Scrolling down", dir="down")
+        return step("done", "You have thirty-nine old chats. The newest one is Old chat 1, and nothing in them needs an answer today.")
+    return step("stop", "I do not know this one.")
+
+everything_said = ""
+class H(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    def log_message(self, *a): pass
+    def give(self, body):
+        self.send_response(200); self.send_header("content-type", "application/json"); self.send_header("content-length", str(len(body))); self.end_headers()
+        if self.command != "HEAD": self.wfile.write(body)
+    def do_HEAD(self): self.give(b"")
+    def do_GET(self): self.give(b'{"data":[]}')
+    def do_POST(self):
+        global everything_said
+        q = json.loads(self.rfile.read(int(self.headers["content-length"])) or b"{}")
+        if not self.path.startswith("/v1/messages") or "count_tokens" in self.path: self.give(b"{}"); return
+        users = [(words(m["content"]), picture(m["content"])) for m in q["messages"] if m["role"] == "user"]
+        everything_said = "\n".join(words(m["content"]) for m in q["messages"] if m["role"] == "assistant")
+        with open(sys.argv[1], "a") as f: f.write(json.dumps({"at": time.time(), "picture": users[-1][1], "last": users[-1][0]}) + "\n")
+        try: a = play(users)
+        except Exception as e: a = {"do": "stop", "say": f"The test script broke: {e!r}"}
+        a = a if isinstance(a, str) else json.dumps(a)
+        self.send_response(200); self.send_header("content-type", "text/event-stream"); self.send_header("connection", "close"); self.end_headers()
+        send = lambda e: (self.wfile.write(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n".encode()), self.wfile.flush())
+        try:
+            send({"type": "message_start", "message": {"id": "msg_1", "type": "message", "role": "assistant", "model": q["model"], "content": [], "stop_reason": None, "stop_sequence": None, "usage": {"input_tokens": 9, "output_tokens": 1}}})
+            send({"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}})
+            send({"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": a}})
+            send({"type": "content_block_stop", "index": 0})
+            send({"type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": None}, "usage": {"output_tokens": 20}})
+            send({"type": "message_stop"})
+        except OSError: pass
+        self.close_connection = True
+
+if __name__ == "__main__": ThreadingHTTPServer(("0.0.0.0", 8080), H).serve_forever()

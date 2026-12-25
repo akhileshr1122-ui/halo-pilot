@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="night">#07080D</color>
+    <string name="service_about">Lets Halo Pilot see the screen and tap for you, only while a task you started is running. What is on the screen during a task is sent to Claude. It never opens banking apps or fills in passwords, and it asks you before it sends, pays or deletes.</string>
+    <style name="App" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:colorAccent">#2347F5</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+    <style name="Over" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorAccent">#2347F5</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>
