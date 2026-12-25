@@ -177,7 +177,7 @@ public final class MainActivity extends Activity {
         l.addView(line());
         step(l, 2, "Connect Claude", two ? "On" : !here ? "This needs Termux with Ubuntu and Claude Code, the same ones Optimus AI uses. Install Termux first." : opened ? "Paste the line in Termux where it starts with ~ $ and press Enter. Come back when it says READY." : "Copy one line, paste it in Termux and press Enter. It uses your Claude plan.", two, one, !here ? "" : opened ? "Copy it again" : "Copy and open Termux", this::connect);
         l.addView(line());
-        step(l, 3, "Phone control", three ? "On" : "Turn on Halo Pilot under Accessibility, Installed apps. This lets it see the screen and tap.\n\nIf Android says it is restricted: open App info, tap the three dots at the top, then Allow restricted settings.", three, one && two, "Open Accessibility", () -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+        step(l, 3, "Phone control", three ? "On" : "Turn on Halo Pilot under Accessibility, Installed apps. This lets it see the screen and tap." + (one && two ? "\n\nIf Android says it is restricted: open App info, tap the three dots at the top, then Allow restricted settings." : ""), three, one && two, "Open Accessibility", () -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         if (!three && one && two) l.addView(ui.button("Open App info", Ui.FIELD, Ui.INK, 24, this::details), ui.at(Ui.WRAP, 48, 48, 0, 0, 0));
         l.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
         TextView note = ui.text("During a task, what's on your screen is sent to Claude. Nothing is sent when no task is running.", 15, 22, 400, 0xFF343A46);

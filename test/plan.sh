@@ -1,7 +1,7 @@
 #!/bin/bash
 # The real Termux app with Ubuntu and the real Claude Code, set up with the line the app gives. Only Claude's server is a stand-in.
 cd "$(dirname "$0")/.."; O=$PWD/out; . test/fn.sh
-python3 test/claude.py $O/requests-termux.jsonl > $O/claude2.txt 2>&1 & S=$!; trap "kill $S" EXIT
+python3 test/claude.py $O/requests-termux.jsonl > $O/claude2.txt 2>&1 & S=$!; follow; trap "kill $S $LC" EXIT
 T=com.termux; H=/data/data/$T/files
 tx() { cat > /tmp/tx.sh; adb push /tmp/tx.sh /data/local/tmp/tx.sh >/dev/null; adb shell "cat /data/local/tmp/tx.sh | run-as $T sh -c 'cat > files/home/tx.sh; rm -f files/home/done files/home/out'"
   adb shell am start -W -n $T/.app.TermuxActivity >/dev/null; sleep 4; adb shell input text 'bash%stx.sh%s\&\>out\;touch%sdone'; adb shell input keyevent 66

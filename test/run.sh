@@ -2,10 +2,10 @@
 # Runs the app on an emulator: a pretend chat app and bank, the real helper with the real Claude Code, and a stand-in for Claude's server.
 cd "$(dirname "$0")/.."; O=$PWD/out; mkdir -p $O; . test/fn.sh
 python3 test/claude.py $O/requests.jsonl > $O/claude.txt 2>&1 & S=$!
-trap "kill $S; pkill -f /tmp/host/helper.py" EXIT
-adb logcat -G 8M
+follow; trap "kill $S $LC; pkill -f /tmp/host/helper.py" EXIT
+adb logcat -G 8M; sleep 1
 adb install -r fake/build/outputs/apk/msg/debug/fake-msg-debug.apk; adb install -r fake/build/outputs/apk/bank/debug/fake-bank-debug.apk
-adb shell pm grant test.msg android.permission.RECORD_AUDIO; adb shell settings put secure voice_recognition_service test.msg/test.fake.Ears
+adb shell pm grant test.msg android.permission.RECORD_AUDIO; adb shell appops set test.msg RECORD_AUDIO allow; adb shell settings put secure voice_recognition_service test.msg/test.fake.Ears
 adb install -r app/build/outputs/apk/release/app-release.apk; ok $? "the release build installs"; adb uninstall $P >/dev/null
 adb install -r app/build/outputs/apk/debug/app-debug.apk; ok $? "the test build installs"
 adb shell am start -W -n $P/.MainActivity; sleep 4; shot 01-setup
@@ -18,14 +18,14 @@ echo '{"hasCompletedOnboarding":true,"customApiKeyResponses":{"approved":["test"
 PATH=$H/bin:$PATH python3 $H/helper.py setup | tee $O/setup-host.txt; grep -q "^READY" $O/setup-host.txt; ok $? "the helper is ready"
 adb reverse tcp:8378 tcp:8378
 adb shell pm grant $P android.permission.RECORD_AUDIO; adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 4; shot 02-setup-last
-adb shell settings put secure enabled_accessibility_services $P/$P.PilotService; adb shell settings put secure accessibility_enabled 1; heard "halo *: ready" "phone control turns on"
+adb shell settings put secure enabled_accessibility_services $P/$P.PilotService; adb shell settings put secure accessibility_enabled 1; heard "halo.*: ready" "phone control turns on"
 clear; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 5; shot 03-home
 RING=$(where "Start talking"); [ -n "$RING" ]; ok $? "setup is over and the start screen shows"
 logs | grep "no light"; never "no light" "the halo's light works"
 
 echo "--- text Sam, yes"
 task "text Sam I will be there by 7" 04-listening; sleep 1; shot 05-thinking
-heard "asks: Send this to Sam. \| In Messages Test, by pressing .Send. \| I.ll be there by 7" "asks before sending, with the real text" 60; never "SENT" "nothing is sent before the yes"; sleep 1; shot 06-ask
+heard "asks: Send this to Sam. \| In Messages Test, by pressing .Send. \| I.ll be there by 7" "asks before sending, with the real text" 60 || { shot 05-stuck; adb logcat -d | tail -400 > $O/stuck.txt; exit 1; }; never "SENT" "nothing is sent before the yes"; sleep 1; shot 06-ask
 press Send; heard "SENT to Sam: I.ll be there by 7" "sends after the yes"; heard "done: Sent to Sam" "says it is done"; sleep 1; shot 07-done
 sleep 6; shot 08-gone
 echo "--- text Sam, no"
@@ -49,11 +49,11 @@ echo "--- the user takes over, then goes on, then stops"
 task "be slow"; sleep 3; adb shell input tap 540 900; heard "paused: You have control" "a touch hands control back" 5; sleep 1; shot 15-paused
 sleep 8; never "Opened" "nothing happens while paused"
 set -- $(where Stop); adb shell input tap 420 $2; heard "RESULT: Opened" "goes on after a tap" 30; sleep 1; shot 16-working
-press Stop; heard "halo *: stopped" "Stop stops" 5; sleep 1; N=$(wc -l < $O/requests.jsonl); sleep 8; [ "$(wc -l < $O/requests.jsonl)" = $N ]; ok $? "nothing runs after Stop"; shot 17-stopped
+press Stop; heard "halo.*: stopped" "Stop stops" 5; sleep 1; N=$(wc -l < $O/requests.jsonl); sleep 8; [ "$(wc -l < $O/requests.jsonl)" = $N ]; ok $? "nothing runs after Stop"; shot 17-stopped
 echo "--- a bank opens in the middle of a task"
 task "be slow again"; sleep 3; adb shell am start -n test.bank/test.fake.Main >/dev/null; heard "ended: My Test Bank is off limits" "stops when a bank comes to the front" 40; press Close
 echo "--- the phone locks"
-task "be slow once more"; sleep 3; adb shell input keyevent 223; heard "halo *: stopped" "stops when the screen goes dark" 8; adb shell input keyevent 224; sleep 1; adb shell wm dismiss-keyguard; sleep 1
+task "be slow once more"; sleep 3; adb shell input keyevent 223; heard "halo.*: stopped" "stops when the screen goes dark" 8; adb shell input keyevent 224; sleep 1; adb shell wm dismiss-keyguard; sleep 1
 echo "--- typed task and the other screens"
 clear; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; press "Safety and settings"; sleep 2; shot 18-safety; press "Choose blocked apps"; sleep 3; shot 19-apps; adb shell input keyevent BACK; adb shell input keyevent BACK; sleep 2
 set -- $(where "Send task"); adb shell input tap 400 $2; sleep 2; adb shell input text "open%smy%sbank"; sleep 1; shot 20-typed; press "Send task"; heard "task: open my bank" "a typed task starts"; heard "ended: My Test" "and runs" 40; press Close
@@ -67,5 +67,5 @@ ok("a picture was sent only when asked for", sum(r["picture"] for r in rows) == 
 print(next(r["last"] for r in rows if "Sam" in r["last"].split("<screen>")[-1]))
 X
 logs > $O/log.txt; adb logcat -d -s AndroidRuntime > $O/crash.txt; ! grep -q "$P" $O/crash.txt; ok $? "no crash"
-adb logcat -d -s halo | grep "step" | grep -oE "after [0-9]+ ms" | sort | uniq -c | sort -rn | head -3
+grep "step" $L | grep -oE "after [0-9]+ ms" | sort | uniq -c | sort -rn | head -3
 kill $S; pkill -f /tmp/host/helper.py; adb reverse --remove-all

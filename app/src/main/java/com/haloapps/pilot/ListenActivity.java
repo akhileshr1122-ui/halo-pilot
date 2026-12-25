@@ -115,6 +115,7 @@ public final class ListenActivity extends Activity implements RecognitionListene
         quiet(switch (e) {
             case SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "I heard nothing. Tap the ring to try again.";
             case SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER -> "Speech recognition needs the internet right now. Tap the ring to try again.";
+            case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Android did not let speech recognition use the microphone. Check that Google or Samsung voice input may use it, or type the task in the app.";
             case SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> "Your phone's language is not set up for speech. Check voice input in Android's settings.";
             default -> "The microphone did not start. Tap the ring to try again.";
         });

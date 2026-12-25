@@ -38,6 +38,7 @@ jobs:
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           export CLAUDE=/tmp/cc/node_modules/.bin/claude
           bash test/run.sh 2>&1 | tee out/run.txt
+          grep -q FAIL out/result.txt && exit 1
           bash test/plan.sh 2>&1 | tee out/plan.txt
           ! grep FAIL out/result.txt
       - name: Put the app and the pictures on the builds branch
