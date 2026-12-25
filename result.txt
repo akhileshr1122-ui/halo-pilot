@@ -1,0 +1,9 @@
+PASS the release build installs
+PASS the test build installs
+PASS the app makes its own key
+PASS the helper is ready
+PASS phone control turns on
+PASS setup is over and the start screen shows
+PASS the halo's light works
+FAIL hears: text Sam I will be there by 7
+FAIL asks before sending, with the real text

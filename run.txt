@@ -1,0 +1,39 @@
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+PASS the release build installs
+Performing Streamed Install
+Success
+PASS the test build installs
+Starting: Intent { cmp=com.haloapps.pilot/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.haloapps.pilot/.MainActivity
+TotalTime: 3647
+WaitTime: 3752
+Complete
+PASS the app makes its own key
+Starting the helper...
+Asking Claude a test question...
+
+Claude: I am ready.
+
+READY (1.7 s). Go back to Halo Pilot.
+PASS the helper is ready
+8378
+PASS phone control turns on
+PASS setup is over and the start screen shows
+PASS the halo's light works
+--- text Sam, yes
+FAIL hears: text Sam I will be there by 7
+12-25 22:50:18.103 I/halo    ( 2372): at Cancel @ 320 2100
+12-25 22:50:18.109 I/halo    ( 2372): at Do it @ 758 2100
+12-25 22:50:21.366 I/halo    ( 2372): speech error 9
+press Do it at 758 2100
+FAIL asks before sending, with the real text
+12-25 22:50:18.103 I/halo    ( 2372): at Cancel @ 320 2100
+12-25 22:50:18.109 I/halo    ( 2372): at Do it @ 758 2100
+12-25 22:50:21.366 I/halo    ( 2372): speech error 9

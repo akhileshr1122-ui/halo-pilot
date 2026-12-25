@@ -1,0 +1,400 @@
+12-25 22:50:12.411   883   924 W Looper  : Slow dispatch took 31ms wmshell.main h=android.os.Handler c=android.window.TaskOrganizer$1$$ExternalSyntheticLambda4@d293bea m=0
+12-25 22:50:12.433   545  1679 I AppsFilter: interaction: PackageSetting{5fb0b88 test.msg/10148} -> PackageSetting{2322777 test.bank/10149} BLOCKED
+12-25 22:50:12.441   883   883 I Choreographer: Skipped 49 frames!  The application may be doing too much work on its main thread.
+12-25 22:50:12.528   545   627 W system_server: Long monitor contention with owner android.imms2 (669) at void com.android.server.inputmethod.InputMethodManagerService$MyPackageMonitor.onFinishPackageChangesInternal()(InputMethodManagerService.java:1060) waiters=0 in void com.android.server.inputmethod.ClientController.lambda$addClient$0(com.android.server.inputmethod.IInputMethodClientInvoker) for 912ms
+12-25 22:50:12.528   545   627 I ImeTracker: test.msg:f35b620a: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+12-25 22:50:12.528   545   627 I ImeTracker: test.msg:f35b620a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 22:50:12.529   545   668 W system_server: Long monitor contention with owner android.imms2 (669) at void com.android.server.inputmethod.InputMethodManagerService$MyPackageMonitor.onFinishPackageChangesInternal()(InputMethodManagerService.java:1060) waiters=2 in com.android.internal.inputmethod.InputBindResult com.android.server.inputmethod.InputMethodManagerService.startInputOrWindowGainedFocus(int, com.android.internal.inputmethod.IInputMethodClient, android.os.IBinder, int, int, int, android.view.inputmethod.EditorInfo, com.android.internal.inputmethod.IRemoteInputConnection, com.android.internal.inputmethod.IRemoteAccessibilityInputConnection, int, int, android.window.ImeOnBackInvokedDispatcher) for 164ms
+12-25 22:50:12.541   545   668 I ImeTracker: com.haloapps.pilot:97c9499b: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-25 22:50:12.541   545   668 I ImeTracker: com.haloapps.pilot:97c9499b: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 22:50:12.549   545   832 I AppWidgetServiceImpl: Received broadcast: android.intent.action.PACKAGE_RESTARTED on user 0
+12-25 22:50:12.549   545   832 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10149 package test.bank isStopped true
+12-25 22:50:12.553  1249  1249 I TopTaskTracker: onTaskRemoved: taskId=10
+12-25 22:50:12.553  1249  1249 I TopTaskTracker: onTaskRemoved: taskId=10
+12-25 22:50:12.702  1047  1047 D CarrierSvcBindHelper: onHandleForceStop: [test.bank]
+12-25 22:50:12.707  1047  1047 D CarrierSvcBindHelper: No carrier app for: 0
+12-25 22:50:12.747  2372  2382 I HWUI    : Davey! duration=744ms; Flags=0, FrameTimelineVsyncId=13152, IntendedVsync=87958432958, Vsync=88308432944, InputEventId=0, HandleInputStart=88312409523, AnimationStart=88312410223, PerformTraversalsStart=88312666283, DrawStart=88312748812, FrameDeadline=88541766268, FrameInterval=88312314013, FrameStartTime=16666666, SyncQueued=88312849559, SyncStart=88560338350, IssueDrawCommandsStart=88560414521, SwapBuffers=88576809877, FrameCompleted=88950154060, DequeueBufferDuration=3500, QueueBufferDuration=570330, GpuCompleted=88950154060, SwapBuffersCompleted=88901973652, DisplayPresentTime=0, CommandSubmissionCompleted=88576809877, 
+12-25 22:50:12.959   545   582 I VoiceInteractionManager: Force stopping current voice recognizer: ComponentInfo{test.bank/test.fake.Ears}
+12-25 22:50:12.960   545   582 W RecognitionServiceInfo: Parse error in getAvailableServices: No android.speech meta-data for test.bank
+12-25 22:50:12.960   545   582 W RecognitionServiceInfo: Parse error in getAvailableServices: No android.speech meta-data for test.msg
+12-25 22:50:12.960   545   582 W VoiceInteractionManager: more than one voice recognition service found, picking first
+12-25 22:50:13.060   545  1679 W ActivityTaskManager: callingPackage for (uid=2000, pid=2500) has no WPC
+12-25 22:50:13.061   545  1679 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE
+12-25 22:50:13.061   545  1679 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10151, packageName = null, attributionTag = null, token = android.os.Binder@6e31340, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-25 22:50:13.061   545  1679 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+12-25 22:50:13.061   545  1679 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+12-25 22:50:13.080   545  1679 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.haloapps.pilot/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-25 22:50:13.081   883   976 D KeyguardService: setOccluded(false)
+12-25 22:50:13.081   883   976 D KeyguardViewMediator: setOccluded(false)
+12-25 22:50:13.091   883   924 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.haloapps.pilot/com.haloapps.pilot.MainActivity}
+12-25 22:50:13.091   883   924 W Looper  : Drained
+12-25 22:50:13.142  2372  2386 D EGL_emulation: app_time_stats: avg=344.88ms min=263.24ms max=469.53ms count=5
+12-25 22:50:13.413  2372  2382 I HWUI    : Davey! duration=752ms; Flags=0, FrameTimelineVsyncId=13168, IntendedVsync=88325099610, Vsync=88575099600, InputEventId=0, HandleInputStart=88603699462, AnimationStart=88603700677, PerformTraversalsStart=88603732764, DrawStart=88603806464, FrameDeadline=88975099584, FrameInterval=88581595248, FrameStartTime=16666666, SyncQueued=88604240966, SyncStart=88902255823, IssueDrawCommandsStart=88909742229, SwapBuffers=88977368793, FrameCompleted=89375227716, DequeueBufferDuration=4311, QueueBufferDuration=215683, GpuCompleted=89375227716, SwapBuffersCompleted=89371691035, DisplayPresentTime=0, CommandSubmissionCompleted=88977368793, 
+12-25 22:50:13.418  2372  2372 V A11yInputMethod: startInput(): editor=android.view.inputmethod.EditorInfo@d90cb57
+12-25 22:50:13.418  2372  2372 V A11yInputMethod: CALL: doFinishInput
+12-25 22:50:13.418  2372  2372 V A11yInputMethod: CALL: onFinishInput
+12-25 22:50:13.475  2372  2503 D TrafficStats: tagSocket(83) with statsTag=0xffffffff, statsUid=-1
+12-25 22:50:13.774   883  1014 D EGL_emulation: app_time_stats: avg=1697.57ms min=1697.57ms max=1697.57ms count=1
+12-25 22:50:13.811   884   900 I PermissionControllerServiceImpl: Updating user sensitive for user 0
+12-25 22:50:13.849  2372  2503 D TrafficStats: tagSocket(83) with statsTag=0xffffffff, statsUid=-1
+12-25 22:50:13.901   545  1712 W UserManagerService: Requested status bar icon for non-badged user 0
+12-25 22:50:13.903   545   626 W UserManagerService: Requested status bar icon for non-badged user 0
+12-25 22:50:13.997   883   883 D KeyguardViewMediator: handleSetOccluded(false)
+12-25 22:50:13.997   883   883 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-25 22:50:14.049   883   976 I HWUI    : Davey! duration=1630ms; Flags=0, FrameTimelineVsyncId=13012, IntendedVsync=87691766302, Vsync=87808432964, InputEventId=0, HandleInputStart=87820228739, AnimationStart=87820229069, PerformTraversalsStart=87820477337, DrawStart=87820503229, FrameDeadline=88325099610, FrameInterval=87820201163, FrameStartTime=16666666, SyncQueued=87820785351, SyncStart=88501456164, IssueDrawCommandsStart=88507141932, SwapBuffers=89975741640, FrameCompleted=90003076584, DequeueBufferDuration=4352, QueueBufferDuration=7871392, GpuCompleted=90002884776, SwapBuffersCompleted=90003076584, DisplayPresentTime=0, CommandSubmissionCompleted=89975741640, 
+12-25 22:50:14.070  2372  2382 I HWUI    : Davey! duration=867ms; Flags=0, FrameTimelineVsyncId=13275, IntendedVsync=88958432918, Vsync=89441766232, InputEventId=0, HandleInputStart=89458349466, AnimationStart=89458351232, PerformTraversalsStart=89458628993, DrawStart=89458705582, FrameDeadline=89675099556, FrameInterval=89458232499, FrameStartTime=16666666, SyncQueued=89458984880, SyncStart=89642769745, IssueDrawCommandsStart=89647868794, SwapBuffers=89650304942, FrameCompleted=90010207444, DequeueBufferDuration=2780, QueueBufferDuration=116081, GpuCompleted=90010207444, SwapBuffersCompleted=90001330761, DisplayPresentTime=0, CommandSubmissionCompleted=89650304942, 
+12-25 22:50:14.119   545  1042 W ParceledListSlice: Element #54 is 139496 bytes.
+12-25 22:50:14.127   545  1042 W ParceledListSlice: Overly large reply size: 186752
+12-25 22:50:14.147  2085  2099 I id.ext.services: Background concurrent mark compact GC freed 880KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 1851KB/3703KB, paused 51us,809us total 634.009ms
+12-25 22:50:14.148   545   626 W ParceledListSlice: Element #160 is 29036 bytes.
+12-25 22:50:14.150   343   374 I netd    : tetherGetStats() -> {[]} <0.36ms>
+12-25 22:50:14.179  2372  2503 D TrafficStats: tagSocket(83) with statsTag=0xffffffff, statsUid=-1
+12-25 22:50:14.229   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-25 22:50:14.230   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-25 22:50:14.230   545   802 D InetDiagMessage: Destroyed live tcp sockets for uids={10132} in 2ms
+12-25 22:50:14.352  2372  2386 D EGL_emulation: app_time_stats: avg=300.37ms min=260.27ms max=358.89ms count=4
+12-25 22:50:14.673   545  1934 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-25 22:50:14.840   883   888 W ndroid.systemui: Missing inline cache for java.lang.Object com.android.systemui.statusbar.pipeline.mobile.ui.binder.MobileIconBinder$bind$1$2$1$2$1.emit(java.lang.Object, kotlin.coroutines.Continuation)
+12-25 22:50:14.972   545   649 D ActivityManager: freezing 2245 com.android.messaging
+12-25 22:50:14.973   545   649 D ActivityManager: freezing 2283 com.android.ondevicepersonalization.services
+12-25 22:50:15.009   883  1014 D EGL_emulation: app_time_stats: avg=1235.28ms min=1235.28ms max=1235.28ms count=1
+12-25 22:50:15.254   883   976 I HWUI    : Davey! duration=2077ms; Flags=0, FrameTimelineVsyncId=13082, IntendedVsync=87825099630, Vsync=88641766264, InputEventId=0, HandleInputStart=88670432423, AnimationStart=88670433454, PerformTraversalsStart=88670433754, DrawStart=88670468445, FrameDeadline=90025099542, FrameInterval=88652981197, FrameStartTime=16666666, SyncQueued=88670554556, SyncStart=90006223012, IssueDrawCommandsStart=90006283780, SwapBuffers=91226890465, FrameCompleted=91238571695, DequeueBufferDuration=5048, QueueBufferDuration=1365712, GpuCompleted=91238294021, SwapBuffersCompleted=91238571695, DisplayPresentTime=0, CommandSubmissionCompleted=91226890465, 
+12-25 22:50:15.286   883   889 W ndroid.systemui: Cleared Reference was only reachable from finalizer (only reported once)
+12-25 22:50:15.395   545   649 D ActivityManager: freezing 2295 com.android.rkpdapp
+12-25 22:50:15.399   545   649 D ActivityManager: freezing 2314 com.android.shell
+12-25 22:50:15.450   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-25 22:50:15.450   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-25 22:50:15.450   545   802 D InetDiagMessage: Destroyed live tcp sockets for uids={10114} in 1ms
+12-25 22:50:15.536  2372  2386 D EGL_emulation: app_time_stats: avg=294.19ms min=259.84ms max=318.43ms count=4
+12-25 22:50:15.559   545   545 W Looper  : Slow dispatch took 206ms main h=android.app.PropertyInvalidatedCache$AutoCorker$1 c=null m=0
+12-25 22:50:15.788   423   423 W adbd    : timeout expired while flushing socket, closing
+12-25 22:50:15.965   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-25 22:50:15.965   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-25 22:50:15.968   545   802 D InetDiagMessage: Destroyed live tcp sockets for uids={10131} in 4ms
+12-25 22:50:16.057   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-25 22:50:16.057   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-25 22:50:16.057   545   802 D InetDiagMessage: Destroyed live tcp sockets for uids={10135} in 1ms
+12-25 22:50:16.188   883  1014 D EGL_emulation: app_time_stats: avg=1178.30ms min=1178.30ms max=1178.30ms count=1
+12-25 22:50:16.188   883   889 I ndroid.systemui: NativeAlloc concurrent mark compact GC freed 9814KB AllocSpace bytes, 21(724KB) LOS objects, 49% free, 17MB/35MB, paused 2.845ms,77.140ms total 3.635s
+12-25 22:50:16.229   883   891 W ndroid.systemui: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-DKmN.frro' with 1 weak references
+12-25 22:50:16.229   883   891 W ndroid.systemui: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-XQPX.frro' with 1 weak references
+12-25 22:50:16.230   883   891 W ndroid.systemui: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-GsE6.frro' with 1 weak references
+12-25 22:50:16.242   883   891 W ndroid.systemui: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~AbUCxmlRMKfbinqNvkcjKA==/com.haloapps.pilot-C47dT1ZOMM1pJNzM9ce1cg==/base.apk' with 2 weak references
+12-25 22:50:16.245   883   891 W ndroid.systemui: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~eqCpB9--nvDpXXO7Pv-x7w==/test.msg-8mlt8EI8IzZlIOZVKKWlwA==/base.apk' with 2 weak references
+12-25 22:50:16.316   545   573 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+12-25 22:50:16.431   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-25 22:50:16.431   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-25 22:50:16.431   545   802 D InetDiagMessage: Destroyed live tcp sockets for uids={2000} in 0ms
+12-25 22:50:16.459   545   649 D ActivityManager: freezing 1876 com.android.providers.calendar
+12-25 22:50:16.462   545   649 D ActivityManager: freezing 1623 android.process.media
+12-25 22:50:16.485   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-25 22:50:16.486   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-25 22:50:16.486   545   802 D InetDiagMessage: Destroyed live tcp sockets for uids={10078} in 2ms
+12-25 22:50:16.486   883   976 I HWUI    : Davey! duration=1350ms; Flags=0, FrameTimelineVsyncId=13344, IntendedVsync=90125099538, Vsync=90225099534, InputEventId=0, HandleInputStart=90269248295, AnimationStart=90269249239, PerformTraversalsStart=90269249475, DrawStart=90269365155, FrameDeadline=91258432826, FrameInterval=90226387895, FrameStartTime=16666666, SyncQueued=90288444308, SyncStart=91238737140, IssueDrawCommandsStart=91238836582, SwapBuffers=92411156548, FrameCompleted=92425399668, DequeueBufferDuration=3551, QueueBufferDuration=126390, GpuCompleted=92425399668, SwapBuffersCompleted=92416957365, DisplayPresentTime=0, CommandSubmissionCompleted=92411156548, 
+12-25 22:50:16.610   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-25 22:50:16.610   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-25 22:50:16.616   545   802 D InetDiagMessage: Destroyed live tcp sockets for uids={10074} in 7ms
+12-25 22:50:16.696   545   649 D ActivityManager: freezing 1765 com.android.contacts
+12-25 22:50:16.699   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-25 22:50:16.700   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-25 22:50:16.700   545   802 D InetDiagMessage: Destroyed live tcp sockets for uids={10101} in 1ms
+12-25 22:50:16.780  2372  2386 D EGL_emulation: app_time_stats: avg=306.43ms min=275.57ms max=350.63ms count=4
+12-25 22:50:17.105   545  1042 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE
+12-25 22:50:17.108   545  1042 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10151, packageName = null, attributionTag = null, token = android.os.Binder@6e31340, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-25 22:50:17.109   545  1042 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+12-25 22:50:17.109   545  1042 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+12-25 22:50:17.118   410   433 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+12-25 22:50:17.126   545  1042 V SplashScreenExceptionList: SplashScreen checking exception for package com.haloapps.pilot (target sdk:35) -> false
+12-25 22:50:17.128   883   924 V WindowManagerShell: Transition requested (#11): android.os.BinderProxy@e801d02 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10800000 cmp=com.haloapps.pilot/.ListenActivity } baseActivity=ComponentInfo{com.haloapps.pilot/com.haloapps.pilot.ListenActivity} topActivity=ComponentInfo{com.haloapps.pilot/com.haloapps.pilot.ListenActivity} origActivity=null realActivity=ComponentInfo{com.haloapps.pilot/com.haloapps.pilot.ListenActivity} numActivities=1 lastActiveTime=93356 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@6ef2613} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{71f3050 com.haloapps.pilot.ListenActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=true appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 11 }
+12-25 22:50:17.133   545  1042 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.haloapps.pilot/.ListenActivity} with LAUNCH_SINGLE_TASK from uid 10151 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-25 22:50:17.137  1249  1249 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=11, baseIntent=Intent { flg=0x10800000 cmp=com.haloapps.pilot/.ListenActivity }
+12-25 22:50:17.138   545  1042 I ActivityTaskManager: moveTaskToBack: Task{77de68 #9 type=standard A=10151:com.haloapps.pilot}
+12-25 22:50:17.150   545  1042 I AppWidgetServiceImpl: startListening() 0
+12-25 22:50:17.157   545   574 D OomAdjuster: Not killing cached processes
+12-25 22:50:17.191   343   374 I netd    : tetherGetStats() -> {[]} <0.31ms>
+12-25 22:50:17.212  1249  1249 D BaseDepthController: setSurface:
+12-25 22:50:17.212  1249  1249 D BaseDepthController: 	mWaitingOnSurfaceValidity: false
+12-25 22:50:17.212  1249  1249 D BaseDepthController: 	mSurface: Surface(name=com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher)/@0xf169d13
+12-25 22:50:17.212   545   574 W ProcessStats: Tracking association SourceState{3ba0cc0 com.android.phone/1001 ImpFg #542} whose proc state 5 is better than process ProcessState{1de31cc com.android.carrierconfig/10118 pkg=com.android.carrierconfig} proc state 14 (8 skipped)
+12-25 22:50:17.445   414   414 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-25 22:50:17.450   410   410 D audioserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-25 22:50:17.450   545  1042 W AS.PlaybackActivityMon: No piid assigned for invalid/internal port id 15
+12-25 22:50:17.715   545   545 W AccessibilityManagerService:  wait for adding window timeout: 1
+12-25 22:50:17.916   410   520 D audioserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-25 22:50:17.956   545   567 I SpeechRecognitionManagerServiceImpl: Client 10151 has opened 1 sessions
+12-25 22:50:17.965   545   545 I AppsFilter: interaction: PackageSetting{5fb0b88 test.msg/10148} -> PackageSetting{8bb6b93 test.bank/10149} BLOCKED
+12-25 22:50:17.967   545   545 D CompatChangeReporter: Compat change id reported: 151861875; UID 10149; state: ENABLED
+12-25 22:50:17.967   545   545 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10149, packageName = null, attributionTag = null, token = android.os.Binder@6e31340, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-25 22:50:17.981   545   832 I AppWidgetServiceImpl: Received broadcast: android.intent.action.PACKAGE_UNSTOPPED on user 0
+12-25 22:50:17.983   545   832 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10149 package test.bank isStopped false
+12-25 22:50:17.993   344   344 D Zygote  : Forked child process 2516
+12-25 22:50:17.994   545   584 I ActivityManager: Start proc 2516:test.bank/u0a149 for service {test.bank/test.fake.Ears}
+12-25 22:50:18.026  2516  2516 I test.bank: Late-enabling -Xcheck:jni
+12-25 22:50:18.046  2516  2516 I test.bank: Using CollectorTypeCMC GC.
+12-25 22:50:18.047  2516  2516 W test.bank: Unexpected CPU variant for x86: x86_64.
+12-25 22:50:18.047  2516  2516 W test.bank: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-25 22:50:18.059  2372  2386 D EGL_emulation: app_time_stats: avg=310.75ms min=239.71ms max=396.18ms count=4
+12-25 22:50:18.070  2372  2372 I Choreographer: Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-25 22:50:18.076   545  1042 D CoreBackPreview: Window{a2570df u0 com.haloapps.pilot/com.haloapps.pilot.ListenActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f43b98a, mPriority=0, mIsAnimationCallback=false}
+12-25 22:50:18.103  2372  2372 I halo    : at Cancel @ 320 2100
+12-25 22:50:18.109  2372  2372 I halo    : at Do it @ 758 2100
+12-25 22:50:18.115  2372  2399 I HWUI    : Davey! duration=784ms; Flags=0, FrameTimelineVsyncId=13541, IntendedVsync=93391766074, Vsync=93758432726, InputEventId=0, HandleInputStart=93775216460, AnimationStart=93775217546, PerformTraversalsStart=93775321232, DrawStart=93775391959, FrameDeadline=93908432720, FrameInterval=93775059505, FrameStartTime=16666666, SyncQueued=93775489399, SyncStart=93892651690, IssueDrawCommandsStart=93921389191, SwapBuffers=93949603660, FrameCompleted=94293466203, DequeueBufferDuration=3638, QueueBufferDuration=401130, GpuCompleted=94293466203, SwapBuffersCompleted=94288800776, DisplayPresentTime=0, CommandSubmissionCompleted=93949603660, 
+12-25 22:50:18.134   423   438 I adbd    : jdwp connection from 2516
+12-25 22:50:18.145  2516  2516 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-25 22:50:18.312   343   374 I netd    : tetherGetStats() -> {[]} <0.60ms>
+12-25 22:50:18.323   545   649 D ActivityManager: freezing 1425 android.process.acore
+12-25 22:50:18.333   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-25 22:50:18.333   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-25 22:50:18.338   545   802 D InetDiagMessage: Destroyed live tcp sockets for uids={10067} in 5ms
+12-25 22:50:18.379  2516  2516 W ziparchive: Unable to open '/data/app/~~W5jsmaQM_DFKp3c6psUzrQ==/test.bank-5QXgkr2ZdZ049Cl11birSg==/base.dm': No such file or directory
+12-25 22:50:18.379  2516  2516 W ziparchive: Unable to open '/data/app/~~W5jsmaQM_DFKp3c6psUzrQ==/test.bank-5QXgkr2ZdZ049Cl11birSg==/base.dm': No such file or directory
+12-25 22:50:18.385  2516  2516 D nativeloader: Configuring clns-7 for other apk /data/app/~~W5jsmaQM_DFKp3c6psUzrQ==/test.bank-5QXgkr2ZdZ049Cl11birSg==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~W5jsmaQM_DFKp3c6psUzrQ==/test.bank-5QXgkr2ZdZ049Cl11birSg==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/test.bank
+12-25 22:50:18.387  2516  2516 D CompatChangeReporter: Compat change id reported: 202956589; UID 10149; state: ENABLED
+12-25 22:50:18.409  2516  2516 V GraphicsEnvironment: Currently set values for:
+12-25 22:50:18.411  2516  2516 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-25 22:50:18.411  2516  2516 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-25 22:50:18.411  2516  2516 V GraphicsEnvironment: Global.Settings values are invalid: number of packages: 0, number of values: 0
+12-25 22:50:18.411  2516  2516 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-25 22:50:18.637   545   545 W AccessibilityManagerService:  wait for adding window timeout: 11
+12-25 22:50:18.791   883   976 V WindowManagerShell: onTransitionReady(transaction=2340757176857)
+12-25 22:50:18.796   883   924 V WindowManagerShell: onTransitionReady (#11) android.os.BinderProxy@e801d02: {id=11 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@da04a5a} m=OPEN f=TRANSLUCENT leash=Surface(name=Task=11)/@0x6e02249 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@f83448b} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x557074e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@848b968} m=TO_BACK f=NONE leash=Surface(name=Task=9)/@0xe9c106f sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{628ef20 token=android.os.Binder@c405e23})/@0xa4f017c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-25 22:50:18.797   883   924 V WindowManagerShell: Playing animation for (#11) android.os.BinderProxy@e801d02@0
+12-25 22:50:18.797   883   924 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@76cabd4
+12-25 22:50:18.802   883   924 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@f97f17d
+12-25 22:50:18.802   883   924 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@2f41872
+12-25 22:50:18.803   883   924 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@b8d54c3
+12-25 22:50:18.803   883   924 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@cd2b140
+12-25 22:50:18.803   883   924 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-25 22:50:18.803   883   924 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@f372879
+12-25 22:50:18.803   883   924 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@6f8d335
+12-25 22:50:18.815   883   924 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=11 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@da04a5a} m=OPEN f=TRANSLUCENT leash=Surface(name=Task=11)/@0x6e02249 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@f83448b} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x557074e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@848b968} m=TO_BACK f=NONE leash=Surface(name=Task=9)/@0xe9c106f sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{628ef20 token=android.os.Binder@c405e23})/@0xa4f017c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-25 22:50:18.815   883   924 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@b5f432b, appThread = android.app.IApplicationThread$Stub$Proxy@c48e388, debugName = QuickstepLaunchHome }}
+12-25 22:50:18.815   883   924 V WindowManagerShell:  Delegate animation for (#11) to null
+12-25 22:50:18.815   883   924 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@84a43ca
+12-25 22:50:18.815   883   924 V WindowManagerShell: start default transition animation, info = {id=11 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@da04a5a} m=OPEN f=TRANSLUCENT leash=Surface(name=Task=11)/@0x6e02249 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@f83448b} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x557074e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@848b968} m=TO_BACK f=NONE leash=Surface(name=Task=9)/@0xe9c106f sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{628ef20 token=android.os.Binder@c405e23})/@0xa4f017c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-25 22:50:18.815   883   924 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@25f9e67 animAttr=0x11 type=OPEN isEntrance=false
+12-25 22:50:18.815   883   924 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@d8c04bd animAttr=0x10 type=OPEN isEntrance=true
+12-25 22:50:18.816   883   924 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@53dcab2 animAttr=0x10 type=OPEN isEntrance=true
+12-25 22:50:18.821  2372  2382 I HWUI    : Davey! duration=1208ms; Flags=1, FrameTimelineVsyncId=13600, IntendedVsync=93791766058, Vsync=94291766038, InputEventId=0, HandleInputStart=94304056053, AnimationStart=94304058069, PerformTraversalsStart=94304171542, DrawStart=94344159903, FrameDeadline=93808432724, FrameInterval=94299408839, FrameStartTime=16666666, SyncQueued=94349868585, SyncStart=94360498534, IssueDrawCommandsStart=94360619342, SwapBuffers=94867988478, FrameCompleted=95010451786, DequeueBufferDuration=3397, QueueBufferDuration=377621, GpuCompleted=95010451786, SwapBuffersCompleted=95001925102, DisplayPresentTime=0, CommandSubmissionCompleted=94867988478, 
+12-25 22:50:18.837   545   571 I ActivityTaskManager: Displayed com.haloapps.pilot/.ListenActivity for user 0: +1s677ms
+12-25 22:50:18.837   883   924 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@84a43ca
+12-25 22:50:18.838   883   924 W Looper  : Slow dispatch took 46ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@ec74d80 m=0
+12-25 22:50:19.081   352  2515 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-25 22:50:19.081   352  2515 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-25 22:50:19.087  2372  2386 D EGL_emulation: app_time_stats: avg=1027.76ms min=1027.76ms max=1027.76ms count=1
+12-25 22:50:19.105  1249  1544 D EGL_emulation: app_time_stats: avg=39465.36ms min=39465.36ms max=39465.36ms count=1
+12-25 22:50:19.130   545   571 V WindowManager: Sent Transition (#11) createdAt=12-25 22:50:17.109 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10800000 cmp=com.haloapps.pilot/.ListenActivity } baseActivity=ComponentInfo{com.haloapps.pilot/com.haloapps.pilot.ListenActivity} topActivity=ComponentInfo{com.haloapps.pilot/com.haloapps.pilot.ListenActivity} origActivity=null realActivity=ComponentInfo{com.haloapps.pilot/com.haloapps.pilot.ListenActivity} numActivities=1 lastActiveTime=93356 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{eeb282e Task{49e8117 #11 type=standard A=10151:com.haloapps.pilot.listen}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{1f24fcf com.haloapps.pilot.ListenActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=true appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 11 }
+12-25 22:50:19.130   545   571 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-25 22:50:19.130   545   571 V WindowManager:     info={id=11 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+12-25 22:50:19.130   545   571 V WindowManager:         {WCT{RemoteToken{eeb282e Task{49e8117 #11 type=standard A=10151:com.haloapps.pilot.listen}}} m=OPEN f=TRANSLUCENT leash=Surface(name=Task=11)/@0xb516e30 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},
+12-25 22:50:19.130   545   571 V WindowManager:         {WCT{RemoteToken{69e4f95 Task{2f8d6b8 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xa33ac8c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},
+12-25 22:50:19.130   545   571 V WindowManager:         {WCT{RemoteToken{2c18162 Task{77de68 #9 type=standard A=10151:com.haloapps.pilot}}} m=TO_BACK f=NONE leash=Surface(name=Task=9)/@0xfde4f44 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},
+12-25 22:50:19.130   545   571 V WindowManager:         {null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{628ef20 token=android.os.Binder@c405e23})/@0x2145857 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}
+12-25 22:50:19.130   545   571 V WindowManager:     ]}
+12-25 22:50:19.130   883   931 W Looper  : Slow delivery took 246ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@b823f5b m=0
+12-25 22:50:19.130   883   931 W Looper  : Slow dispatch took 38ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@b823f5b m=0
+12-25 22:50:19.142  2372  2372 I Choreographer: Skipped 63 frames!  The application may be doing too much work on its main thread.
+12-25 22:50:19.147  2372  2383 I HWUI    : Davey! duration=1546ms; Flags=1, FrameTimelineVsyncId=13600, IntendedVsync=93791766058, Vsync=94291766038, InputEventId=0, HandleInputStart=94304056053, AnimationStart=94304058069, PerformTraversalsStart=94304171542, DrawStart=95004804014, FrameDeadline=94325099370, FrameInterval=94299408839, FrameStartTime=16666666, SyncQueued=95005590923, SyncStart=95012702395, IssueDrawCommandsStart=95012758551, SwapBuffers=95036927517, FrameCompleted=95345497209, DequeueBufferDuration=3717, QueueBufferDuration=228650, GpuCompleted=95345497209, SwapBuffersCompleted=95316625082, DisplayPresentTime=0, CommandSubmissionCompleted=95036927517, 
+12-25 22:50:19.153   883   931 W Looper  : Drained
+12-25 22:50:19.162   545   574 W system_server: Long monitor contention with owner android.anim (575) at void com.android.server.wm.WindowSurfacePlacer$Traverser.run()(WindowSurfacePlacer.java:58) waiters=0 in void com.android.server.wm.WindowManagerService$H.handleMessage(android.os.Message) for 378ms
+12-25 22:50:19.180   545  1712 W system_server: Long monitor contention with owner android.anim (575) at void com.android.server.wm.InputMonitor$UpdateInputWindows.run()(InputMonitor.java:139) waiters=1 in android.app.ActivityTaskManager$RootTaskInfo com.android.server.wm.ActivityTaskManagerService.getFocusedRootTaskInfo() for 364ms
+12-25 22:50:19.201   545  1712 W UserManagerService: Requested status bar icon for non-badged user 0
+12-25 22:50:19.328   883   924 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#11) android.os.BinderProxy@e801d02@0
+12-25 22:50:19.338   352  2515 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-25 22:50:19.338   352  2515 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-25 22:50:19.338   883   924 V WindowManagerShell: Track 0 became idle
+12-25 22:50:19.339   883   924 V WindowManagerShell: All active transition animations finished
+12-25 22:50:19.339   545   571 V WindowManager: Finish Transition (#11): created at 12-25 22:50:17.109 collect-started=0.025ms request-sent=18.937ms started=24.708ms ready=400.704ms sent=1681.239ms finished=2219.429ms
+12-25 22:50:19.455   883  1014 D EGL_emulation: app_time_stats: avg=3266.90ms min=3266.90ms max=3266.90ms count=1
+12-25 22:50:19.494   545   668 I ImeTracker: com.haloapps.pilot:dc2268ee: onRequestHide at ORIGIN_SERVER reason HIDE_ALWAYS_HIDDEN_STATE fromUser false
+12-25 22:50:19.494   545   668 I ImeTracker: com.haloapps.pilot:dc2268ee: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 22:50:19.506  2372  2399 I HWUI    : Davey! duration=1358ms; Flags=0, FrameTimelineVsyncId=13617, IntendedVsync=94308432704, Vsync=95358432662, InputEventId=0, HandleInputStart=95374523173, AnimationStart=95374524775, PerformTraversalsStart=95375062390, DrawStart=95375262970, FrameDeadline=95041766008, FrameInterval=95371296576, FrameStartTime=16666666, SyncQueued=95376094824, SyncStart=95384270237, IssueDrawCommandsStart=95384309991, SwapBuffers=95393459620, FrameCompleted=95674776786, DequeueBufferDuration=4817, QueueBufferDuration=5155904, GpuCompleted=95674717559, SwapBuffersCompleted=95674776786, DisplayPresentTime=0, CommandSubmissionCompleted=95393459620, 
+12-25 22:50:19.620   352  2515 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-25 22:50:19.622   352  2515 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-25 22:50:19.734   352  2515 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-25 22:50:19.740   352  2515 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-25 22:50:19.849   352  2515 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-25 22:50:19.849   352  2515 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-25 22:50:19.896   545   567 E AppOps  : Attribution not found: uid=10149 pkg=test.bank(null) op=RECORD_AUDIO
+12-25 22:50:19.896   545   567 E AppOps  : Attribution not found: uid=10151 pkg=com.haloapps.pilot(null) op=RECORD_AUDIO
+12-25 22:50:19.927  2516  2516 I RecognitionService: #startListening received from a caller without permission android.permission.RECORD_AUDIO.
+12-25 22:50:19.948   352  2515 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-25 22:50:19.948   352  2515 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-25 22:50:20.056   352  2515 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-25 22:50:20.056   352  2515 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-25 22:50:20.097  2372  2386 D EGL_emulation: app_time_stats: avg=1009.73ms min=1009.73ms max=1009.73ms count=1
+12-25 22:50:20.131  1249  1828 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SysUIAnimation#20) as ready
+12-25 22:50:20.143  1249  1828 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[QuickstepLauncher]#21) as ready
+12-25 22:50:20.159   352  2515 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-25 22:50:20.159   352  2515 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-25 22:50:20.160  1249  1544 W SurfaceSyncGroup: Adding transaction to a completed SurfaceSyncGroup(VRI[QuickstepLauncher]#21).  Applying immediately
+12-25 22:50:20.517   352  2515 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-25 22:50:20.517   352  2515 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-25 22:50:20.523  1249  1258 I HWUI    : Davey! duration=1347ms; Flags=0, FrameTimelineVsyncId=13723, IntendedVsync=95341765996, Vsync=95341765996, InputEventId=0, HandleInputStart=95357487740, AnimationStart=95357488252, PerformTraversalsStart=95357971086, DrawStart=95358050258, FrameDeadline=95358432662, FrameInterval=95357485918, FrameStartTime=16666666, SyncQueued=95358104080, SyncStart=95395775025, IssueDrawCommandsStart=95395858091, SwapBuffers=95666737456, FrameCompleted=96726791756, DequeueBufferDuration=2223, QueueBufferDuration=137403, GpuCompleted=96726791756, SwapBuffersCompleted=95696722293, DisplayPresentTime=0, CommandSubmissionCompleted=95666737456, 
+12-25 22:50:20.535   545   574 W ActivityTaskManager: Launch timeout has expired, giving up wake lock!
+12-25 22:50:20.540  2372  2399 I HWUI    : Davey! duration=2103ms; Flags=0, FrameTimelineVsyncId=13617, IntendedVsync=94308432704, Vsync=95358432662, InputEventId=0, HandleInputStart=95374523173, AnimationStart=95374524775, PerformTraversalsStart=95375062390, DrawStart=95390573240, FrameDeadline=95375099328, FrameInterval=95371296576, FrameStartTime=16666666, SyncQueued=95390814470, SyncStart=95705473556, IssueDrawCommandsStart=95706740479, SwapBuffers=95907405503, FrameCompleted=96726774568, DequeueBufferDuration=6178, QueueBufferDuration=331588, GpuCompleted=96726774568, SwapBuffersCompleted=96327327218, DisplayPresentTime=0, CommandSubmissionCompleted=95907405503, 
+12-25 22:50:20.572  2372  2382 I HWUI    : Davey! duration=793ms; Flags=0, FrameTimelineVsyncId=13752, IntendedVsync=95375099328, Vsync=95691765982, InputEventId=0, HandleInputStart=95708424170, AnimationStart=95708425183, PerformTraversalsStart=95709166337, DrawStart=95710298743, FrameDeadline=96758432606, FrameInterval=95708322175, FrameStartTime=16666666, SyncQueued=95710969295, SyncStart=96327429831, IssueDrawCommandsStart=96327530865, SwapBuffers=96344701330, FrameCompleted=96785501875, DequeueBufferDuration=2579, QueueBufferDuration=202477, GpuCompleted=96785501875, SwapBuffersCompleted=96771756676, DisplayPresentTime=0, CommandSubmissionCompleted=96344701330, 
+12-25 22:50:20.572  2372  2372 D VRI[MainActivity]: visibilityChanged oldVisibility=true newVisibility=false
+12-25 22:50:20.647   352  2515 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-25 22:50:20.647   352  2515 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-25 22:50:20.771   352  2515 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-25 22:50:20.771   352  2515 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-25 22:50:20.790  1249  1544 D EGL_emulation: app_time_stats: avg=561.79ms min=38.25ms max=1322.59ms count=3
+12-25 22:50:20.797  2372  2386 D EGL_emulation: app_time_stats: avg=1012.03ms min=672.85ms max=1351.21ms count=2
+12-25 22:50:20.806  2372  2372 I Choreographer: Skipped 78 frames!  The application may be doing too much work on its main thread.
+12-25 22:50:20.808   352  2514 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 109888
+12-25 22:50:20.883  2372  2399 I HWUI    : Davey! duration=1245ms; Flags=0, FrameTimelineVsyncId=13752, IntendedVsync=95375099328, Vsync=95691765982, InputEventId=0, HandleInputStart=95708424170, AnimationStart=95708425183, PerformTraversalsStart=95709166337, DrawStart=96365765287, FrameDeadline=95691765982, FrameInterval=95708322175, FrameStartTime=16666666, SyncQueued=96366957781, SyncStart=96772560205, IssueDrawCommandsStart=96772598821, SwapBuffers=96807819804, FrameCompleted=97026117331, DequeueBufferDuration=4003, QueueBufferDuration=13123229, GpuCompleted=97025675969, SwapBuffersCompleted=97026117331, DisplayPresentTime=0, CommandSubmissionCompleted=96807819804, 
+12-25 22:50:20.935   352  2515 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-25 22:50:20.935   352  2515 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-25 22:50:20.982   883  1014 D EGL_emulation: app_time_stats: avg=1527.40ms min=1527.40ms max=1527.40ms count=1
+12-25 22:50:21.227   883   976 I HWUI    : Davey! duration=1610ms; Flags=0, FrameTimelineVsyncId=13790, IntendedVsync=95425099326, Vsync=95491765990, InputEventId=0, HandleInputStart=95507638638, AnimationStart=95507638971, PerformTraversalsStart=95507882544, DrawStart=95507904424, FrameDeadline=95708432648, FrameInterval=95507637464, FrameStartTime=16666666, SyncQueued=95508226682, SyncStart=95684202933, IssueDrawCommandsStart=95684256887, SwapBuffers=97202779804, FrameCompleted=97211406129, DequeueBufferDuration=3313, QueueBufferDuration=144620, GpuCompleted=97211257609, SwapBuffersCompleted=97211406129, DisplayPresentTime=0, CommandSubmissionCompleted=97202779804, 
+12-25 22:50:21.250   545   567 W UserManagerService: Requested status bar icon for non-badged user 0
+12-25 22:50:21.250   545   567 W UserManagerService: Requested status bar icon for non-badged user 0
+12-25 22:50:21.250   545   567 W UserManagerService: Requested status bar icon for non-badged user 0
+12-25 22:50:21.364  2372  2372 V A11yInputMethod: startInput(): editor=android.view.inputmethod.EditorInfo@7bafa28
+12-25 22:50:21.364  2372  2372 V A11yInputMethod: CALL: onStartInput
+12-25 22:50:21.366  2372  2399 I HWUI    : Davey! duration=1691ms; Flags=0, FrameTimelineVsyncId=13911, IntendedVsync=95725099314, Vsync=97025099262, InputEventId=0, HandleInputStart=97091346438, AnimationStart=97091348186, PerformTraversalsStart=97099020182, DrawStart=97099121989, FrameDeadline=97058432594, FrameInterval=97035051262, FrameStartTime=16666666, SyncQueued=97110600167, SyncStart=97156587999, IssueDrawCommandsStart=97156637463, SwapBuffers=97208732029, FrameCompleted=97462665875, DequeueBufferDuration=2898, QueueBufferDuration=121655, GpuCompleted=97462665875, SwapBuffersCompleted=97448384398, DisplayPresentTime=0, CommandSubmissionCompleted=97208732029, 
+12-25 22:50:21.366  2372  2372 I halo    : speech error 9
+12-25 22:50:22.091  2372  2386 D EGL_emulation: app_time_stats: avg=646.91ms min=422.25ms max=871.56ms count=2
+12-25 22:50:22.091  2372  2372 I Choreographer: Skipped 41 frames!  The application may be doing too much work on its main thread.
+12-25 22:50:22.422  2372  2399 I HWUI    : Davey! duration=1208ms; Flags=0, FrameTimelineVsyncId=13982, IntendedVsync=97108432592, Vsync=97591765906, InputEventId=0, HandleInputStart=97599826905, AnimationStart=97599827926, PerformTraversalsStart=97599898755, DrawStart=97600648131, FrameDeadline=97491765910, FrameInterval=97599730758, FrameStartTime=16666666, SyncQueued=97606221428, SyncStart=97609099516, IssueDrawCommandsStart=97609224375, SwapBuffers=97916545822, FrameCompleted=98320047375, DequeueBufferDuration=5243, QueueBufferDuration=6277411, GpuCompleted=98319898181, SwapBuffersCompleted=98320047375, DisplayPresentTime=0, CommandSubmissionCompleted=97916545822, 
+12-25 22:50:22.682  2372  2399 I HWUI    : Davey! duration=895ms; Flags=0, FrameTimelineVsyncId=14028, IntendedVsync=97625099238, Vsync=98308432544, InputEventId=0, HandleInputStart=98320546366, AnimationStart=98320546983, PerformTraversalsStart=98320653075, DrawStart=98320728970, FrameDeadline=98675099196, FrameInterval=98320359363, FrameStartTime=16666666, SyncQueued=98320864793, SyncStart=98651186608, IssueDrawCommandsStart=98651908780, SwapBuffers=98659887089, FrameCompleted=98850636494, DequeueBufferDuration=5304509, QueueBufferDuration=757195, GpuCompleted=98850636494, SwapBuffersCompleted=98845023961, DisplayPresentTime=0, CommandSubmissionCompleted=98659887089, 
+12-25 22:50:23.191  2372  2386 D EGL_emulation: app_time_stats: avg=273.60ms min=188.61ms max=331.04ms count=4
+12-25 22:50:23.202   883  1014 D EGL_emulation: app_time_stats: avg=2219.66ms min=2219.66ms max=2219.66ms count=1
+12-25 22:50:23.303  2372  2378 I .haloapps.pilot: Background concurrent mark compact GC freed 2319KB AllocSpace bytes, 7(204KB) LOS objects, 49% free, 4934KB/9869KB, paused 65us,16.146ms total 627.869ms
+12-25 22:50:23.442   545   563 I system_server: NativeAlloc concurrent mark compact GC freed 10204KB AllocSpace bytes, 33(692KB) LOS objects, 50% free, 18MB/36MB, paused 3.727ms,10.559ms total 2.734s
+12-25 22:50:23.449   545   564 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-25 22:50:23.450   545   565 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/LatinIME/LatinIME.apk' with 1 weak references
+12-25 22:50:23.523   883  2371 I HWUI    : Davey! duration=2263ms; Flags=0, FrameTimelineVsyncId=13846, IntendedVsync=95508432656, Vsync=95691765982, InputEventId=0, HandleInputStart=95692976687, AnimationStart=95692977050, PerformTraversalsStart=95726387802, DrawStart=95726425072, FrameDeadline=97241765920, FrameInterval=95692938143, FrameStartTime=16666666, SyncQueued=95726770708, SyncStart=97448641690, IssueDrawCommandsStart=97448707113, SwapBuffers=99198667787, FrameCompleted=99493999140, DequeueBufferDuration=2862, QueueBufferDuration=213582, GpuCompleted=99493999140, SwapBuffersCompleted=99431264364, DisplayPresentTime=0, CommandSubmissionCompleted=99198667787, 
+12-25 22:50:23.955   545   565 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Calendar/Calendar.apk' with 1 weak references
+12-25 22:50:23.967   545   573 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-25 22:50:24.197  2372  2386 D EGL_emulation: app_time_stats: avg=315.46ms min=229.33ms max=389.89ms count=3
+12-25 22:50:24.409  2372  2383 I HWUI    : Davey! duration=941ms; Flags=0, FrameTimelineVsyncId=14120, IntendedVsync=99441765832, Vsync=99741765820, InputEventId=0, HandleInputStart=99747376351, AnimationStart=99747376923, PerformTraversalsStart=99747459007, DrawStart=99747509658, FrameDeadline=100008432476, FrameInterval=99747280590, FrameStartTime=16666666, SyncQueued=99976505158, SyncStart=100035906242, IssueDrawCommandsStart=100036439375, SwapBuffers=100184466635, FrameCompleted=100442565058, DequeueBufferDuration=6962, QueueBufferDuration=493063, GpuCompleted=100442565058, SwapBuffersCompleted=100428678626, DisplayPresentTime=0, CommandSubmissionCompleted=100184466635, 
+12-25 22:50:24.666   545   869 D OomAdjuster: Not killing cached processes
+12-25 22:50:24.697   343   374 I netd    : tetherGetStats() -> {[]} <13.11ms>
+12-25 22:50:25.066   684   684 I AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification artd has clients: 0
+12-25 22:50:25.066   684   684 I AidlLazyServiceRegistrar: Trying to shut down the service. No clients in use for any service in process.
+12-25 22:50:25.206     0     0 I servicemanager: Notifying artd they don't (previously: do) have clients when we now have no record of a client
+12-25 22:50:25.214     0     0 I servicemanager: Caller(pid=684,uid=1082,sid=u:r:artd:s0) Unregistering artd
+12-25 22:50:25.222     0     0 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-25 22:50:25.084   684   684 I AidlLazyServiceRegistrar: Unregistered all clients and exiting
+12-25 22:50:25.240     0     0 I init    : Service 'artd' (pid 684) exited with status 0 oneshot service took 78.564003 seconds in background
+12-25 22:50:25.242     0     0 I init    : Sending signal 9 to service 'artd' (pid 684) process group...
+12-25 22:50:25.246     0     0 I libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_1082/pid_684
+12-25 22:50:25.215  2372  2386 D EGL_emulation: app_time_stats: avg=250.29ms min=205.77ms max=292.86ms count=4
+12-25 22:50:26.389  2372  2386 D EGL_emulation: app_time_stats: avg=229.79ms min=183.78ms max=324.72ms count=5
+12-25 22:50:27.542   545   574 W ProcessStats: Tracking association SourceState{3ba0cc0 com.android.phone/1001 ImpFg #555} whose proc state 5 is better than process ProcessState{1de31cc com.android.carrierconfig/10118 pkg=com.android.carrierconfig} proc state 14 (3 skipped)
+12-25 22:50:27.619  2372  2386 D EGL_emulation: app_time_stats: avg=242.83ms min=153.22ms max=348.56ms count=5
+12-25 22:50:28.659  2372  2386 D EGL_emulation: app_time_stats: avg=254.41ms min=221.17ms max=273.72ms count=4
+12-25 22:50:29.891  2372  2386 D EGL_emulation: app_time_stats: avg=243.60ms min=201.17ms max=286.25ms count=5
+12-25 22:50:30.924  2372  2386 D EGL_emulation: app_time_stats: avg=255.59ms min=235.35ms max=271.18ms count=4
+12-25 22:50:32.160  2372  2386 D EGL_emulation: app_time_stats: avg=242.38ms min=153.94ms max=284.11ms count=5
+12-25 22:50:33.158  2535  2535 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-25 22:50:33.158  2535  2535 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-25 22:50:33.439  2372  2386 D EGL_emulation: app_time_stats: avg=245.56ms min=196.08ms max=382.19ms count=5
+12-25 22:50:33.687     0     0 I servicemanager: Caller(pid=2535,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-25 22:50:33.555   144   144 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-25 22:50:33.557  2535  2536 I Gralloc4: mapper 4.x is not supported
+12-25 22:50:33.996   545  1939 I DeviceLockControllerConnectorImpl: Unbinding DeviceLockControllerService
+12-25 22:50:34.511  2372  2386 D EGL_emulation: app_time_stats: avg=266.18ms min=218.64ms max=293.39ms count=4
+12-25 22:50:34.718   545   649 D ActivityManager: freezing 884 com.android.permissioncontroller
+12-25 22:50:34.742   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-25 22:50:34.761   545   802 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-25 22:50:34.761   545   802 D InetDiagMessage: Destroyed live tcp sockets for uids={10137} in 23ms
+12-25 22:50:35.531  2372  2386 D EGL_emulation: app_time_stats: avg=249.32ms min=150.17ms max=316.96ms count=4
+12-25 22:50:36.587  2372  2386 D EGL_emulation: app_time_stats: avg=255.19ms min=231.27ms max=293.15ms count=4
+12-25 22:50:37.653  2372  2386 D EGL_emulation: app_time_stats: avg=250.64ms min=146.46ms max=346.88ms count=4
+12-25 22:50:38.663  2372  2386 D EGL_emulation: app_time_stats: avg=249.13ms min=175.77ms max=343.35ms count=4
+12-25 22:50:38.692  2372  2372 D AutofillManager: Fill dialog is enabled:false, hints=[]
+12-25 22:50:39.678  2372  2386 D EGL_emulation: app_time_stats: avg=252.00ms min=224.78ms max=272.34ms count=4
+12-25 22:50:40.424  2544  2544 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-25 22:50:40.424  2544  2544 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-25 22:50:40.517   144   144 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-25 22:50:40.517  2544  2545 I Gralloc4: mapper 4.x is not supported
+12-25 22:50:40.653     0     0 I servicemanager: Caller(pid=2544,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-25 22:50:40.860  2372  2386 D EGL_emulation: app_time_stats: avg=272.47ms min=244.64ms max=318.59ms count=4
+12-25 22:50:41.491  2372  2383 I HWUI    : Davey! duration=729ms; Flags=0, FrameTimelineVsyncId=15118, IntendedVsync=116708431808, Vsync=117091765126, InputEventId=0, HandleInputStart=117096206724, AnimationStart=117096207858, PerformTraversalsStart=117100135724, DrawStart=117104599352, FrameDeadline=117375098448, FrameInterval=117095897781, FrameStartTime=16666666, SyncQueued=117105372805, SyncStart=117335746731, IssueDrawCommandsStart=117335806916, SwapBuffers=117414298631, FrameCompleted=117668586075, DequeueBufferDuration=2956, QueueBufferDuration=502531, GpuCompleted=117668586075, SwapBuffersCompleted=117658285707, DisplayPresentTime=0, CommandSubmissionCompleted=117414298631, 
+12-25 22:50:41.975  2516  2523 I test.bank: Background concurrent mark compact GC freed 872KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 1827KB/3654KB, paused 60us,7.967ms total 281.391ms
+12-25 22:50:41.983  2372  2386 D EGL_emulation: app_time_stats: avg=280.60ms min=243.87ms max=324.97ms count=4
+12-25 22:50:42.726   883  1014 D EGL_emulation: app_time_stats: avg=9590.58ms min=94.61ms max=19086.55ms count=2
+12-25 22:50:43.035  2372  2386 D EGL_emulation: app_time_stats: avg=259.89ms min=159.23ms max=297.63ms count=4
+12-25 22:50:43.042  2372  2383 I HWUI    : Davey! duration=708ms; Flags=0, FrameTimelineVsyncId=15193, IntendedVsync=118225098414, Vsync=118508431736, InputEventId=0, HandleInputStart=118675731061, AnimationStart=118675732803, PerformTraversalsStart=118675857670, DrawStart=118675929604, FrameDeadline=118691765062, FrameInterval=118509824370, FrameStartTime=16666666, SyncQueued=118676066428, SyncStart=118708629459, IssueDrawCommandsStart=118708663663, SwapBuffers=118727714724, FrameCompleted=118966234656, DequeueBufferDuration=3477, QueueBufferDuration=5587576, GpuCompleted=118966106782, SwapBuffersCompleted=118966234656, DisplayPresentTime=0, CommandSubmissionCompleted=118727714724, 
+12-25 22:50:44.036  2372  2386 D EGL_emulation: app_time_stats: avg=249.00ms min=202.01ms max=288.85ms count=4
+12-25 22:50:45.045  2372  2386 D EGL_emulation: app_time_stats: avg=248.85ms min=199.75ms max=370.79ms count=4
+12-25 22:50:46.068  2372  2386 D EGL_emulation: app_time_stats: avg=250.48ms min=160.19ms max=320.84ms count=4
+12-25 22:50:47.072  2372  2386 D EGL_emulation: app_time_stats: avg=244.58ms min=219.14ms max=294.99ms count=4
+12-25 22:50:47.258   545  1042 D WifiNl80211Manager: Scan result ready event
+12-25 22:50:47.258   545  1042 D WifiNative: Scan result ready event
+12-25 22:50:47.455   545   795 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-25 22:50:48.212  2372  2386 D EGL_emulation: app_time_stats: avg=282.52ms min=246.98ms max=344.77ms count=4
+12-25 22:50:49.225  2372  2386 D EGL_emulation: app_time_stats: avg=239.24ms min=205.82ms max=271.56ms count=4
+12-25 22:50:50.465  2372  2386 D EGL_emulation: app_time_stats: avg=245.82ms min=219.09ms max=279.07ms count=5
+12-25 22:50:50.818   343  1974 I resolv  :  SSL_connect returned -1 with mark 0xf0064
+12-25 22:50:50.818   343  1974 W resolv  : SSL_connect ssl error =5, mark 0xf0064: Connection refused
+12-25 22:50:50.818   343  1974 W resolv  : TLS Handshake failed
+12-25 22:50:50.818   343  1974 W resolv  : query failed
+12-25 22:50:50.818   343  1974 W resolv  : validateDnsTlsServer returned 0 for {10.0.2.3/}
+12-25 22:50:50.818   343  1974 W resolv  : Validation failed
+12-25 22:50:51.648  2372  2386 D EGL_emulation: app_time_stats: avg=231.87ms min=210.19ms max=257.59ms count=5
+12-25 22:50:52.749  2372  2386 D EGL_emulation: app_time_stats: avg=265.67ms min=197.37ms max=382.25ms count=4
+12-25 22:50:53.753  2372  2386 D EGL_emulation: app_time_stats: avg=249.73ms min=236.48ms max=277.69ms count=4
+12-25 22:50:55.013  2372  2386 D EGL_emulation: app_time_stats: avg=247.78ms min=206.05ms max=321.33ms count=5
+12-25 22:50:55.493     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-25 22:50:56.258  2372  2386 D EGL_emulation: app_time_stats: avg=247.04ms min=235.80ms max=263.34ms count=5
+12-25 22:50:57.482  2372  2386 D EGL_emulation: app_time_stats: avg=234.65ms min=202.87ms max=276.43ms count=5
+12-25 22:50:58.482  2372  2386 D EGL_emulation: app_time_stats: avg=245.67ms min=224.49ms max=273.41ms count=4
+12-25 22:50:59.720  2372  2386 D EGL_emulation: app_time_stats: avg=244.60ms min=219.28ms max=274.37ms count=5
+12-25 22:51:00.729  2372  2386 D EGL_emulation: app_time_stats: avg=247.00ms min=200.64ms max=285.68ms count=4
+12-25 22:51:00.786   883  1014 D EGL_emulation: app_time_stats: avg=18059.62ms min=18059.62ms max=18059.62ms count=1
+12-25 22:51:01.030   883  1579 I HWUI    : Davey! duration=745ms; Flags=0, FrameTimelineVsyncId=16262, IntendedVsync=136275097692, Vsync=136275097692, InputEventId=0, HandleInputStart=136277507068, AnimationStart=136277507965, PerformTraversalsStart=136277508235, DrawStart=136317016543, FrameDeadline=136291764358, FrameInterval=136277503638, FrameStartTime=16666666, SyncQueued=136317293853, SyncStart=136323393946, IssueDrawCommandsStart=136323475791, SwapBuffers=136972943999, FrameCompleted=137027008748, DequeueBufferDuration=3258, QueueBufferDuration=218292, GpuCompleted=137027008748, SwapBuffersCompleted=137015297030, DisplayPresentTime=0, CommandSubmissionCompleted=136972943999, 
+12-25 22:51:01.757  2372  2386 D EGL_emulation: app_time_stats: avg=251.57ms min=237.49ms max=258.33ms count=4
+12-25 22:51:02.895  2372  2386 D EGL_emulation: app_time_stats: avg=276.21ms min=239.62ms max=360.67ms count=4
+12-25 22:51:04.104  2372  2386 D EGL_emulation: app_time_stats: avg=240.14ms min=215.51ms max=251.57ms count=5
+12-25 22:51:05.146  2372  2386 D EGL_emulation: app_time_stats: avg=258.08ms min=243.26ms max=265.84ms count=4
+12-25 22:51:06.351  2372  2386 D EGL_emulation: app_time_stats: avg=237.59ms min=216.05ms max=251.01ms count=5
+12-25 22:51:07.462  2372  2386 D EGL_emulation: app_time_stats: avg=215.65ms min=193.84ms max=256.75ms count=5
+12-25 22:51:08.606  2372  2386 D EGL_emulation: app_time_stats: avg=279.56ms min=262.04ms max=316.00ms count=4
+12-25 22:51:09.802  2372  2386 D EGL_emulation: app_time_stats: avg=235.97ms min=206.08ms max=262.28ms count=5
+12-25 22:51:10.969  2372  2386 D EGL_emulation: app_time_stats: avg=229.80ms min=166.86ms max=262.29ms count=5
+12-25 22:51:12.280  2372  2386 D EGL_emulation: app_time_stats: avg=255.74ms min=202.40ms max=307.57ms count=5
+12-25 22:51:13.505  2372  2386 D EGL_emulation: app_time_stats: avg=238.47ms min=165.42ms max=293.93ms count=5
+12-25 22:51:14.510  2372  2386 D EGL_emulation: app_time_stats: avg=248.04ms min=205.80ms max=274.56ms count=4
+12-25 22:51:15.526  2372  2386 D EGL_emulation: app_time_stats: avg=251.37ms min=160.73ms max=293.16ms count=4
+12-25 22:51:16.739  2372  2386 D EGL_emulation: app_time_stats: avg=240.17ms min=212.79ms max=256.10ms count=5
+12-25 22:51:17.988  2372  2386 D EGL_emulation: app_time_stats: avg=246.53ms min=201.52ms max=325.03ms count=5
+12-25 22:51:19.214  2372  2386 D EGL_emulation: app_time_stats: avg=240.14ms min=220.92ms max=266.47ms count=5
+12-25 22:51:20.461  2372  2386 D EGL_emulation: app_time_stats: avg=247.96ms min=236.45ms max=289.85ms count=5
+12-25 22:51:21.664  2372  2386 D EGL_emulation: app_time_stats: avg=237.22ms min=171.59ms max=274.99ms count=5
+12-25 22:51:22.887  2372  2386 D EGL_emulation: app_time_stats: avg=241.68ms min=222.38ms max=270.13ms count=5
+12-25 22:51:23.969  2372  2386 D EGL_emulation: app_time_stats: avg=265.33ms min=195.83ms max=362.73ms count=4
+12-25 22:51:25.120  2372  2386 D EGL_emulation: app_time_stats: avg=224.31ms min=194.43ms max=245.40ms count=5
+12-25 22:51:26.372  2372  2386 D EGL_emulation: app_time_stats: avg=247.53ms min=226.46ms max=270.89ms count=5
+12-25 22:51:27.506  2372  2386 D EGL_emulation: app_time_stats: avg=224.53ms min=202.39ms max=256.79ms count=5
+12-25 22:51:28.576  2372  2386 D EGL_emulation: app_time_stats: avg=250.22ms min=203.92ms max=297.17ms count=4
+12-25 22:51:29.602  2372  2386 D EGL_emulation: app_time_stats: avg=253.34ms min=204.59ms max=292.30ms count=4
+12-25 22:51:30.822  2372  2386 D EGL_emulation: app_time_stats: avg=238.49ms min=172.36ms max=300.41ms count=5
+12-25 22:51:32.086  2372  2386 D EGL_emulation: app_time_stats: avg=250.16ms min=240.94ms max=268.14ms count=5
+12-25 22:51:33.297  2372  2386 D EGL_emulation: app_time_stats: avg=236.17ms min=209.01ms max=250.17ms count=5
+12-25 22:51:34.491  2372  2386 D EGL_emulation: app_time_stats: avg=233.82ms min=196.17ms max=262.37ms count=5
+12-25 22:51:35.748  2372  2386 D EGL_emulation: app_time_stats: avg=246.79ms min=220.48ms max=281.23ms count=5
+12-25 22:51:36.758  2372  2386 D EGL_emulation: app_time_stats: avg=250.34ms min=235.56ms max=264.30ms count=4
+12-25 22:51:37.975  2372  2386 D EGL_emulation: app_time_stats: avg=239.83ms min=175.87ms max=301.64ms count=5
+12-25 22:51:39.225  2372  2386 D EGL_emulation: app_time_stats: avg=247.46ms min=214.35ms max=274.97ms count=5
+12-25 22:51:40.492  2372  2386 D EGL_emulation: app_time_stats: avg=249.88ms min=220.12ms max=280.81ms count=5
+12-25 22:51:41.663  2372  2386 D EGL_emulation: app_time_stats: avg=230.75ms min=146.61ms max=291.76ms count=5
+12-25 22:51:42.686  2372  2386 D EGL_emulation: app_time_stats: avg=250.51ms min=232.36ms max=278.62ms count=4
+12-25 22:51:43.702  2372  2386 D EGL_emulation: app_time_stats: avg=250.00ms min=222.91ms max=279.10ms count=4
+12-25 22:51:44.814  2372  2386 D EGL_emulation: app_time_stats: avg=220.09ms min=180.47ms max=240.45ms count=5
+12-25 22:51:45.893  2372  2386 D EGL_emulation: app_time_stats: avg=264.72ms min=229.12ms max=331.18ms count=4
+12-25 22:51:46.551  2548  2548 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-25 22:51:46.551  2548  2548 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-25 22:51:46.949  2372  2386 D EGL_emulation: app_time_stats: avg=263.31ms min=235.97ms max=280.18ms count=4
+12-25 22:51:46.967  2372  2399 I HWUI    : Davey! duration=706ms; Flags=0, FrameTimelineVsyncId=19036, IntendedVsync=182241762520, Vsync=182408429180, InputEventId=0, HandleInputStart=182415297798, AnimationStart=182415299099, PerformTraversalsStart=182415380744, DrawStart=182415433782, FrameDeadline=182675095836, FrameInterval=182410289569, FrameStartTime=16666666, SyncQueued=182415530147, SyncStart=182641073608, IssueDrawCommandsStart=182641107480, SwapBuffers=182703822097, FrameCompleted=183173800284, DequeueBufferDuration=2802, QueueBufferDuration=255565, GpuCompleted=183173800284, SwapBuffersCompleted=182918135279, DisplayPresentTime=0, CommandSubmissionCompleted=182703822097, 
+12-25 22:51:46.967   144   144 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-25 22:51:46.967  2548  2549 I Gralloc4: mapper 4.x is not supported
+12-25 22:51:47.098     0     0 I servicemanager: Caller(pid=2548,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-25 22:51:48.127  2372  2386 D EGL_emulation: app_time_stats: avg=268.96ms min=233.30ms max=358.54ms count=4
+12-25 22:51:49.231  2372  2386 D EGL_emulation: app_time_stats: avg=269.56ms min=223.27ms max=341.66ms count=4
+12-25 22:51:50.276  2372  2386 D EGL_emulation: app_time_stats: avg=257.91ms min=232.78ms max=287.19ms count=4
+12-25 22:51:51.335     0     0 I logd    : logdr: UID=2000 GID=2000 PID=2550 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-25 22:51:51.317  2372  2386 D EGL_emulation: app_time_stats: avg=256.63ms min=237.33ms max=282.95ms count=4

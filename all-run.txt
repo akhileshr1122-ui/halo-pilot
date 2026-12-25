@@ -1,0 +1,11 @@
+--------- beginning of main
+12-25 22:49:37.113 I/halo    ( 1977): at Allow @ 293 673
+12-25 22:49:50.882 I/halo    ( 2372): at Open Accessibility @ 426 1469
+12-25 22:49:50.887 I/halo    ( 2372): at Open App info @ 382 1648
+12-25 22:49:54.309 I/halo    ( 2372): ready
+12-25 22:49:55.632 I/halo    ( 2372): at Safety and settings @ 959 236
+12-25 22:49:55.632 I/halo    ( 2372): at Start talking @ 540 1043
+12-25 22:49:55.634 I/halo    ( 2372): at Send task @ 943 2064
+12-25 22:50:18.103 I/halo    ( 2372): at Cancel @ 320 2100
+12-25 22:50:18.109 I/halo    ( 2372): at Do it @ 758 2100
+12-25 22:50:21.366 I/halo    ( 2372): speech error 9
