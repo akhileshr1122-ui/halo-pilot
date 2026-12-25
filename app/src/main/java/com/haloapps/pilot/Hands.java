@@ -26,8 +26,20 @@ final class Hands {
 
     Hands(PilotService s) { this.s = s; }
 
-    /** True while a touch on the screen may be ours and not the user's. */
-    boolean touching() { return SystemClock.uptimeMillis() < busyUntil; }
+    private volatile long pressed = -10_000;
+
+    /**
+     * Whether a touch on the screen was ours and not the user's. After an app presses something, Android itself tells every
+     * floating window that it was touched outside. That message comes from no touch screen: its device is 0.
+     */
+    boolean ours(int device) {
+        if (SystemClock.uptimeMillis() < busyUntil) return true;
+        if (device != 0 || SystemClock.uptimeMillis() - pressed > 4000) return false;
+        pressed = -10_000;
+        return true;
+    }
+
+    private boolean click(AccessibilityNodeInfo n, int action) { pressed = SystemClock.uptimeMillis(); return n.performAction(action); }
 
     /** The item itself, or what around it takes presses. */
     static AccessibilityNodeInfo pressable(AccessibilityNodeInfo n) {
@@ -38,7 +50,7 @@ final class Hands {
     boolean press(AccessibilityNodeInfo n, boolean hold) {
         AccessibilityNodeInfo on = hold ? n : pressable(n);
         // Pressing the item itself cannot land on something that moved in front of it.
-        if (on != null && on.isEnabled() && on.performAction(hold ? AccessibilityNodeInfo.ACTION_LONG_CLICK : AccessibilityNodeInfo.ACTION_CLICK)) return true;
+        if (on != null && on.isEnabled() && click(on, hold ? AccessibilityNodeInfo.ACTION_LONG_CLICK : AccessibilityNodeInfo.ACTION_CLICK)) return true;
         if (on != null) return false;
         Rect b = new Rect();
         n.getBoundsInScreen(b);
@@ -67,12 +79,12 @@ final class Hands {
 
     /** Puts the text in the box in place of what was there. */
     boolean type(AccessibilityNodeInfo n, String text) {
-        if (!n.isFocused() && !n.performAction(AccessibilityNodeInfo.ACTION_FOCUS)) n.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+        if (!n.isFocused() && !n.performAction(AccessibilityNodeInfo.ACTION_FOCUS)) click(n, AccessibilityNodeInfo.ACTION_CLICK);
         Bundle b = new Bundle();
         b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
         if (n.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b) && holds(n, text)) return true;
         // Some boxes only take text from a keyboard.
-        n.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+        click(n, AccessibilityNodeInfo.ACTION_CLICK);
         for (int i = 0; i < 10; i++) {
             SystemClock.sleep(150);
             InputMethod m = s.getInputMethod();

@@ -63,7 +63,7 @@ public final class PilotService extends AccessibilityService {
 
     void finished(Brain b) { main.post(() -> { if (brain == b) brain = null; }); }
 
-    void touched() { Brain b = brain; if (b != null) b.touched(); }
+    void touched(int device) { Brain b = brain; if (b != null) b.touched(device); }
     void go() { Brain b = brain; if (b != null) { pill.thinking("Carrying on"); b.go(); } }
     boolean busy() { Brain b = brain; return b != null && b.running(); }
 

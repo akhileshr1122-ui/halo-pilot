@@ -63,8 +63,8 @@ final class Pill {
         stop = ui.button("Stop", Ui.RED, Ui.WHITE, 26, s::stop);
         capsule.addView(stop, ui.at(Ui.WRAP, 52, 8, 0, 22, 0));
         room.addView(capsule, new FrameLayout.LayoutParams(ui.dp(WIDE), ui.dp(TALL), Gravity.CENTER));
-        capsule.setOnClickListener(v -> { if (over) hide(); else if (paused) s.go(); else s.touched(); });
-        room.setOnTouchListener((v, e) -> { if (e.getActionMasked() == MotionEvent.ACTION_OUTSIDE || e.getActionMasked() == MotionEvent.ACTION_DOWN) { if (over) hide(); else s.touched(); } return false; });
+        capsule.setOnClickListener(v -> { if (over) hide(); else if (paused) s.go(); else s.touched(1); });
+        room.setOnTouchListener((v, e) -> { if (e.getActionMasked() == MotionEvent.ACTION_OUTSIDE || e.getActionMasked() == MotionEvent.ACTION_DOWN) { if (BuildConfig.DEBUG) android.util.Log.i("halo", "touch " + e.getActionMasked() + " device " + e.getDeviceId()); if (over) hide(); else s.touched(e.getActionMasked() == MotionEvent.ACTION_DOWN ? 1 : e.getDeviceId()); } return false; });
         at = params(ui.dp(WIDE + 2 * SHADE), ui.dp(TALL + 2 * SHADE), LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH | LayoutParams.FLAG_KEEP_SCREEN_ON);
         at.setTitle("Halo Pilot");
         at.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;

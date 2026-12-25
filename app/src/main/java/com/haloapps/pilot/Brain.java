@@ -50,7 +50,7 @@ final class Brain implements Runnable {
     }
 
     /** The user touched the screen. */
-    void touched() { if (!stopped && !paused && !asking && !hands.touching()) pause("You have control", "Tap to continue"); }
+    void touched(int device) { if (!stopped && !paused && !asking && !hands.ours(device)) pause("You have control", "Tap to continue"); }
 
     void pause(String title, String more) { paused = true; log("paused: " + title); s.pill(p -> p.paused(title, more)); }
 
