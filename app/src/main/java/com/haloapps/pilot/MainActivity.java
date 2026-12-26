@@ -435,7 +435,7 @@ public final class MainActivity extends Activity {
             LinearLayout w = ui.stack(true, Gravity.NO_GRAVITY);
             java.time.LocalDateTime t = Later.time(o.at());
             w.addView(ui.text(Parse.clock(t.toLocalTime()), 24, 30, 600, Ui.INK));
-            w.addView(ui.text((o.kind().equals("timer") ? "Timer, " + o.text() : o.kind().equals("alarm") ? "Alarm" : o.text()) + ", " + Parse.day(t.toLocalDate(), java.time.LocalDate.now()), 15, 21, 400, Ui.SOFT));
+            w.addView(ui.text((o.kind().equals("timer") ? "Timer, " + o.text() : o.kind().equals("alarm") ? "Alarm" : Later.name(o)) + ", " + Parse.day(t.toLocalDate(), java.time.LocalDate.now()), 15, 21, 400, Ui.SOFT));
             r.addView(w, ui.rest(Ui.WRAP));
             r.addView(ui.button("Cancel", Ui.FIELD, Ui.INK, 24, () -> { Later.drop(this, o); later(); }), ui.at(Ui.WRAP, 48, 0, 0, 0, 0));
             l.addView(r, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 10));

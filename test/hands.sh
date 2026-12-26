@@ -14,7 +14,7 @@ clear; speak hello; sleep 8; speak talk; sleep 8; never "task:|quick:|device:" "
 echo "--- quick things, without Claude"
 fresh; N=$(count); speak open; heard "quick: open messages test: Opened" "opens an app by voice"; sleep 1; shot 51-opened
 speak down; heard "quick: down .*Scrolled" "goes on without the name"; heard "scrolled [1-9]" "and it scrolls"; sleep 2; shot 52-more
-clear; heard "orb" "gets small when nothing is said" 20; shot 52-orb; sleep 14; speak again; heard "quick: up .*Scrolled" "still listens much later, without the name"; heard "scrolled [0-9]" "and scrolls up"
+clear; heard "orb" "gets small when nothing is said" 20; sleep 2; shot 52-orb; sleep 14; speak again; heard "quick: up .*Scrolled" "still listens much later, without the name"; heard "scrolled [0-9]" "and scrolls up"
 speak home; heard "quick: home" "goes home"
 echo "--- a touch ends it"
 sleep 3; clear; adb shell input tap 540 1000; heard "needs the name again" "a touch on the screen ends it"; sleep 1; speak down; sleep 6; never "quick:" "then the name is needed"
@@ -52,7 +52,7 @@ echo "--- only my voice"
 fresh; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; press "Safety and settings"; sleep 2; shot 58-settings; press "Teach Halo your voice"; heard "lesson: starts" "the voice lesson starts"; sleep 2; shot 70-lesson; for i in 1 2 3 4 5 6; do speak l$i; sleep 7; done; heard "lesson: done" "learns the voice"; sleep 1; shot 71-learned; adb shell input keyevent BACK; sleep 2; shot 72-settings
 press "Halo's voice"; sleep 4; shot 73-voices; adb shell input keyevent BACK; sleep 1; press "Alarms and reminders"; sleep 2; shot 74-later; adb shell input keyevent BACK; sleep 1
 fresh; speak other; heard "Not your voice" "someone else says Halo: nothing"; never "quick:" "and nothing opens"; speak open; heard "quick: open" "my voice works"; speak otherdown; sleep 7; heard "Not your voice .*|No .Halo." "someone else goes on: nothing"; never "quick: down" "and nothing scrolls"; speak down; heard "quick: down" "I go on"
-adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; press "Safety and settings"; sleep 1; press "What Halo heard"; sleep 2; shot 75-heard
+adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; press "Safety and settings"; sleep 1; press "What Halo heard"; sleep 2; shot 75-heard; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
 echo "--- the ring still works, with Android's own speech recognition"
 fresh; task "text Sam from the ring"; heard "asks: Send this to Sam" "a task from the ring" 60; press "Don't send"; heard "ended: Okay" "ends"; press Close
 echo "--- off"
