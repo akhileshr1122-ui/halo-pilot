@@ -133,18 +133,40 @@ final class Hands {
         return stroke(p, 350);
     }
 
+    private record App(ResolveInfo info, String name) { }
+    private static volatile List<App> apps = List.of();
+    private static volatile long known = -1_000_000;
+
+    /** Reading all the names takes a moment, so they are kept for a while. */
+    private List<App> apps() {
+        if (SystemClock.uptimeMillis() - known < 600_000) return apps;
+        PackageManager m = s.getPackageManager();
+        List<App> all = new ArrayList<>();
+        for (ResolveInfo i : m.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) all.add(new App(i, i.loadLabel(m).toString().toLowerCase(Locale.ROOT).trim()));
+        apps = all;
+        known = SystemClock.uptimeMillis();
+        return all;
+    }
+
+    /** The apps whose name fits best, at least as well as `least`: 4 is the same name, 3 a whole part of it. */
+    List<ResolveInfo> find(String name, int least) {
+        String want = name.toLowerCase(Locale.ROOT).trim();
+        List<ResolveInfo> best = new ArrayList<>();
+        int score = Math.max(0, least - 1);
+        for (App a : apps()) {
+            ResolveInfo i = a.info();
+            String is = a.name();
+            int fits = want.isEmpty() ? 0 : is.equals(want) || is.replace(" ", "").equals(want.replace(" ", "")) ? 4 : is.startsWith(want + " ") || is.endsWith(" " + want) ? 3 : is.contains(want) ? 2 : want.contains(is) && is.length() > 3 ? 1 : 0;
+            if (fits > score) { best.clear(); score = fits; }
+            if (fits > 0 && fits == score && !(best.isEmpty() && fits < least)) best.add(i);
+        }
+        return best;
+    }
+
     /** Null when it opened. Otherwise what to tell Claude; a name that starts with "!" is an app that is off limits. */
     String open(Store store, String name) {
         PackageManager m = s.getPackageManager();
-        String want = name.toLowerCase(Locale.ROOT).trim();
-        List<ResolveInfo> best = new ArrayList<>();
-        int score = 0;
-        for (ResolveInfo i : m.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) {
-            String is = i.loadLabel(m).toString().toLowerCase(Locale.ROOT).trim();
-            int fits = want.isEmpty() ? 0 : is.equals(want) ? 4 : is.startsWith(want + " ") || is.endsWith(" " + want) ? 3 : is.contains(want) ? 2 : want.contains(is) && is.length() > 3 ? 1 : 0;
-            if (fits > score) { best.clear(); score = fits; }
-            if (fits > 0 && fits == score) best.add(i);
-        }
+        List<ResolveInfo> best = find(name, 1);
         if (best.isEmpty()) return "No app is called \"" + Eyes.clean(name, 60) + "\". Open the home screen to look for it, or stop.";
         for (ResolveInfo i : best) if (store.offLimits(i.activityInfo.packageName)) return "!" + i.loadLabel(m);
         if (best.size() > 1) { StringBuilder b = new StringBuilder("Several apps fit. Name one of these: "); for (ResolveInfo i : best) b.append(Eyes.clean(i.loadLabel(m), 40)).append("; "); return b.toString(); }

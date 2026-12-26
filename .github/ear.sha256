@@ -1,0 +1,5 @@
+1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc  app/libs/sherpa-onnx.aar
+455ba38466fce8d5a57e7db68a323b684079ca4d9e1dd93a740d9b2429aae3b1  app/src/main/assets/ear/decoder.onnx
+d4881c57449d581e0770fd53fa66c2fdc6cd167d92ece7c715e603defc96d9d4  app/src/main/assets/ear/encoder.onnx
+d406f616736350e2a7df3e39398b78eb2fc1a2ca6973a19d3853fa3227e25b52  app/src/main/assets/ear/joiner.onnx
+396dbeb5f4858875690716084f54e90d339679d0ba3e6b5b584f3d7589254d2d  app/src/main/assets/ear/tokens.txt

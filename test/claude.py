@@ -22,7 +22,11 @@ def play(users):
     if "ask me" in task: return step("done", "You said " + note.split("USER: ")[1].strip()) if "USER: " in note else step("question", "Which Sam do you mean?")
     if "impossible" in task: return step("tap", "Trying", id=999)
     if "nonsense" in task: return "Sure! I will open it."
+    if "quick note" in task and front != "Messages Test": return {"steps": [step("open", "Opening Messages", app="messages test"), step("tap", "Opening Sam's chat", find="Sam"), step("type", "Writing the message", find="Message", text="hi Sam"), step("tap", "Sending it", find="Send", risk="send", ask="Send this to Sam?"), {"do": "done", "if": "You: hi Sam", "say": "Sent to Sam"}]}
     if front != "Messages Test": return step("open", "Opening Messages", app="messages test")
+    if "quick note" in task:
+        plan = [step("tap", "Opening Sam's chat", find="Sam"), step("type", "Writing the message", find="Message", text="hi Sam"), step("tap", "Sending it", find="Send", risk="send", ask="Send this to Sam?"), {"do": "done", "if": "You: hi Sam", "say": "Sent to Sam"}]
+        return {"steps": plan}
     if "text sam" in task:
         want = "I'll be there by 8" if "8 instead" in everything else "I'll be there by 7"
         if "You: " + want in screen: return step("done", "Sent to Sam")

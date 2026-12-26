@@ -1,0 +1,25 @@
+package com.haloapps.pilot;
+
+/** What wakes Halo and what does not. The lines are what the speech model wrote for real recordings. */
+public final class VoiceTest {
+    static int n, bad;
+    static void ok(String what, Object want, Object got) { n++; if (!java.util.Objects.equals(want, got)) { bad++; System.out.println("FAIL " + what + ": wanted " + want + ", got " + got); } }
+    static void wake(String heard, String want) { ok("\"" + heard + "\"", want, Voice.wake(heard)); }
+    static void quick(String said, String what, String name) { ok("quick \"" + said + "\"", what == null ? null : new Voice.Quick(what, name), Voice.quick(said)); }
+
+    public static void main(String[] a) {
+        wake("Halo, open the clock", "open the clock"); wake("Halo open WhatsApp.", "open WhatsApp"); wake("Halotext Sam that I will be there", "text Sam that I will be there"); wake("Halo's search for running shoes", "search for running shoes");
+        wake("Hey Halo, scroll down", "scroll down"); wake("Halo", ""); wake("Halo.", ""); wake("Halo, what is the weather", "what is the weather"); wake("Hallo, go back", "go back"); wake("HaloSearch for shoes", "Search for shoes");
+        wake("Hello, open the clock", "open the clock"); wake("Hello go back", "go back"); wake("Kello opened the clock", "opened the clock"); wake("Palo text Sam that", "text Sam that"); wake("Hey low, open the cloth", "open the cloth"); wake("Helo scroll down", "scroll down"); wake("Hilo stop", "stop");
+        for (String s : new String[] {"Hello, how are you today?", "Hello", "Hey, hello there, open the door", "I play halo on my Xbox", "The hollow tree fell down", "How long is it?", "Hello, is this the pharmacy?", "She said hello to everyone", "A low price is good", "All of them came home", "Halloween party tonight", "Hello, look at this", "Hello, tell me", "Hallway lights", "Open the door", "Hello, go on", "Half of it"}) wake(s, null);
+        ok("hello", true, Voice.hello("Hello.")); ok("hello how", false, Voice.hello("Hello, how are you")); ok("command", true, Voice.command("open the clock")); ok("talk", false, Voice.command("I was at home yesterday"));
+        quick("open the clock", "open", "clock"); quick("opened the clock", "open", "clock"); quick("Open WhatsApp", "open", "whatsapp"); quick("open the camera app", "open", "camera"); quick("Go back.", "back", ""); quick("go home", "home", ""); quick("home", "home", ""); quick("scroll down", "down", ""); quick("Scrolled up a little", "up", "");
+        quick("turn off", "off", ""); quick("stop listening", "off", ""); quick("stop", "stop", ""); quick("Stock.", "stop", ""); quick("never mind", "stop", ""); quick("turn off the lights", null, ""); quick("text Sam that I'm late", null, ""); quick("open WhatsApp and send Sam a photo of it", null, "");
+        for (String s : new String[] {"Yes", "Yes, send it.", "yeah", "Send it", "Okay", "go ahead", "Yes please"}) ok(s, Voice.Say.YES, Voice.answer(s));
+        for (String s : new String[] {"No", "No.", "Don't send it", "cancel", "no thanks", "stop", "never mind"}) ok(s, Voice.Say.NO, Voice.answer(s));
+        for (String s : new String[] {"Change it to eight", "make it eight instead", "No, say eight o'clock"}) ok(s, Voice.Say.CHANGE, Voice.answer(s));
+        for (String s : new String[] {"yes but not now", "send the other one", "I said yes to him", "what", "", "yesterday", "no yes", "okay so then"}) ok(s, Voice.Say.UNCLEAR, Voice.answer(s));
+        System.out.println("voice: " + (n - bad) + " of " + n + " right");
+        if (bad > 0) System.exit(1);
+    }
+}

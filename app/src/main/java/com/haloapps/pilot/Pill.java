@@ -37,6 +37,9 @@ final class Pill {
     private final LayoutParams at;
     private ValueAnimator grow;
     private boolean shown, paused, over;
+    /** Hands-free: no moving in and out, so nothing waits for it. */
+    boolean calm;
+    private Consumer<String> open;
     private View sheet, ring;
     private final Runnable away = this::hide;
 
@@ -63,8 +66,8 @@ final class Pill {
         stop = ui.button("Stop", Ui.RED, Ui.WHITE, 26, s::stop);
         capsule.addView(stop, ui.at(Ui.WRAP, 52, 8, 0, 22, 0));
         room.addView(capsule, new FrameLayout.LayoutParams(ui.dp(WIDE), ui.dp(TALL), Gravity.CENTER));
-        capsule.setOnClickListener(v -> { if (over) hide(); else if (paused) s.go(); else s.touched(1); });
-        room.setOnTouchListener((v, e) -> { if (e.getActionMasked() == MotionEvent.ACTION_OUTSIDE || e.getActionMasked() == MotionEvent.ACTION_DOWN) { if (BuildConfig.DEBUG) android.util.Log.i("halo", "touch " + e.getActionMasked() + " device " + e.getDeviceId()); if (over) hide(); else s.touched(e.getActionMasked() == MotionEvent.ACTION_DOWN ? 1 : e.getDeviceId()); } return false; });
+        capsule.setOnClickListener(v -> { if (over) s.dismiss(); else if (paused) s.go(); else s.touched(1); });
+        room.setOnTouchListener((v, e) -> { if (e.getActionMasked() == MotionEvent.ACTION_OUTSIDE || e.getActionMasked() == MotionEvent.ACTION_DOWN) { if (BuildConfig.DEBUG) android.util.Log.i("halo", "touch " + e.getActionMasked() + " device " + e.getDeviceId()); if (over) { if (!hears) hide(); } else s.touched(e.getActionMasked() == MotionEvent.ACTION_DOWN ? 1 : e.getDeviceId()); } return false; });
         at = params(ui.dp(WIDE + 2 * SHADE), ui.dp(TALL + 2 * SHADE), LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH | LayoutParams.FLAG_KEEP_SCREEN_ON);
         at.setTitle("Halo Pilot");
         at.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
@@ -77,7 +80,7 @@ final class Pill {
     private void show() {
         s.main.removeCallbacks(away);
         closeSheet();
-        over = false;
+        over = hears = false;
         boolean typing = false;
         for (AccessibilityWindowInfo w : s.getWindows()) typing |= w.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD;
         // The keyboard sits at the bottom, so the capsule moves up for it.
@@ -95,6 +98,7 @@ final class Pill {
         stop.setVisibility(is && !over ? View.VISIBLE : View.GONE);
         if (grow != null) grow.cancel();
         if (from == to) return;
+        if (calm) { capsule.getLayoutParams().width = to; capsule.requestLayout(); return; }
         grow = ValueAnimator.ofInt(from, to);
         grow.setDuration(520);
         grow.setInterpolator(new OvershootInterpolator(1.1f));
@@ -109,6 +113,24 @@ final class Pill {
     void working(String line) { show(); paused = false; say(HaloView.Mode.WORKING, line.isEmpty() ? "Working" : line, "Touch to take over"); wide(true); }
     void paused(String big, String small) { show(); paused = true; say(HaloView.Mode.PAUSED, big, small); wide(true); }
 
+    private boolean hears;
+    boolean hears() { return hears; }
+    boolean asks() { return sheet != null; }
+    /** What the user is saying, while they say it. */
+    void hearing(String text, float loud) {
+        if (!(shown && hears)) { show(); paused = false; }
+        over = hears = true;
+        say(HaloView.Mode.LISTENING, text, text.equals("Listening") || text.equals("Anything else?") ? "Say what you want" : "");
+        halo.voice(loud);
+        wide(true);
+    }
+
+    /** A small thing is done. */
+    void brief(String text) { show(); paused = false; over = true; say(HaloView.Mode.DONE, text, ""); wide(true); s.main.postDelayed(away, 1400); }
+
+    /** Answers the open question by voice: "" is yes, null is no. */
+    void answer(String said) { Consumer<String> o = open; if (o != null) { closeSheet(); o.accept(said); } }
+
     void done(String text) {
         if (text.length() > 46) { hide(); result("Done", text); return; }
         show(); paused = false; over = true; say(HaloView.Mode.DONE, text, ""); wide(true);
@@ -120,7 +142,7 @@ final class Pill {
     void hide() {
         s.main.removeCallbacks(away);
         closeSheet();
-        paused = over = false;
+        paused = over = hears = false;
         if (shown) { wm.removeView(room); shown = false; if (grow != null) grow.cancel(); capsule.getLayoutParams().width = ui.dp(TALL); halo.mode(HaloView.Mode.IDLE); }
     }
 
@@ -153,6 +175,7 @@ final class Pill {
     }
 
     private void closeSheet() {
+        open = null;
         if (sheet == null) return;
         s.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(sheet.getWindowToken(), 0);
         wm.removeView(sheet);
@@ -211,13 +234,15 @@ final class Pill {
         if (!q.text().isEmpty()) body(card, q.text(), true);
         Consumer<String> end = said -> { closeSheet(); out.accept(said); };
         card.addView(ui.button(q.yes(), Ui.BLUE, Ui.WHITE, 28, () -> end.accept("")), ui.at(Ui.FILL, 56, 0, 22, 0, 0));
-        card.addView(ui.button("Change it", Ui.FIELD, Ui.INK, 28, () -> { closeSheet(); write("What should change?", "OK", out); }), ui.at(Ui.FILL, 56, 0, 10, 0, 0));
+        card.addView(ui.button("Change it", Ui.FIELD, Ui.INK, 28, () -> { closeSheet(); if (WakeService.on != null) WakeService.on.answered(); write("What should change?", "OK", out); }), ui.at(Ui.FILL, 56, 0, 10, 0, 0));
         card.addView(ui.button(q.yes().equals("Send") ? "Don't send" : "No", Ui.WHITE, Ui.SOFT, 24, () -> end.accept(null)), ui.at(Ui.FILL, 48, 0, 10, 0, 0));
         if (at != null) ring(at[0], at[1], true);
+        open = out;
     }
 
     private void write(String head, String yes, Consumer<String> out) {
         LinearLayout card = open(true);
+        open = out;
         card.addView(ui.text(head, 22, 29, 600, Ui.INK));
         EditText e = new EditText(s);
         ui.look(e, "", 17, 24, 400, Ui.INK);

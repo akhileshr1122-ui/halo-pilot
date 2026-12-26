@@ -18,6 +18,13 @@ final class Store {
     boolean connected() { return p.getBoolean("connected", false); }
     void connected(boolean is) { p.edit().putBoolean("connected", is).apply(); }
 
+    boolean handsFree() { return p.getBoolean("handsFree", false); }
+    void handsFree(boolean is) { p.edit().putBoolean("handsFree", is).apply(); }
+    boolean speaks() { return p.getBoolean("speaks", true); }
+    void speaks(boolean is) { p.edit().putBoolean("speaks", is).apply(); }
+    boolean fast() { return p.getBoolean("fast", true); }
+    void fast(boolean is) { p.edit().putBoolean("fast", is).apply(); }
+
     Set<String> blocked() { return new HashSet<>(p.getStringSet("blocked", Set.of())); }
     void block(String app, boolean on) { Set<String> s = blocked(); if (on) s.add(app); else s.remove(app); p.edit().putStringSet("blocked", s).apply(); }
 

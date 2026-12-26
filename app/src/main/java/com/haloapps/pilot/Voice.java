@@ -1,0 +1,59 @@
+package com.haloapps.pilot;
+
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** Makes sense of what the ear heard: was it for Halo, and is it something the phone can do by itself. */
+final class Voice {
+    /** Something the phone does at once, without Claude. `what`: open, home, back, up, down, off or stop. */
+    record Quick(String what, String name) { }
+
+    private static final int I = Pattern.CASE_INSENSITIVE;
+    private static final String VERBS = "open(?:ed)?|launch|text|message|call|search|scroll(?:ed)?|go|send|play|pause|set|turn|show|find|stop|cancel|start|take|read|write|check|look|add|make|create|book|order|reply|tell|ask|close|switch|navigate|remind|what|who|when|where|how (?:many|much)";
+    // The name at the start. The next word is sometimes stuck to it, as in "Halotext Sam". "Halloween" is not the name.
+    private static final Pattern NAME = Pattern.compile("^(?:(?:hey|ok|okay|hi)[ ,.]+)?ha(?:l|ll|yl)ow?(?:'?s\\b)?(?=$|[ ,.!?]|open|text|tech|search|scroll|go|send|call|stop|play)[ ,.!?]*", I);
+    // Close to the name, "Hello" too: only with a clear command to a phone behind it.
+    private static final Pattern NEAR = Pattern.compile("^(?:(?:hey|ok|okay|hi)[ ,.]+)?(?:[hkgp][aeiy]{1,2}l+(?:o|ow|or|a|e)|hey,? (?:low|look)|hale)[ ,.!?]+(?=(?:open(?:ed)?|launch|text|message|call|search|scroll(?:ed)?|go (?:back|home|to)|send|play|pause|set|turn|stop|cancel|start|navigate|remind)\\b)", I);
+    private static final Pattern ONLY_HELLO = Pattern.compile("^(?:hey[ ,.]+)?h[ei]ll?ow?[ ,.!?]*$", I);
+    private static final Pattern COMMAND = Pattern.compile("^(?:please |can you |could you )?(?:" + VERBS + ")\\b.*", I);
+
+    static String tidy(String t) { return t.replaceAll("\\s+", " ").replaceAll("^[ ,.!?]+|[ ,.!?]+$", ""); }
+
+    /** What was said after the name, "" when only the name was said, or null when this was not for Halo. */
+    static String wake(String heard) {
+        String t = heard.trim();
+        for (Pattern p : new Pattern[] {NAME, NEAR}) { Matcher m = p.matcher(t); if (m.find()) return tidy(t.substring(m.end())); }
+        return null;
+    }
+
+    /** People often sound like they say Hello. On its own that opens the ear, but then only a clear command counts. */
+    static boolean hello(String heard) { return ONLY_HELLO.matcher(heard.trim()).matches(); }
+    static boolean command(String t) { return COMMAND.matcher(tidy(t)).matches(); }
+
+    static Quick quick(String said) {
+        String t = tidy(said).toLowerCase(Locale.ROOT).replaceFirst("^(?:please|can you|could you) ", "").replaceFirst(" please$", "").replaceAll("[,.!?]", "");
+        if (t.matches("(?:turn (?:yourself )?off|switch off|go to sleep|stop listening|off|good ?night|turn off (?:hands ?free|halo|listening))")) return new Quick("off", "");
+        if (stop(t)) return new Quick("stop", "");
+        if (t.matches("(?:go |take me )?(?:to )?(?:the )?home(?: screen)?")) return new Quick("home", "");
+        if (t.matches("(?:go )?back")) return new Quick("back", "");
+        if (t.matches("(?:scroll(?:ed)?|page|go) down(?: a (?:bit|little))?")) return new Quick("down", "");
+        if (t.matches("(?:scroll(?:ed)?|page|go) up(?: a (?:bit|little))?")) return new Quick("up", "");
+        Matcher m = Pattern.compile("^(?:open(?:ed)?|launch|start|go to|switch to) (?:up )?(?:the |my )?(.+?)(?: app)?$").matcher(t);
+        // The name is checked against the apps on the phone; anything else goes to Claude.
+        return m.matches() && m.group(1).split(" ").length <= 4 ? new Quick("open", m.group(1)) : null;
+    }
+
+    static boolean stop(String said) { return tidy(said).toLowerCase(Locale.ROOT).replaceAll("[,.!?]", "").matches("(?:please )?(?:stop|stock|stopped|cancel|never ?mind|forget it|that's all|that is all|nothing|no thanks?|thanks?(?: you)?|stop it|stop that|stop now)"); }
+
+    enum Say { YES, NO, CHANGE, UNCLEAR }
+
+    /** An answer to "Send this?". Only plain words count as yes. */
+    static Say answer(String said) {
+        String t = tidy(said).toLowerCase(Locale.ROOT).replaceAll("[,.!?]", "");
+        if (t.matches("(?:yes|yeah|yep|yup|sure|ok|okay)(?: (?:please|send|send it|send that|do it|go ahead))?|send|send it|send that|go ahead|do it|please send(?: it)?")) return Say.YES;
+        if (t.matches("(?:no|nope|nah)(?: (?:thanks?|thank you|don't|do not|don't send(?: it)?|stop|cancel))?|don't(?: send(?: it| that)?)?|do not send(?: it| that)?|cancel|stop|never ?mind")) return Say.NO;
+        if (t.matches("(?:no )?(?:change|make|say|write|instead|add|replace|use|remove) .{2,}")) return Say.CHANGE;
+        return Say.UNCLEAR;
+    }
+}

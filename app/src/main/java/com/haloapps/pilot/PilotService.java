@@ -45,12 +45,16 @@ public final class PilotService extends AccessibilityService {
     }
 
     /** On the main thread. */
-    void start(String task) {
+    void start(String task) { start(task, false); }
+
+    /** `free`: the user speaks, so questions may be answered and results told aloud. */
+    void start(String task, boolean free) {
         Brain old = brain;
         if (old != null) old.stop();
         changed = SystemClock.uptimeMillis();
         Brain.log("task: " + task);
-        brain = new Brain(this, new Store(this), task);
+        brain = new Brain(this, new Store(this), task, free);
+        pill.calm = free;
         brain.start();
     }
 
@@ -58,13 +62,60 @@ public final class PilotService extends AccessibilityService {
         Brain b = brain;
         if (b != null) { b.stop(); Brain.log("stopped"); }
         brain = null;
+        WakeService w = WakeService.on;
+        if (w != null) w.answered();
         main.post(pill::hide);
     }
 
     void finished(Brain b) { main.post(() -> { if (brain == b) brain = null; }); }
 
+    // ---- Hands-free
+
+    private final java.util.concurrent.ExecutorService side = java.util.concurrent.Executors.newSingleThreadExecutor();
+
+    /** What the ear hears right now. */
+    void hearing(String text, float loud) { if (!busy()) { pill.calm = true; pill.hearing(text, loud); } }
+    void anythingElse() { if (!pill.asks()) hearing("Anything else?", 0); }
+    void unhear() { if (!busy() && pill.hears()) pill.hide(); }
+    void tell(String text) { pill.failed(text); }
+
+    boolean hasApp(String name) { return new Hands(this).find(name, 3).size() == 1; }
+
+    /** The small things the phone does by itself. The same apps stay off limits. */
+    void quick(Voice.Quick q) {
+        long at = SystemClock.uptimeMillis();
+        pill.calm = true;
+        WakeService w = WakeService.on;
+        side.execute(() -> {
+            Store store = new Store(this);
+            Hands hands = new Hands(this);
+            Eyes eyes = new Eyes(this, store);
+            String say, no = null;
+            boolean ok = true;
+            if (q.what().equals("open")) { no = hands.open(store, q.name()); ok = no == null; say = "Opened " + q.name(); if (no != null && no.startsWith("!")) no = no.substring(1) + " is off limits for Halo Pilot."; }
+            else if (q.what().equals("home")) { ok = performGlobalAction(GLOBAL_ACTION_HOME); say = "Home"; }
+            else {
+                Eyes.Screen r = q.what().equals("back") ? eyes.who() : eyes.read();
+                if (r.is != Eyes.Is.FINE) { ok = false; no = "I leave this screen to you."; say = ""; }
+                else if (q.what().equals("back")) { ok = performGlobalAction(GLOBAL_ACTION_BACK); say = "Back"; }
+                else {
+                    Eyes.Item area = null;
+                    for (Eyes.Item i : r.items) if (i.scrolls && (area == null || i.box.width() * (long) i.box.height() > area.box.width() * (long) area.box.height())) area = i;
+                    ok = hands.scroll(r, area == null ? null : area.node, q.what());
+                    say = "Scrolled " + q.what(); no = "It does not scroll further.";
+                }
+            }
+            String text = ok ? say : no == null ? "Android did not take it." : no;
+            Brain.log("quick: " + q.what() + " " + q.name() + ": " + text + " after " + (SystemClock.uptimeMillis() - at) + " ms");
+            boolean good = ok;
+            main.post(() -> { if (busy()) return; if (good) { pill.brief(text); if (w != null) w.more(); } else pill.failed(text); });
+        });
+    }
+
     void touched(int device) { Brain b = brain; if (b != null) b.touched(device); }
     void go() { Brain b = brain; if (b != null) { pill.thinking("Carrying on"); b.go(); } }
+    /** The user closed the capsule. */
+    void dismiss() { WakeService w = WakeService.on; if (w != null) { w.quietNow(); w.shut(); } pill.hide(); }
     /** Closes what is left of the last task. */
     void tidy() { if (!busy()) pill.hide(); }
     boolean busy() { Brain b = brain; return b != null && b.running(); }

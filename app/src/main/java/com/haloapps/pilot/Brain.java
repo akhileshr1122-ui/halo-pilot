@@ -34,7 +34,9 @@ final class Brain implements Runnable {
     private Rect pictured;
     private int picturedWindow;
 
-    Brain(PilotService s, Store store, String task) { this.s = s; this.store = store; this.task = task; eyes = new Eyes(s, store); hands = new Hands(s); }
+    private final boolean spoken;
+
+    Brain(PilotService s, Store store, String task, boolean spoken) { this.spoken = spoken; this.s = s; this.store = store; this.task = task; eyes = new Eyes(s, store); hands = new Hands(s); }
 
     void start() { thread = new Thread(this, "brain"); thread.start(); }
     boolean running() { return !stopped; }
@@ -72,63 +74,141 @@ final class Brain implements Runnable {
         try {
             s.pill(p -> p.thinking(null));
             Helper.wake(s, store);
-            String n = Helper.post(store, "/begin", Helper.who(s)).getString("task");
+            String n = Helper.post(store, "/begin", Helper.who(s, store)).getString("task");
             name = n;
             if (stopped) { Helper.post(store, "/end", new JSONObject().put("task", n)); return; }
-            settle(300);
+            if (!spoken) settle(300);
             loop();
         } catch (Over e) { // The user stopped it.
-        } catch (End | Helper.Problem e) { if (!stopped) { log("ended: " + e.getMessage()); s.pill(p -> p.failed(e.getMessage())); }
+        } catch (End | Helper.Problem e) { if (!stopped) { log("ended: " + e.getMessage()); s.pill(p -> p.failed(e.getMessage())); tell(e.getMessage()); }
         } catch (Exception e) { if (!stopped) { Log.e("halo", "task failed", e); s.pill(p -> p.failed("Something went wrong in Halo Pilot. Nothing more was done.")); }
-        } finally { stop(); s.finished(this); }
+        } finally { stop(); s.finished(this); warm(s, store); }
     }
 
     private void loop() throws End, Helper.Problem, JSONException {
-        String result = "TASK: " + task + "\nIt is " + new SimpleDateFormat("EEEE d MMMM yyyy, HH:mm", Locale.ENGLISH).format(new Date()) + ".";
+        String result = (spoken ? "TASK (heard by the phone, so a word may be wrong): " : "TASK: ") + task + "\nIt is " + new SimpleDateFormat("EEEE d MMMM yyyy, HH:mm", Locale.ENGLISH).format(new Date()) + ".";
         int garbled = 0, stuck = 0;
         for (int step = 1; ; step++) {
-            if (held()) result += "\nThe user used the phone in between. The screen may be different now.";
+            if (held()) { plan.clear(); result += "\nThe user used the phone in between. The screen may be different now."; }
             if (step % STEPS == 0) {
                 pause("Still working on it", "Tap to go on, or stop");
                 held();
             }
             Eyes.Screen r = look();
-            StringBuilder m = new StringBuilder(result).append("\n<screen>\nApp in front: ").append(Eyes.clean(r.name, 60)).append(r.keyboard ? "\nThe keyboard is open.\n" : "\n").append(r.words.isEmpty() ? "(No items could be read here. Use look to get a picture.)\n" : r.words).append("</screen>");
-            JSONObject say = new JSONObject().put("task", name);
-            if (picture != null) say.put("content", new JSONArray()
-                .put(new JSONObject().put("type", "image").put("source", new JSONObject().put("type", "base64").put("media_type", "image/jpeg").put("data", Eyes.jpeg(picture))))
-                .put(new JSONObject().put("type", "text").put("text", m.toString())));
-            else say.put("content", m.toString());
-            long at = SystemClock.uptimeMillis();
-            String text = Helper.post(store, "/step", say).getString("text");
-            log("step " + step + " after " + (SystemClock.uptimeMillis() - at) + " ms: " + text);
-            // The user took over while Claude was thinking: this step was meant for another screen.
-            if (held()) { result = "RESULT: Not done, because the user used the phone in between."; picture = null; continue; }
-            JSONObject a;
-            int from = text.indexOf('{'), to = text.lastIndexOf('}');
-            try { a = new JSONObject(text.substring(from, to + 1)); a.getString("do"); garbled = 0; }
-            catch (JSONException | IndexOutOfBoundsException e) {
-                if (++garbled >= 3) throw new End("Claude's answers could not be understood. Nothing more was done.");
-                result = "RESULT: That was not one JSON object with \"do\" and \"say\". Answer again in that form.";
-                continue;
-            }
+            JSONObject a = next(r);
+            // The rest of a plan runs straight away; Claude is only asked again when there is nothing left of it.
+            if (a == null) {
+                r = seen;
+                StringBuilder m = new StringBuilder(result).append(skipped).append("\n<screen>\nApp in front: ").append(Eyes.clean(r.name, 60)).append(r.keyboard ? "\nThe keyboard is open.\n" : "\n").append(r.words.isEmpty() ? "(No items could be read here. Use look to get a picture.)\n" : r.words).append("</screen>");
+                skipped = "";
+                JSONObject say = new JSONObject().put("task", name);
+                if (picture != null) say.put("content", new JSONArray()
+                    .put(new JSONObject().put("type", "image").put("source", new JSONObject().put("type", "base64").put("media_type", "image/jpeg").put("data", Eyes.jpeg(picture))))
+                    .put(new JSONObject().put("type", "text").put("text", m.toString())));
+                else say.put("content", m.toString());
+                long at = SystemClock.uptimeMillis();
+                String text = Helper.post(store, "/step", say).getString("text");
+                log("step " + step + " after " + (SystemClock.uptimeMillis() - at) + " ms: " + text);
+                result = "RESULT:";
+                // The user took over while Claude was thinking: this step was meant for another screen.
+                if (held()) { result = "RESULT: Not done, because the user used the phone in between."; picture = null; continue; }
+                int from = text.indexOf('{'), to = text.lastIndexOf('}');
+                try {
+                    a = new JSONObject(text.substring(from, to + 1));
+                    JSONArray all = a.optJSONArray("steps");
+                    if (all != null) { for (int k = 0; k < Math.min(8, all.length()); k++) plan.add(all.getJSONObject(k)); a = plan.poll(); if (a == null) throw new JSONException("empty"); }
+                    a.getString("do"); garbled = 0;
+                } catch (JSONException | IndexOutOfBoundsException e) {
+                    plan.clear();
+                    if (++garbled >= 3) throw new End("Claude's answers could not be understood. Nothing more was done.");
+                    result = "RESULT: That was not one JSON object with \"do\" and \"say\", or with \"steps\". Answer again in that form.";
+                    continue;
+                }
+                if (a.has("find") && !a.has("id") && !place(a, r)) { plan.clear(); result = "RESULT: Not done. There is not exactly one item called \"" + Eyes.clean(a.optString("find"), 60) + "\"."; continue; }
+            } else r = seen;
             String line = Eyes.clean(a.optString("say"), 600);
-            switch (a.getString("do")) {
-                case "done" -> { log("done: " + line); s.pill(p -> p.done(line.isEmpty() ? "Done" : line)); return; }
+            switch (a.optString("do")) {
+                case "done" -> {
+                    log("done: " + line);
+                    s.pill(p -> p.done(line.isEmpty() ? "Done" : line));
+                    WakeService w = WakeService.on;
+                    if (spoken && w != null) s.main.post(() -> w.say(line, w::more));
+                    return;
+                }
+                case "ignore" -> { log("ignored"); if (spoken) { s.pill(Pill::hide); return; } throw new End("I did not understand that. Try it in other words."); }
                 case "stop" -> throw new End(line.isEmpty() ? "I could not do this." : line);
-                case "question" -> { String said = question(line); result = said.isEmpty() ? "RESULT: The user did not answer." : "USER: " + said; picture = null; continue; }
+                case "question" -> { plan.clear(); String said = question(line); result = said.isEmpty() ? "RESULT: The user did not answer." : "USER: " + said; picture = null; continue; }
                 default -> { }
             }
             s.pill(p -> p.working(line));
             Bitmap before = picture;
             picture = null;
-            result = "RESULT: " + act(a, r, before, line);
-            log(result);
-            stuck = result.startsWith("RESULT: Not done") ? stuck + 1 : 0;
+            String did = act(a, r, before, line);
+            log("RESULT: " + did);
+            result += (result.endsWith(":") ? " " : "\n" + (line.isEmpty() ? a.optString("do") : line) + ": ") + did;
+            if (!did.matches("(Done|Typed|Opened|Scrolled|Waited)\\.")) plan.clear();
+            stuck = did.startsWith("Not done") ? stuck + 1 : 0;
             if (stuck >= 6) throw new End("I got stuck on this screen, so I stopped.");
-            settle(a.getString("do").equals("open") ? 900 : 350);
-            s.pill(p -> p.thinking(line));
+            switch (a.optString("do")) { case "open" -> settle(350); case "type", "look" -> settle(60); case "scroll" -> settle(150); default -> settle(220); }
+            if (plan.isEmpty()) s.pill(p -> p.thinking(line));
         }
+    }
+
+    // ---- A plan: steps that Claude gave ahead. They name an item by its words, because its number is not known yet.
+
+    private final java.util.ArrayDeque<JSONObject> plan = new java.util.ArrayDeque<>();
+    private Eyes.Screen seen;
+    private String skipped = "";
+
+    /** The next planned step with its item found on the screen, or null. `seen` is the screen it belongs to. */
+    private JSONObject next(Eyes.Screen r) throws End, JSONException {
+        seen = r;
+        JSONObject a = plan.poll();
+        if (a == null) return null;
+        for (int i = 0; ; i++) {
+            if (ready(a, seen)) return a;
+            // A new screen may still be filling up.
+            if (i == 8) break;
+            try { Thread.sleep(200); } catch (InterruptedException e) { if (stopped) throw new Over(); }
+            seen = look();
+        }
+        skipped = "\nThe planned step \"" + Eyes.clean(a.optString("say"), 60) + "\" and those after it were not done: " + (a.has("if") ? "the screen does not show \"" + Eyes.clean(a.optString("if"), 80) + "\"." : "there is not exactly one item called \"" + Eyes.clean(a.optString("find"), 60) + "\".");
+        log("plan ends:" + skipped.replace('\n', ' '));
+        plan.clear();
+        return null;
+    }
+
+    private static boolean ready(JSONObject a, Eyes.Screen r) throws JSONException {
+        String d = a.optString("do");
+        // Done is only true when the screen shows it. What is still in a text box does not count.
+        if (d.equals("done")) { String want = squash(a.optString("if")); if (want.isEmpty()) return false; for (Eyes.Item i : r.items) if (!i.text && squash(i.label).contains(want)) return true; return false; }
+        if (d.equals("tap") || d.equals("hold") || d.equals("type")) { a.remove("id"); return place(a, r); }
+        return !d.isEmpty() && !d.equals("point") && !a.has("id");
+    }
+
+    private static String squash(String t) { return t.toLowerCase(Locale.ROOT).replaceAll("[\\s’'‘]+", " ").trim(); }
+
+    /** Puts the number of the one item with these words in the step. False when there is none, or more than one. */
+    private static boolean place(JSONObject a, Eyes.Screen r) throws JSONException {
+        String want = squash(a.optString("find"));
+        boolean type = a.optString("do").equals("type");
+        int same = 0, first = 0, sames = 0, firsts = 0, boxes = 0, box = 0;
+        for (int i = 0; i < r.items.size(); i++) {
+            Eyes.Item t = r.items.get(i);
+            if (t.text && !t.secret) { boxes++; box = i + 1; }
+            if (type != t.text || t.label.isEmpty() || want.isEmpty()) continue;
+            String is = squash(t.label);
+            if (is.equals(want)) { same = i + 1; sames++; } else if (is.split(" · |, ")[0].equals(want)) { first = i + 1; firsts++; }
+        }
+        int id = sames == 1 ? same : sames == 0 && firsts == 1 ? first : type && boxes == 1 ? box : 0;
+        if (id > 0) a.put("id", id);
+        return id > 0;
+    }
+
+    /** Has one Claude started ahead. Not on the main thread's time. */
+    static void warm(android.content.Context c, Store store) {
+        if (!store.connected()) return;
+        new Thread(() -> { try { Helper.wake(c, store); Helper.post(store, "/ready", Helper.who(c, store)); } catch (Helper.Problem e) { log("not warm: " + e.getMessage()); } }).start();
     }
 
     /** Reads the screen. Waits for the user where only the user may act, and ends the task in apps that are off limits. */
@@ -150,7 +230,7 @@ final class Brain implements Runnable {
     private void settle(int least) {
         try {
             Thread.sleep(least);
-            for (int i = 0; i < 25 && SystemClock.uptimeMillis() - s.changed < 350; i++) Thread.sleep(100);
+            for (int i = 0; i < 40 && SystemClock.uptimeMillis() - s.changed < 180; i++) Thread.sleep(40);
         } catch (InterruptedException e) { if (stopped) throw new Over(); }
     }
 
@@ -255,7 +335,7 @@ final class Brain implements Runnable {
         String ask = Eyes.clean(a.optString("ask"), 90), yes = switch (kind) { case Rules.SEND -> "Send"; case Rules.PAY -> "Yes, go ahead"; case Rules.DELETE -> "Delete"; default -> "Yes"; };
         String shown = typed.trim();
         String where = "In " + r.name + ", by pressing " + (presses.equals("Enter") || presses.startsWith("the place") ? presses : "“" + Eyes.clean(presses, 80) + "”");
-        String said = wait(new Pill.Sheet(ask.isEmpty() ? title : ask, where, shown, yes, true));
+        String said = wait(new Pill.Sheet(ask.isEmpty() ? title : ask, where, shown, yes, true), kind);
         if (said == null) { log("refused by the user"); return false; }
         if (!said.isEmpty()) { note = "Not done. The user wants a change first. USER: " + said; return false; }
         // The panel is gone now; the screen under it must still be what the user saw.
@@ -266,17 +346,39 @@ final class Brain implements Runnable {
         return true;
     }
 
-    private String question(String q) { String said = wait(new Pill.Sheet(q, "", "", "", false)); return said == null ? "" : said; }
+    private String question(String q) { String said = wait(new Pill.Sheet(q, "", "", "", false), Rules.NONE); return said == null ? "" : said; }
+
+    private void tell(String text) { WakeService w = WakeService.on; if (spoken && w != null) s.main.post(() -> w.say(text, () -> { })); }
+
+    /** Asks aloud and takes the answer from the user's voice. Paying, deleting and settings still need a tap. */
+    private void aloud(Pill.Sheet q, String kind) {
+        WakeService w = WakeService.on;
+        if (!spoken || w == null) return;
+        String text = q.title() + (q.text().isEmpty() || q.text().length() > 160 ? "" : " " + q.text());
+        if (q.risky() && !kind.equals(Rules.SEND)) { s.main.post(() -> w.say(text + " Please tap your answer.", () -> { })); return; }
+        s.main.post(() -> w.ask(text, said -> {
+            if (!q.risky()) { w.answered(); s.pill(p -> p.answer(said)); return; }
+            switch (Voice.answer(said)) {
+                case YES -> { w.answered(); log("yes by voice"); s.pill(p -> p.answer("")); }
+                case NO -> { w.answered(); log("no by voice"); s.pill(p -> p.answer(null)); }
+                case CHANGE -> { w.answered(); s.pill(p -> p.answer(said)); }
+                default -> log("not an answer: " + said);
+            }
+        }));
+    }
 
     /** Empty: yes. Null: no. Otherwise what the user wrote. */
-    private String wait(Pill.Sheet sheet) {
+    private String wait(Pill.Sheet sheet, String kind) {
         String[] got = {null};
         boolean[] in = {false};
         asking = true;
         log("asks: " + sheet.title() + " | " + sheet.where() + " | " + sheet.text());
         s.pill(p -> p.ask(sheet, said -> { synchronized (gate) { got[0] = said; in[0] = true; gate.notifyAll(); } }));
+        aloud(sheet, kind);
         synchronized (gate) { while (!in[0] && !stopped) try { gate.wait(); } catch (InterruptedException e) { if (stopped) break; } }
         asking = false;
+        WakeService w = WakeService.on;
+        if (w != null) s.main.post(() -> { w.answered(); w.quietNow(); });
         if (stopped) throw new Over();
         return got[0];
     }

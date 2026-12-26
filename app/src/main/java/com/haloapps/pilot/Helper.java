@@ -17,7 +17,7 @@ import org.json.JSONObject;
 
 /** The way to the user's own Claude Code, which runs in Termux on this phone. See assets/helper.py. */
 final class Helper {
-    static final String TERMUX = "com.termux", MAY_START = "com.termux.permission.RUN_COMMAND", MODEL = "claude-sonnet-5-6";
+    static final String TERMUX = "com.termux", MAY_START = "com.termux.permission.RUN_COMMAND", CAREFUL = "claude-sonnet-5-6", FAST = "claude-haiku-5-5";
     static final int VERSION = 1;
     private static final String FILES = "/data/data/com.termux/files/";
 
@@ -113,8 +113,8 @@ final class Helper {
 
     private static void pause(int ms) { try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
 
-    static JSONObject who(Context c) throws Problem {
-        try { return new JSONObject().put("model", MODEL).put("system", read(c, "pilot.txt")); }
+    static JSONObject who(Context c, Store s) throws Problem {
+        try { return new JSONObject().put("model", s.fast() ? FAST : CAREFUL).put("system", read(c, "pilot.txt")); }
         catch (IOException | JSONException e) { throw new Problem("Halo Pilot is damaged. Install it again."); }
     }
 }

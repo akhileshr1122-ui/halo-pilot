@@ -71,6 +71,7 @@ public final class ListenActivity extends Activity implements RecognitionListene
 
     @Override protected void onResume() {
         super.onResume();
+        if (WakeService.on != null) WakeService.on.hold(true);
         if (PilotService.on == null) { startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish(); return; }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             if (!asked) { asked = true; requestPermissions(new String[] {Manifest.permission.RECORD_AUDIO}, 1); }
@@ -102,7 +103,7 @@ public final class ListenActivity extends Activity implements RecognitionListene
         if (s != null) s.main.postDelayed(() -> s.start(task), 350);
     }
 
-    @Override protected void onStop() { super.onStop(); if (!isChangingConfigurations() && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) finish(); }
+    @Override protected void onStop() { super.onStop(); if (WakeService.on != null) WakeService.on.hold(false); if (!isChangingConfigurations() && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) finish(); }
     @Override protected void onDestroy() { if (ear != null) ear.destroy(); super.onDestroy(); }
 
     private static String first(Bundle b) { ArrayList<String> l = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION); return l == null || l.isEmpty() || l.get(0) == null ? "" : l.get(0); }

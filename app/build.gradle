@@ -14,8 +14,17 @@ android {
     // One key for every build, so an update installs over the last one. Only for installing by hand, not for Play.
     signingConfigs { hand { storeFile file("../hand-install.jks"); storePassword "halo-pilot"; keyAlias "halo"; keyPassword "halo-pilot" } }
     buildTypes {
-        debug { signingConfig signingConfigs.hand }
-        release { signingConfig signingConfigs.hand; minifyEnabled false }
+        // The emulator of the tests is an x86 one; phones are not.
+        debug { ndk { abiFilters "x86_64" }; signingConfig signingConfigs.hand }
+        release { ndk { abiFilters "arm64-v8a" }; signingConfig signingConfigs.hand; minifyEnabled false }
     }
+    androidResources { noCompress += ["onnx"] }
+    packaging { jniLibs { excludes += ["**/libsherpa-onnx-c-api.so", "**/libsherpa-onnx-cxx-api.so"] } }
     lint { abortOnError false }
+}
+
+// See .github/get-ear.sh for where this and the speech model come from.
+dependencies {
+    implementation files("libs/sherpa-onnx.aar")
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:2.1.0"
 }

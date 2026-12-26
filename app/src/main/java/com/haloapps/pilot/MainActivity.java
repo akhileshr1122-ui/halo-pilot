@@ -59,6 +59,8 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (PilotService.on != null) PilotService.on.tidy();
+        if (store.handsFree() && mic() && WakeService.on == null) try { WakeService.turn(this, true); } catch (RuntimeException e) { Brain.log("not listening: " + e); }
+        if (hey != null && hey.isChecked() != store.handsFree()) { page = Page.NONE; shown = ""; }
         if (page == Page.SAFETY || page == Page.APPS) return;
         next();
         check();
@@ -81,7 +83,7 @@ public final class MainActivity extends Activity {
                 if (!good) runOnUiThread(() -> status("Starting Claude in Termux", false));
                 Helper.wake(this, store);
                 runOnUiThread(() -> status("Claude is ready in Termux", true));
-                Helper.post(store, "/ready", Helper.who(this));
+                Helper.post(store, "/ready", Helper.who(this, store));
             } catch (Helper.Problem p) { say = p.getMessage(); }
             String s = say;
             runOnUiThread(() -> { if (isDestroyed() || page == Page.SAFETY || page == Page.APPS) return; next(); if (s != null) status(s, false); });
@@ -130,6 +132,11 @@ public final class MainActivity extends Activity {
         mid.addView(head);
         mid.addView(sub, ui.at(Ui.WRAP, Ui.WRAP, 0, 10, 0, 0));
         l.addView(mid, new LinearLayout.LayoutParams(Ui.FILL, 0, 1));
+        Switch hey = toggle("Listen for “Halo”", "Say it in any app. No taps.", store.handsFree(), on -> { if (on) handsFree(); else WakeService.turn(this, false); });
+        hey.setBackground(ui.box(Ui.FIELD, 22));
+        hey.setPadding(ui.dp(20), ui.dp(12), ui.dp(16), ui.dp(12));
+        this.hey = hey;
+        l.addView(hey, ui.at(Ui.FILL, Ui.WRAP, 0, 12, 0, 0));
         LinearLayout box = ui.stack(false, Gravity.CENTER_VERTICAL);
         box.setBackground(ui.box(Ui.FIELD, 28));
         box.setPadding(ui.dp(20), ui.dp(6), ui.dp(6), ui.dp(6));
@@ -164,6 +171,30 @@ public final class MainActivity extends Activity {
         l.setFocusableInTouchMode(true);
         l.requestFocus();
     }
+
+    private Switch hey;
+
+    private Switch toggle(String name, String more, boolean is, java.util.function.Consumer<Boolean> does) {
+        Switch w = new Switch(this);
+        android.text.SpannableString t = new android.text.SpannableString(name + "\n" + more);
+        ui.look(w, t, 16, 22, 600, Ui.INK);
+        t.setSpan(new android.text.style.RelativeSizeSpan(.88f), name.length(), t.length(), 0);
+        t.setSpan(new android.text.style.ForegroundColorSpan(Ui.SOFT), name.length(), t.length(), 0);
+        t.setSpan(new android.text.style.TypefaceSpan(Ui.font(this, 400)), name.length(), t.length(), 0);
+        w.setText(t);
+        w.setSwitchPadding(ui.dp(12));
+        w.setChecked(is);
+        w.setOnCheckedChangeListener((v, on) -> does.accept(on));
+        if (BuildConfig.DEBUG) { w.setContentDescription(name); Ui.spot(w); }
+        return w;
+    }
+
+    /** The notification is how the user sees and ends the listening, so Android is asked for it first. */
+    private void handsFree() {
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && !told) { told = true; requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 3); return; }
+        WakeService.turn(this, true);
+    }
+    private boolean told;
 
     // ---- Setup
 
@@ -227,6 +258,7 @@ public final class MainActivity extends Activity {
         boolean yes = got.length > 0 && got[0] == PackageManager.PERMISSION_GRANTED;
         if (code == 1) { denied = !yes && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO); next(); }
         else if (code == 2) copy();
+        else if (code == 3) handsFree();
     }
 
     // ---- Safety
@@ -238,7 +270,10 @@ public final class MainActivity extends Activity {
 
     private void safety() {
         LinearLayout l = page(Page.SAFETY, true);
-        head(l, "Safety", this::leave);
+        head(l, "Settings", this::leave);
+        l.addView(ui.text("Speed and voice", 15, 21, 600, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, 0, 0, 6));
+        l.addView(toggle("Fast mode", "Quicker, but takes less care. Turn off for tricky tasks.", store.fast(), store::fast), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
+        l.addView(toggle("Speak answers", "Says questions and results aloud when hands-free.", store.speaks(), store::speaks), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 26));
         list(l, "Always asks you first", Ui.TICK, Ui.BLUE, "Sending or posting", "Paying or ordering", "Deleting", "Installing or changing settings");
         list(l, "Never touches", Ui.CROSS, Ui.RED, "Banking apps", "Password boxes", "Permission pop-ups");
         l.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
