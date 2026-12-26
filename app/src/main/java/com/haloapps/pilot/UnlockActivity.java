@@ -12,8 +12,8 @@ public final class UnlockActivity extends Activity {
         setTurnScreenOn(true);
         getSystemService(KeyguardManager.class).requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
             @Override public void onDismissSucceeded() { Brain.log("unlocked"); finish(); }
-            @Override public void onDismissCancelled() { finish(); }
-            @Override public void onDismissError() { finish(); }
+            @Override public void onDismissCancelled() { Brain.log("not unlocked"); finish(); }
+            @Override public void onDismissError() { Brain.log("unlock: error"); finish(); }
         });
     }
 }

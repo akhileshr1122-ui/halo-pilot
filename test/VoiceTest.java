@@ -27,6 +27,7 @@ public final class VoiceTest {
         for (String q : new String[] {"what is this", "what's on my screen", "open YouTube", "how is the weather", "what are my messages", "text Sam"}) ok(q, false, Voice.question(q));
         wake("Hello, what time is it", "what time is it"); wake("Hilo turn off Bluetooth", "turn off Bluetooth"); wake("Hello wake me up at seven AM", "wake me up at seven AM"); wake("Hello, who was Isaac Newton", "who was Isaac Newton");
         for (String no : new String[] {"Hello, how are you today", "Hello, who is this", "Hello, is anybody there", "Hello, I will call you later", "Hello my friend", "He will be there at five", "Hello, what are you doing"}) wake(no, null);
+        ok("yes, sin did", Voice.Say.YES, Voice.answer("Yes, sin did")); ok("yes sent it", Voice.Say.YES, Voice.answer("Yes sent it")); ok("yes but", Voice.Say.UNCLEAR, Voice.answer("Yes but not now"));
         System.out.println("voice: " + (n - bad) + " of " + n + " right");
         if (bad > 0) System.exit(1);
     }

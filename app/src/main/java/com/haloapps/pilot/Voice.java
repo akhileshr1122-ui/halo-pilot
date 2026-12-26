@@ -77,7 +77,7 @@ final class Voice {
     /** An answer to "Send this?". Only plain words count as yes. */
     static Say answer(String said) {
         String t = tidy(said).toLowerCase(Locale.ROOT).replaceAll("[,.!?]", "");
-        if (t.matches("(?:yes|yeah|yep|yup|sure|ok|okay)(?: (?:please|send|send it|send that|do it|go ahead))?|send|send it|send that|go ahead|do it|please send(?: it)?")) return Say.YES;
+        if (t.matches("(?:yes|yeah|yep|yup|sure|ok|okay)(?: (?:please|send|send it|send that|do it|go ahead|(?:said|sent|sin|son|and|end|then|cent|sand) (?:it|did|that|eat|at|id)|(?:sent|end|sand)))?|send|send it|send that|go ahead|do it|please send(?: it)?")) return Say.YES;
         if (t.matches("(?:no|nope|nah)(?: (?:thanks?|thank you|don't|do not|don't send(?: it)?|stop|cancel))?|don't(?: send(?: it| that)?)?|do not send(?: it| that)?|cancel|stop|never ?mind")) return Say.NO;
         if (t.matches("(?:no )?(?:change|make|say|write|instead|add|replace|use|remove) .{2,}")) return Say.CHANGE;
         return Say.UNCLEAR;

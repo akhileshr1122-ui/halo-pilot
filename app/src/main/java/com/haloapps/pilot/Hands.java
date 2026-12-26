@@ -131,10 +131,10 @@ final class Hands {
 
     /** Like a thumb. Feeds such as Instagram only follow this. A bit beside the middle, where fewer buttons are. */
     boolean swipe(Rect box, boolean down) {
-        float x = box.left + box.width() * .42f, a = box.top + box.height() * .74f, b = box.top + box.height() * .26f;
+        float x = box.left + box.width() * .42f, a = box.top + box.height() * (down ? .74f : .42f), b = box.top + box.height() * (down ? .26f : .88f);
         Path p = new Path();
-        p.moveTo(x, down ? a : b);
-        p.lineTo(x, down ? b : a);
+        p.moveTo(x, a);
+        p.lineTo(x, b);
         return stroke(p, 260);
     }
 

@@ -188,7 +188,8 @@ public final class WakeService extends Service implements Ear.To {
             if (!w.isEmpty() && like < (media ? .2f : locked ? .38f : .3f)) return new Verdict(null, true, "Not your voice" + sounds);
             return new Verdict(t, true, "");
         }
-        if (!inTime) return Voice.hello(h.text()) && !media && like > .3f ? new Verdict("", false, "") : new Verdict(null, false, "No “Halo”");
+        if (Voice.hello(h.text()) && !media && like > .3f) return new Verdict("", false, "");
+        if (!inTime) return new Verdict(null, false, "No “Halo”");
         if (like < (brief ? .3f : .4f)) return new Verdict(null, false, "Not your voice" + sounds);
         boolean clear = Voice.command(t) || Voice.quick(t) != null || Parse.act(t, LocalDateTime.now()) != null;
         if (media && (me == null || !clear)) return new Verdict(null, false, "Music or video is playing: say “Halo” first");
@@ -220,8 +221,18 @@ public final class WakeService extends Service implements Ear.To {
         remember(text, asked != null ? "Answer" : v.text.isEmpty() ? "Listening" : "Doing it");
         talked = SystemClock.uptimeMillis();
         if (Later.ringing >= 0 && Voice.stop(v.text)) { Later.hush(this); say("Stopped", () -> { }); return; }
-        if (asked != null) { if (!v.text.isEmpty()) asked.accept(v.text); return; }
         PilotService p = PilotService.on;
+        if (asked != null) {
+            if (v.text.isEmpty()) return;
+            // "Halo" and a whole new command: the question is dropped, which means no.
+            boolean fresh = v.named && Voice.answer(v.text) == Voice.Say.UNCLEAR && (Voice.command(v.text) || Voice.quick(v.text) != null || Parse.act(v.text, LocalDateTime.now()) != null);
+            if (!fresh) { asked.accept(v.text); return; }
+            Brain.log("drops the question");
+            answered();
+            if (p != null) { if (p.busy()) p.stop(); p.unask(); }
+            command(v.text);
+            return;
+        }
         if (p != null && p.busy() && Voice.stop(v.text)) { p.stop(); say("Stopped", this::more); return; }
         if (v.text.isEmpty()) { if (v.named || !session) listen("Listening"); if (!v.named) talked = 0; return; }
         command(v.text);
@@ -273,14 +284,16 @@ public final class WakeService extends Service implements Ear.To {
         main.postDelayed(() -> { if (asked == mine && mine != null) { answered(); if (p != null) p.unask(); remember("(no answer)", "Did nothing"); } }, 45_000);
     }
 
+    private int waits;
     /** Runs it now, or as soon as the user has unlocked the phone. */
     private void unlocked(Runnable then) {
         KeyguardManager k = getSystemService(KeyguardManager.class);
         if (!k.isKeyguardLocked() && getSystemService(PowerManager.class).isInteractive()) { then.run(); return; }
         askUnlock(this);
-        if (k.isDeviceLocked()) say("Unlock your phone and I'll carry on", () -> { });
+        int mine = ++waits;
+        if (k.isDeviceLocked()) { PilotService p = PilotService.on; if (p != null) p.hearing("Unlock to carry on", 0); say("Unlock your phone and I'll carry on", () -> { }); }
         long until = SystemClock.uptimeMillis() + 60_000;
-        main.postDelayed(new Runnable() { @Override public void run() { if (!k.isKeyguardLocked()) { rest(); main.postDelayed(then, 400); } else if (SystemClock.uptimeMillis() < until) main.postDelayed(this, 300); } }, 300);
+        main.postDelayed(new Runnable() { @Override public void run() { if (mine != waits) return; if (!k.isKeyguardLocked()) { rest(); main.postDelayed(then, 400); } else if (SystemClock.uptimeMillis() < until) main.postDelayed(this, 300); } }, 300);
     }
     static void askUnlock(Context c) { Brain.log("asks to unlock"); c.startActivity(new Intent(c, UnlockActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION)); }
 

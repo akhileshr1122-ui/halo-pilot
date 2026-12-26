@@ -15,7 +15,7 @@ import java.util.function.Consumer;
 public final class PilotService extends AccessibilityService {
     static volatile PilotService on;
     final Handler main = new Handler(Looper.getMainLooper());
-    volatile long changed;
+    volatile long changed, scrolled;
     private Pill pill;
     private volatile Brain brain;
     private final BroadcastReceiver dark = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { Brain b = brain; if (b == null || !b.blind()) stop(); } };
@@ -41,6 +41,7 @@ public final class PilotService extends AccessibilityService {
 
     @Override public void onAccessibilityEvent(AccessibilityEvent e) {
         // Our own moving panel is not a change of the screen.
+        if (watching && e.getEventType() == AccessibilityEvent.TYPE_VIEW_SCROLLED && !getPackageName().contentEquals(e.getPackageName() == null ? "" : e.getPackageName())) scrolled = SystemClock.uptimeMillis();
         if ((brain != null || watching) && !getPackageName().contentEquals(e.getPackageName() == null ? "" : e.getPackageName())) changed = SystemClock.uptimeMillis();
     }
 
@@ -108,16 +109,17 @@ public final class PilotService extends AccessibilityService {
                 else if (q.what().equals("back")) { ok = performGlobalAction(GLOBAL_ACTION_BACK); say = "Back"; }
                 else {
                     watching = true;
-                    changed = 0;
+                    scrolled = 0;
                     long from = SystemClock.uptimeMillis();
                     ok = hands.swipe(r.box, q.what().equals("down"));
-                    for (int i = 0; i < 10 && changed < from; i++) SystemClock.sleep(50);
-                    if (changed < from) {
+                    for (int i = 0; i < 10 && scrolled < from; i++) SystemClock.sleep(50);
+                    if (scrolled < from) {
                         // Nothing moved under the thumb. Some lists only follow the other way.
                         r = eyes.read();
                         Eyes.Item area = null;
                         for (Eyes.Item i : r.items) if (i.scrolls && (area == null || i.box.width() * (long) i.box.height() > area.box.width() * (long) area.box.height())) area = i;
-                        ok = area != null && hands.scroll(r, area.node, q.what());
+                        // Pages in a browser move without telling. Then the thumb has done it.
+                        ok = area == null ? changed >= from : hands.scroll(r, area.node, q.what());
                     }
                     watching = false;
                     say = "Scrolled " + q.what(); no = "It does not scroll further.";
@@ -126,7 +128,7 @@ public final class PilotService extends AccessibilityService {
             String text = ok ? say : no == null ? "Android did not take it." : no;
             Brain.log("quick: " + q.what() + " " + q.name() + ": " + text + " after " + (SystemClock.uptimeMillis() - at) + " ms");
             boolean good = ok;
-            main.post(() -> { if (busy()) return; if (good) { pill.brief(text); if (w != null) w.more(); } else pill.failed(text); });
+            main.post(() -> { if (busy()) return; if (good) { pill.brief(text); if (w != null) w.more(); } else { pill.failed(text); if (w != null) w.say(text, w::more); } });
         });
     }
 

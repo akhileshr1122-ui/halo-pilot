@@ -260,6 +260,17 @@ final class Pill {
 
     private void result(String head, String text) {
         LinearLayout card = open(false, calm);
+        if (calm) {
+            LinearLayout top = ui.stack(false, Gravity.CENTER_VERTICAL);
+            HaloView h = new HaloView(s);
+            h.mode(HaloView.Mode.LISTENING);
+            top.addView(h, ui.at(64, 64, -12, -8, 6, -8));
+            top.addView(ui.text(head.equals("Done") ? text.length() > 120 ? "Here you go" : text : head, 19, 26, 600, Ui.INK), ui.rest(Ui.WRAP));
+            card.addView(top);
+            if (!head.equals("Done") || text.length() > 120) body(card, text, false);
+            card.addView(ui.text(WakeService.on != null ? "Still listening. Touch anywhere to close." : "Touch anywhere to close.", 14, 20, 400, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, 14, 0, 0));
+            return;
+        }
         card.addView(ui.text(head, 26, 32, 600, Ui.INK));
         body(card, text, false);
         card.addView(ui.button("Close", Ui.FIELD, Ui.INK, 28, this::hide), ui.at(Ui.FILL, 56, 0, 22, 0, 0));
