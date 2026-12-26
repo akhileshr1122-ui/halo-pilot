@@ -36,7 +36,10 @@ final class Brain implements Runnable {
 
     private final boolean spoken;
 
-    Brain(PilotService s, Store store, String task, boolean spoken) { this.spoken = spoken; this.s = s; this.store = store; this.task = task; eyes = new Eyes(s, store); hands = new Hands(s); }
+    private volatile boolean blind;
+    boolean blind() { return blind; }
+
+    Brain(PilotService s, Store store, String task, boolean spoken, boolean blind) { this.spoken = spoken; this.blind = blind; this.s = s; this.store = store; this.task = task; eyes = new Eyes(s, store); hands = new Hands(s); }
 
     void start() { thread = new Thread(this, "brain"); thread.start(); }
     boolean running() { return !stopped; }
@@ -52,7 +55,7 @@ final class Brain implements Runnable {
     }
 
     /** The user touched the screen. */
-    void touched(int device) { if (!stopped && !paused && !asking && !hands.ours(device)) pause("You have control", "Tap to continue"); }
+    void touched(int device) { if (!stopped && !paused && !asking && !blind && !Hands.ours(device)) pause("You have control", "Tap to continue"); }
 
     void pause(String title, String more) { paused = true; log("paused: " + title); s.pill(p -> p.paused(title, more)); }
 
@@ -94,12 +97,14 @@ final class Brain implements Runnable {
                 pause("Still working on it", "Tap to go on, or stop");
                 held();
             }
-            Eyes.Screen r = look();
-            JSONObject a = next(r);
+            Eyes.Screen r = blind ? null : look();
+            JSONObject a = blind ? null : next(r);
             // The rest of a plan runs straight away; Claude is only asked again when there is nothing left of it.
             if (a == null) {
-                r = seen;
-                StringBuilder m = new StringBuilder(result).append(skipped).append("\n<screen>\nApp in front: ").append(Eyes.clean(r.name, 60)).append(r.keyboard ? "\nThe keyboard is open.\n" : "\n").append(r.words.isEmpty() ? "(No items could be read here. Use look to get a picture.)\n" : r.words).append("</screen>");
+                r = blind ? null : seen;
+                StringBuilder m = new StringBuilder(result).append(skipped);
+                if (blind) m.append("\n(You do not see the screen, and cannot use the phone yet.)");
+                else m.append("\n<screen>\nApp in front: ").append(Eyes.clean(r.name, 60)).append(r.keyboard ? "\nThe keyboard is open.\n" : "\n").append(r.words.isEmpty() ? "(No items could be read here. Use look to get a picture.)\n" : r.words).append("</screen>");
                 skipped = "";
                 JSONObject say = new JSONObject().put("task", name);
                 if (picture != null) say.put("content", new JSONArray()
@@ -122,6 +127,15 @@ final class Brain implements Runnable {
                     plan.clear();
                     if (++garbled >= 3) throw new End("Claude's answers could not be understood. Nothing more was done.");
                     result = "RESULT: That was not one JSON object with \"do\" and \"say\", or with \"steps\". Answer again in that form.";
+                    continue;
+                }
+                if (blind && !java.util.Set.of("done", "question", "stop", "ignore").contains(a.getString("do"))) {
+                    // This needs the phone after all.
+                    log("needs the phone");
+                    plan.clear();
+                    unlock();
+                    blind = false;
+                    result = "You can see and use the phone now. Go on with the task.";
                     continue;
                 }
                 if (a.has("find") && !a.has("id") && !place(a, r)) { plan.clear(); result = "RESULT: Not done. There is not exactly one item called \"" + Eyes.clean(a.optString("find"), 60) + "\"."; continue; }
@@ -211,6 +225,23 @@ final class Brain implements Runnable {
         new Thread(() -> { try { Helper.wake(c, store); Helper.post(store, "/ready", Helper.who(c, store)); } catch (Helper.Problem e) { log("not warm: " + e.getMessage()); } }).start();
     }
 
+    /** Waits until the user has unlocked the phone. Without that no app can be used; that is Android's rule. */
+    private void unlock() throws End {
+        android.app.KeyguardManager k = s.getSystemService(android.app.KeyguardManager.class);
+        android.os.PowerManager w = s.getSystemService(android.os.PowerManager.class);
+        if (!k.isKeyguardLocked() && w.isInteractive()) return;
+        boolean was = blind;
+        blind = true; // The screen going on or off does not end the task now.
+        if (k.isDeviceLocked()) tell("Unlock your phone and I'll carry on");
+        s.main.post(() -> WakeService.askUnlock(s));
+        try {
+            for (int i = 0; i < 300 && (k.isKeyguardLocked() || !w.isInteractive()); i++) Thread.sleep(200);
+            if (k.isKeyguardLocked()) throw new End("I need the phone unlocked for that, so I stopped.");
+            Thread.sleep(500);
+        } catch (InterruptedException e) { if (stopped) throw new Over(); }
+        blind = was;
+    }
+
     /** Reads the screen. Waits for the user where only the user may act, and ends the task in apps that are off limits. */
     private Eyes.Screen look() throws End {
         while (true) {
@@ -218,7 +249,7 @@ final class Brain implements Runnable {
             if (stopped) throw new Over();
             switch (r.is) {
                 case BLOCKED -> throw new End(r.name + " is off limits for Halo Pilot. I stopped, and read nothing there.");
-                case LOCKED -> throw new End("The phone was locked, so I stopped.");
+                case LOCKED -> { if (!spoken) throw new End("The phone was locked, so I stopped."); unlock(); settle(300); }
                 case YOURS -> { pause("This one is yours to answer", "Then tap to continue"); held(); settle(300); }
                 case NOTHING -> throw new End("I cannot see this screen, so I stopped.");
                 default -> { return r; }
@@ -300,8 +331,9 @@ final class Brain implements Runnable {
             }
             case "scroll": {
                 Eyes.Item area = t != null && t.scrolls ? t : null;
-                if (area == null) for (Eyes.Item i : r.items) if (i.scrolls && (area == null || i.box.width() * (long) i.box.height() > area.box.width() * (long) area.box.height())) area = i;
-                return hands.scroll(r, area == null ? null : area.node, a.optString("dir", "down")) ? "Scrolled." : "It does not scroll further that way.";
+                String way = a.optString("dir", "down");
+                if (area == null && !way.equals("up") && !way.equals("down")) for (Eyes.Item i : r.items) if (i.scrolls && (area == null || i.box.width() * (long) i.box.height() > area.box.width() * (long) area.box.height())) area = i;
+                return hands.scroll(r, area == null ? null : area.node, way) ? "Scrolled." : "It does not scroll further that way.";
             }
             case "back": return s.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK) ? "Done." : "Android did not take it.";
             case "home": return s.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME) ? "Done." : "Android did not take it.";

@@ -34,7 +34,7 @@ import org.json.JSONObject;
 
 /** Setup, the start screen, and what is off limits. */
 public final class MainActivity extends Activity {
-    private enum Page { NONE, SETUP, HOME, SAFETY, APPS }
+    private enum Page { NONE, SETUP, HOME, SAFETY, APPS, VOICES, LESSON, LATER, HEARD }
 
     private Ui ui;
     private Store store;
@@ -61,7 +61,8 @@ public final class MainActivity extends Activity {
         if (PilotService.on != null) PilotService.on.tidy();
         if (store.handsFree() && mic() && WakeService.on == null) try { WakeService.turn(this, true); } catch (RuntimeException e) { Brain.log("not listening: " + e); }
         if (hey != null && hey.isChecked() != store.handsFree()) { page = Page.NONE; shown = ""; }
-        if (page == Page.SAFETY || page == Page.APPS) return;
+        if (page == Page.SAFETY) { safety(); return; }
+        if (page.ordinal() > Page.HOME.ordinal()) return;
         next();
         check();
     }
@@ -86,7 +87,7 @@ public final class MainActivity extends Activity {
                 Helper.post(store, "/ready", Helper.who(this, store));
             } catch (Helper.Problem p) { say = p.getMessage(); }
             String s = say;
-            runOnUiThread(() -> { if (isDestroyed() || page == Page.SAFETY || page == Page.APPS) return; next(); if (s != null) status(s, false); });
+            runOnUiThread(() -> { if (isDestroyed() || page.ordinal() > Page.HOME.ordinal()) return; next(); if (s != null) status(s, false); });
         }).start();
     }
 
@@ -192,9 +193,13 @@ public final class MainActivity extends Activity {
 
     /** The notification is how the user sees and ends the listening, so Android is asked for it first. */
     private void handsFree() {
-        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && !told) { told = true; requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 3); return; }
+        if (!told && missing().length > 0) { told = true; requestPermissions(missing(), 3); return; }
         WakeService.turn(this, true);
+        // Samsung puts apps to sleep that listen for long. This asks Android to leave Halo alone.
+        if (!getSystemService(android.os.PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())) try { startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.fromParts("package", getPackageName(), null))); } catch (RuntimeException e) { Brain.log("no battery question: " + e); }
     }
+
+    private String[] missing() { List<String> l = new ArrayList<>(); for (String p : Device.ASKS) if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) l.add(p); return l.toArray(new String[0]); }
     private boolean told;
 
     // ---- Setup
@@ -260,6 +265,7 @@ public final class MainActivity extends Activity {
         if (code == 1) { denied = !yes && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO); next(); }
         else if (code == 2) copy();
         else if (code == 3) handsFree();
+        else if (code == 4) safety();
     }
 
     // ---- Safety
@@ -274,7 +280,15 @@ public final class MainActivity extends Activity {
         head(l, "Settings", this::leave);
         l.addView(ui.text("Speed and voice", 15, 21, 600, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, 0, 0, 6));
         l.addView(toggle("Fast mode", "Quicker, but takes less care. Turn off for tricky tasks.", store.fast(), store::fast), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
-        l.addView(toggle("Speak answers", "Says questions and results aloud when hands-free.", store.speaks(), store::speaks), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 26));
+        l.addView(toggle("Speak answers", "Says questions and results aloud when hands-free.", store.speaks(), store::speaks), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
+        l.addView(toggle("Listen when locked", "For calls, texts, alarms, music and questions. Uses more battery.", store.whenLocked(), on -> { store.whenLocked(on); if (WakeService.on != null) WakeService.on.rest(); }), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
+        if (store.voice() != null) l.addView(toggle("Only my voice", "Ignores other people, music and videos.", store.onlyMe(), store::onlyMe), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
+        l.addView(row(store.voice() == null ? "Teach Halo your voice" : "Teach your voice again", store.voice() == null ? "Six short lines, so it only listens to you" : "Halo knows your voice", this::lesson), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        l.addView(row("Halo's voice", "Choose how Halo sounds", this::voices), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        l.addView(row("Alarms and reminders", "See and cancel them", this::later), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        l.addView(row("What Halo heard", "Find out why it did or did not listen", this::heard), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        if (missing().length > 0) l.addView(row("Allow calls, texts and calendar", "Needed to do those by voice", () -> { if (tried) details(); else { tried = true; requestPermissions(missing(), 4); } }), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        l.addView(new View(this), ui.at(1, 26, 0, 0, 0, 0));
         list(l, "Always asks you first", Ui.TICK, Ui.BLUE, "Sending or posting", "Paying or ordering", "Deleting", "Installing or changing settings");
         list(l, "Never touches", Ui.CROSS, Ui.RED, "Banking apps", "Password boxes", "Permission pop-ups");
         l.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
@@ -284,6 +298,170 @@ public final class MainActivity extends Activity {
         b.setCompoundDrawablesWithIntrinsicBounds(null, null, ui.mark(Ui.NEXT, Ui.SOFT, 18).getBackground(), null);
         row.addView(b, ui.rest(60));
         l.addView(row);
+    }
+
+    private boolean tried;
+
+    private View row(String name, String more, Runnable does) {
+        LinearLayout r = ui.stack(false, Gravity.CENTER_VERTICAL);
+        r.setBackground(ui.box(Ui.FIELD, 22));
+        r.setPadding(ui.dp(20), ui.dp(13), ui.dp(16), ui.dp(13));
+        LinearLayout w = ui.stack(true, Gravity.NO_GRAVITY);
+        w.addView(ui.text(name, 16, 22, 600, Ui.INK));
+        if (!more.isEmpty()) w.addView(ui.text(more, 14, 20, 400, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, 2, 0, 0));
+        r.addView(w, ui.rest(Ui.WRAP));
+        r.addView(ui.mark(Ui.NEXT, Ui.SOFT, 18), ui.at(18, 18, 8, 0, 0, 0));
+        r.setClickable(true); r.setFocusable(true);
+        r.setContentDescription(name + ". " + more);
+        r.setOnClickListener(v -> does.run());
+        if (BuildConfig.DEBUG) { r.setContentDescription(name); Ui.spot(r); }
+        return r;
+    }
+
+    // ---- The voice lesson
+
+    private static final String[][] LINES = {{"Halo, open the clock", "open"}, {"Halo, scroll down", "scr"}, {"Halo, what time is it?", "wh"}, {"Halo, set a timer for ten minutes", "set"}, {"Halo, call my brother", "cal"}, {"Halo, turn on the flashlight", "tur"}};
+
+    private void lesson() {
+        if (WakeService.on == null) { WakeService.turn(this, true); }
+        LinearLayout l = page(Page.LESSON, false);
+        head(l, "Your voice", this::endLesson);
+        LinearLayout mid = ui.stack(true, Gravity.CENTER);
+        HaloView halo = new HaloView(this);
+        halo.mode(HaloView.Mode.LISTENING);
+        mid.addView(halo, ui.at(220, 220, 0, 0, 0, 0));
+        TextView count = ui.text("", 15, 21, 600, Ui.SOFT), say = ui.text("", 28, 36, 600, Ui.INK), note = ui.text("", 15, 22, 400, Ui.SOFT);
+        for (TextView t : new TextView[] {count, say, note}) t.setGravity(Gravity.CENTER);
+        mid.addView(count); mid.addView(say, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 10)); mid.addView(note, ui.at(Ui.FILL, Ui.WRAP, 0, 0, 0, 0));
+        l.addView(mid, new LinearLayout.LayoutParams(Ui.FILL, 0, 1));
+        List<float[]> got = new ArrayList<>();
+        java.util.Set<String> names = new java.util.HashSet<>();
+        int[] at = {0};
+        Runnable show = () -> { count.setText("Say line " + (at[0] + 1) + " of " + LINES.length); say.setText("“" + LINES[at[0]][0] + "”"); if (at[0] == 0) note.setText("Hold the phone as you usually do and speak normally. Your voice stays on this phone."); };
+        show.run();
+        say.postDelayed(new Runnable() { @Override public void run() {
+            if (page != Page.LESSON) return;
+            if (WakeService.on == null) { say.postDelayed(this, 300); return; }
+            Brain.log("lesson: starts");
+            WakeService.on.teach(h -> {
+                if (page != Page.LESSON) return;
+                String t = Voice.tidy(h.text()), low = t.toLowerCase(java.util.Locale.ROOT);
+                int cut = low.indexOf(LINES[at[0]][1]);
+                Brain.log("lesson: \"" + t + "\" " + h.seconds());
+                if (h.voice().length == 0 || h.seconds() < .7f || !t.contains(" ")) { note.setText("I did not get that. Once more, please."); return; }
+                got.add(h.voice());
+                // How the phone writes "Halo" when this user says it.
+                String name = cut > 0 ? Voice.tidy(low.substring(0, cut)) : "";
+                if (name.length() >= 3 && name.length() <= 9 && !name.contains(" ") && name.matches("[a-z]*l[a-z]*")) names.add(name);
+                note.setText("Got it");
+                if (++at[0] < LINES.length) { show.run(); return; }
+                float[] mean = new float[got.get(0).length];
+                for (float[] v : got) { float n = 0; for (float x : v) n += x * x; n = (float) Math.sqrt(n); for (int i = 0; i < mean.length; i++) mean[i] += v[i] / n / got.size(); }
+                float worst = 1;
+                for (float[] v : got) worst = Math.min(worst, Ear.like(mean, v));
+                Brain.log("lesson: done, " + names + ", least alike " + worst);
+                WakeService.on.teach(null);
+                if (worst < .35f) { say.setText("That sounded like two people"); note.setText("Try again in a quiet place."); count.setText(""); return; }
+                store.voice(mean, names);
+                halo.mode(HaloView.Mode.DONE);
+                count.setText(""); say.setText("I know your voice now"); note.setText("Halo ignores other people, music and videos. You can change that in Settings.");
+            });
+        } }, 300);
+    }
+    private void endLesson() { if (WakeService.on != null) WakeService.on.teach(null); safety(); }
+
+    // ---- Halo's voice
+
+    private android.speech.tts.TextToSpeech player;
+    private void voices() {
+        LinearLayout l = page(Page.VOICES, true);
+        head(l, "Halo's voice", () -> { quiet(); safety(); });
+        LinearLayout pace = ui.stack(false, Gravity.CENTER_VERTICAL);
+        String[] names = {"Slow", "Normal", "Fast"}; float[] rates = {.9f, 1.15f, 1.4f};
+        for (int i = 0; i < 3; i++) { float r = rates[i]; boolean is = Math.abs(store.pace() - r) < .05f; LinearLayout.LayoutParams p = ui.rest(48); p.leftMargin = i == 0 ? 0 : ui.dp(8); pace.addView(ui.button(names[i], is ? Ui.INK : Ui.FIELD, is ? Ui.WHITE : Ui.INK, 24, () -> { store.pace(r); fresh(); quiet(); voices(); }), p); }
+        l.addView(pace, ui.at(Ui.FILL, Ui.WRAP, 0, 0, 0, 16));
+        LinearLayout list = ui.stack(true, Gravity.NO_GRAVITY);
+        l.addView(list);
+        list.addView(ui.text("Looking for voices", 15, 22, 400, Ui.SOFT));
+        l.addView(row("Get more voices", "Opens Android's speech settings", () -> { try { startActivity(new Intent("com.android.settings.TTS_SETTINGS")); } catch (RuntimeException e) { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); } }), ui.at(Ui.FILL, Ui.WRAP, 0, 16, 0, 0));
+        engine(list, null, new ArrayList<>(), true);
+    }
+    /** Goes through the speech engines on the phone, one after the other; Samsung and Google each bring their own voices. */
+    private void engine(LinearLayout list, String name, List<String> more, boolean first) {
+        android.speech.tts.TextToSpeech[] t = {null};
+        t[0] = new android.speech.tts.TextToSpeech(this, is -> root.post(() -> {
+            if (page != Page.VOICES || isDestroyed()) { t[0].shutdown(); return; }
+            String me = name == null ? t[0].getDefaultEngine() : name;
+            if (first) { list.removeAllViews(); for (android.speech.tts.TextToSpeech.EngineInfo e : t[0].getEngines()) if (!e.name.equals(me)) more.add(e.name); }
+            if (is == android.speech.tts.TextToSpeech.SUCCESS) {
+                List<android.speech.tts.Voice> all = Speech.voices(t[0]);
+                String brand = me != null && me.contains("samsung") ? "Samsung" : me != null && me.contains("google") ? "Google" : store.name(me == null ? "" : me);
+                java.util.Map<String, Integer> n = new java.util.HashMap<>();
+                for (android.speech.tts.Voice v : all) {
+                    String land = v.getLocale().getDisplayCountry(java.util.Locale.ENGLISH), key = me + "|" + v.getName();
+                    int k = n.merge(land, 1, Integer::sum);
+                    boolean mine = store.speaker().equals(key);
+                    LinearLayout r = ui.stack(false, Gravity.CENTER_VERTICAL);
+                    r.setBackground(ui.box(mine ? 0xFFE9EDFE : Ui.WHITE, 18));
+                    r.setPadding(ui.dp(16), ui.dp(12), ui.dp(16), ui.dp(12));
+                    LinearLayout w = ui.stack(true, Gravity.NO_GRAVITY);
+                    w.addView(ui.text((land.isEmpty() ? "English" : land) + " " + k, 17, 23, mine ? 600 : 400, Ui.INK));
+                    w.addView(ui.text(brand + (v.isNetworkConnectionRequired() ? ", needs internet" : ", works offline"), 13, 18, 400, Ui.SOFT));
+                    r.addView(w, ui.rest(Ui.WRAP));
+                    if (mine) r.addView(ui.mark(Ui.TICK, Ui.BLUE, 20), ui.at(20, 20, 0, 0, 0, 0));
+                    r.setClickable(true); r.setFocusable(true);
+                    r.setOnClickListener(x -> { store.speaker(key); fresh(); sample(me, v); voices2(list, more); });
+                    list.addView(r);
+                }
+            }
+            t[0].shutdown();
+            if (!more.isEmpty()) engine(list, more.remove(0), more, false);
+            else if (list.getChildCount() == 0) list.addView(ui.text("No voices yet. Tap Get more voices and install English for Google or Samsung speech.", 15, 22, 400, Ui.SOFT));
+        }), name);
+    }
+    private void voices2(LinearLayout list, List<String> more) { root.postDelayed(() -> { if (page == Page.VOICES) { list.removeAllViews(); engine(list, null, new ArrayList<>(), true); } }, 200); }
+    private void sample(String engine, android.speech.tts.Voice v) {
+        quiet();
+        android.speech.tts.TextToSpeech[] t = {null};
+        t[0] = new android.speech.tts.TextToSpeech(this, is -> { if (is == 0 && t[0] != null) { t[0].setVoice(v); t[0].setSpeechRate(store.pace()); t[0].speak("Hi, I'm Halo. What can I do for you?", 0, null, "x"); } }, engine);
+        player = t[0];
+    }
+    private void quiet() { if (player != null) { player.shutdown(); player = null; } }
+    private void fresh() { if (WakeService.on != null) WakeService.on.newVoice(); }
+
+    // ---- Alarms and reminders; what was heard
+
+    private void later() {
+        LinearLayout l = page(Page.LATER, true);
+        head(l, "Alarms and reminders", this::safety);
+        List<Later.One> all = Later.all(this);
+        if (all.isEmpty()) l.addView(ui.text("Nothing set. Say “Halo, wake me at 7” or “Halo, remind me to call mom at 5”.", 16, 23, 400, Ui.SOFT));
+        for (Later.One o : all) {
+            LinearLayout r = ui.stack(false, Gravity.CENTER_VERTICAL);
+            LinearLayout w = ui.stack(true, Gravity.NO_GRAVITY);
+            java.time.LocalDateTime t = Later.time(o.at());
+            w.addView(ui.text(Parse.clock(t.toLocalTime()), 24, 30, 600, Ui.INK));
+            w.addView(ui.text((o.kind().equals("timer") ? "Timer, " + o.text() : o.kind().equals("alarm") ? "Alarm" : o.text()) + ", " + Parse.day(t.toLocalDate(), java.time.LocalDate.now()), 15, 21, 400, Ui.SOFT));
+            r.addView(w, ui.rest(Ui.WRAP));
+            r.addView(ui.button("Cancel", Ui.FIELD, Ui.INK, 24, () -> { Later.drop(this, o); later(); }), ui.at(Ui.WRAP, 48, 0, 0, 0, 0));
+            l.addView(r, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 10));
+        }
+    }
+
+    private void heard() {
+        LinearLayout l = page(Page.HEARD, true);
+        head(l, "What Halo heard", this::safety);
+        l.addView(ui.text("Only kept until Halo is closed, and only on this phone.", 15, 22, 400, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, -10, 0, 14));
+        List<String[]> all;
+        synchronized (WakeService.heard) { all = new ArrayList<>(WakeService.heard); }
+        if (all.isEmpty()) l.addView(ui.text("Nothing yet.", 16, 23, 400, Ui.INK));
+        for (String[] h : all) {
+            LinearLayout w = ui.stack(true, Gravity.NO_GRAVITY);
+            w.addView(ui.text("“" + h[1] + "”", 16, 23, 400, Ui.INK));
+            w.addView(ui.text(h[0] + "  " + h[2], 14, 20, 600, h[2].equals("Doing it") || h[2].equals("Listening") || h[2].equals("Answer") ? Ui.GREEN : Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, 2, 0, 0));
+            l.addView(w, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 10));
+            l.addView(line());
+        }
     }
 
     private void leave() { page = Page.NONE; shown = ""; next(); check(); }
@@ -328,7 +506,8 @@ public final class MainActivity extends Activity {
 
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {
-        if (page == Page.APPS) safety();
+        if (page == Page.LESSON) endLesson();
+        else if (page.ordinal() > Page.SAFETY.ordinal()) { quiet(); safety(); }
         else if (page == Page.SAFETY) leave();
         else { View f = getCurrentFocus(); if (f instanceof EditText) { root.getChildAt(0).requestFocus(); return; } super.onBackPressed(); }
     }

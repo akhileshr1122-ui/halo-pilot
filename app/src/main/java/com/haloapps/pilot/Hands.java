@@ -22,24 +22,24 @@ import java.util.concurrent.TimeUnit;
 /** Presses, types and scrolls. Every method says whether the phone took it. Parts of this follow Joyride (MIT, see LICENSE-joyride). */
 final class Hands {
     private final PilotService s;
-    private volatile long busyUntil;
+    private static volatile long busyUntil;
 
     Hands(PilotService s) { this.s = s; }
 
-    private volatile long pressed = -10_000;
+    private static volatile long pressed = -10_000;
 
     /**
      * Whether a touch on the screen was ours and not the user's. After an app presses something, Android itself tells every
      * floating window that it was touched outside. That message comes from no touch screen: its device is 0.
      */
-    boolean ours(int device) {
+    static boolean ours(int device) {
         if (SystemClock.uptimeMillis() < busyUntil) return true;
         if (device != 0 || SystemClock.uptimeMillis() - pressed > 4000) return false;
         pressed = -10_000;
         return true;
     }
 
-    private boolean click(AccessibilityNodeInfo n, int action) { pressed = SystemClock.uptimeMillis(); return n.performAction(action); }
+    static boolean click(AccessibilityNodeInfo n, int action) { pressed = SystemClock.uptimeMillis(); return n.performAction(action); }
 
     /** The item itself, or what around it takes presses. */
     static AccessibilityNodeInfo pressable(AccessibilityNodeInfo n) {
@@ -126,11 +126,16 @@ final class Hands {
         }
         // A sideways swipe can delete a mail, so that one is never made by touch.
         if (n != null || !updown) return false;
-        float x = r.box.exactCenterX(), a = r.box.top + r.box.height() * .62f, b = r.box.top + r.box.height() * .30f;
+        return swipe(r.box, way.equals("down"));
+    }
+
+    /** Like a thumb. Feeds such as Instagram only follow this. A bit beside the middle, where fewer buttons are. */
+    boolean swipe(Rect box, boolean down) {
+        float x = box.left + box.width() * .42f, a = box.top + box.height() * .74f, b = box.top + box.height() * .26f;
         Path p = new Path();
-        p.moveTo(x, way.equals("down") ? a : b);
-        p.lineTo(x, way.equals("down") ? b : a);
-        return stroke(p, 350);
+        p.moveTo(x, down ? a : b);
+        p.lineTo(x, down ? b : a);
+        return stroke(p, 260);
     }
 
     private record App(ResolveInfo info, String name) { }

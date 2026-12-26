@@ -27,6 +27,28 @@ final class Voice {
         return null;
     }
 
+    /** As above, and with the ways this phone has written the name in the user's own voice. */
+    static String wake(String heard, java.util.Set<String> own) {
+        String w = wake(heard), t = heard.trim(), low = t.toLowerCase(Locale.ROOT);
+        if (w == null) for (String o : own) if (low.startsWith(o) && (low.length() == o.length() || !Character.isLetter(low.charAt(o.length())))) return tidy(t.substring(o.length()));
+        return w;
+    }
+
+    private static final Pattern INSIDE = Pattern.compile("(?:^|[^\\p{L}])hal+ow?(?=$|[^\\p{L}]|open|text|play|stop|scroll)", I);
+    /** What comes after the last time the name was said, also in the middle of a song. */
+    static String within(String heard) {
+        Matcher m = INSIDE.matcher(heard);
+        String w = null;
+        while (m.find()) w = tidy(heard.substring(m.end()));
+        return w != null ? w : wake(heard);
+    }
+
+    /** A question that is probably not about what is on the screen. */
+    static boolean question(String t) {
+        String s = tidy(t).toLowerCase(Locale.ROOT);
+        return s.matches("(?:what|who|whose|when|where|why|which|how|is|are|was|were|does|do|did|can you (?:tell|explain)|tell me (?:about|a|what|who|why|how)|explain|define|translate|spell)\\b.*") && !s.matches(".*\\b(?:this|here|screen|these|my|open|app|whatsapp|instagram|message|email|weather|news|traffic)\\b.*");
+    }
+
     /** People often sound like they say Hello. On its own that opens the ear, but then only a clear command counts. */
     static boolean hello(String heard) { return ONLY_HELLO.matcher(heard.trim()).matches(); }
     static boolean command(String t) { return COMMAND.matcher(tidy(t)).matches(); }
@@ -37,8 +59,8 @@ final class Voice {
         if (stop(t)) return new Quick("stop", "");
         if (t.matches("(?:go |take me )?(?:to )?(?:the )?home(?: screen)?")) return new Quick("home", "");
         if (t.matches("(?:go )?back")) return new Quick("back", "");
-        if (t.matches("(?:scroll(?:ed)?|page|go) down(?: a (?:bit|little))?")) return new Quick("down", "");
-        if (t.matches("(?:scroll(?:ed)?|page|go) up(?: a (?:bit|little))?")) return new Quick("up", "");
+        if (t.matches("(?:(?:scroll(?:ed)?|scrawl|school|page|go|move) (?:it )?down(?: a (?:bit|little)| more| again)?|scroll(?: more| again)?|swipe up|(?:go to )?(?:the )?next (?:post|reel|video|one|page)|down)")) return new Quick("down", "");
+        if (t.matches("(?:(?:scroll(?:ed)?|page|go|move) (?:it )?up(?: a (?:bit|little)| more| again)?|swipe down|(?:go to )?(?:the )?previous (?:post|reel|video|one|page)|up)")) return new Quick("up", "");
         Matcher m = Pattern.compile("^(?:open(?:ed)?|launch|start|go to|switch to) (?:up )?(?:the |my )?(.+?)(?: app)?$").matcher(t);
         // The name is checked against the apps on the phone; anything else goes to Claude.
         return m.matches() && m.group(1).split(" ").length <= 4 ? new Quick("open", m.group(1)) : null;

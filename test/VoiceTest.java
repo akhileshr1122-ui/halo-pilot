@@ -19,6 +19,12 @@ public final class VoiceTest {
         for (String s : new String[] {"No", "No.", "Don't send it", "cancel", "no thanks", "stop", "never mind"}) ok(s, Voice.Say.NO, Voice.answer(s));
         for (String s : new String[] {"Change it to eight", "make it eight instead", "No, say eight o'clock"}) ok(s, Voice.Say.CHANGE, Voice.answer(s));
         for (String s : new String[] {"yes but not now", "send the other one", "I said yes to him", "what", "", "yesterday", "no yes", "okay so then"}) ok(s, Voice.Say.UNCLEAR, Voice.answer(s));
+        for (String t : new String[] {"scroll", "next post", "swipe up", "scroll more", "next reel", "scrawl down"}) quick(t, "down", "");
+        quick("previous post", "up", "");
+        java.util.Set<String> own = java.util.Set.of("hello"); ok("own", "what is the time", Voice.wake("Hello, what is the time", own)); ok("own hello", "", Voice.wake("Hello", own)); ok("own hellos", null, Voice.wake("Helloween", own));
+        ok("in a song", "pause the music", Voice.within("baby I can see your halo, pause the music")); ok("last one", "stop", Voice.within("Halo halo halo stop")); ok("song", null, Voice.within("I want to dance with somebody")); ok("hallway", null, Voice.within("down the hallway we go"));
+        for (String q : new String[] {"What is the capital of France", "who was Gandhi", "how tall is Everest", "explain inflation", "tell me about Mars"}) ok(q, true, Voice.question(q));
+        for (String q : new String[] {"what is this", "what's on my screen", "open YouTube", "how is the weather", "what are my messages", "text Sam"}) ok(q, false, Voice.question(q));
         System.out.println("voice: " + (n - bad) + " of " + n + " right");
         if (bad > 0) System.exit(1);
     }

@@ -18,7 +18,7 @@ public final class PilotService extends AccessibilityService {
     volatile long changed;
     private Pill pill;
     private volatile Brain brain;
-    private final BroadcastReceiver dark = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { stop(); } };
+    private final BroadcastReceiver dark = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { Brain b = brain; if (b == null || !b.blind()) stop(); } };
 
     @Override protected void onServiceConnected() {
         pill = new Pill(this);
@@ -41,19 +41,22 @@ public final class PilotService extends AccessibilityService {
 
     @Override public void onAccessibilityEvent(AccessibilityEvent e) {
         // Our own moving panel is not a change of the screen.
-        if (brain != null && !getPackageName().contentEquals(e.getPackageName() == null ? "" : e.getPackageName())) changed = SystemClock.uptimeMillis();
+        if ((brain != null || watching) && !getPackageName().contentEquals(e.getPackageName() == null ? "" : e.getPackageName())) changed = SystemClock.uptimeMillis();
     }
 
     /** On the main thread. */
     void start(String task) { start(task, false); }
 
     /** `free`: the user speaks, so questions may be answered and results told aloud. */
-    void start(String task, boolean free) {
+    void start(String task, boolean free) { start(task, free, false); }
+
+    /** `blind`: Claude first gets only the words, not the screen. For questions, and while the phone is locked. */
+    void start(String task, boolean free, boolean blind) {
         Brain old = brain;
         if (old != null) old.stop();
         changed = SystemClock.uptimeMillis();
         Brain.log("task: " + task);
-        brain = new Brain(this, new Store(this), task, free);
+        brain = new Brain(this, new Store(this), task, free, blind);
         pill.calm = free;
         brain.start();
     }
@@ -77,6 +80,11 @@ public final class PilotService extends AccessibilityService {
     void hearing(String text, float loud) { if (!busy()) { pill.calm = true; pill.hearing(text, loud); } }
     void anythingElse() { if (!pill.asks()) hearing("Anything else?", 0); }
     void unhear() { if (!busy() && pill.hears()) pill.hide(); }
+    void orb() { if (!busy() && !pill.asks()) pill.orb(); }
+    void brief(String text) { pill.calm = true; pill.done(text); }
+    void ask(Pill.Sheet q, Consumer<String> out) { pill.calm = true; pill.ask(q, out); }
+    void unask() { pill.hide(); }
+    private volatile boolean watching;
     void tell(String text) { pill.failed(text); }
 
     boolean hasApp(String name) { return new Hands(this).find(name, 3).size() == 1; }
@@ -95,13 +103,23 @@ public final class PilotService extends AccessibilityService {
             if (q.what().equals("open")) { no = hands.open(store, q.name()); ok = no == null; say = "Opened " + q.name(); if (no != null && no.startsWith("!")) no = no.substring(1) + " is off limits for Halo Pilot."; }
             else if (q.what().equals("home")) { ok = performGlobalAction(GLOBAL_ACTION_HOME); say = "Home"; }
             else {
-                Eyes.Screen r = q.what().equals("back") ? eyes.who() : eyes.read();
+                Eyes.Screen r = eyes.who();
                 if (r.is != Eyes.Is.FINE) { ok = false; no = "I leave this screen to you."; say = ""; }
                 else if (q.what().equals("back")) { ok = performGlobalAction(GLOBAL_ACTION_BACK); say = "Back"; }
                 else {
-                    Eyes.Item area = null;
-                    for (Eyes.Item i : r.items) if (i.scrolls && (area == null || i.box.width() * (long) i.box.height() > area.box.width() * (long) area.box.height())) area = i;
-                    ok = hands.scroll(r, area == null ? null : area.node, q.what());
+                    watching = true;
+                    changed = 0;
+                    long from = SystemClock.uptimeMillis();
+                    ok = hands.swipe(r.box, q.what().equals("down"));
+                    for (int i = 0; i < 10 && changed < from; i++) SystemClock.sleep(50);
+                    if (changed < from) {
+                        // Nothing moved under the thumb. Some lists only follow the other way.
+                        r = eyes.read();
+                        Eyes.Item area = null;
+                        for (Eyes.Item i : r.items) if (i.scrolls && (area == null || i.box.width() * (long) i.box.height() > area.box.width() * (long) area.box.height())) area = i;
+                        ok = area != null && hands.scroll(r, area.node, q.what());
+                    }
+                    watching = false;
                     say = "Scrolled " + q.what(); no = "It does not scroll further.";
                 }
             }
@@ -112,10 +130,17 @@ public final class PilotService extends AccessibilityService {
         });
     }
 
-    void touched(int device) { Brain b = brain; if (b != null) b.touched(device); }
+    void touched(int device) {
+        Brain b = brain;
+        if (b != null && b.running()) { b.touched(device); return; }
+        if (Hands.ours(device)) return;
+        WakeService w = WakeService.on;
+        if (w != null) w.end();
+        pill.outside();
+    }
     void go() { Brain b = brain; if (b != null) { pill.thinking("Carrying on"); b.go(); } }
     /** The user closed the capsule. */
-    void dismiss() { WakeService w = WakeService.on; if (w != null) { w.quietNow(); w.shut(); } pill.hide(); }
+    void dismiss() { WakeService w = WakeService.on; if (w != null) { w.quietNow(); w.end(); } pill.hide(); }
     /** Closes what is left of the last task. */
     void tidy() { if (!busy()) pill.hide(); }
     boolean busy() { Brain b = brain; return b != null && b.running(); }

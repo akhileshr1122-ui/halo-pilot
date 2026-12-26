@@ -1,5 +1,6 @@
 package com.haloapps.pilot;
 
+import android.app.KeyguardManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -10,34 +11,44 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
-import android.app.KeyguardManager;
 import android.graphics.drawable.Icon;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
-import android.speech.tts.TextToSpeech;
-import android.speech.tts.UtteranceProgressListener;
-import java.util.Locale;
+import java.time.LocalDateTime;
+import java.util.ArrayDeque;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
-/** Hands-free: hears "Halo" in any app, until the user turns it off. It rests while the screen is off or locked, and during calls. */
+/**
+ * Hands-free: hears "Halo" in any app, also with the phone locked, until the user turns it off.
+ * After "Halo" it stays with the user until they touch the screen. During calls it rests.
+ */
 public final class WakeService extends Service implements Ear.To {
     static volatile WakeService on;
     private static final String OFF = "off";
-    private static final int OPEN_MS = 7000;
+    /** For this long after the last words, anything said is taken as meant for Halo; later only what sounds like a command. */
+    private static final int FRESH = 9000;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final ExecutorService side = Executors.newSingleThreadExecutor();
     private Store store;
     private Ear ear;
-    private TextToSpeech voice;
-    private boolean canSpeak, clearOnly;
-    private volatile long openUntil;
+    private Speech speech;
+    private PowerManager.WakeLock awake;
+    private AudioManager audio;
+    private volatile boolean session, media, locked;
+    private volatile long talked;
     private volatile Consumer<String> asked;
+    private volatile Consumer<Ear.Heard> pupil;
     private Runnable afterSpeech;
     private int spoken;
-    private final Runnable close = this::shut;
-    private final Runnable warm = this::keepWarm;
+    private final Runnable warm = this::keepWarm, small = this::shrink, louder = this::unduck, watch = this::media;
     private final BroadcastReceiver screen = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { rest(); } };
 
     static void turn(Context c, boolean is) {
@@ -51,10 +62,10 @@ public final class WakeService extends Service implements Ear.To {
         if (i != null && OFF.equals(i.getAction())) { turnOff(); return START_NOT_STICKY; }
         if (ear != null) return START_STICKY;
         store = new Store(this);
-        NotificationManager m = getSystemService(NotificationManager.class);
-        m.createNotificationChannel(new NotificationChannel("ear", "Hands-free", NotificationManager.IMPORTANCE_LOW));
+        audio = getSystemService(AudioManager.class);
+        getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel("ear", "Hands-free", NotificationManager.IMPORTANCE_LOW));
         PendingIntent off = PendingIntent.getService(this, 1, new Intent(this, WakeService.class).setAction(OFF), PendingIntent.FLAG_IMMUTABLE), open = PendingIntent.getActivity(this, 2, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
-        Notification n = new Notification.Builder(this, "ear").setSmallIcon(R.drawable.tile).setContentTitle("Say “Halo” and what you want").setContentText("Speech stays on this phone. Only your command goes to Claude.").setContentIntent(open).setOngoing(true)
+        Notification n = new Notification.Builder(this, "ear").setSmallIcon(R.drawable.tile).setContentTitle("Say “Halo” and what you want").setContentText("Speech stays on this phone. Only commands that need Claude are sent.").setContentIntent(open).setOngoing(true)
             .addAction(new Notification.Action.Builder(Icon.createWithResource(this, R.drawable.tile), "Turn off", off).build()).build();
         // After a restart of the phone Android only allows this once the app has been opened.
         try { startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE); }
@@ -62,44 +73,45 @@ public final class WakeService extends Service implements Ear.To {
         IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
         f.addAction(Intent.ACTION_SCREEN_ON); f.addAction(Intent.ACTION_USER_PRESENT);
         registerReceiver(screen, f, RECEIVER_NOT_EXPORTED);
-        voice = new TextToSpeech(this, is -> main.post(() -> {
-            canSpeak = is == TextToSpeech.SUCCESS && voice != null && voice.setLanguage(Locale.getDefault().getLanguage().equals("en") ? Locale.getDefault() : Locale.US) >= 0;
-            if (canSpeak) { voice.setSpeechRate(1.15f); voice.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                @Override public void onStart(String u) { }
-                @Override public void onDone(String u) { main.postDelayed(() -> spoke(u), 150); }
-                @Override public void onError(String u) { main.post(() -> spoke(u)); }
-            }); }
-        }));
+        awake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "halo:ear");
+        awake.setReferenceCounted(false);
+        speech = new Speech(this, store, u -> main.postDelayed(() -> spoke(u), 150));
         ear = new Ear(this, this);
         ear.start();
         on = this;
         rest();
         keepWarm();
+        media();
         return START_STICKY;
     }
 
     @Override public void onDestroy() {
         on = null;
         main.removeCallbacksAndMessages(null);
-        if (ear != null) { ear.off = true; unregisterReceiver(screen); }
-        if (voice != null) { voice.shutdown(); voice = null; }
+        if (ear != null) { ear.off = true; unregisterReceiver(screen); awake.release(); unduck(); speech.close(); }
+        side.shutdown();
         super.onDestroy();
     }
 
     private void turnOff() {
-        store = new Store(this);
-        store.handsFree(false);
+        new Store(this).handsFree(false);
         if (PilotService.on != null) PilotService.on.stop();
         Brain.log("hands-free off");
         stopForeground(STOP_FOREGROUND_REMOVE);
         stopSelf();
     }
 
-    private void rest() {
-        ear.asleep = !getSystemService(PowerManager.class).isInteractive() || getSystemService(KeyguardManager.class).isKeyguardLocked();
-        if (ear.asleep) { openUntil = 0; asked = null; } else keepWarm();
+    /** Fits the ear to the screen being on, off or locked. */
+    void rest() {
+        if (ear == null) return;
+        boolean lit = getSystemService(PowerManager.class).isInteractive();
+        locked = !lit || getSystemService(KeyguardManager.class).isKeyguardLocked();
+        ear.asleep = locked && !store.whenLocked();
+        if (ear.asleep) awake.release(); else awake.acquire();
+        if (!lit && asked == null) end();
+        if (!ear.asleep) keepWarm();
         // The lock can fall away a moment after the screen comes on.
-        if (ear.asleep && getSystemService(PowerManager.class).isInteractive()) main.postDelayed(this::rest, 1500);
+        if (locked && lit) main.postDelayed(this::rest, 1500);
     }
 
     /** Another part of the app needs the microphone. */
@@ -111,98 +123,196 @@ public final class WakeService extends Service implements Ear.To {
         if (ear == null || ear.asleep) return;
         PilotService p = PilotService.on;
         if (p == null || !p.busy()) Brain.warm(this, store);
-        if (p != null) new Thread(() -> p.hasApp("")).start();
+        if (p != null) side.execute(() -> p.hasApp(""));
         main.postDelayed(warm, 8 * 60_000);
     }
 
+    // ---- The phone's own sound
+
+    private final AudioFocusRequest quiet = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).setOnAudioFocusChangeListener(x -> { }).build();
+    private boolean ducked;
+    private void media() { media = audio.isMusicActive() && !(ear != null && ear.mute); main.postDelayed(watch, 400); }
+    /** Turns music and videos down while the user is speaking to Halo. */
+    private void duck() { if (!ducked && media) { ducked = audio.requestAudioFocus(quiet) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED; Brain.log("ear: music down"); } main.removeCallbacks(louder); main.postDelayed(louder, 4000); }
+    private void unduck() { if (ducked) { audio.abandonAudioFocusRequest(quiet); ducked = false; } }
+
     // ---- What was heard. The ear has its own thread.
 
+    /** The last things heard and what became of them. Only in memory, for the user to look at. */
+    static final ArrayDeque<String[]> heard = new ArrayDeque<>();
+    private static void remember(String text, String then) { synchronized (heard) { heard.addFirst(new String[] {Parse.clock(java.time.LocalTime.now()), text, then}); while (heard.size() > 50) heard.removeLast(); } Brain.log("ear: \"" + text + "\" -> " + then); }
+    @Override public void note(String what) { remember(what, "Microphone"); }
+
     // What counts is when the user started to speak, not when they were done.
-    private volatile boolean inTime;
-    @Override public void began() { inTime = open(); }
-    private boolean welcome() { return inTime || open(); }
+    private volatile boolean inTime, inFresh;
+    @Override public void began() { inTime = session; inFresh = SystemClock.uptimeMillis() - talked < FRESH; }
 
-    @Override public void partly(String text, float loud) { main.post(() -> {
-        PilotService p = PilotService.on;
-        if (p == null || p.busy()) return;
-        String w = Voice.wake(text);
-        if (w == null && !welcome()) return;
-        String t = w == null ? text : w;
-        p.hearing(t.isEmpty() ? "Listening" : t, loud);
-        if (welcome()) stay(OPEN_MS);
-    }); }
+    private String name(String text, boolean mine) { return Voice.wake(text, mine ? store.aliases() : java.util.Set.of()); }
 
-    private boolean open() { return SystemClock.uptimeMillis() < openUntil; }
-
-    @Override public boolean said(String text, boolean last) {
-        // Short commands and answers go at once. A longer one waits a moment, in case the user is only thinking.
-        String w = Voice.wake(text), t = w == null ? text : w;
-        boolean now = last || asked != null && Voice.answer(t) != Voice.Say.UNCLEAR || Voice.stop(t) || (w != null || welcome()) && (t.isEmpty() || Voice.quick(t) != null && !Voice.quick(t).what().equals("open") || known(t)) || Voice.hello(text);
-        if (now) main.post(() -> take(text));
-        return now;
+    @Override public void partly(String text, float loud) {
+        if (pupil != null) return;
+        boolean sound = media;
+        String w = sound ? Voice.within(text) : name(text, false);
+        main.post(() -> {
+            PilotService p = PilotService.on;
+            if (w != null) duck();
+            if (p == null || p.busy() || asked != null) return;
+            if (w == null && (sound || !(session && inFresh))) return;
+            String t = w == null ? text : w;
+            p.hearing(t.isEmpty() ? "Listening" : t, loud);
+            if (session) talked = SystemClock.uptimeMillis();
+        });
     }
 
-    private boolean known(String t) { Voice.Quick q = Voice.quick(t); PilotService p = PilotService.on; return q != null && p != null && p.hasApp(q.name()); }
+    /** What to do with it: `text` is the command, or null with the reason in `why`. */
+    private record Verdict(String text, boolean named, String why) { }
 
-    private void take(String text) {
+    private Verdict judge(Ear.Heard h) {
+        float[] me = store.onlyMe() ? store.voice() : null;
+        // 1 is the same voice; strangers are mostly below 0.4. Very short words say little about a voice.
+        float like = me == null || h.voice().length == 0 ? 1 : Ear.like(me, h.voice());
+        String sounds = me == null ? "" : " (" + Math.round(like * 100) + "% you)";
+        boolean brief = h.seconds() < .9f;
+        String w = media ? Voice.within(h.text()) : name(h.text(), like > .36f);
+        String t = Voice.tidy(w == null ? h.text() : w);
+        if (Later.ringing >= 0 && Voice.stop(t)) return new Verdict(t, true, "");
         PilotService p = PilotService.on;
-        if (text.isBlank()) return;
-        String w = Voice.wake(text), t = Voice.tidy(w == null ? text : w);
-        Brain.log("ear: " + (w == null ? "\"" + text + "\"" : "Halo, \"" + w + "\"") + (welcome() ? " (open)" : ""));
-        if (p == null) return;
-        if (asked != null) { if (!t.isEmpty()) asked.accept(t); return; }
-        if (p.busy()) {
-            if (Voice.stop(t)) { p.stop(); say("Stopped", () -> { }); }
-            else if (w != null && !w.isEmpty()) command(p, t);
+        boolean busy = p != null && p.busy();
+        if (asked != null) return like < (locked ? .3f : .2f) && !brief ? new Verdict(null, false, "Not your voice" + sounds) : new Verdict(t, w != null, "");
+        if (busy) {
+            if (Voice.stop(t)) return like < .15f ? new Verdict(null, false, "Not your voice" + sounds) : new Verdict(t, true, "");
+            if (w == null) return new Verdict(null, false, "Busy with a task");
+        }
+        if (w != null) {
+            // Music mixes into the voice, so less is asked of it then. Locked, more is.
+            if (!w.isEmpty() && like < (media ? .2f : locked ? .38f : .3f)) return new Verdict(null, true, "Not your voice" + sounds);
+            return new Verdict(t, true, "");
+        }
+        if (!inTime) return Voice.hello(h.text()) && !media && like > .3f ? new Verdict("", false, "") : new Verdict(null, false, "No “Halo”");
+        if (like < (brief ? .3f : .4f)) return new Verdict(null, false, "Not your voice" + sounds);
+        boolean clear = Voice.command(t) || Voice.quick(t) != null || Parse.act(t, LocalDateTime.now()) != null;
+        if (media && (me == null || !clear)) return new Verdict(null, false, "Music or video is playing: say “Halo” first");
+        if (!clear && !(inFresh && t.contains(" "))) return new Verdict(null, false, "Not a command");
+        return new Verdict(t, false, "");
+    }
+
+    @Override public boolean said(Ear.Heard h, boolean last) {
+        Consumer<Ear.Heard> u = pupil;
+        if (u != null) { if (last) main.post(() -> u.accept(h)); return last; }
+        Verdict v = judge(h);
+        // Short commands and answers go at once. A longer one waits a moment, in case the user is only thinking.
+        if (!last) { if (v.text == null) return false; if (!(asked != null ? Voice.answer(v.text) != Voice.Say.UNCLEAR : v.text.isEmpty() || Voice.stop(v.text) || whole(v.text))) return false; }
+        main.post(() -> take(h.text(), v));
+        return true;
+    }
+
+    /** Nothing can sensibly follow this. */
+    private boolean whole(String t) {
+        Voice.Quick q = Voice.quick(t);
+        PilotService p = PilotService.on;
+        if (q != null) return !q.what().equals("open") || p != null && p.hasApp(q.name());
+        Parse.Act a = Parse.act(t, LocalDateTime.now());
+        return a != null && (java.util.Set.of("time", "date", "battery", "set", "volume", "media", "list", "cancel").contains(a.kind()) || a.kind().equals("timer") && a.number() > 0);
+    }
+
+    private void take(String text, Verdict v) {
+        if (v.text == null) { remember(text, v.why); return; }
+        remember(text, asked != null ? "Answer" : v.text.isEmpty() ? "Listening" : "Doing it");
+        talked = SystemClock.uptimeMillis();
+        if (Later.ringing >= 0 && Voice.stop(v.text)) { Later.hush(this); say("Stopped", () -> { }); return; }
+        if (asked != null) { if (!v.text.isEmpty()) asked.accept(v.text); return; }
+        PilotService p = PilotService.on;
+        if (p != null && p.busy() && Voice.stop(v.text)) { p.stop(); say("Stopped", this::more); return; }
+        if (v.text.isEmpty()) { if (v.named || !session) listen("Listening"); if (!v.named) talked = 0; return; }
+        command(v.text);
+    }
+
+    private void command(String t) {
+        PilotService p = PilotService.on;
+        main.removeCallbacks(small);
+        Voice.Quick q = Voice.quick(t);
+        if (q != null && q.what().equals("off")) { turnOff(); return; }
+        if (q != null && q.what().equals("stop")) { if (p != null) p.stop(); end(); return; }
+        Parse.Act a = q != null ? null : Parse.act(t, LocalDateTime.now());
+        if (a != null) { act(t, a); return; }
+        if (p == null) { say("Phone control is off. Turn on Halo Pilot in Accessibility.", () -> { }); return; }
+        if (q != null && (!q.what().equals("open") || p.hasApp(q.name()))) { unlocked(() -> p.quick(q)); return; }
+        p.start(t, true, locked || Voice.question(t));
+    }
+
+    /** Things the phone does by itself, without Claude. */
+    private void act(String t, Parse.Act a) {
+        PilotService p = PilotService.on;
+        long at = SystemClock.uptimeMillis();
+        if (a.kind().equals("set") && !a.name().equals("torch")) {
+            if (p == null) { say("Phone control is off, so I can't switch that.", () -> { }); return; }
+            unlocked(() -> side.execute(() -> { String s = new Tiles(p).set(a.name(), a.number() == 1); main.post(() -> reply(new Device.Reply(s))); }));
             return;
         }
-        if (w != null) { if (t.isEmpty()) listen("Listening", false); else command(p, t); return; }
-        if (welcome()) { if (clearOnly ? Voice.command(t) : t.contains(" ") || Voice.quick(t) != null) command(p, t); else shut(); }
-        else if (Voice.hello(text)) listen("Listening", true);
+        side.execute(() -> {
+            Device.Reply r;
+            try { r = new Device(this).run(a); } catch (RuntimeException e) { android.util.Log.e("halo", "device", e); r = new Device.Reply("That did not work."); }
+            Device.Reply x = r;
+            Brain.log("device: " + a.kind() + (x == null ? "" : ": " + x.say()) + " after " + (SystemClock.uptimeMillis() - at) + " ms");
+            main.post(() -> { if (x != null) reply(x); else if (p != null) p.start(t, true, locked); });
+        });
     }
 
-    private void command(PilotService p, String t) {
-        main.removeCallbacks(close);
-        openUntil = 0;
-        inTime = false;
-        Voice.Quick q = Voice.quick(t);
-        if (q != null) switch (q.what()) {
-            case "off": turnOff(); return;
-            case "stop": p.stop(); return;
-            case "open": if (!p.hasApp(q.name())) break;
-            default: p.quick(q); return;
-        }
-        p.start(t, true);
-    }
-
-    /** Listens for a command without the name. */
-    void listen(String title, boolean onlyClear) {
-        clearOnly = onlyClear;
+    private void reply(Device.Reply r) {
         PilotService p = PilotService.on;
-        if (p != null) p.hearing(title, 0);
-        stay(OPEN_MS);
+        if (r == null) return;
+        if (!r.ask()) { if (p != null) p.brief(r.say()); say(r.say(), this::more); return; }
+        Consumer<String> got = said -> { answered(); if (p != null) p.unask(); if (said == null) { say("Okay, I won't", this::more); return; } side.execute(() -> { Device.Reply n; try { n = r.next().apply(said); } catch (RuntimeException e) { n = new Device.Reply("That did not work."); } Device.Reply x = n; main.post(() -> reply(x)); }); };
+        if (p != null) p.ask(r.yes() ? new Pill.Sheet(r.title(), "Say yes or no, or tap", r.body(), r.title().startsWith("Call") ? "Call" : "Send", true) : new Pill.Sheet(r.say(), "", "", "", false), got);
+        ask(r.say(), said -> {
+            if (!r.yes()) { if (Voice.answer(said) == Voice.Say.NO) got.accept(null); else got.accept(said); return; }
+            switch (Voice.answer(said)) { case YES -> got.accept(""); case NO -> got.accept(null); case CHANGE -> got.accept(said); default -> remember(said, "Not a yes or no"); }
+        });
+        // Nobody answers for a long time: then nothing happens.
+        Consumer<String> mine = asked;
+        main.postDelayed(() -> { if (asked == mine && mine != null) { answered(); if (p != null) p.unask(); remember("(no answer)", "Did nothing"); } }, 45_000);
     }
 
-    /** After a task: more can be asked without the name. The result stays in view for a moment. */
+    /** Runs it now, or as soon as the user has unlocked the phone. */
+    private void unlocked(Runnable then) {
+        KeyguardManager k = getSystemService(KeyguardManager.class);
+        if (!k.isKeyguardLocked() && getSystemService(PowerManager.class).isInteractive()) { then.run(); return; }
+        askUnlock(this);
+        if (k.isDeviceLocked()) say("Unlock your phone and I'll carry on", () -> { });
+        long until = SystemClock.uptimeMillis() + 60_000;
+        main.postDelayed(new Runnable() { @Override public void run() { if (!k.isKeyguardLocked()) { rest(); main.postDelayed(then, 400); } else if (SystemClock.uptimeMillis() < until) main.postDelayed(this, 300); } }, 300);
+    }
+    static void askUnlock(Context c) { Brain.log("asks to unlock"); c.startActivity(new Intent(c, UnlockActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION)); }
+
+    // ---- Staying with the user
+
+    private void listen(String title) { session = true; talked = SystemClock.uptimeMillis(); PilotService p = PilotService.on; if (p != null) p.hearing(title, 0); main.removeCallbacks(small); main.postDelayed(small, FRESH); }
+
+    /** After a task: more can be asked without the name, until the user touches the screen. */
     void more() {
-        clearOnly = false;
-        stay(OPEN_MS + 1500);
-        main.postDelayed(() -> { PilotService p = PilotService.on; if (open() && p != null && !p.busy()) p.anythingElse(); }, 1500);
+        session = true;
+        talked = SystemClock.uptimeMillis();
+        main.removeCallbacks(small);
+        main.postDelayed(() -> { PilotService p = PilotService.on; if (session && p != null && !p.busy() && asked == null) p.anythingElse(); }, 1600);
+        main.postDelayed(small, FRESH);
     }
 
-    private void stay(int ms) { openUntil = SystemClock.uptimeMillis() + ms; main.removeCallbacks(close); main.postDelayed(close, ms); }
+    /** Still there, but out of the way. With the phone locked it is over: then every command needs the name. */
+    private void shrink() { PilotService p = PilotService.on; if (locked) { end(); return; } if (session && p != null && !p.busy()) p.orb(); }
 
-    void shut() { openUntil = 0; main.removeCallbacks(close); PilotService p = PilotService.on; if (p != null) p.unhear(); }
+    void end() { if (session) Brain.log("ear: needs the name again"); session = false; main.removeCallbacks(small); PilotService p = PilotService.on; if (p != null) p.unhear(); }
 
     // ---- Speaking and asking
 
     /** Says it aloud if the user wants that, then goes on. The ear is closed meanwhile, so it does not hear the phone. */
     void say(String text, Runnable then) {
-        if (!canSpeak || !store.speaks() || text.isBlank()) { then.run(); return; }
+        if (!speech.ready() || !store.speaks() || text.isBlank()) { then.run(); return; }
         String id = "u" + ++spoken;
         ear.mute = true;
+        media = audio.isMusicActive();
+        duck();
         afterSpeech = then;
-        voice.speak(text, TextToSpeech.QUEUE_FLUSH, null, id);
+        speech.say(text, id);
         // Should the voice never report back, the ear opens again anyway.
         main.postDelayed(() -> spoke(id), 3000 + text.length() * 110L);
     }
@@ -215,11 +325,16 @@ public final class WakeService extends Service implements Ear.To {
         then.run();
     }
 
-    void quietNow() { if (voice != null) voice.stop(); spoke("u" + spoken); }
+    void quietNow() { if (speech != null) speech.hush(); spoke("u" + spoken); }
+    void remind(String text) { main.post(() -> say(text, () -> { })); }
+    void newVoice() { speech.close(); speech = new Speech(this, store, u -> main.postDelayed(() -> spoke(u), 150)); }
 
     /** The next words are an answer. */
-    void ask(String aloud, Consumer<String> answer) { say(aloud, () -> { asked = answer; Brain.log("ear: waits for an answer"); }); }
+    void ask(String aloud, Consumer<String> answer) { main.removeCallbacks(small); asked = answer; say(aloud, () -> Brain.log("ear: waits for an answer")); }
     void answered() { asked = null; }
+
+    /** Everything heard goes to the voice lesson. */
+    void teach(Consumer<Ear.Heard> to) { pupil = to; }
 
     @Override public void broken(String why) { main.post(() -> { Brain.log("ear: broken: " + why); PilotService p = PilotService.on; if (p != null) p.tell(why); turnOff(); }); }
 }

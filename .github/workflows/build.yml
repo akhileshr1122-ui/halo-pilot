@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - name: Safety rules
-        run: javac -encoding UTF-8 -d /tmp/t app/src/main/java/com/haloapps/pilot/Rules.java app/src/main/java/com/haloapps/pilot/Voice.java test/RulesTest.java test/VoiceTest.java && java -cp /tmp/t com.haloapps.pilot.RulesTest && java -cp /tmp/t com.haloapps.pilot.VoiceTest
+        run: javac -encoding UTF-8 -d /tmp/t app/src/main/java/com/haloapps/pilot/Rules.java app/src/main/java/com/haloapps/pilot/Voice.java app/src/main/java/com/haloapps/pilot/Parse.java test/RulesTest.java test/VoiceTest.java test/ParseTest.java && java -cp /tmp/t com.haloapps.pilot.RulesTest && java -cp /tmp/t com.haloapps.pilot.VoiceTest && java -cp /tmp/t com.haloapps.pilot.ParseTest
       - name: Build
         run: |
           mkdir -p out; bash .github/get-ear.sh
