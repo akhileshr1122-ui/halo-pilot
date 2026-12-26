@@ -27,7 +27,7 @@ final class Voice {
         for (Pattern p : new Pattern[] {NAME, NEAR}) { Matcher m = p.matcher(t); if (m.find()) return tidy(t.substring(m.end())); }
         // Many voices make it sound like "Hello". That counts when a clear order or question to a phone follows.
         Matcher m = LOOSE.matcher(t);
-        if (m.matches() && (Parse.act(m.group(1), java.time.LocalDateTime.now()) != null || ASKS.matcher(m.group(1)).matches() && question(m.group(1)))) return tidy(m.group(1));
+        if (m.matches() && (Parse.act(m.group(1), java.time.LocalDateTime.now()) != null || ASKS.matcher(m.group(1)).matches() && question(m.group(1)) && !m.group(1).matches("(?i).*\\byou\\b.*"))) return tidy(m.group(1));
         return null;
     }
 
