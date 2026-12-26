@@ -77,7 +77,7 @@ final class Brain implements Runnable {
             if (stopped) { Helper.post(store, "/end", new JSONObject().put("task", n)); return; }
             settle(300);
             loop();
-        } catch (Over e) { log("stopped");
+        } catch (Over e) { // The user stopped it.
         } catch (End | Helper.Problem e) { if (!stopped) { log("ended: " + e.getMessage()); s.pill(p -> p.failed(e.getMessage())); }
         } catch (Exception e) { if (!stopped) { Log.e("halo", "task failed", e); s.pill(p -> p.failed("Something went wrong in Halo Pilot. Nothing more was done.")); }
         } finally { stop(); s.finished(this); }

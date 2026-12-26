@@ -7,7 +7,7 @@ T=com.termux; H=/data/data/$T/files
 tx() { cat > /tmp/tx.sh; adb push /tmp/tx.sh /data/local/tmp/tx.sh >/dev/null; adb shell "cat /data/local/tmp/tx.sh | run-as $T sh -c 'cat > files/home/tx.sh; rm -f files/home/done files/home/out'"
   adb shell am start -W -n $T/.app.TermuxActivity >/dev/null; sleep 4; adb shell input text 'bash%stx.sh%s\&\>out\;touch%sdone'; adb shell input keyevent 66
   for i in $(seq ${1:-200}); do adb shell "run-as $T ls files/home/done" 2>/dev/null | grep -q done && break; sleep 3; done; adb exec-out run-as $T cat files/home/out; }
-curl -sSfL -o /tmp/termux.apk https://github.com/termux/termux-app/releases/download/v0.118.3/termux-app_v0.118.3+github-debug_x86_64.apk
+curl -sSfL --retry 3 --max-time 180 -o /tmp/termux.apk https://github.com/termux/termux-app/releases/download/v0.118.3/termux-app_v0.118.3+github-debug_x86_64.apk
 adb install -r /tmp/termux.apk; adb shell pm grant $T android.permission.POST_NOTIFICATIONS; adb shell am start -W -n $T/.app.TermuxActivity >/dev/null
 for i in $(seq 40); do adb shell "run-as $T ls files/usr/bin/apt" 2>/dev/null | grep -q apt && break; sleep 3; done; sleep 3
 tx 300 <<'X' > $O/termux-1.txt

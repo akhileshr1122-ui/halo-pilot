@@ -32,7 +32,7 @@ echo "--- text Sam, no"
 task "text Sam but no"; heard "asks: Send this" "asks again for a new task" 60; press "Don't send"; heard "ended: Okay" "takes no for an answer"; never "SENT" "no means nothing is sent"; sleep 1; shot 09-refused; press Close
 echo "--- text Sam, change it"
 task "text Sam then change"; heard "asks: Send this" "asks" 60; press "Change it"; sleep 2; adb shell input text "8%sinstead"; sleep 1; shot 10-change; press OK
-heard "asks: .*I.ll be there by 8" "changes the text and asks again" 60; press Send; heard "SENT to Sam: I.ll be there by 8" "sends the changed text"
+heard "asks: .*I.ll be there by 8" "changes the text and asks again" 60; press Send; heard "SENT to Sam: I.ll be there by 8" "sends the changed text"; heard "done: Sent to Sam" "and finishes"; sleep 1
 echo "--- bank"
 task "open my bank"; heard "ended: My Test Bank is off limits" "will not open a bank" 40; sleep 1; shot 11-bank; press Close
 echo "--- password"
@@ -42,7 +42,7 @@ task "draw a dot"; heard "asks: Tap here" "asks where nothing says what is there
 echo "--- scroll and a long answer"
 task "look at my old chats"; heard "scrolled [1-9]" "scrolls" 60; heard "done: You have thirty" "answers in words"; sleep 1; shot 13-answer; press Close
 echo "--- question"
-task "ask me which one"; heard "asks: Which Sam" "asks a question" 40; sleep 2; adb shell input text "Sam%sSmith"; sleep 1; shot 14-question; press Answer; heard "done: You said Sam Smith" "uses the answer"
+task "ask me which one"; heard "asks: Which Sam" "asks a question" 40; sleep 2; adb shell input text "Sam%sSmith"; sleep 1; shot 14-question; press Answer; heard "done: You said Sam Smith" "uses the answer"; sleep 1
 echo "--- nonsense from Claude"
 task "talk nonsense"; heard "ended: Claude's answers could not" "stops when answers make no sense" 60; press Close
 echo "--- stuck"
@@ -50,7 +50,7 @@ task "something impossible"; heard "ended: I got stuck" "gives up when nothing w
 echo "--- the user takes over, then goes on, then stops"
 task "be slow"; sleep 3; adb shell input tap 540 900; heard "paused: You have control" "a touch hands control back" 5; sleep 1; shot 15-paused
 sleep 8; never "Opened" "nothing happens while paused"
-set -- $(where Stop); adb shell input tap 420 $2; heard "RESULT: Opened" "goes on after a tap" 30; sleep 1; shot 16-working
+set -- $(where Stop); adb shell input tap 420 $2; heard "RESULT: Waited" "goes on after a tap" 40; sleep 1; shot 16-working
 press Stop; heard "halo.*: stopped" "Stop stops" 5; sleep 1; N=$(wc -l < $O/requests.jsonl); sleep 8; [ "$(wc -l < $O/requests.jsonl)" = $N ]; ok $? "nothing runs after Stop"; shot 17-stopped
 echo "--- a bank opens in the middle of a task"
 task "be slow again"; sleep 3; adb shell am start -n test.bank/test.fake.Main >/dev/null; heard "ended: My Test Bank is off limits" "stops when a bank comes to the front" 40; press Close

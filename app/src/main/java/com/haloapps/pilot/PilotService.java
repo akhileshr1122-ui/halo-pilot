@@ -56,7 +56,7 @@ public final class PilotService extends AccessibilityService {
 
     void stop() {
         Brain b = brain;
-        if (b != null) b.stop();
+        if (b != null) { b.stop(); Brain.log("stopped"); }
         brain = null;
         main.post(pill::hide);
     }
