@@ -224,8 +224,9 @@ public final class WakeService extends Service implements Ear.To {
     private boolean whole(String t) {
         Voice.Quick q = Voice.quick(t);
         PilotService p = PilotService.on;
-        if (q != null) return !q.what().equals("open") || p != null && p.hasApp(q.name());
         Parse.Act a = Parse.act(t, LocalDateTime.now());
+        if (a != null && a.kind().equals("tv")) return true;
+        if (q != null) return !q.what().equals("open") || p != null && p.hasApp(q.name());
         return a != null && (java.util.Set.of("time", "date", "battery", "set", "volume", "media", "list", "cancel", "tv").contains(a.kind()) || a.kind().equals("timer") && a.number() > 0);
     }
 
@@ -264,10 +265,12 @@ public final class WakeService extends Service implements Ear.To {
         String low = Voice.tidy(t).toLowerCase(java.util.Locale.ROOT);
         if (Work.on != null && low.matches("(?:stop|cancel|end) (?:the |that |this |my )?(?:job|work|working|project|coding|document)")) { Work.stop(this); say("I stopped the job", this::more); return; }
         if (Work.on != null && low.matches("(?:how is|how's|how far is|what about|status of|check) (?:the |that |my )?(?:job|work|project|code|coding|document|pdf)(?: going| doing| coming along)?")) { reply(new Device.Reply(Work.on.tell())); return; }
-        Parse.Act a = q != null ? null : Parse.act(t, LocalDateTime.now());
+        Parse.Act a = Parse.act(t, LocalDateTime.now());
+        // "Open Netflix on the TV" is not an app of this phone.
+        if (a != null && (a.kind().equals("tv") || a.kind().equals("doc"))) q = null; else if (q != null) a = null;
         if (a != null) { act(t, a); return; }
         if (p == null) { say("Phone control is off. Turn on Halo Pilot in Accessibility.", () -> { }); return; }
-        if (q != null && (!q.what().equals("open") || p.hasApp(q.name()))) { unlocked(() -> p.quick(q)); return; }
+        if (q != null && (!q.what().equals("open") || p.hasApp(q.name()))) { Voice.Quick does = q; unlocked(() -> p.quick(does)); return; }
         p.start(t, true, locked || Voice.question(t));
     }
 

@@ -94,13 +94,14 @@ object Docs {
             "replace", "hide" -> {
                 require(find.isNotBlank()) { "Say which words." }
                 val o = out("$base edited.${kind(f)}")
+                var missed = 0
                 val n = when (kind(f)) {
                     "docx" -> { val e = DocxEditor(f); val k = if (op == "replace") e.replaceAll(find, to) else e.replaceAll(find, "█".repeat(find.length.coerceAtMost(12))); if (k > 0) e.save(o); k }
-                    "pdf" -> edit(f, o, find, if (op == "hide") null else to)
+                    "pdf" -> edit(f, o, find, if (op == "hide") null else to).let { missed = it.missed; it.done }
                     else -> throw IllegalArgumentException("I can change words in PDF and Word files, not in ${f.name}.")
                 }
-                require(n > 0) { "The words “$find” are not in ${f.name}." }
-                return Done(listOf(o), if (op == "hide") "I blacked out $find in $n places. The pages it was on are pictures now, so it is really gone." .let { if (kind(f) == "docx") "I replaced $find with bars in $n places." else it } else "I changed $n ${if (n == 1) "place" else "places"}.")
+                require(n > 0) { if (missed > 0) "The words “$find” run over two lines or two styles in ${f.name}, and I can't change that here." else "The words “$find” are not in ${f.name}." }
+                return Done(listOf(o), if (op == "hide") "I blacked out $find in $n ${if (n == 1) "place" else "places"}. The pages it was on are pictures now, so it is really gone." .let { if (kind(f) == "docx") "I replaced $find with bars in $n ${if (n == 1) "place" else "places"}." else it } else "I changed $n ${if (n == 1) "place" else "places"}." + if (missed > 0) " $missed more ${if (missed == 1) "runs" else "run"} over two lines or styles and ${if (missed == 1) "is" else "are"} not changed." else "")
             }
             "to_pdf" -> { val o = out("$base.pdf"); toPdf(ctx, given, o); return Done(listOf(o), "I made a PDF.") }
             "to_word" -> { val o = out("$base.docx"); OfficeWriter.docx(PdfRead.read(pdf()), o); return Done(listOf(o), "I made a Word file. The layout can differ a little from the PDF.") }
@@ -157,31 +158,46 @@ object Docs {
         return b ?: BitmapFactory.decodeFile(f.path)
     }
 
+    private class Changed(val done: Int, val missed: Int)
+
+    /** Where the words stand, also when they run over the end of a line: the words of the page that each find covers. */
+    private fun places(f: File, find: String): List<List<com.haloapps.pdf.office.PdfWord>> = com.tom_roush.pdfbox.pdmodel.PDDocument.load(f).use { d ->
+        val want = Regex(find.trim().split(Regex("\\s+")).joinToString("\\s+") { Regex.escape(it) }, RegexOption.IGNORE_CASE)
+        PdfRead.words(d).groupBy { it.page }.toSortedMap().values.flatMap { ws ->
+            val at = IntArray(ws.size)
+            val all = StringBuilder()
+            ws.forEachIndexed { i, w -> if (i > 0) all.append(' '); at[i] = all.length; all.append(w.text) }
+            want.findAll(all).map { m -> ws.filterIndexed { i, w -> at[i] <= m.range.last && at[i] + w.text.length > m.range.first } }.toList()
+        }
+    }
+
     /** Changes words in a PDF where they stand, in the same font, size and colour. `to` null: blacks them out for good. */
-    private fun edit(f: File, o: File, find: String, to: String?): Int {
+    private fun edit(f: File, o: File, find: String, to: String?): Changed {
         val ops = ArrayList<PdfEditOp>()
+        val all = places(f, find)
+        if (to == null) {
+            // Whole words are covered, so that no part of a number stays readable.
+            for (w in all.flatten()) ops += PdfEditOp.Cover(w.page, w.x - 1f, w.baseline - w.size * 0.95f, w.right + 1f, w.baseline + w.size * 0.3f, 0xFF000000.toInt())
+            if (ops.isNotEmpty()) PdfEdit.apply(f, ops, o, flatten = true)
+            return Changed(all.size, 0)
+        }
         var n = 0
         var page = -1
         var shot: Bitmap? = null
         val info = PdfEdit.pages(f)
+        val want = Regex(Regex.escape(find), RegexOption.IGNORE_CASE)
         for (l in PdfEdit.lines(f)) {
-            val times = Regex(Regex.escape(find), RegexOption.IGNORE_CASE).findAll(l.text).toList()
-            if (times.isEmpty()) continue
-            n += times.size
+            val times = want.findAll(l.text).count()
+            if (times == 0) continue
+            n += times
             if (l.page != page) { shot?.recycle(); shot = EditUtil.renderPage(f, l.page, 1200); page = l.page }
             val k = 1200f / info[l.page].width
-            if (to == null) {
-                // Where the words stand in the line, counted by letters; a bit wider to be safe.
-                val each = (l.right - l.x) / maxOf(1, l.text.length)
-                for (m in times) ops += PdfEditOp.Cover(l.page, l.x + each * (m.range.first - 1), l.top, l.x + each * (m.range.last + 2), l.bottom, 0xFF000000.toInt())
-                continue
-            }
             val paper = EditUtil.background(shot!!, (l.x * k).toInt(), (l.top * k).toInt(), (l.right * k).toInt(), (l.bottom * k).toInt())
             ops += PdfEditOp.Cover(l.page, l.x - 0.5f, l.top, l.right + 0.5f, l.bottom, paper)
-            ops += PdfEditOp.Text(l.page, l.text.replace(Regex(Regex.escape(find), RegexOption.IGNORE_CASE), Regex.escapeReplacement(to)), l.x, l.baseline, l.size, l.color, FontChoice.ORIGINAL, l.rawFont, l.bold, l.italic)
+            ops += PdfEditOp.Text(l.page, l.text.replace(want, Regex.escapeReplacement(to)), l.x, l.baseline, l.size, l.color, FontChoice.ORIGINAL, l.rawFont, l.bold, l.italic)
         }
         shot?.recycle()
-        if (n > 0) PdfEdit.apply(f, ops, o, flatten = to == null)
-        return n
+        if (n > 0) PdfEdit.apply(f, ops, o, flatten = false)
+        return Changed(n, maxOf(0, all.size - n))
     }
 }

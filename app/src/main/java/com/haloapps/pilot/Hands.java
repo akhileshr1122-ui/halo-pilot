@@ -34,9 +34,7 @@ final class Hands {
      */
     static boolean ours(int device) {
         if (SystemClock.uptimeMillis() < busyUntil) return true;
-        if (device != 0 || SystemClock.uptimeMillis() - pressed > 4000) return false;
-        pressed = -10_000;
-        return true;
+        return device == 0 && SystemClock.uptimeMillis() - pressed < 4000;
     }
 
     static boolean click(AccessibilityNodeInfo n, int action) { pressed = SystemClock.uptimeMillis(); return n.performAction(action); }

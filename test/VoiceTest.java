@@ -31,6 +31,8 @@ public final class VoiceTest {
         ok("echo", true, Voice.echo("remind you to call the bank", "I'll remind you to call the bank at 5 PM")); ok("no echo", false, Voice.echo("Halo stop talking", "I'll remind you to call the bank at 5 PM")); ok("no echo 2", false, Voice.echo("open Instagram", "You have three new messages"));
         ok("simple", true, Voice.simple("turn the TV volume up")); ok("not simple", false, Voice.simple("find rooms below 800 and bookmark them")); ok("not simple 2", false, Voice.simple("look for emails from IRCC")); ok("wants", true, Voice.wants("look for emails from IRCC")); ok("wants not", false, Voice.wants("play some music on Spotify"));
         ok("hello in a song", "open messages test", Voice.within("Open messages test. Hello open messages test")); ok("sung hello", null, Voice.within("hello from the other side hello can you hear me"));
+        n++; if (!"turn off the TV".equals(Voice.wake("Health turn off the TV"))) { bad++; System.out.println("FAIL health"); }
+        n++; if (Voice.wake("Health is more important than money") != null) { bad++; System.out.println("FAIL health talk"); }
         System.out.println("voice: " + (n - bad) + " of " + n + " right");
         if (bad > 0) System.exit(1);
     }

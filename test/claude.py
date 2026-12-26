@@ -26,8 +26,9 @@ def play(users):
         return step("stop", "No resume: " + note[-200:])
     if "lease" in task:
         if "RESULT" not in everything: return step("doc", "Reading the lease", op="read", files=["lease.pdf"])
+        if "Volume up" in note: return step("done", "The lease now starts on April 15", tell=True)
         if "March 1, 2027" in note: return step("doc", "Changing the date", op="replace", files=["lease.pdf"], find="March 1, 2027", to="April 15, 2027")
-        if "lease edited.pdf" in note: return {"steps": [step("doc", "Hiding the phone number", op="hide", files=["lease edited.pdf"], find="306 555 0100"), step("tv", "Making the TV louder", command="volume up 2"), step("done", "The lease now starts on April 15", tell=True)]}
+        if "lease edited.pdf" in note: return {"steps": [step("doc", "Hiding the phone number", op="hide", files=["lease edited.pdf"], find="306 555 0100"), step("tv", "Making the TV louder", command="volume up 2")]}
         return step("stop", "Lease: " + note[-300:])
     if "newton" in task: return step("done", "Isaac Newton was an English scientist who described gravity and the laws of motion.")
     if "you do not see the screen" in last.lower(): return step("phone", "")
