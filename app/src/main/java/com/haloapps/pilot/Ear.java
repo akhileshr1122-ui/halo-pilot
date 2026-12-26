@@ -24,7 +24,7 @@ import java.util.ArrayDeque;
  * The model only works while there is a voice; in silence the phone only measures how loud it is.
  */
 final class Ear extends Thread {
-    interface To { void partly(String text, float loud); /** `last`: the user has been silent for longer, so nothing more comes. True when it was enough. */ boolean said(String text, boolean last); void broken(String why); }
+    interface To { /** Someone starts to speak. */ void began(); void partly(String text, float loud); /** `last`: the user has been silent for longer, so nothing more comes. True when it was enough. */ boolean said(String text, boolean last); void broken(String why); }
 
     private static final int RATE = 16000, STEP = 800, SOON = 11, LATE = 19, BEFORE = 10;
     private final Context c;
@@ -107,6 +107,7 @@ final class Ear extends Thread {
                 loudFor = loud ? loudFor + 1 : 0;
                 if (loudFor < 2) continue;
                 s = r.createStream("");
+                to.began();
                 s.acceptWaveform(new float[4800], RATE);
                 for (float[] p : before) s.acceptWaveform(p, RATE);
                 before.clear(); still = 0; checked = false; shown = "";

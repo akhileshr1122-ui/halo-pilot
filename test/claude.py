@@ -8,7 +8,7 @@ def picture(c): return not isinstance(c, str) and any(b.get("type") == "image" f
 def play(users):
     """users: what the phone sent, oldest first."""
     if "ready" in users[-1][0].lower() and "TASK" not in users[-1][0]: return "I am ready."
-    task = re.search(r"TASK: (.*)", next(u for u, _ in users if "TASK:" in u))[1].lower()
+    task = re.search(r"TASK[^:\n]*: (.*)", next(u for u, _ in users if "TASK" in u))[1].lower()
     last, pic = users[-1]; note, screen = (last.split("<screen>") + [""])[:2]
     front = (re.search(r"App in front: (.*)", screen) or [0, ""])[1]
     def find(label): m = re.search(r'\[(\d+)\] [^\n"]*"' + re.escape(label), screen, re.I); return int(m[1]) if m else None

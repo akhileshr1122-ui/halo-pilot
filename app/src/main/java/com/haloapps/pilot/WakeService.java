@@ -117,14 +117,19 @@ public final class WakeService extends Service implements Ear.To {
 
     // ---- What was heard. The ear has its own thread.
 
+    // What counts is when the user started to speak, not when they were done.
+    private volatile boolean inTime;
+    @Override public void began() { inTime = open(); }
+    private boolean welcome() { return inTime || open(); }
+
     @Override public void partly(String text, float loud) { main.post(() -> {
         PilotService p = PilotService.on;
         if (p == null || p.busy()) return;
         String w = Voice.wake(text);
-        if (w == null && !open()) return;
+        if (w == null && !welcome()) return;
         String t = w == null ? text : w;
         p.hearing(t.isEmpty() ? "Listening" : t, loud);
-        if (open()) stay(OPEN_MS);
+        if (welcome()) stay(OPEN_MS);
     }); }
 
     private boolean open() { return SystemClock.uptimeMillis() < openUntil; }
@@ -132,7 +137,7 @@ public final class WakeService extends Service implements Ear.To {
     @Override public boolean said(String text, boolean last) {
         // Short commands and answers go at once. A longer one waits a moment, in case the user is only thinking.
         String w = Voice.wake(text), t = w == null ? text : w;
-        boolean now = last || asked != null && Voice.answer(t) != Voice.Say.UNCLEAR || Voice.stop(t) || (w != null || open()) && (t.isEmpty() || Voice.quick(t) != null && !Voice.quick(t).what().equals("open") || known(t)) || Voice.hello(text);
+        boolean now = last || asked != null && Voice.answer(t) != Voice.Say.UNCLEAR || Voice.stop(t) || (w != null || welcome()) && (t.isEmpty() || Voice.quick(t) != null && !Voice.quick(t).what().equals("open") || known(t)) || Voice.hello(text);
         if (now) main.post(() -> take(text));
         return now;
     }
@@ -143,7 +148,7 @@ public final class WakeService extends Service implements Ear.To {
         PilotService p = PilotService.on;
         if (text.isBlank()) return;
         String w = Voice.wake(text), t = Voice.tidy(w == null ? text : w);
-        Brain.log("ear: " + (w == null ? "\"" + text + "\"" : "Halo, \"" + w + "\"") + (open() ? " (open)" : ""));
+        Brain.log("ear: " + (w == null ? "\"" + text + "\"" : "Halo, \"" + w + "\"") + (welcome() ? " (open)" : ""));
         if (p == null) return;
         if (asked != null) { if (!t.isEmpty()) asked.accept(t); return; }
         if (p.busy()) {
@@ -152,13 +157,14 @@ public final class WakeService extends Service implements Ear.To {
             return;
         }
         if (w != null) { if (t.isEmpty()) listen("Listening", false); else command(p, t); return; }
-        if (open()) { if (clearOnly ? Voice.command(t) : t.contains(" ") || Voice.quick(t) != null) command(p, t); else shut(); }
+        if (welcome()) { if (clearOnly ? Voice.command(t) : t.contains(" ") || Voice.quick(t) != null) command(p, t); else shut(); }
         else if (Voice.hello(text)) listen("Listening", true);
     }
 
     private void command(PilotService p, String t) {
         main.removeCallbacks(close);
         openUntil = 0;
+        inTime = false;
         Voice.Quick q = Voice.quick(t);
         if (q != null) switch (q.what()) {
             case "off": turnOff(); return;

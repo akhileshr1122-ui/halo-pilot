@@ -127,12 +127,12 @@ public final class MainActivity extends Activity {
         Ui.spot(m);
         talk.addView(m, new FrameLayout.LayoutParams(ui.dp(150), ui.dp(150), Gravity.CENTER));
         mid.addView(talk, ui.at(Ui.FILL, 320, 0, 0, 0, 0));
-        TextView head = ui.text("What should I do?", 28, 34, 600, Ui.INK), sub = ui.text("Tap and say it. I'll use your phone for you.", 16, 23, 400, Ui.SOFT);
+        TextView head = ui.text("What should I do?", 28, 34, 600, Ui.INK), sub = ui.text(sub(store.handsFree()), 16, 23, 400, Ui.SOFT);
         head.setGravity(Gravity.CENTER); sub.setGravity(Gravity.CENTER);
         mid.addView(head);
         mid.addView(sub, ui.at(Ui.WRAP, Ui.WRAP, 0, 10, 0, 0));
         l.addView(mid, new LinearLayout.LayoutParams(Ui.FILL, 0, 1));
-        Switch hey = toggle("Listen for “Halo”", "Say it in any app. No taps.", store.handsFree(), on -> { if (on) handsFree(); else WakeService.turn(this, false); });
+        Switch hey = toggle("Listen for “Halo”", "Say it in any app. No taps.", store.handsFree(), on -> { sub.setText(sub(on)); if (on) handsFree(); else WakeService.turn(this, false); });
         hey.setBackground(ui.box(Ui.FIELD, 22));
         hey.setPadding(ui.dp(20), ui.dp(12), ui.dp(16), ui.dp(12));
         this.hey = hey;
@@ -172,6 +172,7 @@ public final class MainActivity extends Activity {
         l.requestFocus();
     }
 
+    private static String sub(boolean on) { return on ? "Say “Halo” and what you want, in any app." : "Tap and say it. I'll use your phone for you."; }
     private Switch hey;
 
     private Switch toggle(String name, String more, boolean is, java.util.function.Consumer<Boolean> does) {
