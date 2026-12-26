@@ -31,6 +31,6 @@ adb exec-out run-as $P cat files/setup.txt > /tmp/setup.sh; [ -s /tmp/setup.sh ]
 tx 40 < /tmp/setup.sh | tee $O/setup.txt; grep -q "^READY" $O/setup.txt; ok $? "the setup line works in the real Termux"
 adb shell settings put secure enabled_accessibility_services $P/$P.PilotService; adb shell settings put secure accessibility_enabled 1; sleep 3
 clear; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 6; shot 32-connected; RING=$(where "Start talking"); [ -n "$RING" ]; ok $? "the app sees that Claude is connected"
-task "text Sam from Termux"; heard "asks: Send this to Sam" "a whole task runs through Termux" 120; press Send; heard "SENT to Sam" "and sends"; logs | grep "step" | cut -c1-160
+task "text Sam from Termux"; heard "asks: Send this to Sam" "a whole task runs through Termux" 120; press Send; heard "SENT to Sam" "and sends"; heard "done: Sent" "and is done"; logs | grep "step" | cut -c1-160
 adb shell am force-stop $T; sleep 3; task "text Sam from sleep"; heard "asks: Send this to Sam" "a task wakes Termux by itself" 150; press Send; heard "done: Sent to Sam" "and finishes"; shot 33-woken
 logs | grep "step" | cut -c1-160; logs > $O/log-termux.txt

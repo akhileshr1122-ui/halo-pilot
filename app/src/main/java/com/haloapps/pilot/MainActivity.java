@@ -58,6 +58,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        if (PilotService.on != null) PilotService.on.tidy();
         if (page == Page.SAFETY || page == Page.APPS) return;
         next();
         check();

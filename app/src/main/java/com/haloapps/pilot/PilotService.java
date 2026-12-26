@@ -65,6 +65,8 @@ public final class PilotService extends AccessibilityService {
 
     void touched(int device) { Brain b = brain; if (b != null) b.touched(device); }
     void go() { Brain b = brain; if (b != null) { pill.thinking("Carrying on"); b.go(); } }
+    /** Closes what is left of the last task. */
+    void tidy() { if (!busy()) pill.hide(); }
     boolean busy() { Brain b = brain; return b != null && b.running(); }
 
     /** Changes the panel, from any thread. A task that was stopped no longer may. */
