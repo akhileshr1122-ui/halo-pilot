@@ -85,6 +85,8 @@ final class Pill {
         over = hears = false;
         boolean typing = false;
         for (AccessibilityWindowInfo w : s.getWindows()) typing |= w.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD;
+        // The buttons for the PIN are at the bottom too.
+        typing |= s.getSystemService(android.app.KeyguardManager.class).isKeyguardLocked();
         // The keyboard sits at the bottom, so the capsule moves up for it.
         int gravity = (typing ? Gravity.TOP : Gravity.BOTTOM) | Gravity.CENTER_HORIZONTAL;
         android.graphics.Insets in = wm.getCurrentWindowMetrics().getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
@@ -264,6 +266,7 @@ final class Pill {
             LinearLayout top = ui.stack(false, Gravity.CENTER_VERTICAL);
             HaloView h = new HaloView(s);
             h.mode(HaloView.Mode.LISTENING);
+            top.setClipChildren(false); card.setClipChildren(false); card.setClipToPadding(false);
             top.addView(h, ui.at(64, 64, -12, -8, 6, -8));
             top.addView(ui.text(head.equals("Done") ? text.length() > 120 ? "Here you go" : text : head, 19, 26, 600, Ui.INK), ui.rest(Ui.WRAP));
             card.addView(top);
@@ -301,6 +304,7 @@ final class Pill {
         LinearLayout top = ui.stack(false, Gravity.CENTER_VERTICAL);
         HaloView h = new HaloView(s);
         h.mode(HaloView.Mode.ASKING);
+        top.setClipChildren(false); card.setClipChildren(false); card.setClipToPadding(false);
         top.addView(h, ui.at(64, 64, -12, -8, 4, -8));
         top.addView(ui.text(head, 20, 26, 600, Ui.INK), ui.rest(Ui.WRAP));
         card.addView(top);

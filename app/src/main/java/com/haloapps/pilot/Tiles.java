@@ -34,7 +34,7 @@ final class Tiles {
 
     private List<AccessibilityNodeInfo> panel() {
         List<AccessibilityNodeInfo> l = new ArrayList<>();
-        for (AccessibilityWindowInfo w : s.getWindows()) { AccessibilityNodeInfo r = w.getRoot(); if (r != null && "com.android.systemui".contentEquals(r.getPackageName() == null ? "" : r.getPackageName())) l.add(r); }
+        for (AccessibilityWindowInfo w : s.getWindows()) { AccessibilityNodeInfo r = w.getRoot(AccessibilityNodeInfo.FLAG_PREFETCH_DESCENDANTS_HYBRID); if (r != null && "com.android.systemui".contentEquals(r.getPackageName() == null ? "" : r.getPackageName())) l.add(r); }
         return l;
     }
 
@@ -71,17 +71,11 @@ final class Tiles {
 
     private static boolean isSwitch(AccessibilityNodeInfo n) { String k = String.valueOf(n.getClassName()); return n.isCheckable() || k.endsWith("Switch") || k.endsWith("ToggleButton"); }
 
-    private static void all(AccessibilityNodeInfo n, String name, int deep, List<AccessibilityNodeInfo> l) {
-        if (n == null || deep > 40 || !n.isVisibleToUser()) return;
-        for (int i = 0; i < n.getChildCount(); i++) all(n.getChild(i), name, deep + 1, l);
-        if (!words(n).startsWith(name)) return;
-        for (AccessibilityNodeInfo x = n; x != null; x = x.getParent()) if (x.isClickable() || x.isCheckable()) { if (!l.contains(x)) l.add(x); return; }
-    }
-
     /** The button itself. On some phones the words beside it open a page instead, so real switches come first. */
     private AccessibilityNodeInfo look(String what) {
         List<AccessibilityNodeInfo> l = new ArrayList<>();
-        for (AccessibilityNodeInfo r : panel()) for (String n : names(what)) all(r, n, 0, l);
+        for (AccessibilityNodeInfo r : panel()) for (String n : names(what)) for (AccessibilityNodeInfo f : r.findAccessibilityNodeInfosByText(n)) if (f.isVisibleToUser() && words(f).startsWith(n))
+            for (AccessibilityNodeInfo x = f; x != null; x = x.getParent()) if (x.isClickable() || x.isCheckable()) { if (!l.contains(x)) l.add(x); break; }
         for (AccessibilityNodeInfo n : l) if (isSwitch(n)) return n;
         for (AccessibilityNodeInfo n : l) if (state(n, 0) >= 0) return n;
         return l.isEmpty() ? null : l.get(0);
@@ -118,7 +112,12 @@ final class Tiles {
         if (was == want) { Brain.log("tiles: " + what + " was " + word); return name + " is already " + word; }
         s.performGlobalAction(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS);
         AccessibilityNodeInfo t = null;
-        for (int i = 0; i < 20 && t == null; i++) { SystemClock.sleep(150); t = look(what); }
+        for (int i = 0; i < 24 && t == null; i++) {
+            SystemClock.sleep(150);
+            // While the panel is still closing from before, Android ignores the first request.
+            if (i == 8 || i == 16) s.performGlobalAction(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS);
+            t = look(what);
+        }
         for (int page = 0; page < 4 && t == null; page++) {
             AccessibilityNodeInfo p = null;
             for (AccessibilityNodeInfo r : panel()) if (p == null) p = pages(r, 0);
