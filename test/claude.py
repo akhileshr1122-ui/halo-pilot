@@ -19,6 +19,8 @@ def play(users):
     if "slow" in task and len(users) == 1: time.sleep(7); return step("open", "Opening Messages", app="Messages Test")
     if "slow" in task: time.sleep(4); return step("wait", "Waiting")
     if "bank" in task: return step("open", "Opening the bank", app="My Test Bank")
+    if "newton" in task: return step("done", "Isaac Newton was an English scientist who described gravity and the laws of motion.")
+    if "you do not see the screen" in last.lower(): return step("phone", "")
     if "ask me" in task: return step("done", "You said " + note.split("USER: ")[1].strip()) if "USER: " in note else step("question", "Which Sam do you mean?")
     if "impossible" in task: return step("tap", "Trying", id=999)
     if "nonsense" in task: return "Sure! I will open it."

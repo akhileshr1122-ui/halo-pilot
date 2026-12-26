@@ -224,9 +224,17 @@ final class Parse {
     private static final String[][] SWITCHES = {{"bluetooth|blue tooth", "bluetooth"}, {"mobile data|cellular data|cell data|cellular|data|mobile internet", "mobile data"}, {"wi-?fi|wi fi|why fi|wife i|wifi", "wifi"}, {"(?:airplane|aeroplane|flight|plane) mode", "airplane mode"}, {"(?:mobile |wifi )?hot ?spot", "hotspot"},
         {"location|gps|location services", "location"}, {"do not disturb|dnd|silent mode", "do not disturb"}, {"torch|flash ?light|flash light|light", "torch"}, {"auto ?rotate|screen rotation|rotation", "auto rotate"}, {"dark mode|night mode", "dark mode"}, {"(?:power|battery) sav(?:er|ing)(?: mode)?", "power saving"}};
 
+    /** Repairs what the speech model often writes wrong in short orders. */
+    private static String mend(String t) {
+        return t.replaceFirst("^(?:tone|tune|tuna|turned|torn|switched|ton) (on|off)\\b", "turn $1").replaceFirst("^(?:said|sat|sent|sit) (?=an? |the |my )(?=.*\\b(?:timer|alarm|reminder)\\b)", "set ").replaceFirst("^(?:reminded|remained|remind) me\\b", "remind me").replaceFirst("^(?:called|calm|cold) (?=my |the )", "call ").replaceFirst("^(?:waked?|woke|week) me\\b", "wake me")
+            .replaceFirst("(?<=\\b(?:on|off) )(?:the )?(?:blue? ?[a-z]?(?:ooth|outh|uth|oot|eeth|ooths)|bootooth|buteth|blue ?tooth|boot tooth)$", "bluetooth").replaceFirst("\\bflash (?:fight|lights?)$", "flashlight")
+            // The end of "AM" and "PM" gets lost easily.
+            .replaceFirst("\\b(at|a) ((?:\\w+)(?: \\w+)?) p$", "at $2 pm").replaceFirst("\\b(at|a) ((?:\\w+)(?: \\w+)?) a$", "at $2 am");
+    }
+
     /** What was asked, or null when the phone cannot do this by itself. */
     static Act act(String said, LocalDateTime now) {
-        String t = clean(said).replaceFirst("^(?:please|can you|could you|will you|would you|i want you to|hey) ", "").replaceFirst(" (?:please|for me)$", "");
+        String t = mend(clean(said)).replaceFirst("^(?:please|can you|could you|will you|would you|i want you to|hey) ", "").replaceFirst(" (?:please|for me)$", "");
         Matcher m;
         String sum = math(t);
         if (sum != null) return new Act("math", "", sum, null, 0);

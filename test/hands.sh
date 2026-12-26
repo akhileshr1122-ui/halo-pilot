@@ -4,32 +4,57 @@ cd "$(dirname "$0")/.."; O=$PWD/out; mkdir -p $O; . test/fn.sh
 . test/start.sh
 speak() { echo "speak $1"; adb push test/voice/$1.pcm /data/local/tmp/say.pcm >/dev/null; adb shell "cat /data/local/tmp/say.pcm | run-as $P sh -c 'cat > files/say.tmp && mv files/say.tmp files/say.pcm'"; }
 fresh() { adb shell am force-stop test.bank; adb shell am start -W -n test.msg/test.fake.Main >/dev/null; sleep 1; adb shell input keyevent HOME; sleep 10; clear; }
-adb shell pm grant $P android.permission.POST_NOTIFICATIONS
+for p in POST_NOTIFICATIONS CALL_PHONE READ_CONTACTS SEND_SMS READ_CALENDAR WRITE_CALENDAR; do adb shell pm grant $P android.permission.$p; done; adb shell dumpsys deviceidle whitelist +$P >/dev/null
+adb shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n:; C=$(adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r'); echo "contact $C"
+adb shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$C --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'Sam Miller'"; adb shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$C --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:5551234 --bind data2:i:2"
+count() { wc -l < $O/requests.jsonl; }
 clear; press "Listen for “Halo”"; heard "ear: ready" "the ear starts" 60; sleep 2; shot 50-on; sleep 8; adb shell input keyevent HOME; sleep 2
 echo "--- not for Halo"
-clear; speak hello; sleep 9; never "task:|quick:" "ordinary talk starts nothing"
+clear; speak hello; sleep 8; speak talk; sleep 8; never "task:|quick:|device:" "ordinary talk starts nothing"; heard "No .Halo." "and it says why"
 echo "--- quick things, without Claude"
-fresh; N=$(wc -l < $O/requests.jsonl); speak open; heard "quick: open messages test: Opened" "opens an app by voice"; sleep 1; shot 51-opened
-speak down; heard "quick: down .*Scrolled" "goes on without the name"; heard "scrolled [1-9]" "and it scrolls"; sleep 2; shot 52-more; speak home; heard "quick: home" "goes home"
-[ "$(wc -l < $O/requests.jsonl)" = $N ]; ok $? "none of that asked Claude"
+fresh; N=$(count); speak open; heard "quick: open messages test: Opened" "opens an app by voice"; sleep 1; shot 51-opened
+speak down; heard "quick: down .*Scrolled" "goes on without the name"; heard "scrolled [1-9]" "and it scrolls"; sleep 2; shot 52-more
+clear; heard "orb" "gets small when nothing is said" 20; shot 52-orb; sleep 14; speak again; heard "quick: up .*Scrolled" "still listens much later, without the name"; heard "scrolled [0-9]" "and scrolls up"
+speak home; heard "quick: home" "goes home"
+echo "--- a touch ends it"
+sleep 3; clear; adb shell input tap 540 1000; heard "needs the name again" "a touch on the screen ends it"; sleep 1; speak down; sleep 6; never "quick:" "then the name is needed"
+echo "--- the phone does these by itself"
+fresh; speak l3; heard "device: time: It's [0-9]" "tells the time"; sleep 3; shot 60-time; speak math; heard "device: math: That's 180" "does sums"
+speak bton; heard "device: set|Bluetooth is" "Bluetooth: finds the button" 30; sleep 4; B=$(adb shell settings get global bluetooth_on | tr -d '\r'); echo "bluetooth is $B"; clear; speak btoff; sleep 12; [ "$(adb shell settings get global bluetooth_on | tr -d '\r')" = 0 ]; ok $? "turns Bluetooth off"; logs | grep -E "tiles|ear:|brief" | cut -c1-600; clear; speak bton; sleep 12; [ "$(adb shell settings get global bluetooth_on | tr -d '\r')" = 1 ]; ok $? "and on"; shot 61-bluetooth
+fresh; speak alarm; heard "later: alarm .* in [0-9]+ s" "sets an alarm"; heard "device: alarm: Alarm set for 7 AM" "for the right time"; speak remind; heard "device: remind: I'll remind you to call the bank at 5 PM tomorrow" "sets a reminder"; sleep 1; shot 62-remind
+clear; speak timer; heard "device: timer: Timer set for 20 seconds" "sets a timer"; heard "later: rings: Timer is done" "it rings" 40; sleep 2; shot 63-rings; speak quiet; heard "later: hushed" "and stop ends it"
+[ $(count) = $N ]; ok $? "none of that asked Claude"
+echo "--- a text message"
+fresh; speak textsam; heard "device: text: Text Sam Miller: I will be there. Send it" "asks before a text"; sleep 2; shot 64-text; never "texts Sam" "sends nothing before the yes"; speak no; heard "ear: .No.* -> Answer" "hears no"; sleep 2; never "texts Sam" "and does not send it"; clear; speak textsam; heard "Send it" "asks again"; heard "waits for an answer" "waits"; speak yes; heard "texts Sam Miller: I will be there" "sends after yes"
+echo "--- a question"
+fresh; speak ask; heard "task: who was Isaac Newton" "a question goes to Claude"; heard "done: Isaac Newton was" "gets an answer" 40; sleep 1; shot 65-question; ! tail -1 $O/requests.jsonl | grep -q "App in front"; ok $? "without sending the screen"
 echo "--- a whole task by voice, with a plan"
 fresh; speak note; sleep 2; shot 53-hears; heard "task: quick note to Sam" "hears the task in one breath"; heard "asks: Send this to Sam" "asks before sending" 60; heard "ear: waits for an answer" "waits for a spoken answer"; shot 54-ask; never "SENT" "nothing is sent before the yes"
 speak yes; heard "yes by voice" "takes yes by voice"; heard "SENT to Sam: hi Sam" "sends"; heard "done: Sent to Sam" "is done"; sleep 1; shot 55-done
 logs | grep -c "step [0-9]* after" | { read n; echo "Claude was asked $n times"; [ "$n" -le 2 ]; }; ok $? "one plan did it"
 echo "--- no by voice"
-fresh; speak textsam; heard "asks: Send this to Sam" "asks" 60; heard "waits for an answer" "waits"; speak no; heard "no by voice" "takes no by voice"; heard "ended: Okay" "and stops"; never "SENT" "nothing was sent"
+fresh; speak note; heard "asks: Send this to Sam" "asks" 60; heard "waits for an answer" "waits"; speak no; heard "no by voice" "takes no by voice"; heard "ended: Okay" "and stops"; never "SENT" "nothing was sent"
 echo "--- stop by voice"
 fresh; speak slow; heard "task: be slow" "a slow task starts"; sleep 4; speak stop; heard "halo.*: stopped" "Halo stop ends it" 12; sleep 1
 echo "--- a bank by voice"
-fresh; speak bank; heard "test bank: My Test Bank is off limits" "will not open a bank"; sleep 1; shot 56-bank; press Close
+fresh; speak bank; heard "test bank: My Test Bank is off limits" "will not open a bank"; sleep 1; shot 56-bank
 echo "--- just the name"
-fresh; speak halo; heard "ear: Halo, ..$" "hears its name"; sleep 1; shot 57-listening; speak open; heard "quick: open" "then the command"
-echo "--- the screen goes dark"
-sleep 10; clear; adb shell input keyevent 223; sleep 2; speak open; sleep 6; never "quick:" "rests while the screen is off"; adb shell input keyevent 224; sleep 1; adb shell wm dismiss-keyguard; heard "quick: open" "and hears again after" 20
+fresh; speak halo; heard "ear: .Halo.* -> Listening" "hears its name"; sleep 1; shot 57-listening; speak open; heard "quick: open" "then the command"
+echo "--- music plays"
+fresh; adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music true >/dev/null; heard "music plays" "music"; sleep 2; adb shell dumpsys audio | grep -m2 "state:started" ; clear; speak open; heard "music down" "turns the music down"; heard "quick: open" "hears Halo over music"; sleep 7; clear; speak down; heard "say .Halo. first" "but nothing else while it plays" 15; never "quick:" "so songs do nothing"; adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music false >/dev/null
+echo "--- the screen goes dark, no lock"
+sleep 3; adb shell input keyevent HOME; sleep 10; clear; adb shell input keyevent 223; sleep 3; speak l3; heard "device: time" "hears with the screen off"; speak open; heard "asks to unlock" "wakes the phone for an app"; heard "quick: open" "and opens it" 30
+echo "--- locked with a PIN"
+adb shell locksettings set-pin 1234; adb shell input keyevent HOME; sleep 8; clear; adb shell input keyevent 223; sleep 3; speak math; heard "device: math" "sums while locked"; sleep 2; speak ask; heard "done: Isaac Newton was" "questions while locked" 40; sleep 5; clear; speak open; heard "asks to unlock" "asks to unlock for an app"; sleep 3; never "quick:" "does nothing in apps while locked"; shot 66-locked; adb shell input text 1234; adb shell input keyevent 66; heard "quick: open messages test: Opened" "goes on after unlocking" 30; sleep 2; shot 67-unlocked
+sleep 6; clear; adb shell input keyevent 223; sleep 3; speak note; heard "asks to unlock" "a task waits for the unlock" 40; sleep 2; adb shell input text 1234; adb shell input keyevent 66; heard "asks: Send this to Sam" "and goes on after it" 60; speak no; heard "ended: Okay" "ends"; adb shell locksettings clear --old 1234
+echo "--- only my voice"
+fresh; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; press "Safety and settings"; sleep 2; shot 58-settings; press "Teach Halo your voice"; heard "lesson: starts" "the voice lesson starts"; sleep 2; shot 70-lesson; for i in 1 2 3 4 5 6; do speak l$i; sleep 7; done; heard "lesson: done" "learns the voice"; sleep 1; shot 71-learned; adb shell input keyevent BACK; sleep 2; shot 72-settings
+press "Halo's voice"; sleep 4; shot 73-voices; adb shell input keyevent BACK; sleep 1; press "Alarms and reminders"; sleep 2; shot 74-later; adb shell input keyevent BACK; sleep 1
+fresh; speak other; heard "Not your voice" "someone else says Halo: nothing"; never "quick:" "and nothing opens"; speak open; heard "quick: open" "my voice works"; speak otherdown; sleep 7; heard "Not your voice .*|No .Halo." "someone else goes on: nothing"; never "quick: down" "and nothing scrolls"; speak down; heard "quick: down" "I go on"
+adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; press "Safety and settings"; sleep 1; press "What Halo heard"; sleep 2; shot 75-heard
 echo "--- the ring still works, with Android's own speech recognition"
 fresh; task "text Sam from the ring"; heard "asks: Send this to Sam" "a task from the ring" 60; press "Don't send"; heard "ended: Okay" "ends"; press Close
-echo "--- settings, then off"
-clear; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; press "Safety and settings"; sleep 2; shot 58-settings; adb shell input keyevent BACK
+echo "--- off"
 fresh; speak off; heard "hands-free off" "turns off by voice"; heard "ear: off" "and lets go of the microphone"; clear; speak open; sleep 6; never "quick:" "off is off"
 logs > $O/log.txt; adb logcat -d -s AndroidRuntime DEBUG > $O/crash.txt; ! grep -q "$P" $O/crash.txt; ok $? "no crash"
 grep -oE "quick: .*ms|step [0-9]+ after [0-9]+ ms" $L

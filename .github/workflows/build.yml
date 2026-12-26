@@ -44,6 +44,6 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/o && cp -r out/* /tmp/o/ || true
-          cp app/build/outputs/apk/release/app-release.apk /tmp/o/Halo-Pilot.apk || true
+          rm -f /tmp/o/emulator.txt; split -b 45M app/build/outputs/apk/release/app-release.apk /tmp/o/Halo-Pilot.apk.part- || true  # GitHub takes files up to 100 MB; put together again: cat Halo-Pilot.apk.part-* > Halo-Pilot.apk
           cd /tmp/o && git init -q -b builds-${{ matrix.part }} && git add -A && git -c user.name="Halo Pilot" -c user.email="noreply@anthropic.com" commit -qm "Build $GITHUB_RUN_NUMBER"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" builds-${{ matrix.part }}

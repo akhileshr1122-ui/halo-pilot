@@ -15,6 +15,7 @@ final class Voice {
     private static final Pattern NAME = Pattern.compile("^(?:(?:hey|ok|okay|hi)[ ,.]+)?ha(?:l|ll|yl)ow?(?:'?s\\b)?(?=$|[ ,.!?]|open|text|tech|search|scroll|go|send|call|stop|play)[ ,.!?]*", I);
     // Close to the name, "Hello" too: only with a clear command to a phone behind it.
     private static final Pattern NEAR = Pattern.compile("^(?:(?:hey|ok|okay|hi)[ ,.]+)?(?:[hkgp][aeiy]{1,2}l+(?:o|ow|or|a|e)|hey,? (?:low|look)|hale)[ ,.!?]+(?=(?:open(?:ed)?|launch|text|message|call|search|scroll(?:ed)?|go (?:back|home|to)|send|play|pause|set|turn|stop|cancel|start|navigate|remind)\\b)", I);
+    private static final Pattern LOOSE = Pattern.compile("^(?:(?:hey|ok|okay|hi)[ ,.]+)?(?:h[aei][iy]?l+(?:o|ow|a|e|er|or|os)?|[gkpt]a[iy]?l+ow?)[ ,.!?]+(.+)$", I), ASKS = Pattern.compile("(?:what|who|when|where|how (?:many|much|tall|old|far|long|big|do|does)) .*", I);
     private static final Pattern ONLY_HELLO = Pattern.compile("^(?:hey[ ,.]+)?h[ei]ll?ow?[ ,.!?]*$", I);
     private static final Pattern COMMAND = Pattern.compile("^(?:please |can you |could you )?(?:" + VERBS + ")\\b.*", I);
 
@@ -24,6 +25,9 @@ final class Voice {
     static String wake(String heard) {
         String t = heard.trim();
         for (Pattern p : new Pattern[] {NAME, NEAR}) { Matcher m = p.matcher(t); if (m.find()) return tidy(t.substring(m.end())); }
+        // Many voices make it sound like "Hello". That counts when a clear order or question to a phone follows.
+        Matcher m = LOOSE.matcher(t);
+        if (m.matches() && (Parse.act(m.group(1), java.time.LocalDateTime.now()) != null || ASKS.matcher(m.group(1)).matches() && question(m.group(1)))) return tidy(m.group(1));
         return null;
     }
 
@@ -55,7 +59,7 @@ final class Voice {
 
     static Quick quick(String said) {
         String t = tidy(said).toLowerCase(Locale.ROOT).replaceFirst("^(?:please|can you|could you) ", "").replaceFirst(" please$", "").replaceAll("[,.!?]", "");
-        if (t.matches("(?:turn (?:yourself )?off|switch off|go to sleep|stop listening|off|good ?night|turn off (?:hands ?free|halo|listening))")) return new Quick("off", "");
+        if (t.matches("(?:turn (?:yourself )?off|switch off|go to sleep|stop(?:ped)? listening|off|good ?night|turn off (?:hands ?free|halo|listening))")) return new Quick("off", "");
         if (stop(t)) return new Quick("stop", "");
         if (t.matches("(?:go |take me )?(?:to )?(?:the )?home(?: screen)?")) return new Quick("home", "");
         if (t.matches("(?:go )?back")) return new Quick("back", "");

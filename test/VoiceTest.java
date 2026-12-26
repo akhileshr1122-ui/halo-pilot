@@ -25,6 +25,8 @@ public final class VoiceTest {
         ok("in a song", "pause the music", Voice.within("baby I can see your halo, pause the music")); ok("last one", "stop", Voice.within("Halo halo halo stop")); ok("song", null, Voice.within("I want to dance with somebody")); ok("hallway", null, Voice.within("down the hallway we go"));
         for (String q : new String[] {"What is the capital of France", "who was Gandhi", "how tall is Everest", "explain inflation", "tell me about Mars"}) ok(q, true, Voice.question(q));
         for (String q : new String[] {"what is this", "what's on my screen", "open YouTube", "how is the weather", "what are my messages", "text Sam"}) ok(q, false, Voice.question(q));
+        wake("Hello, what time is it", "what time is it"); wake("Hilo turn off Bluetooth", "turn off Bluetooth"); wake("Hello wake me up at seven AM", "wake me up at seven AM"); wake("Hello, who was Isaac Newton", "who was Isaac Newton");
+        for (String no : new String[] {"Hello, how are you today", "Hello, who is this", "Hello, is anybody there", "Hello, I will call you later", "Hello my friend", "He will be there at five", "Hello, what are you doing"}) wake(no, null);
         System.out.println("voice: " + (n - bad) + " of " + n + " right");
         if (bad > 0) System.exit(1);
     }

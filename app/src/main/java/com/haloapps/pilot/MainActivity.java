@@ -288,16 +288,10 @@ public final class MainActivity extends Activity {
         l.addView(row("Alarms and reminders", "See and cancel them", this::later), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("What Halo heard", "Find out why it did or did not listen", this::heard), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         if (missing().length > 0) l.addView(row("Allow calls, texts and calendar", "Needed to do those by voice", () -> { if (tried) details(); else { tried = true; requestPermissions(missing(), 4); } }), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        l.addView(row("Choose blocked apps", "Halo never opens or reads these", this::apps), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(new View(this), ui.at(1, 26, 0, 0, 0, 0));
         list(l, "Always asks you first", Ui.TICK, Ui.BLUE, "Sending or posting", "Paying or ordering", "Deleting", "Installing or changing settings");
         list(l, "Never touches", Ui.CROSS, Ui.RED, "Banking apps", "Password boxes", "Permission pop-ups");
-        l.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
-        LinearLayout row = ui.stack(false, Gravity.CENTER_VERTICAL);
-        android.widget.Button b = ui.button("Choose blocked apps", Ui.FIELD, Ui.INK, 22, this::apps);
-        b.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        b.setCompoundDrawablesWithIntrinsicBounds(null, null, ui.mark(Ui.NEXT, Ui.SOFT, 18).getBackground(), null);
-        row.addView(b, ui.rest(60));
-        l.addView(row);
     }
 
     private boolean tried;
