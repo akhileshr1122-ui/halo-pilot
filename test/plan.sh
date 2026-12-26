@@ -5,7 +5,8 @@ python3 test/claude.py $O/requests-termux.jsonl > $O/claude2.txt 2>&1 & S=$!; fo
 for f in msg bank; do adb install -r fake/build/outputs/apk/$f/debug/fake-$f-debug.apk; done; adb shell pm grant test.msg android.permission.RECORD_AUDIO; adb shell appops set test.msg RECORD_AUDIO allow; adb shell settings put secure voice_recognition_service test.msg/test.fake.Ears
 T=com.termux; H=/data/data/$T/files
 tx() { cat > /tmp/tx.sh; adb push /tmp/tx.sh /data/local/tmp/tx.sh >/dev/null; adb shell "cat /data/local/tmp/tx.sh | run-as $T sh -c 'cat > files/home/tx.sh; rm -f files/home/done files/home/out'"
-  adb shell am start -W -n $T/.app.TermuxActivity >/dev/null; sleep 4; adb shell input text 'bash%stx.sh%s\&\>out\;touch%sdone'; adb shell input keyevent 66
+  for try in 1 2 3 4 5 6; do adb shell am start -W -n $T/.app.TermuxActivity >/dev/null; sleep 5; adb shell input tap 540 600; sleep 1; adb shell input keyevent 66; adb shell input text 'bash%stx.sh%s\&\>out\;touch%sdone'; adb shell input keyevent 66
+    sleep 6; adb shell "run-as $T ls files/home/out" 2>/dev/null | grep -q out && break; echo "Termux did not hear it, again" >&2; adb exec-out screencap -p > $O/40-termux-$try.png; done
   for i in $(seq ${1:-200}); do adb shell "run-as $T ls files/home/done" 2>/dev/null | grep -q done && break; sleep 3; done; adb exec-out run-as $T cat files/home/out; }
 curl -sSfL --retry 3 --max-time 180 -o /tmp/termux.apk https://github.com/termux/termux-app/releases/download/v0.118.3/termux-app_v0.118.3+github-debug_x86_64.apk
 adb install -r /tmp/termux.apk; adb shell pm grant $T android.permission.POST_NOTIFICATIONS; adb shell am start -W -n $T/.app.TermuxActivity >/dev/null
