@@ -31,12 +31,12 @@ import java.util.ArrayDeque;
  * A tiny model decides whether someone is speaking; only then the speech model works. A third one knows the user's voice.
  */
 final class Ear extends Thread {
-    /** `voice`: what the speaker sounds like, for comparing. */
-    record Heard(String text, float seconds, float[] voice) { }
+    /** `voice`: what the speaker sounds like, for comparing. `mixed`: the phone itself made sound meanwhile. */
+    record Heard(String text, float seconds, float[] voice, boolean mixed) { }
 
     interface To {
         /** Someone starts to speak. */ void began();
-        void partly(String text, float loud);
+        void partly(String text, float loud, boolean mixed);
         /** `last`: they have been silent for longer, so nothing more comes. True when it was enough. */ boolean said(Heard h, boolean last);
         void note(String what);
         void broken(String why);
@@ -47,8 +47,11 @@ final class Ear extends Thread {
     private final Context c;
     private final To to;
     volatile boolean off, asleep, held;
-    /** While the phone itself is speaking. */
-    volatile boolean mute;
+    /** While music, a video or Halo's own voice plays. Then the phone takes its own sound out of what the microphone hears, as in a call. */
+    volatile boolean music, speaking;
+    private volatile boolean named;
+    /** The name was just said: what the speaker sounds like is judged from here on, without the song before it. */
+    void named() { named = true; }
 
     Ear(Context c, To to) { super("ear"); this.c = c; this.to = to; }
 
@@ -74,12 +77,12 @@ final class Ear extends Thread {
 
     private volatile boolean silenced;
     @SuppressLint("MissingPermission") // The switch asks for it first.
-    private AudioRecord mic() {
+    private AudioRecord mic(boolean clean) {
         int least = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
-        AudioRecord a = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(least, RATE));
+        AudioRecord a = new AudioRecord(clean ? MediaRecorder.AudioSource.VOICE_COMMUNICATION : MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(least, RATE));
         if (a.getState() != AudioRecord.STATE_INITIALIZED) { a.release(); return null; }
-        // Where the phone can, it takes its own sound out of what the microphone hears.
-        try { if (AcousticEchoCanceler.isAvailable()) { AcousticEchoCanceler e = AcousticEchoCanceler.create(a.getAudioSessionId()); if (e != null) e.setEnabled(true); } } catch (RuntimeException ignored) { }
+        // This way the phone subtracts what its own speaker plays. Samsung and others only do that for the microphone that calls use.
+        if (clean) try { if (AcousticEchoCanceler.isAvailable()) { AcousticEchoCanceler e = AcousticEchoCanceler.create(a.getAudioSessionId()); if (e != null) e.setEnabled(true); } } catch (RuntimeException ignored) { }
         a.registerAudioRecordingCallback(Runnable::run, new AudioManager.AudioRecordingCallback() {
             @Override public void onRecordingConfigChanged(java.util.List<AudioRecordingConfiguration> l) {
                 AudioRecordingConfiguration x = a.getState() == AudioRecord.STATE_INITIALIZED ? a.getActiveRecordingConfiguration() : null;
@@ -118,8 +121,9 @@ final class Ear extends Thread {
         ArrayDeque<float[]> before = new ArrayDeque<>();
         float[] all = new float[RATE * 10];
         int length = 0, speech = 0, still = 0, tick = 0, failed = 0, long_ = 0, dead = 0;
-        float level = 0;
-        boolean call = false, checked = false;
+        float level = 0, usual = 0, was = 0;
+        int from = 0, since = 0, quiet = 0;
+        boolean call = false, checked = false, mixed = false, clean = false;
         while (!off) {
             if (tick++ % 30 == 0) { int m = audio.getMode(); call = m != AudioManager.MODE_NORMAL; }
             if (asleep || held || call) {
@@ -129,12 +133,21 @@ final class Ear extends Thread {
                 SystemClock.sleep(50);
                 continue;
             }
-            if (mic == null && (mic = mic()) == null) { if (++failed > 60) { to.broken("The microphone is not available."); break; } SystemClock.sleep(500); continue; }
+            boolean sound = music || speaking;
+            // Going back can wait a while; music often has a pause.
+            quiet = sound ? 0 : quiet + 1;
+            boolean want = sound || clean && quiet < 150;
+            if (want != clean && (s == null || want)) {
+                clean = want;
+                if (mic != null) { mic.stop(); mic.release(); mic = null; }
+                if (clean) { was = music ? usual : 0; since = 0; }
+                Brain.log("ear: " + (clean ? "takes the phone's own sound out" : "plain microphone"));
+            }
+            if (mic == null && (mic = mic(clean)) == null) { if (++failed > 60) { to.broken("The microphone is not available."); break; } SystemClock.sleep(500); continue; }
             failed = 0;
             int n = mic.read(b, 0, STEP);
             if (n < STEP) { mic.release(); mic = null; SystemClock.sleep(200); continue; }
             pretend(b);
-            if (mute) { if (s != null) { s.release(); s = null; vad.reset(); } before.clear(); speech = 0; continue; }
             float[] x = new float[STEP];
             double sum = 0;
             for (int i = 0; i < STEP; i++) { x[i] = b[i] / 32768f; sum += x[i] * x[i]; }
@@ -142,6 +155,9 @@ final class Ear extends Thread {
             dead = sum == 0 ? dead + 1 : 0;
             if (dead > 900 && !BuildConfig.DEBUG) { dead = 0; mic.release(); mic = null; continue; }
             float e = (float) Math.sqrt(sum / STEP), p = vad.compute(x);
+            usual = usual * .95f + e * .05f;
+            // Tells the user, once per song, how well this phone can do it.
+            if (clean && ++since == 60 && was > .004f && s == null) to.note("Music is on. This phone makes its own sound " + Math.max(0, Math.round(20 * (float) Math.log10(was / Math.max(usual, .0001f)))) + " dB quieter for Halo");
             boolean speaks = p > (s == null ? .5f : .35f);
             if (s == null) {
                 before.add(x);
@@ -152,22 +168,28 @@ final class Ear extends Thread {
                 int k = 0;
                 for (float[] q : before) if (k++ >= before.size() - 4) level = Math.max(level, rms(q));
                 s = r.createStream("");
+                mixed = false; named = false; from = 0;
                 to.began();
                 s.acceptWaveform(new float[4800], RATE);
                 length = 0;
                 for (float[] q : before) { lift(q, level); s.acceptWaveform(q, RATE); length = add(all, length, q); }
-                before.clear(); still = 0; long_ = 0; checked = false;
+                still = 0; long_ = 0; checked = false;
             } else {
-                level = Math.max(level * .999f, e);
+                before.add(x.clone());
+                if (before.size() > BEFORE) before.poll();
+                level = Math.max(level * (mixed ? .99f : .999f), e);
                 lift(x, level);
                 s.acceptWaveform(x, RATE);
+                if (length + STEP > all.length) from = Math.max(0, from - STEP);
                 length = add(all, length, x);
                 still = speaks ? 0 : still + 1;
                 if (speaks) checked = false;
             }
+            mixed |= sound;
+            if (named) { named = false; from = Math.max(0, length - RATE * 4 / 5); }
             while (r.isReady(s)) r.decode(s);
             boolean full = ++long_ > LONGEST;
-            if (still < SOON && !full) { String t = r.getResult(s).getText().trim(); if (!t.isEmpty()) to.partly(t, Math.min(1, e / Math.max(level, .001f))); continue; }
+            if (still < SOON && !full) { String t = r.getResult(s).getText().trim(); if (!t.isEmpty()) to.partly(t, Math.min(1, e / Math.max(level, .001f)), mixed); continue; }
             boolean last = full || still >= LATE;
             if (checked && !last) continue;
             if (!checked) {
@@ -177,8 +199,9 @@ final class Ear extends Thread {
                 while (r.isReady(s)) r.decode(s);
             }
             String t = r.getResult(s).getText().trim();
-            boolean enough = t.isEmpty() || to.said(new Heard(t, (length - still * STEP) / (float) RATE, sound(who, all, Math.max(STEP, length - Math.max(0, still - 4) * STEP))), last);
-            if (enough || last) { s.release(); s = null; speech = 0; vad.reset(); }
+            boolean enough = t.isEmpty() || to.said(new Heard(t, (length - still * STEP) / (float) RATE, sound(who, all, from, Math.max(from + STEP, length - Math.max(0, still - 4) * STEP)), mixed), last);
+            // A song never stops to breathe: the next piece begins with the end of this one, so a name at the seam is not lost.
+            if (enough || last) { s.release(); s = null; if (full && !enough) speech = 2; else { speech = 0; before.clear(); vad.reset(); } }
         }
         if (s != null) s.release();
         if (mic != null) { mic.stop(); mic.release(); }
@@ -190,5 +213,5 @@ final class Ear extends Thread {
     /** Makes a voice from across the room as loud as one close by. */
     private static void lift(float[] q, float level) { float g = Math.min(30, .07f / Math.max(level, .002f)); for (int i = 0; i < q.length; i++) q[i] = Math.max(-1, Math.min(1, q[i] * g)); }
     private static int add(float[] all, int n, float[] q) { if (n + q.length > all.length) { System.arraycopy(all, q.length, all, 0, all.length - q.length); n = all.length - q.length; } System.arraycopy(q, 0, all, n, q.length); return n + q.length; }
-    private static float[] sound(SpeakerEmbeddingExtractor who, float[] all, int n) { OnlineStream v = who.createStream(); try { v.acceptWaveform(java.util.Arrays.copyOf(all, Math.min(n, all.length)), RATE); v.inputFinished(); return who.isReady(v) ? who.compute(v) : new float[0]; } finally { v.release(); } }
+    private static float[] sound(SpeakerEmbeddingExtractor who, float[] all, int from, int n) { OnlineStream v = who.createStream(); try { v.acceptWaveform(java.util.Arrays.copyOfRange(all, Math.min(from, all.length - STEP), Math.min(n, all.length)), RATE); v.inputFinished(); return who.isReady(v) ? who.compute(v) : new float[0]; } finally { v.release(); } }
 }

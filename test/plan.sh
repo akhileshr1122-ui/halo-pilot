@@ -34,3 +34,23 @@ clear; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 6; shot 32-co
 task "text Sam from Termux"; heard "asks: Send this to Sam" "a whole task runs through Termux" 120; press Send; heard "SENT to Sam" "and sends"; heard "done: Sent" "and is done"; logs | grep "step" | cut -c1-160
 adb shell am force-stop $T; sleep 3; task "text Sam from sleep"; heard "asks: Send this to Sam" "a task wakes Termux by itself" 150; press Send; heard "done: Sent to Sam" "and finishes"; shot 33-woken
 logs | grep "step" | cut -c1-160; logs > $O/log-termux.txt
+echo "--- a job in the real Ubuntu, with its tools fetched for the first time"
+tx 420 <<'X' | tee $O/job.txt
+cat > job.py <<'Y'
+import json, os, time, urllib.request
+h = os.path.expanduser("~/.halopilot/"); k = open(h + "token").read().strip()
+def call(p, b, **x): return urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8378" + p, b, {"x-halo": k, **x}), timeout=90).read()
+call("/give", b"This is a long resume with many words", **{"x-project": "Real%20job", "x-name": "resume.txt"})
+call("/work", json.dumps({"project": "Real job", "text": "JOB shorter", "model": "claude-sonnet-5-6"}).encode()); last = ""
+while True:
+    s = json.loads(call("/working", b"{}"))
+    if s["line"] != last: last = s["line"]; print(s["seconds"], last)
+    if s["end"]: break
+    time.sleep(2)
+print("JOB", s["end"], s["files"], s["say"]); print(call("/take", json.dumps({"project": "Real job", "name": "resume short.txt"}).encode()))
+Y
+python ~/.halopilot/helper.py; python job.py
+proot-distro login ubuntu -- bash -c 'ls ~/.halopilot; java -version 2>&1 | head -1; sqlite3 --version; python3 -c "import fitz, docx, openpyxl, pypdf, reportlab; print(\"documents ok\")"'
+X
+grep -q "JOB done \['resume short.txt'\]" $O/job.txt; ok $? "a job runs in the real Ubuntu and gives its file back"
+grep -q "documents ok" $O/job.txt; ok $? "the document tools are there"; grep -q "openjdk version" $O/job.txt; ok $? "Java is there"

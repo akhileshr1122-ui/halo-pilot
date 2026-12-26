@@ -17,8 +17,8 @@ import org.json.JSONObject;
 
 /** The way to the user's own Claude Code, which runs in Termux on this phone. See assets/helper.py. */
 final class Helper {
-    static final String TERMUX = "com.termux", MAY_START = "com.termux.permission.RUN_COMMAND", CAREFUL = "claude-sonnet-5-6", FAST = "claude-haiku-5-5";
-    static final int VERSION = 1;
+    static final String TERMUX = "com.termux", MAY_START = "com.termux.permission.RUN_COMMAND", CAREFUL = "claude-sonnet-5-6", FAST = "claude-haiku-5-5", BEST = "claude-opus-5-6";
+    static final int VERSION = 2;
     private static final String FILES = "/data/data/com.termux/files/";
 
     /** Something went wrong, in words the user can act on. */
@@ -58,6 +58,26 @@ final class Helper {
         return c;
     }
 
+    /** Hands a file to a job. */
+    static void give(Store s, String project, String name, InputStream in, long size) throws Problem {
+        try (in) {
+            HttpURLConnection c = connect(s, "/give", 120_000);
+            c.setRequestMethod("POST"); c.setDoOutput(true); c.setFixedLengthStreamingMode(size);
+            c.setRequestProperty("x-project", android.net.Uri.encode(project)); c.setRequestProperty("x-name", android.net.Uri.encode(name));
+            in.transferTo(c.getOutputStream());
+            if (c.getResponseCode() != 200) throw new Problem("The helper did not take the file " + name + ".");
+        } catch (IOException e) { throw new Problem("The file " + name + " could not be handed over."); }
+    }
+
+    /** Fetches a finished file of a job. */
+    static void take(Store s, String project, String name, java.io.OutputStream out) throws IOException {
+        HttpURLConnection c = connect(s, "/take", 120_000);
+        c.setRequestMethod("POST"); c.setDoOutput(true);
+        try { c.getOutputStream().write(new JSONObject().put("project", project).put("name", name).toString().getBytes(StandardCharsets.UTF_8)); } catch (JSONException e) { throw new IOException(e); }
+        if (c.getResponseCode() != 200) throw new IOException("not there: " + name);
+        try (InputStream in = c.getInputStream()) { in.transferTo(out); }
+    }
+
     private static String all(InputStream in) throws IOException { if (in == null) return "{}"; try (in) { return new String(in.readAllBytes(), StandardCharsets.UTF_8); } }
 
     /** What the helper says about itself, or null when it is not there. {"stranger":true} when it was set up for something else. */
@@ -68,7 +88,9 @@ final class Helper {
         } catch (IOException | JSONException e) { return null; }
     }
 
-    static JSONObject post(Store s, String path, JSONObject body) throws Problem {
+    static JSONObject post(Store s, String path, JSONObject body) throws Problem { return post(s, path, body, false); }
+    /** Tries again only when nothing answered at all, so no step is ever sent twice. */
+    private static JSONObject post(Store s, String path, JSONObject body, boolean again) throws Problem {
         try {
             HttpURLConnection c = connect(s, path, 90_000);
             c.setRequestMethod("POST");
@@ -80,6 +102,10 @@ final class Helper {
             JSONObject r = new JSONObject(all(code == 200 ? c.getInputStream() : c.getErrorStream()));
             if (code == 200) return r;
             throw new Problem(r.optString("say", "The helper in Termux did not accept this (" + code + ")."));
+        } catch (java.net.ConnectException e) {
+            if (again) throw new Problem("Claude stopped answering. Check that Termux is still open, then try again.");
+            pause(1500);
+            return post(s, path, body, true);
         } catch (IOException | JSONException e) { throw new Problem("Claude stopped answering. Check that Termux is still open, then try again."); }
     }
 
@@ -113,8 +139,9 @@ final class Helper {
 
     private static void pause(int ms) { try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
 
-    static JSONObject who(Context c, Store s) throws Problem {
-        try { return new JSONObject().put("model", s.fast() ? FAST : CAREFUL).put("system", read(c, "pilot.txt")); }
+    /** Quick things go to a quick model, everything that needs thinking to a better one. */
+    static JSONObject who(Context c, Store s, boolean simple) throws Problem {
+        try { return new JSONObject().put("model", simple ? s.fast() ? FAST : CAREFUL : s.fast() ? CAREFUL : BEST).put("effort", simple ? "low" : "medium").put("system", read(c, "pilot.txt")); }
         catch (IOException | JSONException e) { throw new Problem("Halo Pilot is damaged. Install it again."); }
     }
 }

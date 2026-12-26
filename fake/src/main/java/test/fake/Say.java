@@ -2,7 +2,7 @@ package test.fake;
 public final class Say extends android.content.BroadcastReceiver {
     private static android.media.AudioTrack t;
     /** Plays a tone as if it were music. */
-    private static void music(boolean on) {
+    static void music(boolean on) {
         if (t != null) { t.stop(); t.release(); t = null; }
         if (!on) return;
         short[] b = new short[16000];

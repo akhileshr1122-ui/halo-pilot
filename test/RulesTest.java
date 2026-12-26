@@ -13,16 +13,20 @@ public final class RulesTest {
 
     public static void main(String[] a) {
         for (String s : new String[] {"Send", "SEND", "Send message", "Post", "Share", "Tweet", "Submit", "Call", "Video call", "Envoyer", "Publish", "పంపు", "भेजें", "Send to Sam"}) b("send", s);
-        for (String s : new String[] {"Pay", "Buy now", "Place order", "Place your order", "Checkout", "Place bid", "Subscribe", "$19.99", "Continue · CA$ 4.50", "₹499", "Donate", "Transfer", "Book"}) b("pay", s);
+        for (String s : new String[] {"Pay", "Buy now", "Place order", "Place your order", "Confirm and pay", "Complete purchase", "Place bid", "Subscribe", "$19.99", "Continue · CA$ 4.50", "₹499", "Donate", "Transfer", "Book"}) b("pay", s);
         for (String s : new String[] {"Delete", "Delete for everyone", "Remove", "Discard", "Uninstall", "Clear all", "Supprimer", "తొలగించు", "हटाएं", "Block", "Leave"}) b("delete", s);
-        for (String s : new String[] {"Install", "Update", "Allow", "Confirm", "Accept", "Sign out", "Turn off", "Save"}) b("settings", s);
-        for (String s : new String[] {"Search", "Back", "Menu", "Next", "Orders", "Sender", "Sent", "Calls", "Postal code", "Open", "Reply", "New chat", "Play", "Add photo", "Bookmarks", "Payments"}) b("", s);
+        for (String s : new String[] {"Install", "Update", "Allow", "Confirm", "Accept", "Sign out", "Turn off"}) b("settings", s);
+        for (String s : new String[] {"Search", "Back", "Menu", "Next", "Orders", "Sender", "Sent", "Calls", "Postal code", "Open", "Reply", "New chat", "Play", "Add photo", "Bookmarks", "Payments", "Save", "Checkout", "Proceed to checkout", "Search tab", "Submit query", "Buy and sell groups", "Apply filters", "Clear search", "CA$750 · 1 bed 1 bath · Saskatoon, SK", "$650, Room for rent near downtown, Saskatoon", "For rent", "Rentals", "Get directions", "Reject all"}) b("", s);
         // The same words inside someone's message are only talk.
         row("", "Priya · please send me the money and delete this · 10:42"); row("", "Work group · Buy milk on the way home"); row("", "Amazon · Your order of $25.99 has shipped today");
-        row("send", "Send message to Sam Smith on phone"); row("delete", "Delete chat"); row("pay", "Pay for all of these items now");
-        is("send", "", "com.chat:id/btnSend", true, false, "x"); is("pay", "", "com.shop:id/checkout_button", true, false, "x"); is("delete", "", "a:id/delete_icon", false, false, "x"); is("", "", "a:id/post_list", false, false, "x"); is("", "", "a:id/photo", false, false, "x");
+        row("send", "Send message to Sam Smith on phone"); row("delete", "Delete chat"); row("pay", "Pay for these items now"); row("", "Book club meeting moved to Friday"); row("", "CA$700 · Private room for rent");
+        is("send", "", "com.chat:id/btnSend", true, false, "x"); is("pay", "", "com.shop:id/btn_pay", true, false, "x"); is("delete", "", "a:id/delete_icon", false, false, "x"); is("", "", "a:id/post_list", false, false, "x"); is("", "", "a:id/photo", false, false, "x");
         is("other", "", "", false, false, "x");
         is("settings", "Wi-Fi", "", false, true, "com.android.settings"); is("settings", "OK", "", true, false, "com.android.settings"); is("", "Display", "", false, false, "com.android.settings");
+        String[][] claims = {{"", "pay", "CA$750 · 1 bed"}, {"", "pay", "Save"}, {"", "settings_x", "Search"}, {"", "other", "Search"}, {"pay", "pay", "Continue"}, {"send", "send", "Done"}, {"pay", "PAY", "Pay $20 now"}, {"settings", "settings", "OK"}, {"", "none", "Send"}, {"", "send", "Search"}};
+        for (String[] c : claims) { String g = Rules.claim(c[1], c[2]); ok("claim " + c[1] + " on " + c[2] + ": " + g, g.equals(c[0])); }
+        for (String x : new String[] {"What do you want to listen to?", "Search Marketplace", "Search in mail", "Search or type web address"}) ok("search box " + x, Rules.searchBox(x, ""));
+        ok("query id", Rules.searchBox("", "com.spotify.music:id/query")); for (String x : new String[] {"Message", "Write a comment", "Name", "", "Search your message"}) ok("no search box " + x, !Rules.searchBox(x, ""));
         ok("search goes", !Rules.enterAsks(3, 1)); ok("address goes", !Rules.enterAsks(2, 0x11)); ok("next goes", !Rules.enterAsks(5, 1));
         ok("send asks", Rules.enterAsks(4, 1)); ok("done asks", Rules.enterAsks(6, 1)); ok("unknown asks", Rules.enterAsks(0, 1)); ok("go in a plain box asks", Rules.enterAsks(2, 1));
         for (int t : new int[] {0x81, 0x91, 0xe1, 0x12}) ok("secret " + t, Rules.secret(t));

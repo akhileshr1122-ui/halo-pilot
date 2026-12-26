@@ -34,7 +34,7 @@ import org.json.JSONObject;
 
 /** Setup, the start screen, and what is off limits. */
 public final class MainActivity extends Activity {
-    private enum Page { NONE, SETUP, HOME, SAFETY, APPS, VOICES, LESSON, LATER, HEARD }
+    private enum Page { NONE, SETUP, HOME, SAFETY, APPS, VOICES, LESSON, LATER, HEARD, KNOWS }
 
     private Ui ui;
     private Store store;
@@ -84,7 +84,7 @@ public final class MainActivity extends Activity {
                 if (!good) runOnUiThread(() -> status("Starting Claude in Termux", false));
                 Helper.wake(this, store);
                 runOnUiThread(() -> status("Claude is ready in Termux", true));
-                Helper.post(store, "/ready", Helper.who(this, store));
+                Helper.post(store, "/ready", Helper.who(this, store, true));
             } catch (Helper.Problem p) { say = p.getMessage(); }
             String s = say;
             runOnUiThread(() -> { if (isDestroyed() || page.ordinal() > Page.HOME.ordinal()) return; next(); if (s != null) status(s, false); });
@@ -279,15 +279,17 @@ public final class MainActivity extends Activity {
         LinearLayout l = page(Page.SAFETY, true);
         head(l, "Settings", this::leave);
         l.addView(ui.text("Speed and voice", 15, 21, 600, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, 0, 0, 6));
-        l.addView(toggle("Fast mode", "Quicker, but takes less care. Turn off for tricky tasks.", store.fast(), store::fast), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
+        l.addView(toggle("Fast mode", "Quick model for small things, a smarter one for the rest. Off: the smartest one, slower and with more of your plan.", store.fast(), store::fast), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
         l.addView(toggle("Speak answers", "Says questions and results aloud when hands-free.", store.speaks(), store::speaks), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
         l.addView(toggle("Listen when locked", "For calls, texts, alarms, music and questions. Uses more battery.", store.whenLocked(), on -> { store.whenLocked(on); if (WakeService.on != null) WakeService.on.rest(); }), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
         if (store.voice() != null) l.addView(toggle("Only my voice", "Ignores other people, music and videos.", store.onlyMe(), store::onlyMe), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
         l.addView(row(store.voice() == null ? "Teach Halo your voice" : "Teach your voice again", store.voice() == null ? "Six short lines, so it only listens to you" : "Halo knows your voice", this::lesson), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("Halo's voice", "Choose how Halo sounds", this::voices), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        l.addView(row("What Halo knows", "Facts about you that it uses", this::knows), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("Alarms and reminders", "See and cancel them", this::later), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("What Halo heard", "Find out why it did or did not listen", this::heard), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
-        if (missing().length > 0) l.addView(row("Allow calls, texts and calendar", "Needed to do those by voice", () -> { if (tried) details(); else { tried = true; requestPermissions(missing(), 4); } }), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        if (missing().length > 0) l.addView(row("Allow calls, texts, calendar and camera", "Needed to do those by voice", () -> { if (tried) details(); else { tried = true; requestPermissions(missing(), 4); } }), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        if (!android.os.Environment.isExternalStorageManager()) l.addView(row("Allow files", "So Halo can find and edit your documents", () -> { try { startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.fromParts("package", getPackageName(), null))); } catch (RuntimeException e) { startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)); } }), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("Choose blocked apps", "Halo never opens or reads these", this::apps), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(new View(this), ui.at(1, 26, 0, 0, 0, 0));
         list(l, "Always asks you first", Ui.TICK, Ui.BLUE, "Sending or posting", "Paying or ordering", "Deleting", "Installing or changing settings");
@@ -439,6 +441,28 @@ public final class MainActivity extends Activity {
             r.addView(w, ui.rest(Ui.WRAP));
             r.addView(ui.button("Cancel", Ui.FIELD, Ui.INK, 24, () -> { Later.drop(this, o); later(); }), ui.at(Ui.WRAP, 48, 0, 0, 0, 0));
             l.addView(r, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 10));
+        }
+    }
+
+    private void knows() {
+        LinearLayout l = page(Page.KNOWS, true);
+        head(l, "What Halo knows", this::safety);
+        l.addView(ui.text("Kept on this phone and sent to Claude with a task. Useful: your name, address, phone, email, and how you like things done. Never passwords, card or ID numbers.", 15, 22, 400, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, -10, 0, 18));
+        EditText e = new EditText(this);
+        ui.look(e, "", 17, 24, 400, Ui.INK);
+        e.setBackground(ui.box(Ui.FIELD, 22)); e.setPadding(ui.dp(20), ui.dp(16), ui.dp(20), ui.dp(16)); e.setHint("My phone number is ..."); e.setHintTextColor(Ui.SOFT); e.setMaxLines(4); e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        l.addView(e);
+        TextView no = ui.text("That looks like a password, card or ID number. Halo does not keep those.", 14, 20, 400, Ui.RED);
+        no.setVisibility(View.GONE);
+        l.addView(no, ui.at(Ui.FILL, Ui.WRAP, 4, 8, 0, 0));
+        l.addView(ui.button("Add", Ui.BLUE, Ui.WHITE, 26, () -> { String t = e.getText().toString().trim(); if (t.isEmpty()) return; if (store.learn(t)) knows(); else no.setVisibility(View.VISIBLE); }), ui.at(Ui.FILL, 52, 0, 10, 0, 18));
+        List<String> all = store.knows();
+        for (String k : all) {
+            LinearLayout r = ui.stack(false, Gravity.CENTER_VERTICAL);
+            r.addView(ui.text(k, 16, 23, 400, Ui.INK), ui.rest(Ui.WRAP));
+            r.addView(ui.icon("Forget", Ui.CROSS, Ui.FIELD, Ui.INK, () -> { List<String> x = store.knows(); x.remove(k); store.knows(x); knows(); }), ui.at(44, 44, 12, 0, 0, 0));
+            l.addView(r, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 10));
+            l.addView(line());
         }
     }
 

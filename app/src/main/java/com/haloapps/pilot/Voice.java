@@ -44,7 +44,32 @@ final class Voice {
         Matcher m = INSIDE.matcher(heard);
         String w = null;
         while (m.find()) w = tidy(heard.substring(m.end()));
-        return w != null ? w : wake(heard);
+        if (w != null) return w;
+        // "Hello" is sung a lot. In the middle of a song it only counts with a clear order behind it.
+        m = Pattern.compile("(?:^|[^\\p{L}])(h[aei][iy]?l+(?:o|ow|a|or|os)?)[ ,.!?]+(?=\\p{L})", I).matcher(heard);
+        while (m.find()) { String x = wake(heard.substring(m.start(1))); if (x != null) w = x; }
+        return w;
+    }
+
+    /** Whether the ear only heard Halo's own voice: nearly all words are ones it is saying. */
+    static boolean echo(String heard, String saying) {
+        if (saying.isEmpty()) return false;
+        java.util.Set<String> own = new java.util.HashSet<>(java.util.Arrays.asList(plain(saying).split(" ")));
+        String[] w = plain(heard).split(" ");
+        int same = 0;
+        for (String x : w) if (own.contains(x)) same++;
+        return same >= Math.ceil(w.length * .6);
+    }
+    static boolean shares(String heard, String saying) { java.util.Set<String> own = new java.util.HashSet<>(java.util.Arrays.asList(plain(saying).split(" "))); for (String x : plain(heard).split(" ")) if (!x.isEmpty() && own.contains(x)) return true; return false; }
+    private static String plain(String t) { return t.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N} ]", "").replaceAll("\\s+", " ").trim(); }
+
+    /** The user wants to be told something, not only have something done. */
+    static boolean wants(String task) { return tidy(task).toLowerCase(Locale.ROOT).matches("(?:please |can you |could you )?(?:what|who|whose|when|where|why|which|how|is|are|was|were|does|do i|did|has|have|any|tell|read|check|look (?:for|up|at|in|through)|find|search|show me|list|compare|explain|summari[sz]e|see if|translate|count)\\b.*"); }
+
+    /** Small things that need no thinking, for the quick model. */
+    static boolean simple(String task) {
+        String t = tidy(task).toLowerCase(Locale.ROOT);
+        return t.split(" ").length <= 14 && !wants(t) && !t.matches(".*\\b(?:all|every|each|best|cheapest|compare|find|search|look|check|read|fill|form|apply|application|plan|book|bookmark|email|emails|document|pdf|word|code|program|website|write|summary|because|then|until|if|marketplace)\\b.*");
     }
 
     /** A question that is probably not about what is on the screen. */

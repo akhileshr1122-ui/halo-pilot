@@ -1,9 +1,10 @@
 name: Build
 on:
-  push: { branches: [main, handsfree], paths-ignore: ["**.md"] }
+  push: { branches: [handsfree], paths-ignore: ["**.md"] }
   workflow_dispatch:
 permissions: { contents: write }
 concurrency: { group: "build-${{ github.ref }}", cancel-in-progress: true }
+# main only gets what has passed here, so it is not built twice: build minutes are limited.
 jobs:
   app:
     runs-on: ubuntu-latest

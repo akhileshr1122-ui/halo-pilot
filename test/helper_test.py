@@ -21,6 +21,9 @@ class Server(BaseHTTPRequestHandler):
         if "signed out" in last: self.give(b'{"type":"error","error":{"type":"authentication_error","message":"invalid"}}', 401); return
         if "slowly" in last: time.sleep(8)
         users = sum(m["role"] == "user" for m in q["messages"])
+        # A job: first it uses a tool, then it is done.
+        if "JOB" in json.dumps(q["messages"][0]) and q.get("tools"):
+            self.job(q, last); return
         text = json.dumps({"n": users, "picture": '"image"' in last})
         self.send_response(200); self.send_header("content-type", "text/event-stream"); self.send_header("connection", "close"); self.end_headers()
         def send(e): self.wfile.write(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n".encode()); self.wfile.flush()
@@ -35,6 +38,20 @@ class Server(BaseHTTPRequestHandler):
         self.close_connection = True
 
 
+def job_(self, q, last):
+    self.send_response(200); self.send_header("content-type", "text/event-stream"); self.send_header("connection", "close"); self.end_headers()
+    def send(e): self.wfile.write(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n".encode()); self.wfile.flush()
+    first = "tool_result" not in last
+    if "forever" in json.dumps(q["messages"]): time.sleep(20)
+    block = {"type": "tool_use", "id": "toolu_" + str(len(seen)), "name": "Bash", "input": {}} if first else {"type": "text", "text": ""}
+    delta = {"type": "input_json_delta", "partial_json": json.dumps({"command": "ls given; python3 -c 'print(6*7)' > done/answer.txt", "description": "Working it out"})} if first else {"type": "text_delta", "text": "I wrote the answer."}
+    try:
+        send({"type": "message_start", "message": {"id": "msg_1", "type": "message", "role": "assistant", "model": q["model"], "content": [], "stop_reason": None, "stop_sequence": None, "usage": {"input_tokens": 9, "output_tokens": 1}}})
+        send({"type": "content_block_start", "index": 0, "content_block": block}); send({"type": "content_block_delta", "index": 0, "delta": delta}); send({"type": "content_block_stop", "index": 0})
+        send({"type": "message_delta", "delta": {"stop_reason": "tool_use" if first else "end_turn", "stop_sequence": None}, "usage": {"output_tokens": 20}}); send({"type": "message_stop"})
+    except OSError: pass
+    self.close_connection = True
+Server.job = job_
 api = ThreadingHTTPServer(("127.0.0.1", 0), Server); threading.Thread(target=api.serve_forever, daemon=True).start()
 
 
@@ -43,7 +60,7 @@ def script(p, s):
     os.chmod(p, 0o755)
 
 
-script(b + "/proot-distro", f'shift 3\nexport HOME={home}\nexec "$@"\n')
+script(b + "/proot-distro", f'while [ "$1" != -- ]; do shift; done; shift\nexport HOME={home} HALO_NO_TOOLS=1\nexec "$@"\n')
 for n in ("termux-wake-lock", "termux-wake-unlock"): script(f"{b}/{n}", "exit 0\n")
 script(home + "/.local/bin/claude", f'export ANTHROPIC_BASE_URL=http://127.0.0.1:{api.server_port} ANTHROPIC_API_KEY=test CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 NO_PROXY=127.0.0.1\nexec {os.environ["CLAUDE"]} "$@"\n')
 json.dump({"hasCompletedOnboarding": True, "customApiKeyResponses": {"approved": ["test"]}}, open(home + "/.claude.json", "w"))
@@ -71,7 +88,7 @@ M, S = "claude-sonnet-5-6", "You steer a phone. é" * 900
 try:
     out = subprocess.run([sys.executable, d + "/helper.py", "setup"], env=env, capture_output=True, text=True, timeout=90).stdout
     ok("the setup line ends with READY", "READY (" in out and "NOT READY" not in out, out)
-    ok("health", call("/health") == (200, {"ok": True, "version": 1, "tested": True}))
+    ok("health", call("/health") == (200, {"ok": True, "version": 2, "tested": True}))
     ok("a stranger is refused", all(call(p, x, t)[0] == 403 for t in ("", "wrong") for p, x in (("/health", None), ("/begin", {"model": M, "system": S}), ("/quit", {}))))
     ok("unknown model is refused", call("/begin", {"model": "x", "system": S})[0] == 400)
     ok("broken request is refused", call("/begin", {})[0] == 400 and call("/step", {"task": "x"})[0] == 410)
@@ -96,6 +113,24 @@ try:
     a = call("/begin", {"model": M, "system": S})[1]["task"]; z = call("/begin", {"model": M, "system": S})[1]["task"]
     ok("a new task ends the old one", call("/step", {"task": a, "content": "x"})[0] == 410 and call("/step", {"task": z, "content": "x"})[0] == 200)
     r = call("/step", {"task": z, "content": "signed out"}); ok("signed out is explained", r[0] == 502 and "signed out" in r[1]["say"], r)
+    work = os.path.abspath(d + "/../halo-work"); shutil.rmtree(work, ignore_errors=True)
+    r = urllib.request.Request("http://127.0.0.1:8378/give", b"hello" * 1000, {"x-halo": "secret", "x-project": "../..%2Fetc%2FMy%20r%C3%A9sum%C3%A9", "x-name": "..%2F..%2Fcv%20old.txt"}); web.open(r, timeout=20).read()
+    ok("a given file stays in the project's folder", os.listdir(work) == ["etcMy résumé"] and os.listdir(work + "/etcMy résumé/given") == ["cv old.txt"], os.listdir(work))
+    def work_on(text):
+        r = call("/work", {"project": "etcMy résumé", "text": text, "model": M}); lines = set()
+        for _ in range(60):
+            x = call("/working", {})[1]; lines.add(x["line"])
+            if x["end"]: return r, x, lines
+            time.sleep(.5)
+    r, x, lines = work_on("JOB one")
+    ok("a job uses tools and ends", x["end"] == "done" and x["say"] == "I wrote the answer." and "Working it out" in lines, (r, x, lines))
+    ok("it says which file is new", x["files"] == ["answer.txt"], x)
+    ok("the job knows its rules and has its tools", any("given/" in json.dumps(q["system"]) and {t["name"] for t in q.get("tools", [])} >= {"Bash", "Edit", "Read", "Write"} for q in seen))
+    got = web.open(urllib.request.Request("http://127.0.0.1:8378/take", json.dumps({"project": "etcMy résumé", "name": "answer.txt"}).encode(), {"x-halo": "secret"}), timeout=20).read(); ok("the file comes back", got == b"42\n", got)
+    ok("nothing else can be taken", call("/take", {"project": "etcMy résumé", "name": "../given/cv old.txt"})[0] == 404 and call("/take", {"project": "x", "name": "../../../token"})[0] == 404)
+    seen.clear(); r, x, _ = work_on("JOB two"); ok("the next job in a project goes on with it", x["end"] == "done" and "JOB one" in json.dumps(seen[-1]["messages"]), x)
+    call("/work", {"project": "b", "text": "JOB forever", "model": M}); time.sleep(3); ok("one job at a time", call("/work", {"project": "c", "text": "JOB", "model": M})[0] == 502)
+    call("/halt", {}); time.sleep(2); ok("a job can be stopped", call("/working", {})[1]["end"] == "failed")
     call("/quit", {}); time.sleep(2); ok("quitting leaves nothing running", claudes() == 0, claudes())
     print(f"helper: all {checks} checks passed")
 finally:

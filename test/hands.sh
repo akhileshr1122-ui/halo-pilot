@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."; O=$PWD/out; mkdir -p $O; . test/fn.sh
 . test/start.sh
 speak() { echo "speak $1"; adb push test/voice/$1.pcm /data/local/tmp/say.pcm >/dev/null; adb shell "cat /data/local/tmp/say.pcm | run-as $P sh -c 'cat > files/say.tmp && mv files/say.tmp files/say.pcm'"; }
 fresh() { adb shell am force-stop test.bank; adb shell am start -W -n test.msg/test.fake.Main >/dev/null; sleep 1; adb shell input keyevent HOME; sleep 10; clear; }
-for p in POST_NOTIFICATIONS CALL_PHONE READ_CONTACTS SEND_SMS READ_CALENDAR WRITE_CALENDAR; do adb shell pm grant $P android.permission.$p; done; adb shell dumpsys deviceidle whitelist +$P >/dev/null
+for p in POST_NOTIFICATIONS CALL_PHONE READ_CONTACTS SEND_SMS READ_CALENDAR WRITE_CALENDAR CAMERA; do adb shell pm grant $P android.permission.$p; done; adb shell dumpsys deviceidle whitelist +$P >/dev/null
 adb shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n:; C=$(adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r'); echo "contact $C"
 adb shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$C --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'Sam Miller'"; adb shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$C --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:5551234 --bind data2:i:2"
 count() { wc -l < $O/requests.jsonl; }
@@ -41,7 +41,18 @@ fresh; speak bank; heard "test bank: My Test Bank is off limits" "will not open 
 echo "--- just the name"
 fresh; speak halo; heard "ear: .H[ae]l+o.* -> Listening" "hears its name"; sleep 1; shot 57-listening; speak open; heard "quick: open" "then the command"
 echo "--- music plays"
-fresh; adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music true >/dev/null; heard "music plays" "music"; sleep 2; adb shell dumpsys audio | grep -m2 "state:started" ; clear; speak open; heard "music down" "turns the music down"; heard "quick: open" "hears Halo over music"; sleep 7; clear; speak down; heard "say .Halo. first" "but nothing else while it plays" 15; never "quick:" "so songs do nothing"; adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music false >/dev/null
+fresh; adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music true >/dev/null; heard "music plays" "music"; sleep 2; adb shell dumpsys audio | grep -m2 "state:started" ; clear; speak open; heard "takes the phone.s own sound out" "changes to the microphone that ignores the phone" 3; heard "music paused" "pauses the music"; heard "quick: open" "hears Halo over music"; sleep 9; clear; speak insong; heard "quick: open" "hears Halo in the middle of singing"; sleep 9; clear; speak down; heard "say .Halo. first" "but nothing else while it plays" 15; never "quick:" "so songs do nothing"; adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music false >/dev/null
+echo "--- a song by name"
+sleep 6; fresh; N=$(count); speak song; heard "PLAY blinding lights" "asks the music app"; heard "play: blinding lights: plays" "and it plays" 20; sleep 4; shot 80-plays; never "SAYS" "says nothing over the song"; [ $(count) = $N ]; ok $? "without Claude"; adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music false >/dev/null
+echo "--- the user speaks while Halo speaks"
+sleep 6; fresh; speak talks; heard "SAYS Once there was" "tells a story" 40; sleep 3; speak open; heard "SPEECH CUT" "stops talking when it hears Halo"; heard "quick: open" "and does it"
+echo "--- paints"
+fresh; python3 -c "
+import zlib,struct,math
+w,h=600,800; r=b''.join(b'\\0'+bytes(v for x in range(w) for v in ((250,190,60) if (x-300)**2+(y-260)**2<9000 else (40+y//8,110+y//10,200-y//12) if y<520 else (30,110+(x*7+y*3)%40,50))) for y in range(h))
+c=lambda t,d: struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d))
+open('/tmp/picture.png','wb').write(b'\\x89PNG\\r\\n\\x1a\\n'+c(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))+c(b'IDAT',zlib.compress(r))+c(b'IEND',b''))"
+speak paint; heard "paints" "opens the painter"; sleep 6; shot 81-show; adb push /tmp/picture.png /data/local/tmp/picture.png >/dev/null; adb shell "cat /data/local/tmp/picture.png | run-as $P sh -c 'cat > files/picture.png'"; speak now; heard "paint: [0-9]+ strokes" "paints by voice" 60; sleep 9; shot 82-painting; heard "paint: done" "finishes" 90; sleep 1; shot 83-painted; speak saveit; heard "paint: saved" "saves it"; sleep 1; adb shell input keyevent BACK
 echo "--- the screen goes dark, no lock"
 sleep 3; adb shell input keyevent HOME; sleep 10; clear; adb shell input keyevent 223; sleep 3; speak l3; heard "device: time" "hears with the screen off"; speak open; heard "asks to unlock" "wakes the phone for an app"; heard "quick: open" "and opens it" 30
 pin() { adb shell input text 1234; adb shell input keyevent 66; }

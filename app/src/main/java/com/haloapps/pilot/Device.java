@@ -31,7 +31,7 @@ import java.util.Map;
 
 /** Does what Parse understood. No internet needed, and most of it works while the phone is locked. */
 final class Device {
-    static final String[] ASKS = {Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.CALL_PHONE, Manifest.permission.READ_CONTACTS, Manifest.permission.SEND_SMS, Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR};
+    static final String[] ASKS = {Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.CALL_PHONE, Manifest.permission.READ_CONTACTS, Manifest.permission.SEND_SMS, Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR, Manifest.permission.CAMERA};
 
     /** `ask`: a question to put to the user; `next` gets the answer. `yes`: it is a yes-or-no question. */
     record Reply(String say, boolean ask, boolean yes, String title, String body, java.util.function.Function<String, Reply> next) {
@@ -134,6 +134,19 @@ final class Device {
         m.dispatchMediaKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, k, 0));
         m.dispatchMediaKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_UP, k, 0));
         return new Reply(switch (what) { case "pause" -> "Paused"; case "next" -> "Next"; case "previous" -> "Previous"; default -> "Playing"; });
+    }
+
+    /** Asks a music app to find and play this. False when there is none that can. */
+    boolean play(String app, String what) {
+        AudioManager m = c.getSystemService(AudioManager.class);
+        if (m.isMusicActive()) { media("pause"); for (int i = 0; i < 10 && m.isMusicActive(); i++) SystemClock.sleep(150); }
+        String[] all = app.equals("youtube music") ? new String[] {"com.google.android.apps.youtube.music"} : app.equals("spotify") ? new String[] {"com.spotify.music"} : new String[] {"com.spotify.music", "com.google.android.apps.youtube.music", ""};
+        for (String a : all) {
+            Intent i = new Intent(android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).putExtra(android.provider.MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*").putExtra(android.app.SearchManager.QUERY, what).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (!a.isEmpty()) i.setPackage(a);
+            try { c.startActivity(i); return true; } catch (android.content.ActivityNotFoundException | SecurityException e) { Brain.log("no music app " + a); }
+        }
+        return false;
     }
 
     private Reply torch(boolean on) {

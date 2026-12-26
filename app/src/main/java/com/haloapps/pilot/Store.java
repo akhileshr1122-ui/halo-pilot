@@ -49,6 +49,33 @@ final class Store {
     boolean onlyMe() { return p.getBoolean("onlyMe", false) && voice() != null; }
     void onlyMe(boolean is) { p.edit().putBoolean("onlyMe", is).apply(); }
 
+    /** Facts the user wants Halo to know, one a line. They stay on the phone and go to Claude with a task. */
+    static final String TV = "For anything on the TV use the OneBeam app, unless I say the Samsung app";
+    synchronized java.util.List<String> knows() { String s = p.getString("knows", TV); return s.isEmpty() ? new java.util.ArrayList<>() : new java.util.ArrayList<>(java.util.Arrays.asList(s.split("\n"))); }
+    synchronized void knows(java.util.List<String> l) { p.edit().putString("knows", String.join("\n", l)).commit(); }
+    /** False when it is something that is never kept: passwords, codes, card and account numbers. */
+    boolean learn(String fact) {
+        String f = Eyes.clean(fact, 240);
+        if (f.length() < 4 || Rules.tooPrivate(f)) return false;
+        java.util.List<String> l = knows();
+        if (!l.contains(f)) { l.add(f); while (l.size() > 80) l.remove(1); knows(l); }
+        return true;
+    }
+
+    /** The last tasks and how they ended, so that "and the other one?" makes sense. Forgotten after a day. */
+    synchronized void did(String task, String end) {
+        java.util.List<String> l = new java.util.ArrayList<>(java.util.Arrays.asList(p.getString("did", "").split("\n")));
+        l.removeIf(String::isEmpty);
+        l.add(System.currentTimeMillis() + " " + Eyes.clean(task, 200) + " => " + Eyes.clean(end, 500));
+        while (l.size() > 8) l.remove(0);
+        p.edit().putString("did", String.join("\n", l)).apply();
+    }
+    synchronized String did() {
+        StringBuilder b = new StringBuilder();
+        for (String x : p.getString("did", "").split("\n")) { int i = x.indexOf(' '); if (i > 0 && System.currentTimeMillis() - Long.parseLong(x.substring(0, i)) < 86_400_000L) b.append("- ").append(x.substring(i + 1)).append('\n'); }
+        return b.toString();
+    }
+
     boolean fast() { return p.getBoolean("fast", true); }
     void fast(boolean is) { p.edit().putBoolean("fast", is).apply(); }
 

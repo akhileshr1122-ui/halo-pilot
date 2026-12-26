@@ -9,12 +9,17 @@ final class Rules {
 
     private static Pattern words(String w) { return Pattern.compile("(?<![\\p{L}\\p{M}\\p{N}])(?:" + w + ")(?![\\p{L}\\p{M}\\p{N}])"); }
 
-    private static final Pattern PAYS = words("pay|pay now|buy|buy now|purchase|order now|place order|place your order|place bid|bid|checkout|check out|subscribe|book|book now|reserve|donate|tip|top up|transfer|send money|request money|withdraw|deposit|rent|start trial|start free trial|payer|acheter|commander|réserver|pagar|comprar|भुगतान|खरीदें|చెల్లించండి|కొనండి");
-    private static final Pattern DELETES = words("delete|remove|erase|discard|trash|unsend|uninstall|clear all|clear data|clear history|clear storage|clear chat|empty bin|empty trash|format|factory reset|reset|block|unfriend|leave|supprimer|retirer|effacer|eliminar|borrar|हटाएं|हटाएँ|मिटाएं|తొలగించు");
-    private static final Pattern SENDS = words("send|post|share|publish|tweet|submit|call|video call|voice call|dial|go live|invite|envoyer|publier|partager|appeler|enviar|publicar|compartir|भेजें|भेजो|साझा करें|कॉल|పంపు|పంపండి|షేర్|కాల్");
-    private static final Pattern CHANGES = words("install|update|get|enable|disable|turn on|turn off|allow|accept|agree|i agree|confirm|sign out|log out|logout|save|apply|grant|activate|deactivate|installer|installeren|instalar|इंस्टॉल|ఇన్‌స్టాల్");
-    private static final Pattern PRICE = Pattern.compile("(?:[$€£₹]|\\b(?:cad|usd|inr|rs)\\b\\.?)\\s?\\d|\\d\\s?(?:[$€£₹]|\\b(?:cad|usd|inr)\\b)");
-    private static final Pattern ID = words("send|sends|submit|pay|payment|buy|purchase|checkout|delete|remove|uninstall|publish|dial|install");
+    /** Words a button starts with when it does the thing itself. What only opens a page, such as "Checkout" or a listing with a price, is not here. */
+    private static Pattern starts(String w) { return Pattern.compile("^(?:" + w + ")(?![\\p{L}\\p{M}\\p{N}]).*"); }
+
+    private static final Pattern PAYS = starts("pay|pay now|quick pay|swipe to pay|slide to pay|confirm (?:and|&) pay|(?:confirm|complete|finish|make) (?:the |your )?(?:order|purchase|payment|booking|reservation)|agree (?:and|&) (?:pay|book|subscribe)|1-click|one-click|buy|purchase|order now|place (?:my |your |an? |the )?(?:order|bid)|bid|subscribe|book now|book|book (?:it|and pay)|reserve|reserve now|donate|send (?:money|payment)|request money|transfer|withdraw|deposit|add money|top up|start (?:my |your )?(?:free )?trial|payer|acheter|commander|réserver|pagar|comprar|भुगतान|खरीदें|చెల్లించండి|కొనండి");
+    private static final Pattern DELETES = starts("delete|remove|erase|discard|trash|move to (?:trash|bin)|unsend|uninstall|clear (?:all|data|history|storage|chat)|empty (?:bin|trash)|format|factory reset|reset|block|unfriend|leave|supprimer|retirer|effacer|eliminar|borrar|हटाएं|हटाएँ|मिटाएं|తొలగించు");
+    private static final Pattern SENDS = starts("send|post|share|publish|tweet|submit|call|video call|voice call|dial|go live|invite|apply now|submit application|envoyer|publier|partager|appeler|enviar|publicar|compartir|भेजें|भेजो|साझा करें|कॉल|పంపు|పంపండి|షేర్|కాల్");
+    private static final Pattern CHANGES = starts("install|update|enable|disable|turn on|turn off|allow|accept|agree|i agree|confirm|sign out|log out|logout|grant|activate|deactivate|installer|installeren|instalar|इंस्टॉल|ఇన్‌స్టాల్");
+    /** These begin with one of the words above and still do no harm. */
+    private static final Pattern HARMLESS = Pattern.compile("^(?:submit (?:query|search)|(?:remove|clear|reset|delete) (?:the |all |this )?(?:filters?|search|text|query|input|field|sort)|clear|buy (?:and|&) sell.*|post(?:al)? (?:code|office).*|call of .*|book (?:club|details?|cover|\\d).*|books?(?:, (?:tab|category).*)|share(?:d)? with.*|posts?, tab.*|format(?:ted|ting)? .*|block \\d.*|leave (?:a )?(?:review|comment|note)|update(?:s|d)?,? (?:tab|\\d|on|at).*|subscribe(?:d|rs?).*|transfer(?:red|s).*|(?:accept|reject|allow) (?:only )?(?:essential|necessary|no) cookies|reject all|decline.*)$");
+    private static final Pattern PRICE = Pattern.compile("(?:[$€£₹]|\\b(?:cad|usd|inr|rs)\\b\\.?|[a-z]{2}\\$)\\s?\\d|\\d\\s?(?:[$€£₹]|\\b(?:cad|usd|inr)\\b)"), ONLY_PRICE = Pattern.compile("^(?:(?:continue|get|try|from)?[ ·:,-]*)?(?:[a-z]{0,3}\\s?[$€£₹]|(?:cad|usd|inr|rs)\\.?)\\s?[\\d.,]+(?:\\s?/ ?\\w+)?$");
+    private static final Pattern ID = words("send|sends|submit|pay|payment|buy|purchase|delete|remove|uninstall|publish|dial|install");
 
     /** The words in a view's name: "btnSend_message" is "btn send message". */
     static String idWords(String id) { return id.replaceAll("^.*/", "").replaceAll("(\\p{Ll})(\\p{Lu})", "$1 $2").replaceAll("[^\\p{L}\\p{N}]+", " ").trim().toLowerCase(Locale.ROOT); }
@@ -25,14 +30,33 @@ final class Rules {
         boolean settings = settingsApp(app);
         if (settings && (onOff || button)) return SETTINGS;
         if (s.isEmpty() && name.isEmpty()) return OTHER;
-        // On a long line, such as a message in a list, these words are only talk. There, only the first words count.
-        String look = button || s.split(" ").length <= 4 ? s : String.join(" ", java.util.Arrays.copyOf(s.split(" "), 2));
-        if (PAYS.matcher(look).find() || button && PRICE.matcher(s).find()) return PAY;
-        if (DELETES.matcher(look).find()) return DELETE;
-        if (SENDS.matcher(look).find()) return SEND;
-        if (CHANGES.matcher(look).find()) return SETTINGS;
-        if (ID.matcher(name).find()) return name.matches(".*\\b(pay|payment|buy|purchase|checkout)\\b.*") ? PAY : name.matches(".*\\b(delete|remove|uninstall)\\b.*") ? DELETE : name.matches(".*\\binstall\\b.*") ? SETTINGS : SEND;
+        if (HARMLESS.matcher(s).matches()) return NONE;
+        int long_ = s.split(" ").length;
+        // A listing, a message or a mail is long, whatever it starts with; a button that acts is short. Some apps call everything a button.
+        boolean listing = long_ > 7 || s.contains(" · ") && long_ > 4;
+        if (listing) return button && s.matches("^(?:pay|place (?:your )?order|confirm and pay|delete|send)\\b.*") && long_ < 14 ? (s.startsWith("delete") ? DELETE : s.startsWith("send") ? SEND : PAY) : NONE;
+        if (PAYS.matcher(s).matches() || button && ONLY_PRICE.matcher(s).matches()) return PAY;
+        if (DELETES.matcher(s).matches()) return DELETE;
+        if (SENDS.matcher(s).matches()) return SEND;
+        if (CHANGES.matcher(s).matches()) return SETTINGS;
+        if (ID.matcher(name).find() && (s.isEmpty() || button && long_ < 4)) return name.matches(".*\\b(pay|payment|buy|purchase)\\b.*") ? PAY : name.matches(".*\\b(delete|remove|uninstall)\\b.*") ? DELETE : name.matches(".*\\binstall\\b.*") ? SETTINGS : SEND;
         return NONE;
+    }
+
+    /** What Claude says a step does, when the words on the button say nothing. Opening, looking and saving need no yes, even if Claude is careful. */
+    static String claim(String claimed, String label) {
+        String c = claimed.toLowerCase(Locale.ROOT), s = label.toLowerCase(Locale.ROOT).trim();
+        if (c.isEmpty() || c.equals("none") || c.equals("null")) return NONE;
+        if (c.equals(PAY) || c.equals(SEND) || c.equals(DELETE)) {
+            if (s.matches("(?:save|saved|unsave|bookmark|like|favou?rite|add to (?:wish ?list|favou?rites|saved|cart|basket)|search|open|view|see|show|next|back|close|menu|more|filters?|sort|play|details?|photo|image)\\b.*") || PRICE.matcher(s).find() && s.split(" ").length > 2 && !PAYS.matcher(s).matches()) return NONE;
+            return c;
+        }
+        return c.equals(SETTINGS) ? SETTINGS : NONE;
+    }
+
+    /** Whether a box is for searching. Then Enter only looks something up. */
+    static boolean searchBox(String label, String id) {
+        return (label + " " + idWords(id)).toLowerCase(Locale.ROOT).matches(".*\\b(?:search|find|look ?up|filter|what do you want to (?:listen|play|watch).*|where to|enter (?:a )?(?:location|city|address|url)|url|omnibox|query|rechercher|buscar)\\b.*") && !label.toLowerCase(Locale.ROOT).matches(".*\\b(?:message|reply|comment|caption)\\b.*");
     }
 
     // android.view.inputmethod.EditorInfo and android.text.InputType, spelled out so that this file runs in plain tests.
@@ -51,6 +75,11 @@ final class Rules {
     }
 
     static boolean settingsApp(String app) { return app.equals("com.android.settings") || app.startsWith("com.samsung.android") && app.contains("setting") || app.equals("com.samsung.android.lool"); }
+
+    /** Never kept in what Halo knows. */
+    static boolean tooPrivate(String t) {
+        return t.toLowerCase(Locale.ROOT).matches(".*\\b(?:password|passcode|pin (?:is|code|number)|my pin|cvv|cvc|security code|otp|one[- ]time code|card number|account number|sin (?:is|number)|social insurance|social security|passport number|aadhaar)\\b.*") || t.replaceAll("[ -]", "").matches(".*\\d{13,19}.*");
+    }
 
     /** Pop-ups that ask for the phone's owner: permissions and installs. */
     static boolean yours(String app) { return app.endsWith(".permissioncontroller") || app.endsWith(".packageinstaller"); }

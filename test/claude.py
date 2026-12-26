@@ -19,6 +19,11 @@ def play(users):
     if "slow" in task and len(users) == 1: time.sleep(7); return step("open", "Opening Messages", app="Messages Test")
     if "slow" in task: time.sleep(4); return step("wait", "Waiting")
     if "bank" in task: return step("open", "Opening the bank", app="My Test Bank")
+    if "long story" in task: return step("done", "Once there was a small robot that lived in a phone. " * 6, tell=True)
+    if "resume" in task:
+        if "RESULT" not in everything: return step("files", "Looking for it", name="resume")
+        if "resume.txt" in note: return step("work", "Starting", project="Resume", task="JOB make it shorter", files=["resume.txt"])
+        return step("stop", "No resume: " + note[-200:])
     if "newton" in task: return step("done", "Isaac Newton was an English scientist who described gravity and the laws of motion.")
     if "you do not see the screen" in last.lower(): return step("phone", "")
     if "ask me" in task: return step("done", "You said " + note.split("USER: ")[1].strip()) if "USER: " in note else step("question", "Which Sam do you mean?")
@@ -26,6 +31,28 @@ def play(users):
     if "nonsense" in task: return "Sure! I will open it."
     if "quick note" in task and front != "Messages Test": return {"steps": [step("open", "Opening Messages", app="messages test"), step("tap", "Opening Sam's chat", find="Sam"), step("type", "Writing the message", find="Message", text="hi Sam"), step("tap", "Sending it", find="Send", risk="send", ask="Send this to Sam?"), {"do": "done", "if": "You: hi Sam", "say": "Sent to Sam"}]}
     if front != "Messages Test": return step("open", "Opening Messages", app="messages test")
+    # Claude is over-careful here on purpose: the app must know that opening and saving are free.
+    if "rooms" in task:
+        if "<page>" not in everything: return {"steps": [step("tap", "Opening the rooms", find="Rooms", risk="pay", ask="Allow this?"), step("read", "Reading the list")]} if find("Rooms") else step("read", "Reading the list")
+        if "Room number 24" not in everything: return step("stop", "The list was not read to its end")
+        done = re.findall(r"Saving room (\d+)", everything_said)
+        if len(done) >= 2 and 'button "Saved"' in screen: return step("done", "I read 24 rooms and saved the best two", tell=True, remember="Looks for rooms below 800 dollars in Saskatoon")
+        if 'button "Save"' in screen: n = re.search(r'"Room number (\d+)"', screen)[1]; return step("tap", "Saving room " + n, id=find("Save"), risk="settings_or_pay", ask="Allow to pay or open?")
+        if find("Back to list"): return step("tap", "Back", id=find("Back to list"))
+        for m in re.finditer(r'\[(\d+)\] button "[^"]*Room number (\d+) ', screen):
+            if m[2] not in done: return step("tap", "Opening a room", id=int(m[1]), risk="pay", ask="Allow to pay or open?")
+    if "form" in task:
+        if find("Thank you"): return step("done", "The form is sent", tell=True)
+        if "<page>" not in everything: return step("tap", "Opening the form", id=find("Form")) if find("Form") else step("read", "Reading the form")
+        if "[text box] Phone" not in everything or "Submit application" not in everything: return step("stop", "The form was not read to its end")
+        if "USER: " not in everything: return step("question", "What is your phone number?")
+        if find("Full name") is None: return step("scroll", "Going up", dir="up")
+        return {"steps": [step("type", "Name", find="Full name", text="Asha Rao"), step("type", "Phone", find="Phone", text="306 555 0100"), step("scroll", "Going down", dir="down"), step("scroll", "Going down", dir="down"), step("tap", "Sending the form", find="Submit application", risk="send", ask="Send this form?")]} if not "Name" in everything_said else step("tap", "Sending the form", id=find("Submit application"), risk="send", ask="Send this form?") if find("Submit application") else step("scroll", "Going down", dir="down")
+    if "tune" in task:
+        if find("Music search"): return step("tap", "Opening music", id=find("Music search"))
+        if "Results for" not in screen: return step("enter", "Searching", risk="send") if 'contains "sunny' in screen else step("type", "Typing", id=find("What do you want"), text="sunny day")
+        if "Pressing play" not in everything_said: return step("tap", "Pressing play", id=int(re.findall(r"\[(\d+)\] button(?: \(|\n)", screen + "\n")[-1]))
+        return step("done", "Sunny day is playing")
     if "quick note" in task:
         plan = [step("tap", "Opening Sam's chat", find="Sam"), step("type", "Writing the message", find="Message", text="hi Sam"), step("tap", "Sending it", find="Send", risk="send", ask="Send this to Sam?"), {"do": "done", "if": "You: hi Sam", "say": "Sent to Sam"}]
         return {"steps": plan}
@@ -57,12 +84,23 @@ class H(BaseHTTPRequestHandler):
     def give(self, body):
         self.send_response(200); self.send_header("content-type", "application/json"); self.send_header("content-length", str(len(body))); self.end_headers()
         if self.command != "HEAD": self.wfile.write(body)
+    def job(self, q):
+        """The second Claude, that works with files: one command, then it is done."""
+        last = json.dumps(q["messages"][-1]); first = "tool_result" not in last; time.sleep(4)
+        self.send_response(200); self.send_header("content-type", "text/event-stream"); self.send_header("connection", "close"); self.end_headers()
+        send = lambda e: (self.wfile.write(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n".encode()), self.wfile.flush())
+        block = {"type": "tool_use", "id": "toolu_1", "name": "Bash", "input": {}} if first else {"type": "text", "text": ""}
+        delta = {"type": "input_json_delta", "partial_json": json.dumps({"command": "head -c 20 given/resume.txt > 'done/resume short.txt'", "description": "Making it shorter"})} if first else {"type": "text_delta", "text": "Your resume is shorter now."}
+        send({"type": "message_start", "message": {"id": "msg_1", "type": "message", "role": "assistant", "model": q["model"], "content": [], "stop_reason": None, "stop_sequence": None, "usage": {"input_tokens": 9, "output_tokens": 1}}})
+        send({"type": "content_block_start", "index": 0, "content_block": block}); send({"type": "content_block_delta", "index": 0, "delta": delta}); send({"type": "content_block_stop", "index": 0})
+        send({"type": "message_delta", "delta": {"stop_reason": "tool_use" if first else "end_turn", "stop_sequence": None}, "usage": {"output_tokens": 20}}); send({"type": "message_stop"}); self.close_connection = True
     def do_HEAD(self): self.give(b"")
     def do_GET(self): self.give(b'{"data":[]}')
     def do_POST(self):
         global everything_said
         q = json.loads(self.rfile.read(int(self.headers["content-length"])) or b"{}")
         if not self.path.startswith("/v1/messages") or "count_tokens" in self.path: self.give(b"{}"); return
+        if q.get("tools") and "JOB" in json.dumps(q["messages"][0]): self.job(q); return
         users = [(words(m["content"]), picture(m["content"])) for m in q["messages"] if m["role"] == "user"]
         everything_said = "\n".join(words(m["content"]) for m in q["messages"] if m["role"] == "assistant")
         with open(sys.argv[1], "a") as f: f.write(json.dumps({"at": time.time(), "picture": users[-1][1], "last": users[-1][0]}) + "\n")

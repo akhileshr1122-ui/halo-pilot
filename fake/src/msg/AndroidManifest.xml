@@ -3,6 +3,8 @@
     <queries><package android:name="com.haloapps.pilot" /></queries>
     <application>
         <receiver android:name="test.fake.Say" android:exported="true"><intent-filter><action android:name="test.SAY" /></intent-filter></receiver>
+        <activity android:name="test.fake.Song" android:exported="true"><intent-filter><action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" /><category android:name="android.intent.category.DEFAULT" /></intent-filter></activity>
+        <service android:name="test.fake.Mouth" android:exported="true"><intent-filter><action android:name="android.intent.action.TTS_SERVICE" /><category android:name="android.intent.category.DEFAULT" /></intent-filter></service>
         <service android:name="test.fake.Ears" android:exported="true"><intent-filter><action android:name="android.speech.RecognitionService" /></intent-filter></service>
     </application>
 </manifest>

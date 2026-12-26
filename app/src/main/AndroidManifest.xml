@@ -25,6 +25,11 @@
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.WRITE_CALENDAR" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- To find the document the user names. Only used for jobs with files. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <queries>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <package android:name="com.termux" />
@@ -47,6 +52,7 @@
         <receiver android:name=".Later" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.TIME_SET" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
         </receiver>
+        <activity android:name=".PaintActivity" android:exported="false" android:screenOrientation="portrait" android:excludeFromRecents="true" android:taskAffinity="com.haloapps.pilot.paint" android:launchMode="singleTask" />
         <activity android:name=".UnlockActivity" android:exported="false" android:theme="@style/Over" android:excludeFromRecents="true" android:taskAffinity="com.haloapps.pilot.unlock" />
         <service android:name=".StartTile" android:exported="true" android:label="Halo Pilot" android:icon="@drawable/tile" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>

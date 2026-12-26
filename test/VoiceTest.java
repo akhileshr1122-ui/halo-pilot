@@ -28,6 +28,9 @@ public final class VoiceTest {
         wake("Hello, what time is it", "what time is it"); wake("Hilo turn off Bluetooth", "turn off Bluetooth"); wake("Hello wake me up at seven AM", "wake me up at seven AM"); wake("Hello, who was Isaac Newton", "who was Isaac Newton");
         for (String no : new String[] {"Hello, how are you today", "Hello, who is this", "Hello, is anybody there", "Hello, I will call you later", "Hello my friend", "He will be there at five", "Hello, what are you doing"}) wake(no, null);
         ok("yes, sin did", Voice.Say.YES, Voice.answer("Yes, sin did")); ok("yes sent it", Voice.Say.YES, Voice.answer("Yes sent it")); ok("yes but", Voice.Say.UNCLEAR, Voice.answer("Yes but not now"));
+        ok("echo", true, Voice.echo("remind you to call the bank", "I'll remind you to call the bank at 5 PM")); ok("no echo", false, Voice.echo("Halo stop talking", "I'll remind you to call the bank at 5 PM")); ok("no echo 2", false, Voice.echo("open Instagram", "You have three new messages"));
+        ok("simple", true, Voice.simple("turn the TV volume up")); ok("not simple", false, Voice.simple("find rooms below 800 and bookmark them")); ok("not simple 2", false, Voice.simple("look for emails from IRCC")); ok("wants", true, Voice.wants("look for emails from IRCC")); ok("wants not", false, Voice.wants("play some music on Spotify"));
+        ok("hello in a song", "open messages test", Voice.within("Open messages test. Hello open messages test")); ok("sung hello", null, Voice.within("hello from the other side hello can you hear me"));
         System.out.println("voice: " + (n - bad) + " of " + n + " right");
         if (bad > 0) System.exit(1);
     }
