@@ -26,7 +26,7 @@ import java.util.Locale
  */
 object Docs {
     /** `say`: what happened, for the user. `text`: what is written in the document, when that was asked. */
-    class Done(@JvmField val files: List<File>, @JvmField val say: String, @JvmField val text: String = "")
+    class Done @JvmOverloads constructor(@JvmField val files: List<File>, @JvmField val say: String, @JvmField val text: String = "")
 
     @JvmField val ALL = "merge, split, pick, drop, rotate, compress, number, watermark, replace, hide, to_pdf, to_word, to_excel, to_text, to_images, read"
 
