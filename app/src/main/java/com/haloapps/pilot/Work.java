@@ -76,6 +76,58 @@ final class Work {
         return b.toString();
     }
 
+    // ---- Documents, on the phone itself
+
+    /** Does one thing with documents, without internet. `names`: file names, or "last pdf" with `many`. What is made goes to Download/Halo. */
+    static Docs.Done document(Context c, String op, List<String> names, int many, String find, String to, String pages) {
+        if (!Environment.isExternalStorageManager()) return new Docs.Done(List.of(), "I may not see your files yet. Open Halo Pilot, then Settings, and tap Allow files.");
+        java.io.File in = new java.io.File(c.getCacheDir(), "docs-in"), out = new java.io.File(c.getCacheDir(), "docs-out");
+        clear(in); clear(out);
+        try {
+            List<Doc> l = new ArrayList<>();
+            for (String n : names) {
+                if (n.startsWith("last ")) {
+                    String end = n.endsWith("photo") ? "jpe?g|png|webp|heic" : n.endsWith("pdf") ? "pdf" : n.endsWith("docx") ? "docx" : "pdf|docx|xlsx|pptx|txt";
+                    List<Doc> all = newest(c, end, Math.max(1, many));
+                    // As they were made: the older one comes first.
+                    java.util.Collections.reverse(all);
+                    l.addAll(all);
+                    continue;
+                }
+                List<Doc> f = find(c, n);
+                Doc d = null;
+                for (Doc x : f) if (d == null && x.name.equalsIgnoreCase(n)) d = x;
+                if (d == null && !f.isEmpty()) d = f.get(0);
+                if (d != null) l.add(d);
+            }
+            if (l.isEmpty()) return new Docs.Done(List.of(), "I found no such file on this phone.");
+            List<java.io.File> files = new ArrayList<>();
+            for (Doc d : l) {
+                java.io.File f = new java.io.File(in, d.name);
+                for (int i = 2; f.exists(); i++) f = new java.io.File(in, i + " " + d.name);
+                try (java.io.InputStream i = c.getContentResolver().openInputStream(d.uri)) { java.nio.file.Files.copy(i, f.toPath()); }
+                files.add(f);
+            }
+            Docs.Done r = Docs.run(c, op, files, find, to, pages, out);
+            for (java.io.File f : r.files) keep(c, "Documents", f.getName(), o -> java.nio.file.Files.copy(f.toPath(), o));
+            Brain.log("doc: " + op + " " + files + ": " + r.say);
+            return r.files.isEmpty() ? r : new Docs.Done(r.files, r.say + " It is in Downloads, in the folder Halo.", r.text);
+        } catch (IllegalArgumentException e) { return new Docs.Done(List.of(), e.getMessage() == null ? "That did not work." : e.getMessage());
+        } catch (Exception | OutOfMemoryError e) { android.util.Log.w("halo", "document", e); return new Docs.Done(List.of(), "That did not work with this file. It may be damaged or have a password."); }
+        finally { clear(in); clear(out); }
+    }
+    private static void clear(java.io.File d) { java.io.File[] l = d.listFiles(); if (l != null) for (java.io.File f : l) f.delete(); d.mkdirs(); }
+
+    private static List<Doc> newest(Context c, String end, int many) {
+        List<Doc> l = new ArrayList<>();
+        String[] cols = {MediaStore.Files.FileColumns._ID, MediaStore.Files.FileColumns.DISPLAY_NAME, MediaStore.Files.FileColumns.SIZE, MediaStore.Files.FileColumns.RELATIVE_PATH, MediaStore.Files.FileColumns.DATE_MODIFIED};
+        Uri all = MediaStore.Files.getContentUri("external");
+        try (Cursor q = c.getContentResolver().query(all, cols, MediaStore.Files.FileColumns.SIZE + ">0", null, MediaStore.Files.FileColumns.DATE_MODIFIED + " DESC, " + MediaStore.Files.FileColumns._ID + " DESC")) {
+            while (q != null && q.moveToNext() && l.size() < many) { String n = q.getString(1); if (n != null && n.toLowerCase(Locale.ROOT).matches(".*\\.(?:" + end + ")")) l.add(new Doc(n, ContentUris.withAppendedId(all, q.getLong(0)), q.getLong(2), String.valueOf(q.getString(3)), q.getLong(4))); }
+        }
+        return l;
+    }
+
     // ---- A job
 
     /** Null when it has started. Otherwise what to tell Claude. Not on the main thread. */
@@ -128,7 +180,7 @@ final class Work {
         JSONArray made = x == null ? null : x.optJSONArray("files");
         for (int i = 0; made != null && i < made.length(); i++) {
             String name = made.optString(i);
-            try { Uri u = keep(name); n++; if (first == null || name.matches("(?i).*\\.(html?|pdf|docx)")) { first = u; kind = s.getContentResolver().getType(u); } } catch (IOException | RuntimeException e) { android.util.Log.w("halo", "file " + name, e); }
+            try { Uri u = keep(s, project, name, o -> Helper.take(store, project, name, o)); n++; if (first == null || name.matches("(?i).*\\.(html?|pdf|docx)")) { first = u; kind = s.getContentResolver().getType(u); } } catch (IOException | RuntimeException e) { android.util.Log.w("halo", "file " + name, e); }
         }
         Brain.log("job " + (good ? "done" : "failed") + ", " + n + " files: " + say);
         String text = say + (n > 0 ? " It is in Downloads, in the folder Halo." : "");
@@ -146,7 +198,8 @@ final class Work {
     }
 
     /** Puts a finished file in Download/Halo/<project>. A second one with the same name gets a number, nothing is overwritten. */
-    private Uri keep(String name) throws IOException {
+    private interface Fill { void into(OutputStream o) throws IOException; }
+    private static Uri keep(Context s, String project, String name, Fill fill) throws IOException {
         int cut = name.lastIndexOf('/');
         ContentValues v = new ContentValues();
         v.put(MediaStore.Downloads.DISPLAY_NAME, name.substring(cut + 1));
@@ -155,7 +208,7 @@ final class Work {
         v.put(MediaStore.Downloads.MIME_TYPE, type == null ? "application/octet-stream" : type);
         Uri u = s.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
         if (u == null) throw new IOException("no place for " + name);
-        try (OutputStream o = s.getContentResolver().openOutputStream(u)) { Helper.take(store, project, name, o); }
+        try (OutputStream o = s.getContentResolver().openOutputStream(u)) { fill.into(o); }
         return u;
     }
 }

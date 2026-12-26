@@ -238,6 +238,9 @@ final class Parse {
         Matcher m;
         String sum = math(t);
         if (sum != null) return new Act("math", "", sum, null, 0);
+        Act tv = tv(t), doc = tv != null ? null : doc(t);
+        if (tv != null) return tv;
+        if (doc != null) return doc;
         if (t.matches("(?:what(?:'s| is)? (?:the )?time(?: is it)?(?: now)?|what time is it(?: now)?|(?:tell me )?the time|time|current time)")) return new Act("time", "");
         if (t.matches("(?:what(?:'s| is)? (?:the |today's |todays )?(?:date|day)(?: is it)?(?: today)?|what day is (?:it|today)(?: today)?|today's date|the date)")) return new Act("date", "");
         if (t.matches("(?:what(?:'s| is)? (?:my |the )?battery(?: level| percentage)?|how much battery(?: do i have)?(?: left)?|battery(?: level)?|check (?:my |the )?battery)")) return new Act("battery", "");
@@ -280,6 +283,55 @@ final class Parse {
         if ((m = Pattern.compile("(?:text|sms|send (?:a |an )?(?:text|sms)(?: message)?(?: to)?|send a message to) (?:my )?(.+)").matcher(Voice.tidy(said).replaceAll("[,]", " ").replaceAll("\\s+", " "))).matches() || (m = Pattern.compile("(?i)(?:text|sms|send (?:a |an )?(?:text|sms)(?: message)?(?: to)?|send a message to) (?:my )?(.+)").matcher(Voice.tidy(said).replaceAll("[,]", " ").replaceAll("\\s+", " "))).matches())
             if (!m.group(1).toLowerCase(Locale.ROOT).matches(".*\\b(?:on|in|using|via) (?:whatsapp|instagram|messenger|telegram|teams|signal|facebook)\\b.*")) return new Act("text", "", m.group(1), null, 0);
         return null;
+    }
+
+    private static final Pattern TV = Pattern.compile("(?:\\b(?:on|in|of|for|to) )?(?:\\b(?:the|my|our) )?((?:(?:samsung|fire|amazon|lg|roku|google|android|sony|bedroom|living room|kitchen|hall|basement|family room|small|big) )?)\\b(?:t ?v|t ?d|television|telly|fire ?stick)(?:'s)?\\b");
+    private static final String[][] TV_APPS = {{"netflix", "netflix"}, {"you ?tube", "youtube"}, {"(?:amazon )?prime(?: video)?", "prime video"}, {"(?:jio ?|disney ?\\+? )?hot ?star", "hotstar"}, {"disney(?: ?\\+| plus)?", "disney"}, {"hbo(?: max)?", "hbo max"}, {"spotify", "spotify"}, {"apple tv", "apple tv"}, {"zee ?(?:5|five)", "zee5"}, {"sony ?liv(?:e)?", "sonyliv"}};
+
+    /** Something for the TV. name: which TV, text: what to send, number: how often. Null when it is not, or when only Claude can work it out. */
+    private static Act tv(String said) {
+        String t = digits(said).replaceAll("\\bapple tv\\b(?= on)", "apple tee vee");
+        if (t.matches(".*\\b(?:samsung (?:smart )?(?:app|things)|smart ?things)\\b.*")) return null;
+        if (t.matches("(?:find|look for|search for|connect (?:to )?|pair (?:with )?|set up) ?(?:the |my |our )?(?:tvs?|televisions?)(?: again)?")) return new Act("tv", "", "find", null, 1);
+        Matcher m = TV.matcher(t);
+        if (!m.find()) return null;
+        String which = m.group(1).trim(), x = (t.substring(0, m.start()) + " " + t.substring(m.end())).replaceAll("\\bapple tee vee\\b", "apple tv").replaceAll("\\s+", " ").trim();
+        if (which.isEmpty() && m.group().contains("fire")) which = "fire";
+        double n = 1;
+        Matcher c = Pattern.compile("(.*?) (?:by )?(\\d{1,2})(?: times| steps| points)?").matcher(x);
+        if (c.matches() && c.group(1).contains("volume")) { x = c.group(1); n = Double.parseDouble(c.group(2)); }
+        String k = x.matches("(?:turn|switch|power|put) (?:it )?(?:on|off)|power(?: button)?|(?:shut|turn) (?:it )?(?:down|off)") ? "POWER"
+            : x.matches("(?:turn |raise |increase |make )?(?:the |it )?(?:volume |sound )?(?:up|louder|raise|increase)(?: the)?(?: volume| sound)?|(?:raise|increase) (?:the )?(?:volume|sound)|volume up") && x.matches(".*(?:volume|sound|louder|turn).*") ? "VOL_UP"
+            : x.matches("(?:turn |lower |decrease |make )?(?:the |it )?(?:volume |sound )?(?:down|quieter|lower|decrease)(?: the)?(?: volume| sound)?|(?:lower|decrease|reduce) (?:the )?(?:volume|sound)|volume down") && x.matches(".*(?:volume|sound|quieter|turn).*") ? "VOL_DOWN"
+            : x.matches("(?:un)?mute(?: it| the sound)?|silence") ? "MUTE" : x.matches("(?:play|pause|resume|continue|stop)(?: it| the (?:movie|show|video|film))?") ? "PLAY_PAUSE"
+            : x.matches("(?:next channel|channel up)") ? "CH_UP" : x.matches("(?:previous channel|last channel|channel down)") ? "CH_DOWN" : x.matches("(?:go |press )?(?:to )?(?:the )?home(?: screen)?") ? "HOME" : x.matches("(?:go |press )?back") ? "BACK"
+            : x.matches("(?:press |hit |click )?(?:ok|okay|select|enter)") ? "OK" : x.matches("(?:go |press |move )?up") ? "UP" : x.matches("(?:go |press |move )?down") ? "DOWN" : x.matches("(?:go |press |move )?left") ? "LEFT" : x.matches("(?:go |press |move )?right") ? "RIGHT"
+            : x.matches("(?:open |press |show )?(?:the )?menu") ? "MENU" : x.matches("(?:open |show )?(?:the )?settings") ? "SETTINGS" : x.matches("(?:change |switch )?(?:the )?(?:input|source|hdmi)") ? "INPUT" : x.matches("(?:fast )?forward") ? "FORWARD" : x.matches("rewind") ? "REWIND" : "";
+        if (!k.isEmpty()) return new Act("tv", which, "key:" + k, null, n);
+        if ((c = Pattern.compile("(?:go to |put on |switch to |change to |play )?channel (\\d{1,4})").matcher(x)).matches()) return new Act("tv", which, "channel:" + c.group(1), null, 1);
+        if ((c = Pattern.compile("(?:open|launch|start|put on|play|go to|watch) (.+)").matcher(x)).matches()) for (String[] a : TV_APPS) if (c.group(1).matches(a[0])) return new Act("tv", which, "app:" + a[1], null, 1);
+        if ((c = Pattern.compile("(?:type|write|enter) (.+)").matcher(x)).matches()) return new Act("tv", which, "text:" + c.group(1), null, 1);
+        return null;
+    }
+
+    private static final String DOC = "(?:pdfs?|word|documents?|files?|docs?|word files?|pdf files?)";
+    /** Simple things with a document. name: what to do, text: "which file|more", number: how many files. */
+    private static Act doc(String said) {
+        String t = digits(said);
+        Matcher m;
+        if ((m = Pattern.compile("(?:merge|combine|join|put together) (?:my |the )?(?:last|latest|newest) (\\d) (?:pdfs?|documents?|files?|pdf files?)(?: .*)?").matcher(t)).matches()) return new Act("doc", "merge", "last pdf|", null, Double.parseDouble(m.group(1)));
+        if ((m = Pattern.compile("(?:make|create) (?:a |an |1 )?pdf (?:from|of|out of|with) (?:my |the )?(?:last|latest|newest) ?(\\d*) ?(?:photos?|pictures?|images?|screenshots?)").matcher(t)).matches()) return new Act("doc", "to_pdf", "last photo|", null, m.group(1).isEmpty() ? 1 : Double.parseDouble(m.group(1)));
+        if ((m = Pattern.compile("(?:compress|shrink|reduce the size of|make smaller) (?:my |the )?(.+?)(?: (?:to|under|below) (\\d+) ?(kb|mb|kilobytes|megabytes))?").matcher(t)).matches() && m.group(1).matches(".*\\b" + DOC + "$"))
+            return new Act("doc", "compress", which(m.group(1)) + "|" + (m.group(2) == null ? "" : m.group(2) + (m.group(3).startsWith("k") ? " kb" : " mb")), null, 1);
+        if ((m = Pattern.compile("(?:turn|convert|change|make) (?:my |the )?(.+?) (?:in ?to|to) (?:a |an |1 )?(pdf|word|excel|text|pictures|images)(?: file| document| sheet)?").matcher(t)).matches() && m.group(1).matches(".*\\b(?:" + DOC + "|photos?|pictures?)$"))
+            return new Act("doc", "to_" + (m.group(2).equals("pictures") ? "images" : m.group(2)), which(m.group(1)) + "|", null, 1);
+        return null;
+    }
+    /** "last pdf" stays, "resume word file" becomes "resume docx". */
+    private static String which(String t) {
+        String kind = t.matches(".*\\bword\\b.*") ? "docx" : t.matches(".*\\bpdfs?\\b.*") ? "pdf" : t.matches(".*\\b(?:photo|picture)s?\\b.*") ? "photo" : "";
+        String name = t.replaceAll("\\b(?:" + DOC + "|called|named|photos?|pictures?)\\b", " ").replaceAll("\\s+", " ").trim();
+        return (name.matches("|last|latest|newest|new") ? "last " : name + " ") + kind;
     }
 
     private static String label(String t) { return t.trim().replaceFirst("^(?:for|to|that|about|of|at|on)\\b ?(?:to |that )?", "").replaceFirst(" (?:at|on|for|to|by)$", "").trim(); }

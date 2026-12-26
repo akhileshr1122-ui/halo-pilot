@@ -50,7 +50,7 @@ final class Store {
     void onlyMe(boolean is) { p.edit().putBoolean("onlyMe", is).apply(); }
 
     /** Facts the user wants Halo to know, one a line. They stay on the phone and go to Claude with a task. */
-    static final String TV = "For anything on the TV use the OneBeam app, unless I say the Samsung app";
+    static final String TV = "For the TV use the built-in OneBeam remote (the tv step), unless I say the Samsung app";
     synchronized java.util.List<String> knows() { String s = p.getString("knows", TV); return s.isEmpty() ? new java.util.ArrayList<>() : new java.util.ArrayList<>(java.util.Arrays.asList(s.split("\n"))); }
     synchronized void knows(java.util.List<String> l) { p.edit().putString("knows", String.join("\n", l)).commit(); }
     /** False when it is something that is never kept: passwords, codes, card and account numbers. */

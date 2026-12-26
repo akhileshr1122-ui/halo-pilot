@@ -25,6 +25,8 @@ public final class RulesTest {
         is("settings", "Wi-Fi", "", false, true, "com.android.settings"); is("settings", "OK", "", true, false, "com.android.settings"); is("", "Display", "", false, false, "com.android.settings");
         String[][] claims = {{"", "pay", "CA$750 · 1 bed"}, {"", "pay", "Save"}, {"", "settings_x", "Search"}, {"", "other", "Search"}, {"pay", "pay", "Continue"}, {"send", "send", "Done"}, {"pay", "PAY", "Pay $20 now"}, {"settings", "settings", "OK"}, {"", "none", "Send"}, {"", "send", "Search"}};
         for (String[] c : claims) { String g = Rules.claim(c[1], c[2]); ok("claim " + c[1] + " on " + c[2] + ": " + g, g.equals(c[0])); }
+        for (String x : new String[] {"Checkout\nTotal $20\nContinue", "[3] button \"Continue\"\nVisa ending 1234", "", "Récapitulatif de la commande", "भुगतान करें जारी रखें", "Start your free trial"}) ok("money " + x, Rules.money(x));
+        for (String x : new String[] {"Rooms\n$750 a month, 1 bed\nSave", "Messages\nForm\nRooms", "Marketplace, apartments, CA$700, Saskatoon, SK"}) ok("no money " + x, !Rules.money(x));
         for (String x : new String[] {"What do you want to listen to?", "Search Marketplace", "Search in mail", "Search or type web address"}) ok("search box " + x, Rules.searchBox(x, ""));
         ok("query id", Rules.searchBox("", "com.spotify.music:id/query")); for (String x : new String[] {"Message", "Write a comment", "Name", "", "Search your message"}) ok("no search box " + x, !Rules.searchBox(x, ""));
         ok("search goes", !Rules.enterAsks(3, 1)); ok("address goes", !Rules.enterAsks(2, 0x11)); ok("next goes", !Rules.enterAsks(5, 1));

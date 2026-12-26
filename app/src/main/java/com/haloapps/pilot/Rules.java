@@ -54,6 +54,14 @@ final class Rules {
         return c.equals(SETTINGS) ? SETTINGS : NONE;
     }
 
+    /** Money can only be spent where the screen speaks of paying. Then a claim that a step pays is not believed elsewhere, such as in a list of rooms. */
+    private static final Pattern SPENDS = Pattern.compile("(?is).*\\b(?:check ?out|payments?|pay|paying|order (?:total|summary|now)|place (?:your |my )?order|sub ?total|total(?: due| amount)?:?|billing|card (?:number|ending)|credit card|debit card|visa|mastercard|paypal|google pay|apple pay|interac|e-?transfer|upi|wallet|purchase|subscri(?:be|ption)|free trial|donate|tip|bid|paiement|payer|commande|caisse|carte de cr[ée]dit|pago|pagar|tarjeta)\\b.*");
+    static boolean money(String screen) {
+        long other = screen.chars().filter(c -> c > 0x36f && Character.isLetter(c)).count(), all = screen.chars().filter(Character::isLetter).count();
+        // Nothing to read, or a script that these words do not cover: then the claim counts.
+        return screen.isBlank() || other * 8 > all || SPENDS.matcher(screen).matches();
+    }
+
     /** Whether a box is for searching. Then Enter only looks something up. */
     static boolean searchBox(String label, String id) {
         return (label + " " + idWords(id)).toLowerCase(Locale.ROOT).matches(".*\\b(?:search|find|look ?up|filter|what do you want to (?:listen|play|watch).*|where to|enter (?:a )?(?:location|city|address|url)|url|omnibox|query|rechercher|buscar)\\b.*") && !label.toLowerCase(Locale.ROOT).matches(".*\\b(?:message|reply|comment|caption)\\b.*");

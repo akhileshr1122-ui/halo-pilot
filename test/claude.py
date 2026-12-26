@@ -24,6 +24,11 @@ def play(users):
         if "RESULT" not in everything: return step("files", "Looking for it", name="resume")
         if "resume.txt" in note: return step("work", "Starting", project="Resume", task="JOB make it shorter", files=["resume.txt"])
         return step("stop", "No resume: " + note[-200:])
+    if "lease" in task:
+        if "RESULT" not in everything: return step("doc", "Reading the lease", op="read", files=["lease.pdf"])
+        if "March 1, 2027" in note: return step("doc", "Changing the date", op="replace", files=["lease.pdf"], find="March 1, 2027", to="April 15, 2027")
+        if "lease edited.pdf" in note: return {"steps": [step("doc", "Hiding the phone number", op="hide", files=["lease edited.pdf"], find="306 555 0100"), step("tv", "Making the TV louder", command="volume up 2"), step("done", "The lease now starts on April 15", tell=True)]}
+        return step("stop", "Lease: " + note[-300:])
     if "newton" in task: return step("done", "Isaac Newton was an English scientist who described gravity and the laws of motion.")
     if "you do not see the screen" in last.lower(): return step("phone", "")
     if "ask me" in task: return step("done", "You said " + note.split("USER: ")[1].strip()) if "USER: " in note else step("question", "Which Sam do you mean?")
@@ -44,7 +49,7 @@ def play(users):
     if "form" in task:
         if find("Thank you"): return step("done", "The form is sent", tell=True)
         if "<page>" not in everything: return step("tap", "Opening the form", id=find("Form")) if find("Form") else step("read", "Reading the form")
-        if "[text box] Phone" not in everything or "Submit application" not in everything: return step("stop", "The form was not read to its end")
+        if "[text box] Phone" not in everything or "submit application" not in everything.lower(): return step("stop", "The form was not read to its end")
         if "USER: " not in everything: return step("question", "What is your phone number?")
         if find("Full name") is None: return step("scroll", "Going up", dir="up")
         return {"steps": [step("type", "Name", find="Full name", text="Asha Rao"), step("type", "Phone", find="Phone", text="306 555 0100"), step("scroll", "Going down", dir="down"), step("scroll", "Going down", dir="down"), step("tap", "Sending the form", find="Submit application", risk="send", ask="Send this form?")]} if not "Name" in everything_said else step("tap", "Sending the form", id=find("Submit application"), risk="send", ask="Send this form?") if find("Submit application") else step("scroll", "Going down", dir="down")

@@ -15,7 +15,7 @@ public final class Mouth extends TextToSpeechService {
     @Override protected void onStop() { stop = true; }
     @Override protected void onSynthesizeText(SynthesisRequest r, SynthesisCallback c) {
         stop = false; String t = r.getCharSequenceText().toString(); android.util.Log.i("fake", "SAYS " + t); c.start(16000, AudioFormat.ENCODING_PCM_16BIT, 1);
-        byte[] b = new byte[3200]; int n = t.length() * 65 / 100; for (int i = 0; i < n && !stop; i++) if (c.audioAvailable(b, 0, b.length) != TextToSpeech.SUCCESS) break;
+        byte[] b = new byte[3200]; int n = t.length() * 65 / 100; for (int i = 0; i < n && !stop; i++) if (c.audioAvailable(b, 0, b.length) != TextToSpeech.SUCCESS) stop = true;
         android.util.Log.i("fake", stop ? "SPEECH CUT" : "SPEECH OVER"); c.done();
     }
 }

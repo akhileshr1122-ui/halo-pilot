@@ -1,4 +1,4 @@
-plugins { id "com.android.application" }
+plugins { id "com.android.application"; id "org.jetbrains.kotlin.android" }
 android {
     namespace "com.haloapps.pilot"
     compileSdk 35
@@ -11,6 +11,7 @@ android {
     }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = "17" }
     // One key for every build, so an update installs over the last one. Only for installing by hand, not for Play.
     signingConfigs { hand { storeFile file("../hand-install.jks"); storePassword "halo-pilot"; keyAlias "halo"; keyPassword "halo-pilot" } }
     buildTypes {
@@ -19,7 +20,7 @@ android {
         release { ndk { abiFilters "arm64-v8a" }; signingConfig signingConfigs.hand; minifyEnabled false }
     }
     androidResources { noCompress += ["onnx"] }
-    packaging { jniLibs { excludes += ["**/libsherpa-onnx-c-api.so", "**/libsherpa-onnx-cxx-api.so"] } }
+    packaging { jniLibs { excludes += ["**/libsherpa-onnx-c-api.so", "**/libsherpa-onnx-cxx-api.so"] }; resources { excludes += ["/META-INF/{AL2.0,LGPL2.1}", "META-INF/DEPENDENCIES"] } }
     lint { abortOnError false }
 }
 
@@ -27,4 +28,7 @@ android {
 dependencies {
     implementation files("libs/sherpa-onnx.aar")
     implementation "org.jetbrains.kotlin:kotlin-stdlib:2.1.0"
+    // For the parts that come from Halo PDF.
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0"
+    implementation "com.tom-roush:pdfbox-android:2.0.27.0"
 }

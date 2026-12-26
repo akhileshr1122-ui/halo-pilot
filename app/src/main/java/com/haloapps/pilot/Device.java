@@ -64,6 +64,10 @@ final class Device {
                 return a.at() == null ? new Reply("On which day and time?", true, false, "", "", s -> { Parse.When w = Parse.when(s, LocalDateTime.now(), false); return w == null ? new Reply("I did not get the day, so I added nothing.") : event(a.text(), w.at(), !w.exact()); }) : event(a.text(), a.at(), a.number() == 1);
             case "list": return list(a.name());
             case "cancel": return cancel(a.name(), a.text().equals("all"));
+            case "doc": {
+                String[] x = a.text().split("\\|", -1);
+                return new Reply(Work.document(c, a.name(), List.of(x[0]), (int) a.number(), "", x[1], "").say);
+            }
             case "volume": return volume(a);
             case "media": return media(a.name());
             case "call": return call(a.name());

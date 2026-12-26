@@ -74,12 +74,14 @@ final class Ui {
     /** Test build only: tells the automatic test where a button is. */
     static void spot(View v) {
         if (!BuildConfig.DEBUG) return;
-        v.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+        Runnable tell = () -> {
             int[] at = new int[2];
             v.getLocationOnScreen(at);
             String is = (v.getContentDescription() != null ? v.getContentDescription() : ((TextView) v).getText()) + " @ " + (at[0] + v.getWidth() / 2) + " " + (at[1] + v.getHeight() / 2);
             if (v.isShown() && v.getWidth() > 0 && !is.equals(v.getTag(R.mipmap.ic_launcher))) { v.setTag(R.mipmap.ic_launcher, is); android.util.Log.i("halo", "at " + is); }
-        });
+        };
+        v.getViewTreeObserver().addOnGlobalLayoutListener(tell::run);
+        v.getViewTreeObserver().addOnScrollChangedListener(tell::run);
     }
 
     View mark(String path, int color, float size) { View v = new View(c); v.setBackground(new Lines(path, color, dp(size), 2.4f)); v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); return v; }

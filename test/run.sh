@@ -28,7 +28,7 @@ echo "--- a form"
 task "fill in the form"; heard "asks: What is your phone" "asks for what is missing" 90; sleep 2; adb shell input text "3065550100"; sleep 1; press Answer; heard "asks: Send this form" "asks before sending the form" 90; sleep 1; shot 22-form; never "FORM" "nothing is sent before the yes"; press Send; heard "FORM Asha Rao, 306 555 0100, false" "sends what it filled in"; heard "done: The form is sent" "and ends" 40; press Close
 echo "--- a job with a file"
 echo "This is a long resume with many words" > /tmp/resume.txt; adb push /tmp/resume.txt /sdcard/Download/resume.txt >/dev/null; adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; adb shell appops set $P MANAGE_EXTERNAL_STORAGE allow; adb shell pm grant $P android.permission.POST_NOTIFICATIONS
-task "make my resume shorter"; heard "work: started" "a job starts" 60; heard "job: Making it shorter" "tells what it does" 60; heard "job done, 1 files: Your resume is shorter now" "is done" 60; sleep 2; shot 23-job; adb shell "cat '/sdcard/Download/Halo/Resume/resume short.txt'" | grep -q "^This is a long resume"; ok $? "the new file is in Downloads"; adb shell cat /sdcard/Download/resume.txt | grep -q "many words"; ok $? "the old file is as it was"
+task "make my resume shorter"; heard "work: started" "a job starts" 60; heard "job: Making it shorter" "tells what it does" 60; heard "job done, 1 files: Your resume is shorter now" "is done" 60; sleep 2; shot 23-job; adb shell "cat '/sdcard/Download/Halo/Resume/resume short.txt'" | grep -q "^This is a long"; ok $? "the new file is in Downloads"; adb shell cat /sdcard/Download/resume.txt | grep -q "many words"; ok $? "the old file is as it was"
 echo "--- question"
 task "ask me which one"; heard "asks: Which Sam" "asks a question" 40; sleep 2; adb shell input text "Sam%sSmith"; sleep 1; shot 14-question; press Answer; heard "done: You said Sam Smith" "uses the answer"; sleep 1
 echo "--- nonsense from Claude"
@@ -45,7 +45,7 @@ task "be slow again"; sleep 3; adb shell am start -n test.bank/test.fake.Main >/
 echo "--- the phone locks"
 task "be slow once more"; sleep 3; adb shell input keyevent 223; heard "halo.*: stopped" "stops when the screen goes dark" 8; adb shell input keyevent 224; sleep 1; adb shell wm dismiss-keyguard; sleep 1
 echo "--- typed task and the other screens"
-clear; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; press "Safety and settings"; sleep 2; shot 18-safety; press "What Halo knows"; sleep 2; shot 24-knows; adb shell input keyevent BACK; sleep 1; press "Choose blocked apps"; sleep 3; shot 19-apps; adb shell input keyevent BACK; adb shell input keyevent BACK; sleep 2
+clear; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; press "Safety and settings"; sleep 2; shot 18-safety; press "What Halo knows"; sleep 2; shot 24-knows; adb shell input keyevent BACK; sleep 1; adb shell input swipe 540 1900 540 500 300; sleep 2; shot 25-more; press "Choose blocked apps"; sleep 3; shot 19-apps; adb shell input keyevent BACK; adb shell input keyevent BACK; sleep 2
 set -- $(where "Send task"); adb shell input tap 400 $2; sleep 2; adb shell input text "open%smy%sbank"; sleep 1; shot 20-typed; press "Send task"; heard "task: open my bank" "a typed task starts"; heard "ended: My Test" "and runs" 40; press Close
 python3 - $O/requests.jsonl <<'X'
 import json, sys

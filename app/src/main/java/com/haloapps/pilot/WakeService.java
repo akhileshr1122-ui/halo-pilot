@@ -90,6 +90,7 @@ public final class WakeService extends Service implements Ear.To {
         main.removeCallbacksAndMessages(null);
         if (ear != null) { ear.off = true; unregisterReceiver(screen); awake.release(); unduck(); speech.close(); }
         side.shutdown();
+        far.shutdown();
         super.onDestroy();
     }
 
@@ -225,7 +226,7 @@ public final class WakeService extends Service implements Ear.To {
         PilotService p = PilotService.on;
         if (q != null) return !q.what().equals("open") || p != null && p.hasApp(q.name());
         Parse.Act a = Parse.act(t, LocalDateTime.now());
-        return a != null && (java.util.Set.of("time", "date", "battery", "set", "volume", "media", "list", "cancel").contains(a.kind()) || a.kind().equals("timer") && a.number() > 0);
+        return a != null && (java.util.Set.of("time", "date", "battery", "set", "volume", "media", "list", "cancel", "tv").contains(a.kind()) || a.kind().equals("timer") && a.number() > 0);
     }
 
     private void take(String text, Verdict v) {
@@ -276,6 +277,7 @@ public final class WakeService extends Service implements Ear.To {
         long at = SystemClock.uptimeMillis();
         if (a.kind().equals("paint")) { unlocked(() -> { Brain.log("paints"); (p == null ? this : p).startActivity(new Intent(this, PaintActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); session = true; talked = SystemClock.uptimeMillis(); main.removeCallbacks(small); if (p != null) p.unhear(); }); return; }
         if (a.kind().equals("play")) { play(t, a); return; }
+        if (a.kind().equals("tv")) { tv(a); return; }
         // The music goes on first; else it would come back by itself after a pause.
         if (a.kind().equals("media") || a.kind().equals("volume")) loud();
         if (a.kind().equals("set") && !a.name().equals("torch")) {
@@ -292,6 +294,22 @@ public final class WakeService extends Service implements Ear.To {
             // What can be heard or seen anyway is not said aloud.
             if (x != null && !x.ask() && java.util.Set.of("media", "volume").contains(a.kind())) { main.post(() -> { if (p != null) p.brief(x.say()); more(); }); return; }
             main.post(() -> { if (x != null) reply(x); else if (p != null) p.start(t, true, locked); });
+        });
+    }
+
+    private final ExecutorService far = Executors.newSingleThreadExecutor();
+    /** The TV, over the home Wi-Fi. Works while the phone is locked. */
+    private void tv(Parse.Act a) {
+        far.execute(() -> told(Tv.send(this, a.text(), (int) a.number(), a.name(), x -> main.post(() -> { PilotService p = PilotService.on; if (p != null) p.brief(x); say(x, () -> { }); }))));
+    }
+    private void told(Tv.Said r) {
+        main.post(() -> {
+            PilotService p = PilotService.on;
+            Brain.log("tv says: " + r.text);
+            if (r.code) { reply(new Device.Reply(r.text, true, false, "", "", s -> { told(Tv.code(this, s)); return null; })); return; }
+            // What the TV does can be seen there; only trouble is said aloud.
+            if (p != null) p.brief(r.text);
+            if (r.good && !r.text.startsWith("I found") && !r.text.contains("connected")) more(); else say(r.text, this::more);
         });
     }
 

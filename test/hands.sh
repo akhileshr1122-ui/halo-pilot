@@ -41,7 +41,7 @@ fresh; speak bank; heard "test bank: My Test Bank is off limits" "will not open 
 echo "--- just the name"
 fresh; speak halo; heard "ear: .H[ae]l+o.* -> Listening" "hears its name"; sleep 1; shot 57-listening; speak open; heard "quick: open" "then the command"
 echo "--- music plays"
-fresh; adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music true >/dev/null; heard "music plays" "music"; sleep 2; adb shell dumpsys audio | grep -m2 "state:started" ; clear; speak open; heard "takes the phone.s own sound out" "changes to the microphone that ignores the phone" 3; heard "music paused" "pauses the music"; heard "quick: open" "hears Halo over music"; sleep 9; clear; speak insong; heard "quick: open" "hears Halo in the middle of singing"; sleep 9; clear; speak down; heard "say .Halo. first" "but nothing else while it plays" 15; never "quick:" "so songs do nothing"; adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music false >/dev/null
+fresh; adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music true >/dev/null; heard "music plays" "music"; heard "takes the phone.s own sound out" "changes to the microphone that ignores the phone" 6; sleep 1; clear; speak open; heard "music paused" "pauses the music"; heard "quick: open" "hears Halo over music"; sleep 9; clear; speak insong; heard "quick: open" "hears Halo in the middle of singing"; sleep 9; clear; speak down; heard "say .Halo. first" "but nothing else while it plays" 15; never "quick:" "so songs do nothing"; adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music false >/dev/null
 echo "--- a song by name"
 sleep 6; fresh; N=$(count); speak song; heard "PLAY blinding lights" "asks the music app"; heard "play: blinding lights: plays" "and it plays" 20; sleep 4; shot 80-plays; never "SAYS" "says nothing over the song"; [ $(count) = $N ]; ok $? "without Claude"; adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music false >/dev/null
 echo "--- the user speaks while Halo speaks"
@@ -53,6 +53,25 @@ w,h=600,800; r=b''.join(b'\\0'+bytes(v for x in range(w) for v in ((250,190,60) 
 c=lambda t,d: struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d))
 open('/tmp/picture.png','wb').write(b'\\x89PNG\\r\\n\\x1a\\n'+c(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))+c(b'IDAT',zlib.compress(r))+c(b'IEND',b''))"
 speak paint; heard "paints" "opens the painter"; sleep 6; shot 81-show; adb push /tmp/picture.png /data/local/tmp/picture.png >/dev/null; adb shell "cat /data/local/tmp/picture.png | run-as $P sh -c 'cat > files/picture.png'"; speak now; heard "paint: [0-9]+ strokes" "paints by voice" 60; sleep 9; shot 82-painting; heard "paint: done" "finishes" 90; sleep 1; shot 83-painted; speak saveit; heard "paint: saved" "saves it"; sleep 1; adb shell input keyevent BACK
+echo "--- the TV, without internet and without an app"
+python3 -c "
+import http.server as h
+class R(h.BaseHTTPRequestHandler):
+    def go(s): print('TV', s.path, flush=True); s.send_response(200); s.send_header('Content-Length','0'); s.end_headers()
+    do_GET=do_POST=go
+    def log_message(s,*a): pass
+h.ThreadingHTTPServer(('0.0.0.0',8060),R).serve_forever()" > $O/tv.txt & R=$!
+tvgot() { for i in $(seq 15); do [ "$(grep -c "$1" $O/tv.txt)" = $2 ] && break; sleep 1; done; [ "$(grep -c "$1" $O/tv.txt)" = $2 ]; ok $? "$3"; }
+fresh; N=$(count); speak tvup; heard "tv: found .*Roku" "finds the TV in the home" 40; heard "tv says: Volume up, 3 times" "turns it up"; tvgot keypress/VolumeUp 3 "the TV gets louder three times"; sleep 1; shot 84-tv
+clear; speak tvapp; heard "tv says: Opening Netflix" "opens an app on the TV"; tvgot launch/12 1 "the TV gets it"; clear; speak tvoff; heard "tv says: Power" "turns it off"; tvgot keypress/Power 1 "the TV gets it too"; never "SAYS" "nothing is said aloud for that"; [ $(count) = $N ]; ok $? "without Claude"
+echo "--- documents, on the phone itself"
+pip install -q reportlab pypdf python-docx pypdfium2 >/dev/null 2>&1; mkdir -p /tmp/d; python3 test/docs.py make /tmp/d; touch -d '-90 sec' /tmp/d/second.pdf; adb shell appops set $P MANAGE_EXTERNAL_STORAGE allow
+for f in second.pdf lease.pdf; do adb push /tmp/d/$f /sdcard/Download/$f >/dev/null; sleep 2; adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; done; sleep 2
+got() { rm -f "/tmp/d/$1"; adb pull "/sdcard/Download/Halo/Documents/$1" "/tmp/d/$1" >/dev/null; }
+fresh; N=$(count); speak merge; heard "device: doc: I merged 2 documents into one PDF with 3 pages" "merges two PDFs by voice" 40; sleep 1; shot 85-merged; [ $(count) = $N ]; ok $? "without Claude"; got "second merged.pdf"; python3 test/docs.py merged "/tmp/d/second merged.pdf"; ok $? "the merged PDF has all pages in order"
+sleep 5; fresh; speak lease; heard "doc: read" "reads the lease" 60; heard "doc: replace .*I changed 1 place" "changes the date in it" 60; heard "doc: hide .*blacked out" "blacks out the phone number" 60; heard "done: The lease now starts" "says so" 60; tvgot keypress/VolumeUp 5 "and Claude can use the TV too"
+got "lease edited.pdf"; python3 test/docs.py edited "/tmp/d/lease edited.pdf"; ok $? "only the date is different"; got "lease edited edited.pdf"; python3 test/docs.py hidden "/tmp/d/lease edited edited.pdf" $O/86-hidden.png; ok $? "the phone number is really gone"
+kill $R
 echo "--- the screen goes dark, no lock"
 sleep 3; adb shell input keyevent HOME; sleep 10; clear; adb shell input keyevent 223; sleep 3; speak l3; heard "device: time" "hears with the screen off"; speak open; heard "asks to unlock" "wakes the phone for an app"; heard "quick: open" "and opens it" 30
 pin() { adb shell input text 1234; adb shell input keyevent 66; }

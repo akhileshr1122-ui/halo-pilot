@@ -66,7 +66,7 @@ public final class PaintActivity extends Activity {
 
     /** What the user says while this is open. False when it is meant for something else. */
     boolean said(String text) {
-        String t = Voice.tidy(text).toLowerCase(java.util.Locale.ROOT).replaceAll("[,.!?]", "");
+        String t = Voice.tidy(text).toLowerCase(java.util.Locale.ROOT).replaceAll("[,.!?]", "").replaceAll("^(?:okay|ok|please|now) (?=\\w)|(?<=\\w) (?:now|please)$", "");
         if (!shot && t.matches("(?:now|go|yes|ready|i'm ready|take it|paint|paint it|paint this|paint this picture|start|okay|ok|capture|take the picture)")) { paint(); return true; }
         if (shot && t.matches("(?:save|save it|save that|save this|save the painting|keep it)")) { save(); return true; }
         if (shot && t.matches("(?:another|another one|again|paint another|paint another one|next|next one|new one)")) { look(); open(); return true; }
