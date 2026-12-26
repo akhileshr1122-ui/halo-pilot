@@ -130,7 +130,13 @@ final class Pill {
     }
 
     /** A ring where it presses. Touches go through it. */
-    void point(int x, int y) {
+    void point(int x, int y) { ring(x, y, false); }
+
+    private int[] marked;
+    /** The next question is about this place: the ring stays there, on top, until the user has answered. */
+    void mark(int x, int y) { marked = new int[] {x, y}; }
+
+    private void ring(int x, int y, boolean stays) {
         if (ring != null) wm.removeView(ring);
         int size = ui.dp(44);
         View v = new View(s);
@@ -142,6 +148,7 @@ final class Pill {
         p.setFitInsetsTypes(0);
         wm.addView(v, p);
         ring = v;
+        if (stays) { Brain.log("ring stays at " + x + " " + y); return; }
         s.main.postDelayed(() -> { if (ring == v) { wm.removeView(v); ring = null; } }, 700);
     }
 
@@ -150,6 +157,7 @@ final class Pill {
         s.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(sheet.getWindowToken(), 0);
         wm.removeView(sheet);
         sheet = null;
+        if (ring != null) { wm.removeView(ring); ring = null; }
     }
 
     private LinearLayout open(boolean typing) {
@@ -193,6 +201,8 @@ final class Pill {
 
     /** `out` gets "" for yes, null for no, or the user's words. */
     void ask(Sheet q, Consumer<String> out) {
+        int[] at = marked;
+        marked = null;
         hide();
         if (!q.risky()) { write(q.title(), "Answer", out); return; }
         LinearLayout card = open(false);
@@ -203,6 +213,7 @@ final class Pill {
         card.addView(ui.button(q.yes(), Ui.BLUE, Ui.WHITE, 28, () -> end.accept("")), ui.at(Ui.FILL, 56, 0, 22, 0, 0));
         card.addView(ui.button("Change it", Ui.FIELD, Ui.INK, 28, () -> { closeSheet(); write("What should change?", "OK", out); }), ui.at(Ui.FILL, 56, 0, 10, 0, 0));
         card.addView(ui.button(q.yes().equals("Send") ? "Don't send" : "No", Ui.WHITE, Ui.SOFT, 24, () -> end.accept(null)), ui.at(Ui.FILL, 48, 0, 10, 0, 0));
+        if (at != null) ring(at[0], at[1], true);
     }
 
     private void write(String head, String yes, Consumer<String> out) {

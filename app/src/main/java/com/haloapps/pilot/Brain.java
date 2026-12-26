@@ -190,11 +190,12 @@ final class Brain implements Runnable {
                 Eyes.Item under = null;
                 for (Eyes.Item i : r.items) if (i.box.contains((int) x, (int) y) && (i.presses || !i.label.isEmpty() && !i.scrolls) && (under == null || i.box.width() * (long) i.box.height() <= under.box.width() * (long) under.box.height())) under = i;
                 if (under != null && under.secret) return "Not done. Password boxes are off limits.";
-                s.pill(p -> p.point(Math.round(x), Math.round(y)));
                 // Where nothing says what is there, only the user can tell.
                 String risk = under == null ? Rules.OTHER : risk(under);
                 if (risk.isEmpty()) risk = claims(a);
                 String window = now.app;
+                if (!risk.isEmpty()) s.pill(p -> p.mark(Math.round(x), Math.round(y)));
+                else s.pill(p -> p.point(Math.round(x), Math.round(y)));
                 if (!risk.isEmpty() && !approved(risk, a, r, under == null ? "the place marked with a blue ring" : under.label, () -> eyes.who().app.equals(window))) return refused();
                 return hands.touch(x, y, 45) ? "Done." : "Android did not take it.";
             }
