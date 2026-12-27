@@ -122,6 +122,7 @@ final class Scene {
                     String t = half(soft);
                     if (svg(t, "back") == null && svg(t, "front") == null) continue;
                     int shapes = t.split("<(?:path|circle|ellipse|rect|polygon|polyline|line)\\b", -1).length - 1;
+                    if (shapes == 0) continue;
                     Bitmap b = make(t, json(t), true);
                     if (b == null || done[0] || over) continue;
                     show.accept(b);
