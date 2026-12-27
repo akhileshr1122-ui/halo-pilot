@@ -49,6 +49,9 @@ final class Store {
     boolean onlyMe() { return p.getBoolean("onlyMe", false) && voice() != null; }
     void onlyMe(boolean is) { p.edit().putBoolean("onlyMe", is).apply(); }
 
+    Ear.Way way() { try { return Ear.Way.valueOf(p.getString("way", "AUTO")); } catch (IllegalArgumentException e) { return Ear.Way.AUTO; } }
+    void way(Ear.Way w) { p.edit().putString("way", w.name()).apply(); }
+
     /** Facts the user wants Halo to know, one a line. They stay on the phone and go to Claude with a task. */
     static final String TV = "For the TV use the built-in OneBeam remote (the tv step), unless I say the Samsung app";
     synchronized java.util.List<String> knows() { String s = p.getString("knows", TV); return s.isEmpty() ? new java.util.ArrayList<>() : new java.util.ArrayList<>(java.util.Arrays.asList(s.split("\n"))); }

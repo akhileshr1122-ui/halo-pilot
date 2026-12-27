@@ -77,6 +77,7 @@ public final class WakeService extends Service implements Ear.To {
         awake.setReferenceCounted(false);
         speech = new Speech(this, store, u -> main.postDelayed(() -> spoke(u), 150));
         ear = new Ear(this, this);
+        ear.way = store.way();
         ear.start();
         on = this;
         rest();
@@ -115,6 +116,12 @@ public final class WakeService extends Service implements Ear.To {
         if (locked && lit) main.postDelayed(this::rest, 1500);
     }
 
+    /** For the hearing check. */
+    void way(Ear.Way w) { if (ear != null) ear.way = w; }
+    boolean plays() { return ear != null && ear.music; }
+    float takes() { return ear == null ? 0 : ear.takes; }
+    String tells() { return ear == null ? "" : ear.tells; }
+
     /** Another part of the app needs the microphone. */
     void hold(boolean is) { if (ear != null) ear.held = is; }
 
@@ -139,6 +146,16 @@ public final class WakeService extends Service implements Ear.To {
     private void media() { media = audio.isMusicActive() && !(ear != null && ear.speaking); if (ear != null) ear.music = media; main.postDelayed(watch, 300); }
     /** Turns music and videos down while the user is speaking to Halo. */
     private void duck() { if (!ducked && media) { ducked = audio.requestAudioFocus(quiet) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED; Brain.log("ear: music paused"); if (ear != null) ear.named(); } main.removeCallbacks(louder); main.postDelayed(louder, 4000); }
+    private long doubted = -60_000;
+    /** That may have been the name: two seconds of silence to find out, but not again and again in the same song. */
+    private void perhaps() {
+        if (ducked || !media || SystemClock.uptimeMillis() - doubted < 20_000) return;
+        doubted = SystemClock.uptimeMillis();
+        Brain.log("ear: was that the name?");
+        duck();
+        main.removeCallbacks(louder); main.postDelayed(louder, 2500);
+    }
+    private boolean doubts() { return SystemClock.uptimeMillis() - doubted < 9000; }
     private void unduck() { if (asked != null && ducked) { main.postDelayed(louder, 4000); return; } loud(); }
     private void loud() { main.removeCallbacks(louder); if (ducked) { audio.abandonAudioFocusRequest(quiet); ducked = false; } }
 
@@ -160,7 +177,9 @@ public final class WakeService extends Service implements Ear.To {
     @Override public void partly(String text, float loud, boolean sound) {
         if (pupil != null || Voice.echo(text, saying)) return;
         String w = sound ? Voice.within(text) : name(text, false);
+        boolean nearly = sound && media && w == null && Voice.nearly(text);
         main.post(() -> {
+            if (nearly) perhaps();
             PilotService p = PilotService.on;
             // Whoever says the name or stop while Halo speaks wants it to be quiet and listen.
             if (!saying.isEmpty() && (w != null || Voice.stop(text))) quietNow();
@@ -186,6 +205,7 @@ public final class WakeService extends Service implements Ear.To {
         // An answer must not share one word with the question Halo is just asking, or Halo could say yes to itself.
         if (Voice.echo(h.text(), own) || asked != null && Voice.shares(h.text(), own)) return new Verdict(null, false, "Halo's own voice");
         String w = media ? Voice.within(h.text()) : name(h.text(), like > .36f);
+        if (w == null && media && doubts()) w = Voice.guess(h.text());
         String t = Voice.tidy(w == null ? h.text() : w);
         if (Later.ringing >= 0 && Voice.stop(t)) return new Verdict(t, true, "");
         PilotService p = PilotService.on;
@@ -278,7 +298,7 @@ public final class WakeService extends Service implements Ear.To {
     private void act(String t, Parse.Act a) {
         PilotService p = PilotService.on;
         long at = SystemClock.uptimeMillis();
-        if (a.kind().equals("paint")) { unlocked(() -> { Brain.log("paints"); (p == null ? this : p).startActivity(new Intent(this, PaintActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); session = true; talked = SystemClock.uptimeMillis(); main.removeCallbacks(small); if (p != null) p.unhear(); }); return; }
+        if (a.kind().equals("paint")) { unlocked(() -> { Brain.log("paints"); (p == null ? this : p).startActivity(new Intent(this, PaintActivity.class).putExtra("idea", a.name()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); session = true; talked = SystemClock.uptimeMillis(); main.removeCallbacks(small); if (p != null) p.unhear(); }); return; }
         if (a.kind().equals("play")) { play(t, a); return; }
         if (a.kind().equals("tv")) { tv(a); return; }
         // The music goes on first; else it would come back by itself after a pause.

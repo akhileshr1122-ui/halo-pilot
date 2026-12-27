@@ -206,9 +206,14 @@ final class Work {
         v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Halo/" + project + (cut > 0 ? "/" + name.substring(0, cut) : ""));
         String end = name.replaceAll(".*\\.", "").toLowerCase(Locale.ROOT), type = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(end);
         v.put(MediaStore.Downloads.MIME_TYPE, type == null ? "application/octet-stream" : type);
+        v.put(MediaStore.Downloads.IS_PENDING, 1);
         Uri u = s.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
         if (u == null) throw new IOException("no place for " + name);
         try (OutputStream o = s.getContentResolver().openOutputStream(u)) { fill.into(o); }
+        // Only now is it there for other apps, with its size, so that it can be found again at once.
+        ContentValues ready = new ContentValues();
+        ready.put(MediaStore.Downloads.IS_PENDING, 0);
+        s.getContentResolver().update(u, ready, null, null);
         return u;
     }
 }

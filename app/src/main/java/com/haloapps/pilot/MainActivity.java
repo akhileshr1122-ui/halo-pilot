@@ -34,7 +34,7 @@ import org.json.JSONObject;
 
 /** Setup, the start screen, and what is off limits. */
 public final class MainActivity extends Activity {
-    private enum Page { NONE, SETUP, HOME, SAFETY, APPS, VOICES, LESSON, LATER, HEARD, KNOWS }
+    private enum Page { NONE, SETUP, HOME, SAFETY, APPS, VOICES, LESSON, LATER, HEARD, KNOWS, CHECK }
 
     private Ui ui;
     private Store store;
@@ -289,6 +289,7 @@ public final class MainActivity extends Activity {
         List<String> tvs = Tv.names(this);
         l.addView(row("Your TV", tvs.isEmpty() ? "Find it once, then say “turn off the TV”" : String.join(", ", tvs), () -> { status2("Looking for TVs, about ten seconds"); new Thread(() -> { Tv.Said r = Tv.send(this, "find", 1, "", x -> { }); runOnUiThread(() -> { if (!isDestroyed()) { status2(r.text); if (page == Page.SAFETY) safety(); } }); }).start(); }), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("Alarms and reminders", "See and cancel them", this::later), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        l.addView(row("Test hearing with music", "Finds the best way for this phone", this::hearing), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("What Halo heard", "Find out why it did or did not listen", this::heard), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         if (missing().length > 0) l.addView(row("Allow calls, texts, calendar and camera", "Needed to do those by voice", () -> { if (tried) details(); else { tried = true; requestPermissions(missing(), 4); } }), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         if (!android.os.Environment.isExternalStorageManager()) l.addView(row("Allow files", "So Halo can find and edit your documents", () -> { try { startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.fromParts("package", getPackageName(), null))); } catch (RuntimeException e) { startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)); } }), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
@@ -367,6 +368,53 @@ public final class MainActivity extends Activity {
             });
         } }, 300);
     }
+    /** Tries both ways of taking the music out, with the user's own song and voice, and keeps the better one. */
+    private void hearing() {
+        if (WakeService.on == null) WakeService.turn(this, true);
+        LinearLayout l = page(Page.CHECK, false);
+        head(l, "Hearing test", this::endCheck);
+        LinearLayout mid = ui.stack(true, Gravity.CENTER);
+        HaloView halo = new HaloView(this);
+        mid.addView(halo, ui.at(200, 200, 0, 0, 0, 0));
+        TextView say = ui.text("Play a song", 28, 36, 600, Ui.INK), note = ui.text("As loud as you usually do, on this phone's speaker. Then come back here.", 15, 22, 400, Ui.SOFT);
+        for (TextView t : new TextView[] {say, note}) t.setGravity(Gravity.CENTER);
+        mid.addView(say, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 10)); mid.addView(note, ui.at(Ui.FILL, Ui.WRAP, 0, 0, 0, 0));
+        l.addView(mid, new LinearLayout.LayoutParams(Ui.FILL, 0, 1));
+        Ear.Way[] ways = {Ear.Way.HALO, Ear.Way.PHONE};
+        String[] tells = {"", ""};
+        int[] hits = {0, 0}, at = {-1, 0};
+        float[] takes = {0, 0};
+        say.postDelayed(new Runnable() { @Override public void run() {
+            if (page != Page.CHECK || isDestroyed()) return;
+            WakeService w = WakeService.on;
+            if (w == null || at[0] < 0 && !w.plays()) { say.postDelayed(this, 500); return; }
+            int t = at[1]++;
+            if (at[0] < 0 || t >= 19) {
+                if (at[0] >= 0) { takes[at[0]] = w.takes(); tells[at[0]] = w.tells(); }
+                at[1] = 0;
+                if (++at[0] == 2) { done(w); return; }
+                w.way(ways[at[0]]);
+                int now = at[0];
+                w.teach(h -> { String x = h.text(); Brain.log("check: \"" + x + "\""); if (Voice.within(x) != null || Voice.guess(x) != null || Voice.wake(x) != null) hits[now]++; });
+                halo.mode(HaloView.Mode.THINKING);
+                say.setText("Listening to your song"); note.setText("Test " + (at[0] + 1) + " of 2. Leave the music on.");
+            } else if (t == 6 || t == 12) { halo.mode(HaloView.Mode.LISTENING); say.setText(t == 6 ? "Say “Halo, what time is it?”" : "Once more: “Halo, what time is it?”"); note.setText("From where you usually are, in your normal voice."); }
+            say.postDelayed(this, 1000);
+        }
+        private void done(WakeService w) {
+            w.teach(null);
+            int best = hits[0] != hits[1] ? hits[0] > hits[1] ? 0 : 1 : takes[0] >= takes[1] ? 0 : 1;
+            boolean none = hits[0] + hits[1] == 0;
+            store.way(none ? Ear.Way.AUTO : ways[best]); w.way(store.way());
+            halo.mode(none ? HaloView.Mode.IDLE : HaloView.Mode.DONE);
+            say.setText(none ? "I could not hear you over it" : "Done, I use the better one");
+            note.setText("Halo's own way: heard you " + Math.min(2, hits[0]) + " of 2 times. " + tells[0] + ".\n\nThe phone's way: heard you " + Math.min(2, hits[1]) + " of 2 times. " + tells[1] + "."
+                + (Math.max(hits[0], hits[1]) < 2 ? "\n\nWhat helps most: turn the music down a little, and in the phone's Settings turn on Accessibility, Hearing enhancements, Mono audio. Then both speakers play the same, and I can take it out better." : ""));
+            Brain.log("check: done " + hits[0] + " " + hits[1] + " " + store.way());
+        } }, 500);
+    }
+    private void endCheck() { WakeService w = WakeService.on; if (w != null) { w.teach(null); w.way(store.way()); } safety(); }
+
     private void endLesson() { if (WakeService.on != null) WakeService.on.teach(null); safety(); }
 
     // ---- Halo's voice
@@ -528,6 +576,7 @@ public final class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {
         if (page == Page.LESSON) endLesson();
+        else if (page == Page.CHECK) endCheck();
         else if (page.ordinal() > Page.SAFETY.ordinal()) { quiet(); safety(); }
         else if (page == Page.SAFETY) leave();
         else { View f = getCurrentFocus(); if (f instanceof EditText) { root.getChildAt(0).requestFocus(); return; } super.onBackPressed(); }

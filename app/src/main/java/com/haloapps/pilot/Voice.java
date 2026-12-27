@@ -51,6 +51,20 @@ final class Voice {
         return w;
     }
 
+    private static final Pattern NEARLY = Pattern.compile("(?:^|[^\\p{L}])((?!hel[pd]|hol[deyi]|hal[ft]|halloween|hollywood|hulk|call)(?:h[aeiou]{1,3}[iy]?l+\\p{L}{0,3}|[pkcgt]a[iy]?l+(?:o|ow|a|e)?|health\\p{L}{0,2}))(?=$|[^\\p{L}])", I);
+    /** Over music the name comes out mangled, as "Healer" or "Kale". Worth a moment of silence to hear better: only at the end of what was heard so far. */
+    static boolean nearly(String heard) {
+        String[] w = plain(heard).split(" ");
+        return NEARLY.matcher(String.join(" ", java.util.Arrays.copyOfRange(w, Math.max(0, w.length - 3), w.length))).find();
+    }
+    /** The clear order after such a mangled name, or null. */
+    static String guess(String heard) {
+        Matcher m = NEARLY.matcher(heard);
+        String w = null;
+        while (m.find()) { String t = tidy(heard.substring(m.end())); if (!t.isEmpty() && (quick(t) != null || Parse.act(t, java.time.LocalDateTime.now()) != null || t.contains(" ") && command(t))) w = t; }
+        return w;
+    }
+
     /** Whether the ear only heard Halo's own voice: nearly all words are ones it is saying. */
     static boolean echo(String heard, String saying) {
         if (saying.isEmpty()) return false;

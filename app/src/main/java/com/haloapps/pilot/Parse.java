@@ -274,6 +274,8 @@ final class Parse {
         if (t.matches("(?:play )?(?:the )?(?:next|skip)(?: this| the)?(?: song| track| one)?|skip(?: this| it)?(?: song| track)?")) return new Act("media", "next");
         if (t.matches("(?:play )?(?:the )?(?:previous|last)(?: song| track| one)")) return new Act("media", "previous");
         if (t.matches("(?:paint|draw|sketch)(?: me)?(?: this| that| it| what you see| what (?:i am|i'm) showing(?: you)?| (?:this|a|the|my) (?:picture|photo|drawing|painting))?(?: (?:with|using|from) (?:the|your) camera)?|(?:open |start )(?:the )?(?:painter|painting)|look at this and (?:paint|draw)(?: it)?")) return new Act("paint", "");
+        // "Paint this like a stormy night": the rest is the idea for it.
+        if ((m = Pattern.compile("(?:paint|draw)(?: me)?(?: this| that| it| (?:this|a|the|my) (?:picture|photo|drawing|painting))(?: picture| photo)? ((?:like|as|in|with|but|so|more|very|using) .+)").matcher(t)).matches()) return new Act("paint", m.group(1));
         // A song, a singer or a film by name. "Play the second one" is about the screen and goes to Claude.
         if ((m = Pattern.compile("(?:play|put on|listen to)(?: me)?(?: some| the)? (.+?)(?: (?:on|in|from|with|using) (spotify|youtube music|yt music))?(?: app)?").matcher(t)).matches() && !m.group(1).matches("(?:(?:first|second|third|last|next|previous|this|that|it|one|video|game|chess|a game|movie|film|something else)\\b.*|.*\\b(?:on|in|using) (?:youtube|netflix|prime|tv|the tv|television|instagram|facebook|whatsapp|chrome|fire ?tv|my tv).*|.*\\b(?:video|trailer|episode|voice message|voicemail|recording)s?$)")) {
             String what = m.group(1).replaceFirst("^(?:music|songs?|soundtrack|album|tracks?) (?:from|of|by) (?:the )?(?:movie|film) (.+)$", "$1 soundtrack").replaceFirst("^(?:music|songs?|soundtrack|tracks?) (?:from|of|by) (?:the )?(.+?)(?: (?:movie|film))$", "$1 soundtrack").replaceFirst("^(?:music|songs?|tracks?) (?:from|of|by) (.+)$", "$1").replaceFirst("^(.+?) (?:movie|film) (?:songs?|music|soundtrack)$", "$1 soundtrack").replaceFirst("^(?:song|track|album) (?:called |named )?(?=.)", "");
@@ -285,7 +287,7 @@ final class Parse {
         return null;
     }
 
-    private static final Pattern TV = Pattern.compile("(?:\\b(?:on|in|of|for|to) )?(?:\\b(?:the|my|our) )?((?:(?:samsung|fire|amazon|lg|roku|google|android|sony|bedroom|living room|kitchen|hall|basement|family room|small|big) )?)\\b(?:t ?v|t ?d|television|telly|fire ?stick)(?:'s)?\\b");
+    private static final Pattern TV = Pattern.compile("(?:\\b(?:on|in|of|for|to) )?(?:\\b(?:the|my|our) )?((?:(?:samsung|fire|amazon|lg|roku|google|android|sony|halo|bedroom|living room|kitchen|hall|basement|family room|small|big) )?)\\b(?:t ?v|t ?d|television|telly|fire ?stick)(?:'s)?\\b");
     private static final String[][] TV_APPS = {{"netflix", "netflix"}, {"you ?tube", "youtube"}, {"(?:amazon )?prime(?: video)?", "prime video"}, {"(?:jio ?|disney ?\\+? )?hot ?star", "hotstar"}, {"disney(?: ?\\+| plus)?", "disney"}, {"hbo(?: max)?", "hbo max"}, {"spotify", "spotify"}, {"apple tv", "apple tv"}, {"zee ?(?:5|five)", "zee5"}, {"sony ?liv(?:e)?", "sonyliv"}};
 
     /** Something for the TV. name: which TV, text: what to send, number: how often. Null when it is not, or when only Claude can work it out. */
@@ -296,6 +298,7 @@ final class Parse {
         Matcher m = TV.matcher(t);
         if (!m.find()) return null;
         String which = m.group(1).trim(), x = (t.substring(0, m.start()) + " " + t.substring(m.end())).replaceAll("\\bapple tee vee\\b", "apple tv").replaceAll("\\s+", " ").trim();
+        if (which.equals("halo")) which = "";
         if (which.isEmpty() && m.group().contains("fire")) which = "fire";
         double n = 1;
         Matcher c = Pattern.compile("(.*?) (?:by )?(\\d{1,2})(?: times| steps| points)?").matcher(x);
@@ -310,8 +313,28 @@ final class Parse {
         if (!k.isEmpty()) return new Act("tv", which, "key:" + k, null, n);
         if ((c = Pattern.compile("(?:go to |put on |switch to |change to |play )?channel (\\d{1,4})").matcher(x)).matches()) return new Act("tv", which, "channel:" + c.group(1), null, 1);
         if ((c = Pattern.compile("(?:open|launch|start|put on|play|go to|watch) (.+)").matcher(x)).matches()) for (String[] a : TV_APPS) if (c.group(1).matches(a[0])) return new Act("tv", which, "app:" + a[1], null, 1);
+        // A film or a series by name: Halo TV has them.
+        if ((c = Pattern.compile("(?:play|put on|watch|start|stream|show|show me|continue) (.+)").matcher(x)).matches()) return watch(which, c.group(1));
         if ((c = Pattern.compile("(?:type|write|enter) (.+)").matcher(x)).matches()) return new Act("tv", which, "text:" + c.group(1), null, 1);
         return null;
+    }
+
+    /** "Something funny", "a good movie with Tom Cruise": no title, so Claude has to think of one. */
+    private static boolean vague(String t) { return (t + " ").matches("|(?:the |a |an |some |any |my |this |that |it|good|new|next|last|latest|best|something|anything|movies?|films?|shows?|series|episode|one|video|music|song|game|match|else|funny|scary|random| )+(?:(?:from|with|about|like|in|by) .*)?"); }
+    /** text: "watch:title|season|episode". Null when no title was said. */
+    private static Act watch(String which, String t) {
+        if (t.matches(".*\\b(?:netflix|you ?tube|prime(?: video)?|disney|hot ?star|hbo|spotify|apple tv|zee ?(?:5|five)|sony ?liv|crave|crunchyroll|plex|vlc)\\b.*")) return null;
+        String s = "", e = "";
+        Matcher m = Pattern.compile("(?:,? ?\\bseason (\\d{1,2}))(?:,? (?:and )?episode (\\d{1,3}))?|\\bepisode (\\d{1,3})(?:,? (?:of )?season (\\d{1,2}))?").matcher(t);
+        if (m.find()) {
+            s = m.group(1) != null ? m.group(1) : m.group(4) != null ? m.group(4) : "";
+            e = m.group(2) != null ? m.group(2) : m.group(3) != null ? m.group(3) : "";
+            t = (t.substring(0, m.start()) + " " + t.substring(m.end())).replaceAll("\\s+", " ").trim().replaceAll("^(?:of|from) ", "").replaceAll(" (?:of|from)$", "");
+        }
+        if (vague(t)) return null;
+        t = t.replaceAll("^(?:me )?(?:the |a )?(?:movie|film|series|tv show|channel)(?: called| named)? (?=\\w)", "").replaceAll(" (?:movie|film)$", "").trim();
+        if (vague(t)) return null;
+        return new Act("tv", which, "watch:" + t + "|" + s + "|" + e, null, 1);
     }
 
     private static final String DOC = "(?:pdfs?|word|documents?|files?|docs?|word files?|pdf files?)";

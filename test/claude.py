@@ -7,6 +7,9 @@ def picture(c): return not isinstance(c, str) and any(b.get("type") == "image" f
 
 def play(users):
     """users: what the phone sent, oldest first."""
+    if "PICTURE TO PAINT" in users[0][0]:
+        night = "night" in users[0][0]
+        return {"name": "Night over the field" if night else "Late sun", "say": "The sun is the only warm thing here", "focus": [[.33, .2, .34, .26]], "palette": ["#14213D", "#27476E", "#6C8EBF", "#F2A541", "#E4572E", "#F6E7CB"] if night else ["#4B3B47", "#B5542F", "#E08E45", "#F6D8A8", "#6B7FA3"], "pull": .7, "brush": "swirl" if night else "short", "detail": .4, "contrast": 1.3, "light": .1, "warm": .1, "canvas": "#2A2438" if night else "#F3E3C8", "extra": [{"color": "#FFE9A8", "width": .012, "line": [.1, .08, .105, .082]}, {"color": "#FFE9A8", "width": .009, "line": [.85, .1, .853, .1]}, {"color": "bad", "width": 99, "line": [1]}]}
     if "ready" in users[-1][0].lower() and "TASK" not in users[-1][0]: return "I am ready."
     task = re.search(r"TASK[^:\n]*: (.*)", next(u for u, _ in users if "TASK" in u))[1].lower()
     last, pic = users[-1]; note, screen = (last.split("<screen>") + [""])[:2]
@@ -42,8 +45,8 @@ def play(users):
         if "<page>" not in everything: return {"steps": [step("tap", "Opening the rooms", find="Rooms", risk="pay", ask="Allow this?"), step("read", "Reading the list")]} if find("Rooms") else step("read", "Reading the list")
         if "Room number 24" not in everything: return step("stop", "The list was not read to its end")
         done = re.findall(r"Saving room (\d+)", everything_said)
-        if len(done) >= 2 and 'button "Saved"' in screen: return step("done", "I read 24 rooms and saved the best two", tell=True, remember="Looks for rooms below 800 dollars in Saskatoon")
-        if 'button "Save"' in screen: n = re.search(r'"Room number (\d+)"', screen)[1]; return step("tap", "Saving room " + n, id=find("Save"), risk="settings_or_pay", ask="Allow to pay or open?")
+        if len(done) >= 2 and 'button "saved"' in screen.lower(): return step("done", "I read 24 rooms and saved the best two", tell=True, remember="Looks for rooms below 800 dollars in Saskatoon")
+        if 'button "save"' in screen.lower(): n = re.search(r'"Room number (\d+)"', screen)[1]; return step("tap", "Saving room " + n, id=find("Save"), risk="settings_or_pay", ask="Allow to pay or open?")
         if find("Back to list"): return step("tap", "Back", id=find("Back to list"))
         for m in re.finditer(r'\[(\d+)\] button "[^"]*Room number (\d+) ', screen):
             if m[2] not in done: return step("tap", "Opening a room", id=int(m[1]), risk="pay", ask="Allow to pay or open?")

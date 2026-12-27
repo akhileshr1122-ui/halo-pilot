@@ -33,6 +33,10 @@ public final class VoiceTest {
         ok("hello in a song", "open messages test", Voice.within("Open messages test. Hello open messages test")); ok("sung hello", null, Voice.within("hello from the other side hello can you hear me"));
         n++; if (!"turn off the TV".equals(Voice.wake("Health turn off the TV"))) { bad++; System.out.println("FAIL health"); }
         n++; if (Voice.wake("Health is more important than money") != null) { bad++; System.out.println("FAIL health talk"); }
+        for (String x : new String[] {"Healer set the", "I think Kale", "the sky hello", "Hill what", "oh payl quick"}) { n++; if (!Voice.nearly(x)) { bad++; System.out.println("FAIL nearly " + x); } }
+        for (String x : new String[] {"I will always love you", "the budget should stay", "help me", "while I wait for you", "all of the lights", "halogen lamps are on now here"}) { n++; if (Voice.nearly(x)) { bad++; System.out.println("FAIL not nearly " + x); } }
+        String[][] g = {{"my love Healer set a timer for ten minutes", "set a timer for ten minutes"}, {"Hill what time is it", "what time is it"}, {"take me to the hill and back again", null}, {"Payl turn on Bluetooth", "turn on Bluetooth"}};
+        for (String[] x : g) { n++; if (!java.util.Objects.equals(Voice.guess(x[0]), x[1])) { bad++; System.out.println("FAIL guess " + x[0] + " -> " + Voice.guess(x[0])); } }
         System.out.println("voice: " + (n - bad) + " of " + n + " right");
         if (bad > 0) System.exit(1);
     }

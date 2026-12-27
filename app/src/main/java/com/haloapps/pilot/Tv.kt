@@ -1,6 +1,7 @@
 package com.haloapps.pilot
 
 import android.content.Context
+import com.halo.remote.core.Adb
 import com.halo.remote.core.ConnState
 import com.halo.remote.core.CredentialStore
 import com.halo.remote.core.Discovery
@@ -57,7 +58,11 @@ object Tv {
     private fun search(c: Context): List<TvDevice>? {
         val ip = address(c) ?: return null
         val got = LinkedHashMap<String, TvDevice>()
-        Discovery(ip).run { synchronized(got) { got[it.host] = it } }
+        // The phone itself can look like one, when it allows debugging over Wi-Fi.
+        val me = java.net.NetworkInterface.getNetworkInterfaces().toList().flatMap { it.inetAddresses.toList() }.mapNotNull { it.hostAddress }.toSet()
+        Discovery(ip).run { synchronized(got) { if (it.host !in me || BuildConfig.DEBUG) got[it.host] = it.copy(name = it.name.replace("TV TV", "TV")) } }
+        // The tests use the test phone as its own Fire TV; the pretended one is the one to press buttons on.
+        if (BuildConfig.DEBUG) me.forEach { h -> got.remove(h)?.let { got[h] = it } }
         Brain.log("tv: found " + got.values.joinToString { "${it.name} (${it.platform.short})" })
         val all = synchronized(got) { got.values.toList() }
         // An address can change; the same name is the same TV.
@@ -97,6 +102,7 @@ object Tv {
             return if (l.isEmpty()) Said(false, "I found no TV. It has to be on, and on the same Wi-Fi as this phone.") else Said(true, "I found " + l.joinToString(" and ") { it.name } + ".")
         }
         if (address(c) == null) return Said(false, "This phone is not on Wi-Fi, so I can't reach the TV.")
+        if (what.startsWith("watch:")) return watch(c, what.substringAfter(':'), which, note)
         var d = saved(c).firstOrNull { fits(it, which) }
         if (d == null) {
             note.accept("Looking for your TV")
@@ -109,6 +115,86 @@ object Tv {
             if (again != null && again.host != d.host) { d = again; r = press(c, d, what, times, note) }
         }
         return r
+    }
+
+    /** One command in the shell of a Fire TV, with its answer. The remote's own connection only sends. */
+    private fun shell(c: Context, host: String, command: String, note: java.util.function.Consumer<String>): String {
+        val me = com.halo.remote.core.ClientIdentity.loadOrCreate(Keys(c).identityFile)
+        java.net.Socket().use { s ->
+            try { s.connect(java.net.InetSocketAddress(host, 5555), 5000) } catch (e: java.io.IOException) { throw java.io.IOException("Can't reach the Fire TV. It has to be on, with ADB debugging on: Settings, My Fire TV, Developer options.") }
+            s.tcpNoDelay = true
+            s.soTimeout = 10_000
+            val i = java.io.DataInputStream(s.getInputStream().buffered())
+            val o = s.getOutputStream()
+            fun send(cmd: Int, a: Int, b: Int, data: ByteArray = ByteArray(0)) { o.write(Adb.pack(cmd, a, b, data)); o.flush() }
+            class Msg(val cmd: Int, val a: Int, val b: Int, val data: ByteArray)
+            fun read(): Msg {
+                val h = ByteArray(24); i.readFully(h)
+                val b = java.nio.ByteBuffer.wrap(h).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                val cmd = b.int; val x = b.int; val y = b.int; val n = b.int
+                if (n < 0 || n > 1 shl 20) throw java.io.IOException("The Fire TV answered something strange.")
+                return Msg(cmd, x, y, ByteArray(n).also { i.readFully(it) })
+            }
+            send(Adb.CNXN, Adb.VERSION, 4096, "host::\u0000".toByteArray())
+            var tried = 0
+            while (true) {
+                val m = read()
+                if (m.cmd == Adb.CNXN) break
+                if (m.cmd != Adb.AUTH || m.a != 1) continue
+                when (tried++) {
+                    0 -> send(Adb.AUTH, 2, 0, com.halo.remote.core.AdbCrypto.signToken(me.privateKey, m.data))
+                    1 -> { send(Adb.AUTH, 3, 0, com.halo.remote.core.AdbCrypto.androidPublicKey(me.publicKey, "halo@remote") + byteArrayOf(0)); note.accept("On your TV, tick “Always allow” and choose OK"); s.soTimeout = 60_000 }
+                    else -> throw java.io.IOException("The Fire TV refused the connection.")
+                }
+            }
+            s.soTimeout = 75_000
+            send(Adb.OPEN, 1, 0, ("shell:$command\u0000").toByteArray())
+            val all = java.io.ByteArrayOutputStream()
+            while (true) {
+                val m = read()
+                if (m.cmd == Adb.CLSE) return all.toString("UTF-8")
+                if (m.cmd == Adb.WRTE) { if (all.size() < 1 shl 20) all.write(m.data); send(Adb.OKAY, 1, m.a) }
+            }
+        }
+    }
+
+    private const val HALO_TV = "com.halo.tv"
+    /** The version of Halo TV that can be asked for a film. */
+    private const val ASKS = 9
+
+    /** Has Halo TV on the Fire TV look for a film, series or channel and play it. */
+    private fun watch(c: Context, x: String, which: String, note: java.util.function.Consumer<String>): Said {
+        val (title, season, episode) = x.split("|").let { Triple(it[0], it.getOrElse(1) { "" }, it.getOrElse(2) { "" }) }
+        fun fire() = saved(c).firstOrNull { it.platform == Platform.FIRE_TV && fits(it, which) } ?: saved(c).firstOrNull { it.platform == Platform.FIRE_TV }
+        var d = fire()
+        if (d == null) { note.accept("Looking for your Fire TV"); search(c); d = fire() }
+        if (d == null) return Said(false, "Halo TV runs on your Fire TV, and I can't find that one. It has to be on, on the same Wi-Fi, with ADB debugging on.")
+        close()
+        note.accept("Asking Halo TV for $title")
+        val id = "a" + java.lang.Long.toString(System.currentTimeMillis(), 36)
+        fun q(s: String) = "'" + s.replace("'", "'\\''") + "'"
+        val more = (season.toIntOrNull()?.let { " --ei season $it" } ?: "") + (episode.toIntOrNull()?.let { " --ei episode $it" } ?: "")
+        val r = try {
+            shell(c, d.host, "input keyevent 224; v=$(dumpsys package $HALO_TV | grep -m1 versionCode); if [ -z \"\$v\" ]; then echo MISSING; exit; fi; echo VERSION \$v; " +
+                "am start -f 0x24000000 -n $HALO_TV/.MainActivity -a $HALO_TV.ASK --es ask ${q(title)} --es id $id$more >/dev/null 2>&1; " +
+                "i=0; while [ \$i -lt 55 ]; do r=$(logcat -d -s HaloTVAsk:I | grep $id); if [ -n \"\$r\" ]; then echo \"\$r\"; exit; fi; case \"\$v\" in ${(1 until ASKS).joinToString("|") { "*versionCode=$it\\ *" }}) exit;; esac; sleep 1; i=\$((i+1)); done", note)
+        } catch (e: java.io.IOException) { return Said(false, e.message ?: "The Fire TV did not answer.") }
+        Brain.log("halo tv: " + r.trim().replace("\n", " / ").take(400))
+        if (r.contains("MISSING")) return Said(false, "Halo TV is not installed on ${d.name}.")
+        val answer = r.lineSequence().firstOrNull { it.contains("$id ") }?.substringAfter("$id ")?.trim()
+        if (answer == null) {
+            val v = Regex("versionCode=(\\d+)").find(r)?.groupValues?.get(1)?.toInt() ?: 0
+            return Said(false, if (v in 1 until ASKS) "I opened Halo TV, but it needs its new version before I can choose a film in it." else "I opened Halo TV, but it did not answer. Is it signed in, and is your IPTV service working?")
+        }
+        val name = answer.substringAfter('|', "")
+        return when (answer.substringBefore('|')) {
+            "playing" -> { save(c, listOf(d) + saved(c).filter { it.id != d.id }); Said(true, "Playing $name on Halo TV") }
+            "none" -> Said(false, "Halo TV does not have $title." + if (name.isBlank()) "" else " The closest are " + name.replace(";", ", ") + ".")
+            "episode" -> Said(false, "Halo TV has $name, but not that episode.")
+            "login" -> Said(false, "Halo TV is not signed in on the TV.")
+            "vlc" -> Said(false, "Halo TV found $name, but VLC is not installed on the TV. Choose how to play it there.")
+            else -> Said(false, "Halo TV could not do that. $name")
+        }
     }
 
     private fun press(c: Context, d: TvDevice, what: String, times: Int, note: java.util.function.Consumer<String>): Said {

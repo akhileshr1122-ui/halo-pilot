@@ -32,22 +32,32 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.List;
 import java.util.Random;
 
-/** Show Halo a picture and it paints it, stroke by stroke. All of it happens on the phone; the photo is not kept. */
+/**
+ * Show Halo a picture and it paints it, stroke by stroke. Claude looks at the picture once and decides how to see it: what matters,
+ * the light, the colours, the brush. The painting itself happens on the phone. An exact copy needs no Claude. The photo is not kept.
+ */
 public final class PaintActivity extends Activity {
     static volatile PaintActivity on;
-    private static final int LONG = 1200, SECONDS = 26;
+    private static final int LONG = 1500, SECONDS = 30;
     private Ui ui;
     private LinearLayout page;
     private TextureView eye;
     private CameraDevice camera;
     private Easel easel;
     private boolean shot;
+    /** What the user wants it to be like, in their words. */
+    private String idea = "";
+    /** The picture in front of the camera, only while its painting is on the screen. */
+    private Bitmap photo;
+    private Thread thinks;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -58,6 +68,7 @@ public final class PaintActivity extends Activity {
         page.setBackgroundColor(Ui.WHITE);
         page.setOnApplyWindowInsetsListener((v, i) -> { android.graphics.Insets in = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()); v.setPadding(in.left + ui.dp(20), in.top + ui.dp(16), in.right + ui.dp(20), in.bottom + ui.dp(20)); return WindowInsets.CONSUMED; });
         setContentView(page);
+        idea = String.valueOf(getIntent().getStringExtra("idea")).replaceAll("^null$", "");
         look();
     }
 
@@ -67,7 +78,11 @@ public final class PaintActivity extends Activity {
     /** What the user says while this is open. False when it is meant for something else. */
     boolean said(String text) {
         String t = Voice.tidy(text).toLowerCase(java.util.Locale.ROOT).replaceAll("[,.!?]", "").replaceAll("^(?:okay|ok|please|now) (?=\\w)|(?<=\\w) (?:now|please)$", "");
-        if (!shot && t.matches("(?:now|go|yes|ready|i'm ready|take it|paint|paint it|paint this|paint this picture|start|okay|ok|capture|take the picture)")) { paint(); return true; }
+        if (!shot && t.matches("(?:(?:make |paint )?(?:an? )?(?:exact )?copy(?: it| this)?|exactly(?: like (?:this|it))?|(?:paint|copy) it exactly)")) { paint(false); return true; }
+        // "Paint it like a stormy night", "make it warmer", "more colour": also after it is done, with the same picture.
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:(?:paint|make|do|try) (?:it|this|that)(?: again)? |(?:again|try again|once more) (?:but )?)(.{3,})|((?:more|less|like|in|as|without|with) .{3,})").matcher(t);
+        if (m.matches()) { String x = m.group(1) != null ? m.group(1) : m.group(2); idea = shot && !idea.isEmpty() ? idea + ", now " + x : x; if (shot) paint(photo, true); else paint(true); return true; }
+        if (!shot && t.matches("(?:now|go|yes|ready|i'm ready|take it|paint|paint it|paint this|paint this picture|start|okay|ok|capture|take the picture)")) { paint(true); return true; }
         if (shot && t.matches("(?:save|save it|save that|save this|save the painting|keep it)")) { save(); return true; }
         if (shot && t.matches("(?:another|another one|again|paint another|paint another one|next|next one|new one)")) { look(); open(); return true; }
         if (t.matches("(?:close|done|exit|stop|finish|go back|back)")) { finish(); return true; }
@@ -100,7 +115,8 @@ public final class PaintActivity extends Activity {
     }
 
     private void look() {
-        shot = false;
+        if (shot) idea = "";
+        shot = false; photo = null;
         if (easel != null) { easel.stop(); easel = null; }
         page.removeAllViews();
         head("Show me a picture");
@@ -112,8 +128,13 @@ public final class PaintActivity extends Activity {
             @Override public void onSurfaceTextureUpdated(SurfaceTexture t) { }
         });
         frame(eye);
-        page.addView(ui.text(WakeService.on != null ? "Fill the frame with it, then say “now”." : "Fill the frame with it, then tap the button.", 16, 23, 400, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 4, 0, 4, 16));
-        page.addView(ui.button("Paint it", Ui.BLUE, Ui.WHITE, 28, this::paint), ui.at(Ui.FILL, 56, 0, 0, 0, 0));
+        page.addView(ui.text(WakeService.on != null ? idea.isEmpty() ? "Fill the frame with it, then say “now” or how to paint it, like “paint it as a stormy night”." : "Fill the frame with it, then say “now”. I'll paint it " + idea + "." : "Fill the frame with it, then tap the button.", 16, 23, 400, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 4, 0, 4, 16));
+        LinearLayout row = ui.stack(false, Gravity.CENTER_VERTICAL);
+        row.addView(ui.button("Exact copy", Ui.FIELD, Ui.INK, 28, () -> paint(false)), ui.rest(56));
+        LinearLayout.LayoutParams p = ui.rest(56);
+        p.leftMargin = ui.dp(10);
+        row.addView(ui.button("Paint it", Ui.BLUE, Ui.WHITE, 28, () -> paint(true)), p);
+        page.addView(row);
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] got) { super.onRequestPermissionsResult(code, p, got); if (got.length > 0 && got[0] == PackageManager.PERMISSION_GRANTED) open(); else finish(); }
@@ -157,7 +178,7 @@ public final class PaintActivity extends Activity {
 
     private void close() { CameraDevice c = camera; camera = null; if (c != null) c.close(); }
 
-    private void paint() {
+    private void paint(boolean free) {
         if (shot || eye == null) return;
         Bitmap b = null;
         // Test build only: a given picture in place of the camera's.
@@ -168,13 +189,20 @@ public final class PaintActivity extends Activity {
         shot = true;
         close();
         float k = (float) LONG / Math.max(b.getWidth(), b.getHeight());
-        Bitmap photo = Bitmap.createScaledBitmap(b, Math.round(b.getWidth() * k), Math.round(b.getHeight() * k), true);
+        paint(Bitmap.createScaledBitmap(b, Math.round(b.getWidth() * k), Math.round(b.getHeight() * k), true), free);
+    }
+
+    private void paint(Bitmap photo, boolean free) {
+        if (photo == null) return;
+        this.photo = photo;
+        if (easel != null) easel.stop();
+        if (thinks != null) thinks.interrupt();
         page.removeAllViews();
         eye = null;
         head("Painting");
         easel = new Easel(photo);
         frame(easel);
-        TextView note = ui.text("One moment, I'm looking at it", 16, 23, 400, Ui.SOFT);
+        TextView note = ui.text(free ? "I'm looking at it and thinking how to paint it" : "One moment, I'm looking at it", 16, 23, 400, Ui.SOFT);
         page.addView(note, ui.at(Ui.FILL, Ui.WRAP, 4, 0, 4, 16));
         LinearLayout row = ui.stack(false, Gravity.CENTER_VERTICAL);
         row.addView(ui.button("Paint another", Ui.FIELD, Ui.INK, 28, () -> { look(); open(); }), ui.rest(56));
@@ -183,15 +211,71 @@ public final class PaintActivity extends Activity {
         row.addView(ui.button("Save", Ui.BLUE, Ui.WHITE, 28, this::save), p);
         page.addView(row);
         Easel mine = easel;
-        new Thread(() -> {
+        thinks = new Thread(() -> {
             int w = photo.getWidth(), h = photo.getHeight();
             int[] x = new int[w * h];
             photo.getPixels(x, 0, w, 0, 0, w, h);
+            String[] name = {""};
+            Painter.Plan plan = Painter.Plan.COPY;
+            if (free) try { plan = plan(photo, idea, name); } catch (Helper.Problem | org.json.JSONException | RuntimeException e) { Brain.log("paint: no plan, " + e.getMessage()); name[0] = "Claude is not there, so this one is a copy."; }
+            if (Thread.interrupted() || easel != mine) return;
+            String words = name[0];
+            runOnUiThread(() -> { if (easel == mine && !words.isEmpty()) note.setText(words); });
             long at = SystemClock.uptimeMillis();
-            List<Painter.Stroke> all = new Painter(x, w, h).paint();
+            List<Painter.Stroke> all = new Painter(x, w, h, plan).paint();
+            int cloth = plan.cloth();
             Brain.log("paint: " + all.size() + " strokes after " + (SystemClock.uptimeMillis() - at) + " ms");
-            runOnUiThread(() -> { if (easel == mine) mine.start(all, () -> { note.setText(WakeService.on != null ? "Done. Say “save it” or “another one”." : "Done"); Brain.log("paint: done"); }); note.setText("Watch"); });
-        }, "painter").start();
+            runOnUiThread(() -> { if (easel == mine) mine.start(all, cloth, () -> { note.setText((words.isEmpty() ? "Done." : words) + (WakeService.on != null ? free ? " Say “save it”, or “make it warmer”." : " Say “save it” or “another one”." : "")); Brain.log("paint: done"); }); if (words.isEmpty()) note.setText("Watch"); });
+        }, "painter");
+        thinks.start();
+    }
+
+    private static int color(String s, int other) { return s.matches("#[0-9a-fA-F]{6}") ? 0xFF000000 | Integer.parseInt(s.substring(1), 16) : other; }
+    private static float in(double v, double least, double most, double other) { return (float) (Double.isNaN(v) ? other : Math.max(least, Math.min(most, v))); }
+
+    /** Lets Claude look at the picture and say how to paint it. Everything it says is checked and cut to size. */
+    private Painter.Plan plan(Bitmap photo, String idea, String[] name) throws Helper.Problem, org.json.JSONException {
+        Store store = new Store(this);
+        if (!store.connected()) throw new Helper.Problem("not connected");
+        long at = SystemClock.uptimeMillis();
+        Helper.wake(this, store);
+        String task = Helper.post(store, "/begin", Helper.who(this, store, false)).getString("task");
+        JSONObject r;
+        try {
+            Bitmap small = Bitmap.createScaledBitmap(photo, photo.getWidth() * 900 / LONG, photo.getHeight() * 900 / LONG, true);
+            String text = Helper.post(store, "/step", new JSONObject().put("task", task).put("content", new JSONArray()
+                .put(new JSONObject().put("type", "image").put("source", new JSONObject().put("type", "base64").put("media_type", "image/jpeg").put("data", Eyes.jpeg(small))))
+                .put(new JSONObject().put("type", "text").put("text", "PICTURE TO PAINT\nThe user wants it: " + (idea.isEmpty() ? "your own way" : Eyes.clean(idea, 300)))))).getString("text");
+            r = new JSONObject(text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1));
+        } catch (IndexOutOfBoundsException e) { throw new Helper.Problem("no plan in the answer"); }
+        finally { try { Helper.post(store, "/end", new JSONObject().put("task", task)); } catch (Helper.Problem ignored) { } }
+        java.util.List<float[]> focus = new java.util.ArrayList<>();
+        JSONArray l = r.optJSONArray("focus");
+        for (int i = 0; l != null && i < Math.min(8, l.length()); i++) {
+            JSONArray f = l.optJSONArray(i);
+            if (f == null || f.length() < 4) continue;
+            float x = in(f.optDouble(0), 0, .98, 0), y = in(f.optDouble(1), 0, .98, 0);
+            focus.add(new float[] {x, y, in(f.optDouble(2), .02, 1 - x, .2), in(f.optDouble(3), .02, 1 - y, .2)});
+        }
+        java.util.List<Integer> pal = new java.util.ArrayList<>();
+        l = r.optJSONArray("palette");
+        for (int i = 0; l != null && i < Math.min(10, l.length()); i++) { int c = color(l.optString(i), 0); if (c != 0) pal.add(c); }
+        java.util.List<Painter.Stroke> extra = new java.util.ArrayList<>();
+        l = r.optJSONArray("extra");
+        for (int i = 0; l != null && i < Math.min(80, l.length()); i++) {
+            JSONObject e = l.optJSONObject(i);
+            JSONArray p = e == null ? null : e.optJSONArray("line");
+            if (p == null || p.length() < 4 || p.length() > 60 || p.length() % 2 == 1) continue;
+            float[] xy = new float[p.length()];
+            for (int j = 0; j < xy.length; j++) xy[j] = in(p.optDouble(j), -.1, 1.1, .5);
+            extra.add(new Painter.Stroke(in(e.optDouble("width"), .001, .08, .006), color(e.optString("color"), 0xFFFFFFFF), xy));
+        }
+        String brush = r.optString("brush");
+        name[0] = Eyes.clean(r.optString("name"), 60);
+        String why = Eyes.clean(r.optString("say"), 160);
+        name[0] = name[0].isEmpty() ? why : "“" + name[0] + "”. " + why;
+        Brain.log("paint: plan after " + (SystemClock.uptimeMillis() - at) + " ms: " + brush + ", " + focus.size() + " places, " + pal.size() + " colours, " + extra.size() + " own strokes, " + name[0]);
+        return new Painter.Plan(focus.toArray(new float[0][]), pal.stream().mapToInt(i -> i).toArray(), in(r.optDouble("pull"), 0, .9, .5), brush, in(r.optDouble("detail"), 0, 1, .5), in(r.optDouble("contrast"), .7, 1.8, 1.25), in(r.optDouble("light"), -1, 1, 0), in(r.optDouble("warm"), -1, 1, 0), color(r.optString("canvas"), Painter.CLOTH), extra);
     }
 
     private void save() {
@@ -231,7 +315,7 @@ public final class PaintActivity extends Activity {
             setContentDescription("The painting");
         }
 
-        void start(List<Painter.Stroke> all, Runnable end) { this.all = all; this.end = end; began = SystemClock.uptimeMillis(); invalidate(); }
+        void start(List<Painter.Stroke> all, int cloth, Runnable end) { on.drawColor(cloth); this.all = all; this.end = end; began = SystemClock.uptimeMillis(); invalidate(); }
         void stop() { all = null; }
         /** The finished painting, also when it is still being painted. */
         Bitmap whole() { if (all != null) while (next < all.size()) stroke(all.get(next++)); invalidate(); return done; }

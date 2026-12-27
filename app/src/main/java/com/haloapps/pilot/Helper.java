@@ -94,6 +94,8 @@ final class Helper {
         try {
             HttpURLConnection c = connect(s, path, 90_000);
             c.setRequestMethod("POST");
+            // A connection kept from the last time may be dead by now.
+            c.setRequestProperty("Connection", "close");
             c.setDoOutput(true);
             byte[] b = body.toString().getBytes(StandardCharsets.UTF_8);
             c.setFixedLengthStreamingMode(b.length);

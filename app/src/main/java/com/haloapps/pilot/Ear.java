@@ -49,6 +49,12 @@ final class Ear extends Thread {
     volatile boolean off, asleep, held;
     /** While music, a video or Halo's own voice plays. Then the phone takes its own sound out of what the microphone hears, as in a call. */
     volatile boolean music, speaking;
+    /** How the phone's own sound is taken out: by Halo, which knows the song, or by the phone's own filter for calls. Some phones cut the user's voice with that one too. */
+    enum Way { AUTO, HALO, PHONE }
+    volatile Way way = Way.AUTO;
+    /** What the last seconds of music were like, for the hearing check. */
+    volatile String tells = "";
+    volatile float takes;
     private volatile boolean named;
     /** The name was just said: what the speaker sounds like is judged from here on, without the song before it. */
     void named() { named = true; }
@@ -106,6 +112,16 @@ final class Ear extends Thread {
         if (at >= pretend.length) { pretend = null; Brain.log("ear: played"); }
     }
 
+    private final Echo echo = new Echo();
+    private Mirror mirror;
+    private long mirrored;
+    private boolean blind;
+    /** Watches what is played while something is played. */
+    private void watch(boolean sound) {
+        if (sound && mirror == null) { mirror = new Mirror(echo, mirrored); mirror.start(); }
+        if (!sound && mirror != null) { mirror.off = true; mirrored = SystemClock.elapsedRealtimeNanos(); mirror = null; }
+    }
+
     @Override public void run() {
         android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO);
         OnlineRecognizer r; Vad vad; SpeakerEmbeddingExtractor who;
@@ -122,25 +138,31 @@ final class Ear extends Thread {
         float[] all = new float[RATE * 10];
         int length = 0, speech = 0, still = 0, tick = 0, failed = 0, long_ = 0, dead = 0;
         float level = 0, usual = 0, was = 0;
-        int from = 0, since = 0, quiet = 0;
-        boolean call = false, checked = false, mixed = false, clean = false;
+        int from = 0, quiet = 0;
+        boolean call = false, checked = false, mixed = false, clean = false, own = false;
+        int plays = 0;
         while (!off) {
             if (tick++ % 30 == 0) { int m = audio.getMode(); call = m != AudioManager.MODE_NORMAL; }
             if (asleep || held || call) {
                 if (mic != null) { mic.stop(); mic.release(); mic = null; }
                 if (s != null) { s.release(); s = null; }
-                before.clear(); speech = 0;
+                before.clear(); speech = 0; watch(false);
                 SystemClock.sleep(50);
                 continue;
             }
             boolean sound = music || speaking;
             // Going back can wait a while; music often has a pause.
             quiet = sound ? 0 : quiet + 1;
-            boolean want = sound || clean && quiet < 150;
+            watch(sound || mirror != null && quiet < 150);
+            plays = sound ? plays + 1 : 0;
+            // After three seconds of music that Halo cannot see, the phone's own way is all there is.
+            if (plays == 95) { boolean sees = mirror != null && mirror.sees; if (blind == sees) Brain.log("ear: " + (sees ? "sees the music" : "cannot see the music")); blind = !sees; }
+            own = way == Way.HALO || way == Way.AUTO && !blind;
+            boolean want = !own && (sound || clean && quiet < 150);
             if (want != clean && (s == null || want)) {
                 clean = want;
                 if (mic != null) { mic.stop(); mic.release(); mic = null; }
-                if (clean) { was = music ? usual : 0; since = 0; }
+                if (clean) { was = music ? usual : 0; }
                 Brain.log("ear: " + (clean ? "takes the phone's own sound out" : "plain microphone"));
             }
             if (mic == null && (mic = mic(clean)) == null) { if (++failed > 60) { to.broken("The microphone is not available."); break; } SystemClock.sleep(500); continue; }
@@ -150,14 +172,21 @@ final class Ear extends Thread {
             pretend(b);
             float[] x = new float[STEP];
             double sum = 0;
-            for (int i = 0; i < STEP; i++) { x[i] = b[i] / 32768f; sum += x[i] * x[i]; }
+            for (int i = 0; i < STEP; i++) x[i] = b[i] / 32768f;
+            if (own && mirror != null) x = echo.clean(x);
+            for (float v : x) sum += v * v;
+            if (plays > 0 && plays % 32 == 0) {
+                takes = own ? echo.gain() : Math.max(0, 20 * (float) Math.log10(was / Math.max(usual, .0001f)));
+                tells = own ? "Halo's way, " + (echo.knows() ? Math.round(takes) + " dB quieter, delay " + echo.delay() / 16 + " ms" : "still looking for the song") + ", " + (mirror == null ? "" : mirror.tells()) : "The phone's way, " + Math.round(takes) + " dB quieter";
+                if (plays % 320 == 0) Brain.log("ear: " + tells);
+            }
             // A microphone that only gives zeros has been cut off. Opening it again often brings it back.
             dead = sum == 0 ? dead + 1 : 0;
             if (dead > 900 && !BuildConfig.DEBUG) { dead = 0; mic.release(); mic = null; continue; }
             float e = (float) Math.sqrt(sum / STEP), p = vad.compute(x);
             usual = usual * .95f + e * .05f;
-            // Tells the user, once per song, how well this phone can do it.
-            if (clean && ++since == 60 && was > .004f && s == null) to.note("Music is on. This phone makes its own sound " + Math.max(0, Math.round(20 * (float) Math.log10(was / Math.max(usual, .0001f)))) + " dB quieter for Halo");
+            // Tells the user, once per song, how well it goes.
+            if (plays == 640) to.note("Music is on. " + tells);
             boolean speaks = p > (s == null ? .5f : .35f);
             if (s == null) {
                 before.add(x);
@@ -205,6 +234,7 @@ final class Ear extends Thread {
         }
         if (s != null) s.release();
         if (mic != null) { mic.stop(); mic.release(); }
+        watch(false);
         r.release(); vad.release(); who.release();
         Brain.log("ear: off");
     }
