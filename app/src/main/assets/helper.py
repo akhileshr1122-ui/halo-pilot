@@ -10,7 +10,7 @@ PORT = 8378
 HOME = os.path.dirname(os.path.abspath(__file__))
 TOKEN = open(os.path.join(HOME, "token")).read().strip()
 MODELS = ("claude-sonnet-5-6", "claude-haiku-5-5", "claude-opus-5-6")
-VERSION = 2
+VERSION = 3
 WORK = os.path.join(HOME, "..", "halo-work"); WORK = os.path.abspath(WORK)
 PROOF = os.path.join(HOME, "answered")  # Claude has answered on this phone at least once.
 SPARE_S, TASK_S, LIFE_S, SILENCE_S, MOST = 600, 900, 3600, 60, 8_000_000
@@ -71,14 +71,14 @@ class Claude:
 
     def alive(self): return self.p.poll() is None
 
-    def ask(self, content):
+    def ask(self, content, silence=SILENCE_S):
         """One step: what the phone shows goes in, Claude's text comes out."""
         with self.turn:
             self.used = time.time()
             try: self.p.stdin.write(json.dumps({"type": "user", "message": {"role": "user", "content": content}}).encode() + b"\n"); self.p.stdin.flush()
             except OSError: pass
             while True:
-                try: line = self.lines.get(timeout=SILENCE_S)
+                try: line = self.lines.get(timeout=silence)
                 except queue.Empty: self.stop(); raise Problem("Claude took too long. Try again.")
                 if line is None: time.sleep(.2); self.lines.put(None); raise Problem(explain("".join(self.err)[-600:]))
                 try: e = json.loads(line)
@@ -248,7 +248,7 @@ class Web(BaseHTTPRequestHandler):
             elif self.path == "/step":
                 with lock: c = tasks.get(q["task"])
                 if not c: self.say(410, {"error": "over"}); return
-                text = c.ask(q["content"]); open(PROOF, "w").close(); self.say(200, {"text": text})
+                text = c.ask(q["content"], max(SILENCE_S, min(420, int(q.get("wait", 0))))); open(PROOF, "w").close(); self.say(200, {"text": text})
             elif self.path == "/end":
                 with lock: c = tasks.pop(q["task"], None)
                 if c: c.stop()

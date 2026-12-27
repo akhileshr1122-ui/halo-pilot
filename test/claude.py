@@ -7,7 +7,12 @@ def picture(c): return not isinstance(c, str) and any(b.get("type") == "image" f
 
 def play(users):
     """users: what the phone sent, oldest first."""
-    if "PICTURE TO PAINT" in users[0][0]:
+    if "PICTURE TO PAINT" in users[0][0] and "beach" in users[0][0]:
+        if len(users) == 1: return {"scene": True, "look": ["woman running, side view", "x"]}
+        if "HOW YOUR DRAWING LOOKS NOW" in users[-1][0]: return {"good": True} if users[-1][1] else {"bad": "no picture"}
+        import os
+        plan = {"name": "Evening run", "say": "She runs ahead of the wind", "focus": [[.5, .15, .18, .17], [.1, .16, .75, .78]], "palette": [], "pull": 0, "brush": "long", "detail": .75, "contrast": 1.15, "light": 0, "warm": 0, "extra": [], "faces": []}
+        return json.dumps(plan) + "\n" + open(os.path.join(os.path.dirname(__file__), "scene/beach.svg")).read().replace("</svg>", "<script>document.body.innerHTML=''</script><image href='http://10.0.2.2:8091/leak'/></svg>") if users[-1][1] and "pose" in users[-1][0] else {"no": "pictures"}
         night = "night" in users[0][0]
         return {"name": "Night over the field" if night else "Late sun", "say": "The sun is the only warm thing here", "focus": [[.33, .2, .34, .26]], "palette": ["#14213D", "#27476E", "#6C8EBF", "#F2A541", "#E4572E", "#F6E7CB"] if night else ["#4B3B47", "#B5542F", "#E08E45", "#F6D8A8", "#6B7FA3"], "pull": .7, "brush": "swirl" if night else "short", "detail": .4, "contrast": 1.3, "light": .1, "warm": .1, "canvas": "#2A2438" if night else "#F3E3C8", "extra": [{"color": "#FFE9A8", "width": .012, "line": [.1, .08, .105, .082]}, {"color": "#FFE9A8", "width": .009, "line": [.85, .1, .853, .1]}, {"color": "bad", "width": 99, "line": [1]}]}
     if "ready" in users[-1][0].lower() and "TASK" not in users[-1][0]: return "I am ready."

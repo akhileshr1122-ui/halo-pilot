@@ -18,7 +18,7 @@ import org.json.JSONObject;
 /** The way to the user's own Claude Code, which runs in Termux on this phone. See assets/helper.py. */
 final class Helper {
     static final String TERMUX = "com.termux", MAY_START = "com.termux.permission.RUN_COMMAND", CAREFUL = "claude-sonnet-5-6", FAST = "claude-haiku-5-5", BEST = "claude-opus-5-6";
-    static final int VERSION = 2;
+    static final int VERSION = 3;
     private static final String FILES = "/data/data/com.termux/files/";
 
     /** Something went wrong, in words the user can act on. */
@@ -92,7 +92,7 @@ final class Helper {
     /** Tries again only when nothing answered at all, so no step is ever sent twice. */
     private static JSONObject post(Store s, String path, JSONObject body, boolean again) throws Problem {
         try {
-            HttpURLConnection c = connect(s, path, 90_000);
+            HttpURLConnection c = connect(s, path, Math.max(90, body.optInt("wait") + 20) * 1000);
             c.setRequestMethod("POST");
             // A connection kept from the last time may be dead by now.
             c.setRequestProperty("Connection", "close");

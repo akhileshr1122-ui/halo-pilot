@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f7fb4"/><stop offset=".45" stop-color="#e9a987"/><stop offset="1" stop-color="#ffdf9e"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8b184"/><stop offset=".4" stop-color="#5d9aa3"/><stop offset="1" stop-color="#3b7f8c"/></linearGradient>
+<linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98a62"/><stop offset=".3" stop-color="#d9ae7c"/><stop offset="1" stop-color="#c08e5e"/></linearGradient>
+<linearGradient id="skirt" x1="0" y1="0" x2="1" y2=".3"><stop offset="0" stop-color="#8f1230"/><stop offset=".45" stop-color="#cf2347"/><stop offset="1" stop-color="#e8506a"/></linearGradient>
+<linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f5a3a"/><stop offset=".55" stop-color="#b97a50"/><stop offset="1" stop-color="#dca273"/></linearGradient>
+<filter id="b8"><feGaussianBlur stdDeviation="8"/></filter><filter id="b3"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<rect width="900" height="620" fill="url(#sky)"/>
+<circle cx="690" cy="470" r="150" fill="#fff0bd" opacity=".55" filter="url(#b8)"/><circle cx="690" cy="470" r="52" fill="#fffbe6"/>
+<g fill="#f7c9a5" opacity=".8" filter="url(#b8)"><ellipse cx="190" cy="190" rx="210" ry="26"/><ellipse cx="420" cy="260" rx="260" ry="20"/><ellipse cx="730" cy="150" rx="190" ry="22"/><ellipse cx="120" cy="360" rx="190" ry="18"/></g>
+<rect y="575" width="900" height="250" fill="url(#sea)"/>
+<path d="M600 590H790M575 612H820M610 640H770M590 676H800M630 715H760" stroke="#fff1c2" stroke-width="9" stroke-linecap="round" opacity=".85"/>
+<g stroke="#eaf3ee" stroke-width="7" fill="none" opacity=".75"><path d="M0 690Q120 675 260 694T520 690"/><path d="M380 742Q560 725 900 746"/><path d="M0 760Q180 744 330 764"/></g>
+<path d="M0 815Q180 780 380 812T900 790V1200H0Z" fill="url(#sand)"/>
+<path d="M0 812Q180 778 380 810T900 788V814Q640 838 400 836T0 846Z" fill="#fdf6e8"/>
+<path d="M0 850Q200 842 400 842T900 822V880Q500 905 0 900Z" fill="#a87a58" opacity=".6"/>
+<ellipse cx="400" cy="1120" rx="250" ry="26" fill="#6d4a37" opacity=".55" filter="url(#b8)"/>
+<!-- pallu flying behind -->
+<path d="M455 400C380 380 300 330 190 350C120 362 70 330 30 290C40 370 90 430 170 440C110 460 70 455 30 440C80 520 190 530 280 500C350 480 410 470 470 480Z" fill="#c92045"/>
+<path d="M455 420C370 410 300 365 190 385M460 450C370 450 300 420 200 425M465 470C380 480 300 470 210 482" stroke="#8a102c" stroke-width="8" fill="none"/>
+<path d="M30 290C40 370 90 430 170 440C110 460 70 455 30 440" stroke="#f1c04f" stroke-width="13" fill="none"/>
+<path d="M190 350C300 330 380 380 455 400" stroke="#f1c04f" stroke-width="7" fill="none"/>
+<!-- back leg -->
+<path d="M330 860C270 900 215 935 170 960L188 990C250 975 330 940 392 905Z" fill="#9a6040"/>
+<path d="M172 958C150 945 130 925 122 905C108 915 112 950 130 975C148 996 175 1000 190 990Z" fill="#8f5a3a"/>
+<!-- front leg -->
+<path d="M560 900C590 960 585 1020 572 1075L606 1080C632 1020 640 950 620 890Z" fill="url(#skin)"/>
+<path d="M570 1070C572 1095 580 1108 600 1112L668 1112C676 1100 650 1090 628 1084L608 1074Z" fill="#c78a5c"/>
+<path d="M573 1062L607 1066" stroke="#f1c04f" stroke-width="7"/>
+<!-- skirt -->
+<path d="M420 600C400 680 350 770 262 868C250 885 262 905 285 912C360 935 440 950 500 940C560 948 620 930 660 905C668 890 655 860 640 830C610 760 585 680 560 600Z" fill="url(#skirt)"/>
+<path d="M455 620C440 720 400 820 330 905M485 620C480 740 460 840 415 935M515 620C525 730 520 840 500 938M540 620C565 720 585 820 590 930" stroke="#8a102c" stroke-width="9" fill="none" opacity=".75"/>
+<path d="M470 620C462 730 430 840 372 920M528 620C545 730 552 840 548 935" stroke="#f2768a" stroke-width="7" fill="none" opacity=".7"/>
+<path d="M262 868C250 885 262 905 285 912C360 935 440 950 500 940C560 948 620 930 660 905" stroke="#f1c04f" stroke-width="16" fill="none"/>
+<!-- far arm -->
+<path d="M560 425C610 440 650 470 668 510L735 470L750 492L672 552C640 545 590 500 555 480Z" fill="#a86c46"/>
+<ellipse cx="748" cy="474" rx="18" ry="15" fill="#b0744c"/>
+<!-- torso -->
+<path d="M452 398C445 470 430 540 418 612C460 628 520 628 563 610C565 540 580 470 572 402C540 380 485 380 452 398Z" fill="#b97a50"/>
+<path d="M450 398C446 440 440 480 436 512C480 528 530 526 566 508C574 470 578 430 572 402C540 380 485 380 450 398Z" fill="#e3a52f"/>
+<path d="M452 396C490 430 540 500 563 560L563 612C520 628 460 628 418 612C440 600 470 560 478 520C486 480 470 430 452 396Z" fill="#cf2347"/>
+<path d="M455 400C500 440 545 510 563 565" stroke="#f1c04f" stroke-width="10" fill="none"/>
+<path d="M465 440C500 490 510 560 490 618M455 480C480 530 470 580 445 616" stroke="#8a102c" stroke-width="6" fill="none" opacity=".7"/>
+<!-- near arm -->
+<path d="M452 402C420 440 400 490 398 535L330 590L346 616L428 562C445 520 470 470 482 430Z" fill="url(#skin)"/>
+<path d="M452 398C435 420 424 445 418 470L466 482C478 455 486 435 486 415Z" fill="#e3a52f"/>
+<path d="M344 578L360 603M352 572L368 597" stroke="#f1c04f" stroke-width="5"/>
+<ellipse cx="330" cy="605" rx="17" ry="19" fill="#b0744c"/>
+<!-- hair behind -->
+<path d="M540 215C470 200 430 240 410 290C380 340 330 330 270 300C300 360 340 385 390 385C360 400 330 400 310 395C350 430 420 430 460 395L520 330Z" fill="#23130f"/>
+<!-- neck, head -->
+<path d="M492 330L488 392C505 412 535 412 550 392L546 340Z" fill="#a86c46"/>
+<path d="M478 270C476 225 505 203 538 205C575 208 592 238 590 275C589 312 570 350 540 356C508 354 482 318 478 270Z" fill="#c78a5c"/>
+<path d="M478 285C470 225 500 190 545 194C585 200 600 235 594 270C580 235 560 222 535 224C510 235 492 250 486 300Z" fill="#23130f"/>
+<path d="M515 268q12-8 24-1M558 266q10-6 20 0" stroke="#2a1611" stroke-width="4.5" fill="none"/>
+<path d="M517 281q11-8 22 0q-11 7-22 0M558 279q9-7 18 0q-9 6-18 0" fill="#1d0f0c"/>
+<path d="M550 282q8 16 3 24q-6 4-12 1" stroke="#8d5536" stroke-width="4" fill="none"/>
+<path d="M524 321q18 5 38-3q-6 18-20 18q-12 0-18-15" fill="#fff"/><path d="M524 321q18 5 38-3q-6 18-20 18q-12 0-18-15" fill="none" stroke="#a83244" stroke-width="5"/>
+<circle cx="549" cy="252" r="4.5" fill="#b3122e"/>
+<path d="M584 280C588 300 580 330 562 346" stroke="#f0bd8f" stroke-width="7" fill="none" opacity=".8"/>
+<circle cx="484" cy="312" r="7" fill="#f1c04f"/>
+<path d="M492 385Q520 408 550 385" stroke="#f1c04f" stroke-width="6" fill="none"/>
+</svg>
