@@ -11,7 +11,12 @@ public class Search extends android.app.Activity {
             @Override public void onTextChanged(CharSequence s, int a, int n, int m) { }
             @Override public void afterTextChanged(android.text.Editable s) { android.util.Log.i("fake", "DUET TYPED " + s); }
         });
-        setContentView(t);
+        android.widget.LinearLayout l = new android.widget.LinearLayout(this);
+        l.setOrientation(1);
+        android.widget.Button go = new android.widget.Button(this);
+        go.setText("Play"); go.setOnClickListener(v -> startActivity(new android.content.Intent(this, TvPlayerActivity.class).putExtra("title", t.getText().toString())));
+        l.addView(t); l.addView(go);
+        setContentView(l);
         t.requestFocus();
     }
 }

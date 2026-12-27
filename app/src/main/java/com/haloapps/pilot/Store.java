@@ -20,6 +20,7 @@ final class Store {
 
     boolean handsFree() { return p.getBoolean("handsFree", false); }
     void handsFree(boolean is) { p.edit().putBoolean("handsFree", is).apply(); }
+    boolean sharp() { return p.getBoolean("sharp", true); }
     boolean speaks() { return p.getBoolean("speaks", true); }
     void speaks(boolean is) { p.edit().putBoolean("speaks", is).apply(); }
     boolean whenLocked() { return p.getBoolean("whenLocked", true); }

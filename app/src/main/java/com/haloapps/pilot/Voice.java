@@ -109,6 +109,12 @@ final class Voice {
         return null;
     }
 
+    /** What follows the first word (or "hey" and it), when that word looks at all like the name. */
+    static String after(String heard) {
+        Matcher m = Pattern.compile("^(?:hey|ok|okay|hi)?[ ,.]*([\\p{L}']+)[ ,.!?:]+(.+)$", I).matcher(heard.trim());
+        return phrase.isEmpty() && m.matches() && m.group(1).length() < 8 && apart(plain(m.group(1)), "halo") <= 3 && !command(m.group(1)) ? tidy(m.group(2)) : null;
+    }
+
     /** As above, and with the ways this phone has written the name in the user's own voice. */
     static String wake(String heard, java.util.Set<String> own) {
         String w = wake(heard), t = heard.trim(), low = t.toLowerCase(Locale.ROOT);
@@ -118,16 +124,21 @@ final class Voice {
     }
 
     private static final Pattern INSIDE = Pattern.compile("(?:^|[^\\p{L}])hal+ow?(?=$|[^\\p{L}]|open|text|play|stop|scroll)", I);
+    /** "On Halo TV" is the TV app, not the name. */
+    private static final Pattern NOT_ME = Pattern.compile("(?<=\\p{L} )h[aei]ll?ow?,? ?(?:t[ .]?v|t ?d|pilot)\\b", I);
     /** What comes after the last time the name was said, also in the middle of a song. */
     static String within(String heard) {
         if (!phrase.isEmpty()) return chosen(heard, false);
+        String all = heard;
+        // Blanked out with the same length, so that the rest can still be cut from the text.
+        heard = NOT_ME.matcher(heard).replaceAll(x -> "_".repeat(x.group().length()));
         Matcher m = INSIDE.matcher(heard);
         String w = null;
-        while (m.find()) w = tidy(heard.substring(m.end()));
+        while (m.find()) w = tidy(all.substring(m.end()));
         if (w != null) return w;
         // "Hello" is sung a lot. In the middle of a song it only counts with a clear order behind it.
         m = Pattern.compile("(?:^|[^\\p{L}])(h[aei][iy]?l+(?:o|ow|a|or|os)?)[ ,.!?]+(?=\\p{L})", I).matcher(heard);
-        while (m.find()) { String x = wake(heard.substring(m.start(1))); if (x != null) w = x; }
+        while (m.find()) { String x = wake(all.substring(m.start(1))); if (x != null) w = x; }
         return w;
     }
 
@@ -157,7 +168,11 @@ final class Voice {
         String[] w = plain(heard).split(" ");
         int same = 0;
         for (String x : w) if (own.contains(x)) same++;
-        return same >= Math.ceil(w.length * .6);
+        // An order with the name in front is the user's, even when it has "on Halo TV" in it as well.
+        String order = wake(heard);
+        if (same >= Math.ceil(w.length * (order != null && command(order) ? .85 : .6))) return true;
+        // The ear writes its words differently from how they were said, and adds some of its own.
+        return w.length > 2 && Titles.inside(heard, saying) > (order == null ? .66f : .8f);
     }
     static boolean shares(String heard, String saying) { java.util.Set<String> own = new java.util.HashSet<>(java.util.Arrays.asList(plain(saying).split(" "))); for (String x : plain(heard).split(" ")) if (!x.isEmpty() && own.contains(x)) return true; return false; }
     private static String plain(String t) { return t.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N} ]", "").replaceAll("\\s+", " ").trim(); }

@@ -84,6 +84,9 @@ public final class WakeService extends Service implements Ear.To {
         return START_STICKY;
     }
 
+    /** Gets the large speech model, when it is not there yet. */
+    void sharpen(boolean any) { Sharp.fetch(this, any, () -> { Ear e = ear; if (e != null) e.openSharp(); }); }
+
     private Notification notice() {
         PendingIntent off = PendingIntent.getService(this, 1, new Intent(this, WakeService.class).setAction(OFF), PendingIntent.FLAG_IMMUTABLE), open = PendingIntent.getActivity(this, 2, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, "ear").setSmallIcon(R.drawable.tile).setContentTitle("Say “" + store.calls() + "” and what you want").setContentText("Speech stays on this phone. Only commands that need Claude are sent.").setContentIntent(open).setOngoing(true)
@@ -138,6 +141,7 @@ public final class WakeService extends Service implements Ear.To {
         PilotService p = PilotService.on;
         if (p == null || !p.busy()) Brain.warm(this, store);
         if (p != null) side.execute(() -> p.hasApp(""));
+        if (store.sharp() && !BuildConfig.DEBUG) sharpen(false);
         main.postDelayed(warm, 8 * 60_000);
     }
 
@@ -176,7 +180,11 @@ public final class WakeService extends Service implements Ear.To {
     private volatile boolean inTime, inFresh;
     /** What Halo was saying when this began. */
     private volatile String over = "";
-    @Override public void began() { over = ear.speaking ? saying : ""; inTime = session; inFresh = SystemClock.uptimeMillis() - talked < FRESH; }
+    /** What Halo has said in the last seconds, and until when. A long piece of sound can begin before it and end after it. */
+    private final ArrayDeque<Object[]> lately = new ArrayDeque<>();
+    private volatile long since, called = -60_000;
+    private String lately() { StringBuilder b = new StringBuilder(); synchronized (lately) { lately.removeIf(x -> SystemClock.uptimeMillis() - (long) x[1] > 20_000); for (Object[] x : lately) if ((long) x[1] > since) b.append(x[0]).append(". "); } return b.toString(); }
+    @Override public void began() { since = SystemClock.uptimeMillis() - 700; over = ear.speaking ? saying : ""; inTime = session; inFresh = SystemClock.uptimeMillis() - talked < FRESH; }
 
     private String name(String text, boolean mine) { return Voice.wake(text, mine ? store.aliases() : java.util.Set.of()); }
 
@@ -207,7 +215,8 @@ public final class WakeService extends Service implements Ear.To {
         float like = me == null || h.voice().length == 0 ? 1 : Ear.like(me, h.voice());
         String sounds = me == null ? "" : " (" + Math.round(like * 100) + "% you)";
         boolean brief = h.seconds() < .9f, media = h.mixed();
-        String own = over.isEmpty() && media ? saying : over;
+        String own = lately();
+        if (own.isEmpty()) own = over.isEmpty() && media ? saying : over;
         // An answer must not share one word with the question Halo is just asking, or Halo could say yes to itself.
         if (Voice.echo(h.text(), own) || asked != null && Voice.shares(h.text(), own)) return new Verdict(null, false, "Halo's own voice");
         String w = media ? Voice.within(h.text()) : name(h.text(), like > .36f);
@@ -220,7 +229,8 @@ public final class WakeService extends Service implements Ear.To {
         if (asked != null) return like < (media ? .05f : locked ? .25f : .12f) && !brief ? new Verdict(null, false, "Not your voice" + sounds) : new Verdict(t, w != null, "");
         if (busy) {
             if (Voice.stop(t)) return like < .15f ? new Verdict(null, false, "Not your voice" + sounds) : new Verdict(t, true, "");
-            if (w == null) return new Verdict(null, false, "Busy with a task");
+            // "Halo" alone, and then the order.
+            if (w == null) return SystemClock.uptimeMillis() - called < 9000 && like > .22f && (Voice.command(t) || Parse.act(t, LocalDateTime.now()) != null) ? new Verdict(t, true, "") : new Verdict(null, false, "Busy with a task");
         }
         if (w != null) {
             // Music mixes into the voice, so less is asked of it then. Locked, more is.
@@ -241,10 +251,35 @@ public final class WakeService extends Service implements Ear.To {
         Consumer<Ear.Heard> u = pupil;
         if (u != null) { if (last) main.post(() -> u.accept(h)); return last; }
         Verdict v = judge(h);
+        String text = h.text(), other = "";
+        if (sharper(h, v)) {
+            String s = h.again().get();
+            if (!s.isEmpty()) {
+                Verdict x = judge(h.with(s));
+                if (x.text == null && "Halo's own voice".equals(x.why)) { v = x; text = s; }
+                else if (x.text != null && !(x.text.isEmpty() && v.text != null && !v.text.isEmpty())) { other = v.text == null ? "" : v.text; v = x; text = s; }
+                // It heard the order, but wrote the name in a way that is not known.
+                else if (v.text != null && !v.text.isEmpty() && x.text == null) { String t = v.named ? Voice.after(s) : Voice.tidy(s); if (t != null && !t.isEmpty()) { other = v.text; v = new Verdict(t, v.named, ""); text = s; } }
+            }
+        }
         // Short commands and answers go at once. A longer one waits a moment, in case the user is only thinking.
         if (!last) { if (v.text == null) return false; if (!(asked != null ? Voice.answer(v.text) != Voice.Say.UNCLEAR : v.text.isEmpty() || Voice.stop(v.text) || whole(v.text))) return false; }
-        main.post(() -> take(h.text(), v));
+        Verdict got = v; String words = text, small = other;
+        main.post(() -> { second = small; take(words, got); });
         return true;
+    }
+    /** The last order as the small model heard it, when the large one heard it differently. */
+    private String second = "";
+
+    /** Whether it is worth hearing it once more with the large model: orders with names and words in them, and what may have been the name. */
+    private boolean sharper(Ear.Heard h, Verdict v) {
+        if (v.text == null) return ("Not a command".equals(v.why) || v.why.startsWith("No “")) && (inTime || Voice.nearly(String.join(" ", java.util.Arrays.copyOf(h.text().split(" "), Math.min(2, h.text().split(" ").length))))) && h.text().contains(" ");
+        if (v.text.isEmpty() || Voice.stop(v.text) || asked != null && Voice.answer(v.text) != Voice.Say.UNCLEAR) return false;
+        Voice.Quick q = Voice.quick(v.text);
+        PilotService p = PilotService.on;
+        if (q != null && (!q.what().equals("open") || p != null && p.hasApp(q.name()))) return false;
+        Parse.Act a = Parse.act(v.text, LocalDateTime.now());
+        return a == null || !java.util.Set.of("time", "date", "battery", "set", "volume", "media", "list", "cancel").contains(a.kind()) && !(a.kind().equals("tv") && !a.text().startsWith("watch:"));
     }
 
     /** Nothing can sensibly follow this. */
@@ -277,6 +312,7 @@ public final class WakeService extends Service implements Ear.To {
         }
         if (p != null && p.busy() && !v.text.isEmpty() && !Voice.stop(v.text)) p.stop();
         if (p != null && p.busy() && Voice.stop(v.text)) { p.stop(); say("Stopped", this::more); return; }
+        if (v.text.isEmpty()) called = talked;
         if (v.text.isEmpty() && v.named && media) duck();
         if (v.text.isEmpty()) { if (v.named || !session) listen("Listening"); if (!v.named) talked = 0; return; }
         command(v.text);
@@ -347,9 +383,10 @@ public final class WakeService extends Service implements Ear.To {
     private void film(String t, Parse.Act a) {
         PilotService p = PilotService.on;
         if (!Films.signedIn(this) && !t.toLowerCase(java.util.Locale.ROOT).matches(".*\\b(?:movie|film|episode|halo ?tv)\\b.*") && p != null) { p.start(t, true, locked); return; }
-        String[] x = a.text().substring(6).split("\\|", -1);
-        if (p != null) p.brief("Looking for " + x[0]);
+        String[] also = also(a.text());
+        if (p != null) p.brief("Looking for " + a.text().substring(6).split("\\|", -1)[0]);
         far.execute(() -> {
+            String[] x = Brain.title(this, store, a.text(), also).substring(6).split("\\|", -1);
             Films.Found f = Films.find(this, x[0], x[1].isEmpty() ? 0 : Integer.parseInt(x[1]), x[2].isEmpty() ? 0 : Integer.parseInt(x[2]));
             main.post(() -> {
                 if (f.film == null) { if (p != null) p.tell(f.why); say(f.why, this::more); return; }
@@ -361,7 +398,20 @@ public final class WakeService extends Service implements Ear.To {
     private final ExecutorService far = Executors.newSingleThreadExecutor();
     /** The TV, over the home Wi-Fi. Works while the phone is locked. */
     private void tv(Parse.Act a) {
-        far.execute(() -> told(Tv.send(this, a.text().startsWith("watch:") ? Brain.title(this, store, a.text()) : a.text(), (int) a.number(), a.name(), x -> main.post(() -> { PilotService p = PilotService.on; if (p != null) p.brief(x); say(x, () -> { }); }))));
+        String[] also = also(a.text());
+        // A new order ends an older one that is still trying.
+        int mine = ++Tv.turn;
+        far.execute(() -> {
+            if (mine != Tv.turn) return;
+            Tv.Said r = Tv.send(this, a.text().startsWith("watch:") ? Brain.title(this, store, a.text(), also) : a.text(), (int) a.number(), a.name(), x -> main.post(() -> { PilotService p = PilotService.on; if (mine != Tv.turn) return; if (p != null) p.brief(x); say(x, () -> { }); }));
+            if (mine == Tv.turn) told(r); else Brain.log("tv: dropped for a newer order");
+        });
+    }
+    /** The title as the small model heard it. */
+    private String[] also(String watch) {
+        Parse.Act b = second.isEmpty() || !watch.startsWith("watch:") ? null : Parse.act(second, LocalDateTime.now());
+        String t = b == null || !b.text().startsWith("watch:") ? "" : b.text().substring(6).split("\\|", -1)[0];
+        return t.isEmpty() || watch.startsWith("watch:" + t + "|") ? new String[0] : new String[] {t};
     }
     private void told(Tv.Said r) {
         main.post(() -> {
@@ -451,6 +501,8 @@ public final class WakeService extends Service implements Ear.To {
         main.removeCallbacks(forget);
         boolean music = audio.isMusicActive();
         saying = text;
+        // Until it is known when it ends, it never does.
+        synchronized (lately) { lately.add(new Object[] {text, SystemClock.uptimeMillis() + 3000 + text.length() * 90L, id}); while (lately.size() > 8) lately.poll(); }
         ear.speaking = true;
         if (music && !ducked) audio.requestAudioFocus(softer);
         afterSpeech = then;
@@ -463,6 +515,7 @@ public final class WakeService extends Service implements Ear.To {
         if (!id.equals("u" + spoken) || afterSpeech == null) return;
         Runnable then = afterSpeech;
         afterSpeech = null;
+        synchronized (lately) { for (Object[] x : lately) if (id.equals(x[2])) x[1] = Math.min((long) x[1], SystemClock.uptimeMillis() + 300); }
         if (ear != null) ear.speaking = false;
         audio.abandonAudioFocusRequest(softer);
         // Its last words are still on their way through the ear.

@@ -31,8 +31,10 @@ import java.util.ArrayDeque;
  * A tiny model decides whether someone is speaking; only then the speech model works. A third one knows the user's voice.
  */
 final class Ear extends Thread {
-    /** `voice`: what the speaker sounds like, for comparing. `mixed`: the phone itself made sound meanwhile. */
-    record Heard(String text, float seconds, float[] voice, boolean mixed) { }
+    /** `again`: the same words as the large model hears them; empty when there is none. `voice`: what the speaker sounds like, for comparing. `mixed`: the phone itself made sound meanwhile. */
+    record Heard(String text, float seconds, float[] voice, boolean mixed, java.util.function.Supplier<String> again) {
+        Heard with(String t) { return new Heard(t, seconds, voice, mixed, () -> ""); }
+    }
 
     interface To {
         /** Someone starts to speak. */ void began();
@@ -85,7 +87,7 @@ final class Ear extends Thread {
     @SuppressLint("MissingPermission") // The switch asks for it first.
     private AudioRecord mic(boolean clean) {
         int least = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
-        AudioRecord a = new AudioRecord(clean ? MediaRecorder.AudioSource.VOICE_COMMUNICATION : MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(least, RATE));
+        AudioRecord a = new AudioRecord(clean ? MediaRecorder.AudioSource.VOICE_COMMUNICATION : MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(least, RATE * 8));
         if (a.getState() != AudioRecord.STATE_INITIALIZED) { a.release(); return null; }
         // The whole room, not only whoever is right in front.
         try { a.setPreferredMicrophoneFieldDimension(-1f); a.setPreferredMicrophoneDirection(android.media.MicrophoneDirection.MIC_DIRECTION_UNSPECIFIED); } catch (RuntimeException ignored) { }
@@ -132,12 +134,13 @@ final class Ear extends Thread {
             who = new SpeakerEmbeddingExtractor(c.getAssets(), new SpeakerEmbeddingExtractorConfig("ear/voice.onnx", 2, false, "cpu"));
         } catch (Throwable e) { Log.e("halo", "no ear", e); to.broken("The speech model did not start."); return; }
         Brain.log("ear: ready");
+        openSharp();
         AudioManager audio = c.getSystemService(AudioManager.class);
         AudioRecord mic = null;
         OnlineStream s = null;
         short[] b = new short[STEP];
         ArrayDeque<float[]> before = new ArrayDeque<>();
-        float[] all = new float[RATE * 10];
+        float[] all = new float[RATE * 15];
         int length = 0, speech = 0, still = 0, tick = 0, failed = 0, long_ = 0, dead = 0;
         float level = 0, usual = 0, was = 0, peak = 0;
         int from = 0, quiet = 0;
@@ -239,7 +242,13 @@ final class Ear extends Thread {
                 while (r.isReady(s)) r.decode(s);
             }
             String t = r.getResult(s).getText().trim();
-            boolean enough = t.isEmpty() || to.said(new Heard(t, (length - still * STEP) / (float) RATE, sound(who, all, from, Math.max(from + STEP, length - Math.max(0, still - 4) * STEP)), mixed), last);
+            int whole = Math.max(STEP, length - Math.max(0, still - 6) * STEP);
+            Sharp q2 = long_ * STEP < all.length - RATE ? sharp : null;
+            String[] once = new String[1];
+            boolean enough = t.isEmpty() || to.said(new Heard(t, (length - still * STEP) / (float) RATE, sound(who, all, Math.max(from, length - RATE * 10), Math.max(from + STEP, length - Math.max(0, still - 4) * STEP)), mixed, () -> {
+                if (once[0] == null) { long at = SystemClock.uptimeMillis(); try { once[0] = q2 == null ? "" : q2.hear(all, whole); } catch (RuntimeException x2) { once[0] = ""; } if (q2 != null) Brain.log("sharp: \"" + once[0] + "\" after " + (SystemClock.uptimeMillis() - at) + " ms"); }
+                return once[0];
+            }), last);
             // A song never stops to breathe: the next piece begins with the end of this one, so a name at the seam is not lost.
             if (enough || last) { s.release(); s = null; if (full && !enough) speech = 2; else { speech = 0; before.clear(); vad.reset(); } }
         }
@@ -247,8 +256,13 @@ final class Ear extends Thread {
         if (mic != null) { mic.stop(); mic.release(); }
         watch(false);
         r.release(); vad.release(); who.release();
+        Sharp z = sharp; sharp = null; if (z != null) z.close();
         Brain.log("ear: off");
     }
+
+    private volatile Sharp sharp;
+    /** As soon as the large model is on the phone, in the background. */
+    void openSharp() { new Thread(() -> { synchronized (this) { if (sharp != null || off) return; Sharp x = Sharp.open(c); if (off && x != null) x.close(); else sharp = x; } }, "sharp").start(); }
 
     private static float rms(float[] q) { double s = 0; for (float v : q) s += v * v; return (float) Math.sqrt(s / q.length); }
     /** Makes a voice from across the room as loud as one close by. */

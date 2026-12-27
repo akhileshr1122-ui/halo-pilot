@@ -228,6 +228,9 @@ final class Parse {
     private static String mend(String t) {
         return t.replaceFirst("^(?:tone|tune|tuna|turned|torn|switched|ton) (on|off)\\b", "turn $1").replaceFirst("^(?:said|sat|sent|sit) (?=an? |the |my )(?=.*\\b(?:timer|alarm|reminder)\\b)", "set ").replaceFirst("^(?:reminded|remained|remind) me\\b", "remind me").replaceFirst("^(?:called|calm|cold) (?=my |the )", "call ").replaceFirst("^(?:waked?|woke|week) me\\b", "wake me")
             .replaceFirst("(?<=\\b(?:on|off) )(?:the )?(?:blue? ?[a-z]?(?:ooth|outh|uth|oot|eeth|ooths)|bootooth|buteth|blue ?tooth|boot tooth)$", "bluetooth").replaceFirst("\\bflash (?:fight|lights?)$", "flashlight")
+            // Halo TV as it is often heard, at the end of an order: "HelloTV", "Hello Davi", "Hill of TV", "halo tune".
+            .replaceFirst("\\b(on|in|from) (?:h[aeiou]+[iy]?ll?(?:o|ow|a|er|or|of|u|oh)?|hail|hale)[ ,]*(?:t ?v|t ?d|d ?v|davi|dobby|tevye|teevee|t|tune|tv's)$", "$1 halo tv")
+            .replaceFirst("^(?:played|playing|pay|lay|clay|plea|played|they|let|say|plays|place|please play|hello,? play|tle|pray) (?=.* (?:on|in) (?:halo|my|the) tv$)", "play ").replaceFirst(" (?:mui|muri|movi|mov|moovy|moving|muvi)(?= (?:on|in) (?:halo|my|the) tv$)", " movie")
             // The end of "AM" and "PM" gets lost easily.
             .replaceFirst("\\b(at|a) ((?:\\w+)(?: \\w+)?) p$", "at $2 pm").replaceFirst("\\b(at|a) ((?:\\w+)(?: \\w+)?) a$", "at $2 am");
     }

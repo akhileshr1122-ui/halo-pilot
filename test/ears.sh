@@ -1,0 +1,23 @@
+#!/bin/bash
+# The large speech model, loaded by the app itself, and film after film on the Fire TV. The emulator is its own Fire TV.
+cd "$(dirname "$0")/.."; O=$PWD/out; mkdir -p $O; . test/fn.sh
+. test/start.sh
+speak() { echo "speak $1"; adb push test/voice/$1.pcm /data/local/tmp/say.pcm >/dev/null; adb shell "cat /data/local/tmp/say.pcm | run-as $P sh -c 'cat > files/say.tmp && mv files/say.tmp files/say.pcm'"; }
+fresh() { adb shell am force-stop test.bank; adb shell am start -W -n test.msg/test.fake.Main >/dev/null; sleep 1; adb shell input keyevent HOME; sleep 10; clear; }
+clear; press "Listen for “Halo”"; heard "ear: ready" "the ear starts" 60; sleep 2
+echo "--- gets the large model"
+press "Safety and settings"; sleep 2; adb shell input swipe 540 1900 540 700 300; sleep 2; shot 100-before; clear; press "Better hearing"; sleep 8; shot 101-loading; heard "sharp: unpacks" "loads 480 MB" 300; heard "sharp: loaded" "unpacks it and checks every file" 500; heard "sharp: ready after" "it starts" 90
+adb shell input keyevent BACK; sleep 1; press "Safety and settings"; sleep 2; adb shell input swipe 540 1900 540 700 300; sleep 2; shot 102-on; adb shell input keyevent BACK; sleep 1
+adb install -r fake/build/outputs/apk/duet/debug/fake-duet-debug.apk >/dev/null
+echo "--- a film by its Indian name"
+fresh; speak dhurandhar; heard "sharp: .*Dh?urandh?ar" "the large model hears Dhurandhar" 30; heard "title: .*sounds like Dhurandhar" "and the list knows the film"; heard "task: On the Fire TV: play .Dhurandhar" "opens Halo TV with it" 90; heard "DUET TYPED Dhurandhar" "types it" 60; heard "DUET LOADS Dhurandhar" "starts it" 60; heard "tv eyes: keys down ok .* playing" "sees that it really plays, also after a wait" 60; heard "done: Playing Dhurandhar" "and says so" 40; shot 103-plays
+echo "--- another one while that plays"
+sleep 3; clear; speak dune; heard "title: .*sounds like Dune" "hears Dune" 40; heard "task: On the Fire TV: play .Dune" "reaches the TV a second time" 90; heard "DUET LOADS Dune" "starts it" 90; heard "done: Playing Dune" "and it plays" 60
+[ $(grep -c "tv link: open" $L) = 1 ]; ok $? "all over one connection"
+echo "--- the connection is cut"
+adb root >/dev/null; sleep 5; adb wait-for-device; kill $LC 2>/dev/null; adb logcat -v time -T 1 -s halo:V fake:V >> $L & LC=$!; adb reverse tcp:8378 tcp:8378; sleep 3; clear; speak premalu; heard "title: .*sounds like Premalu" "hears Premalu" 40; heard "tv link: (was cut|open)" "connects again by itself" 60; heard "DUET LOADS Premalu" "starts it" 120; heard "done: Playing Premalu" "and it plays" 60
+echo "--- short things stay quick"
+adb shell am force-stop com.haloapps.duet; fresh; speak l3; heard "device: time: It's [0-9]" "tells the time"; never "sharp: .[A-Z]" "without the large model"; speak note; heard "sharp: .*note to Sam" "a task goes through it"; heard "asks: Send this to Sam" "and is done" 60; speak yes; heard "SENT to Sam" "the yes is heard as before"
+grep -oE "sharp: .*ms" $L | tail -12; adb shell dumpsys meminfo $P | grep -E "TOTAL PSS|TOTAL:" 
+logs > $O/log.txt; adb logcat -d -s AndroidRuntime DEBUG > $O/crash.txt; ! grep -q "$P" $O/crash.txt; ok $? "no crash"
+kill $S; pkill -f /tmp/host/helper.py; adb reverse --remove-all

@@ -33,12 +33,13 @@ def play(users):
     everything = "\n".join(u for u, _ in users)
     if "search the web for rain" in task: return step("web", "Searching", op="open", url="http://10.0.2.2:8090/turnedaway?q=rain") if "<page>" not in everything else step("done", "Searched")
     if "on the fire tv: play" in task:
-        if "DUET" in everything_said: pass
+        title = re.search(r'play "(.*?)"', task, re.I)[1]
+        if "is PLAYING on" in note: return step("done", "Playing " + title)
         if len(users) == 1: return step("tv", "Looking at the TV", op="see")
         if not pic: return step("stop", "No picture of the TV came")
-        if len(users) == 2: return step("tv", "Typing the title", op="type", text="the matrix")
+        if len(users) == 2: return step("tv", "Typing the title", op="type", text=title)
         if len(users) == 3: return step("tv", "Choosing it", op="keys", keys="down ok")
-        return step("done", "The Matrix is playing on your TV")
+        return step("stop", "It does not play")
     if "The user said no" in note: return step("stop", "Okay, I did not send it.")
     if "slow" in task and len(users) == 1: time.sleep(7); return step("open", "Opening Messages", app="Messages Test")
     if "slow" in task: time.sleep(4); return step("wait", "Waiting")

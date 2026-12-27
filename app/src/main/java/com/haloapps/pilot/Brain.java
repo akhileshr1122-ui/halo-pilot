@@ -415,22 +415,35 @@ final class Brain implements Runnable {
     }
 
     /** What the phone heard as a title is often spelled in a way that no list knows ("Praymaloo"). Claude knows what is meant. Gives back what it got when there is no answer in time. */
-    static String title(android.content.Context c, Store store, String watch) {
+    static String title(android.content.Context c, Store store, String watch, String... also) {
         String[] x = watch.substring(6).split("\\|", -1);
-        if (!store.connected()) return watch;
+        // By its sound first: that needs no internet and no time.
+        java.util.List<Titles.Hit> near = java.util.List.of();
+        try {
+            String[] heard = java.util.Arrays.copyOf(also, also.length + 1); heard[also.length] = x[0];
+            near = titles(c).like(8, heard);
+            Titles.Hit is = Titles.sure(near);
+            log("title: " + String.join(" / ", heard) + " sounds like " + near.stream().limit(3).map(Titles.Hit::name).collect(java.util.stream.Collectors.joining(", ")) + (is == null ? "" : ", surely"));
+            if (is != null) return "watch:" + is.name().replace('|', ' ') + "|" + x[1] + "|" + x[2];
+        } catch (java.io.IOException e) { log("title: no list: " + e); }
+        String best = near.isEmpty() || near.get(0).near() < .75f ? watch : "watch:" + near.get(0).name().replace('|', ' ') + "|" + x[1] + "|" + x[2];
+        if (!store.connected()) return best;
+        String list = near.stream().map(Titles.Hit::name).collect(java.util.stream.Collectors.joining("; ")), other = String.join("\" or \"", also);
         java.util.concurrent.FutureTask<String> f = new java.util.concurrent.FutureTask<>(() -> {
             Helper.wake(c, store);
             String t = Helper.post(store, "/begin", Helper.who(c, store, true)).getString("task");
-            try { String a = Helper.post(store, "/step", new JSONObject().put("task", t).put("content", "TITLE HEARD\nThe phone heard the user ask for this film, series or channel: \"" + Eyes.clean(x[0], 120) + "\"")).getString("text"); return new JSONObject(a.substring(a.indexOf('{'), a.lastIndexOf('}') + 1)).optString("title"); }
+            try { String a = Helper.post(store, "/step", new JSONObject().put("task", t).put("content", "TITLE HEARD\nThe phone heard the user ask for this film, series or channel: \"" + Eyes.clean(x[0], 120) + "\"" + (other.isEmpty() ? "" : "\nHeard another way: \"" + Eyes.clean(other, 200) + "\"") + (list.isEmpty() ? "" : "\nThese sound like it: " + Eyes.clean(list, 500)))).getString("text"); return new JSONObject(a.substring(a.indexOf('{'), a.lastIndexOf('}') + 1)).optString("title"); }
             finally { Helper.post(store, "/end", new JSONObject().put("task", t)); }
         });
         new Thread(f, "title").start();
         try {
             String t = f.get(9, java.util.concurrent.TimeUnit.SECONDS).replaceAll("[|\\n]", " ").trim();
             log("title: " + x[0] + " is " + t);
-            return t.isEmpty() || t.length() > 120 ? watch : "watch:" + t + "|" + x[1] + "|" + x[2];
-        } catch (Exception e) { log("title: " + e); if (e instanceof InterruptedException) Thread.currentThread().interrupt(); return watch; }
+            return t.isEmpty() || t.length() > 120 ? best : "watch:" + t + "|" + x[1] + "|" + x[2];
+        } catch (Exception e) { log("title: " + e); if (e instanceof InterruptedException) Thread.currentThread().interrupt(); return best; }
     }
+    private static Titles titles;
+    private static synchronized Titles titles(android.content.Context c) throws java.io.IOException { if (titles == null) titles = new Titles(new java.io.InputStreamReader(c.getAssets().open("films.tsv"), java.nio.charset.StandardCharsets.UTF_8)); return titles; }
 
     /** Has one Claude started ahead. Not on the main thread's time. */
     static void warm(android.content.Context c, Store store) {

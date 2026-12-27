@@ -41,7 +41,7 @@ object Tv {
     private fun save(c: Context, l: List<TvDevice>) = prefs(c).edit().putString("list", l.joinToString("\n") { "${it.host}\t${it.platform.name}\t${it.name.replace(Regex("\\s+"), " ")}" }).apply()
 
     @JvmStatic fun names(c: Context): List<String> = saved(c).map { it.name }
-    @JvmStatic fun forget(c: Context) { close(); prefs(c).edit().clear().apply() }
+    @JvmStatic fun forget(c: Context) { close(); synchronized(this) { links.values.forEach { it.close() }; links.clear() }; prefs(c).edit().clear().apply() }
 
     private fun address(c: Context): String? {
         val m = c.getSystemService(android.net.ConnectivityManager::class.java)
@@ -78,6 +78,10 @@ object Tv {
         return which.lowercase().split(" ").filter { it.length > 1 && it !in setOf("tv", "the", "my") }.all { n.contains(it) }
     }
 
+    /** Counts the orders: an older one gives up when there is a newer one. */
+    @JvmField @Volatile var turn = 0
+    @Volatile private var mine = 0
+
     private var driver: TvDriver? = null
     private var used = 0L
     private fun close() { driver?.close(); driver = null }
@@ -97,6 +101,7 @@ object Tv {
     @JvmStatic
     @Synchronized
     fun send(c: Context, what: String, times: Int, which: String, note: java.util.function.Consumer<String>): Said {
+        mine = turn
         if (what == "find") {
             close()
             val l = search(c) ?: return Said(false, "This phone is not on Wi-Fi, so I can't reach a TV.")
@@ -119,25 +124,63 @@ object Tv {
         return r
     }
 
-    /** One command in the shell of a Fire TV, with its answer. The remote's own connection only sends. */
-    private fun shell(c: Context, host: String, command: String, note: java.util.function.Consumer<String>): String = String(ask(c, host, "shell:$command", note), Charsets.UTF_8)
-    private fun ask(c: Context, host: String, command: String, note: java.util.function.Consumer<String>): ByteArray {
-        val me = com.halo.remote.core.ClientIdentity.loadOrCreate(Keys(c).identityFile)
-        java.net.Socket().use { s ->
-            try { s.connect(java.net.InetSocketAddress(host, 5555), 5000) } catch (e: java.io.IOException) { throw java.io.IOException("Can't reach the Fire TV. It has to be on, with ADB debugging on: Settings, My Fire TV, Developer options.") }
-            s.tcpNoDelay = true
-            s.soTimeout = 10_000
-            val i = java.io.DataInputStream(s.getInputStream().buffered())
-            val o = s.getOutputStream()
-            fun send(cmd: Int, a: Int, b: Int, data: ByteArray = ByteArray(0)) { o.write(Adb.pack(cmd, a, b, data)); o.flush() }
-            class Msg(val cmd: Int, val a: Int, val b: Int, val data: ByteArray)
-            fun read(): Msg {
-                val h = ByteArray(24); i.readFully(h)
-                val b = java.nio.ByteBuffer.wrap(h).order(java.nio.ByteOrder.LITTLE_ENDIAN)
-                val cmd = b.int; val x = b.int; val y = b.int; val n = b.int
-                if (n < 0 || n > 1 shl 21) throw java.io.IOException("The Fire TV answered something strange.")
-                return Msg(cmd, x, y, ByteArray(n).also { i.readFully(it) })
+    /** The Wi-Fi itself, for a phone that sends everything else over mobile data. */
+    private fun wifi(c: Context): android.net.Network? {
+        val m = c.getSystemService(android.net.ConnectivityManager::class.java)
+        return m.allNetworks.firstOrNull { n -> m.getNetworkCapabilities(n)?.let { it.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) && !it.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN) } == true }
+    }
+
+    /** What the user can do about a Fire TV that does not answer. */
+    private class Away(say: String) : java.io.IOException(say)
+
+    /**
+     * One lasting connection to a Fire TV, for everything that is asked of it. A new one for every button wears the old Fire TVs out:
+     * after some dozens, and with a film playing, they take no more.
+     */
+    private class Link(val c: Context, val host: String) {
+        class Msg(val cmd: Int, val a: Int, val b: Int, val data: ByteArray)
+        private val s = connect()
+        private val i = java.io.DataInputStream(s.getInputStream().buffered(1 shl 16))
+        private val o = s.getOutputStream()
+        private var last = 0
+        /** Whether the TV has taken the last command. Then it must not be sent once more. */
+        var taken = false
+        var used = 0L
+
+        private fun connect(): java.net.Socket {
+            var why = ""
+            // With a film on, a small Fire TV can take its time. The second try goes the phone's usual way, not straight over the Wi-Fi.
+            for ((n, wait) in listOf(4000, 5000, 9000).withIndex()) {
+                if (turn != mine) throw Away("There is a newer order.")
+                val s = java.net.Socket()
+                try {
+                    if (n != 1) try { wifi(c)?.bindSocket(s) } catch (e: java.io.IOException) { Brain.log("tv link: not bound: $e") }
+                    s.connect(java.net.InetSocketAddress(host, 5555), wait); s.tcpNoDelay = true
+                    if (n > 0) Brain.log("tv link: worked at try ${n + 1}")
+                    return s
+                } catch (e: java.io.IOException) {
+                    try { s.close() } catch (x: java.io.IOException) { }
+                    why = e.toString(); Brain.log("tv link: $host, try ${n + 1}: $why")
+                    Thread.sleep(700)
+                }
             }
+            throw Away(if (why.contains("refused")) "It is on, but it refuses my connection. Turn ADB debugging off and on again on the TV: Settings, My Fire TV, Developer options."
+                else if (alive(c, host)) "It is on, but it no longer answers me. Turn ADB debugging off and on once, or restart the Fire TV."
+                else "It does not answer. Is it on, and on the same Wi-Fi?")
+        }
+
+        private fun send(cmd: Int, a: Int, b: Int, data: ByteArray = ByteArray(0)) { o.write(Adb.pack(cmd, a, b, data)); o.flush() }
+        private fun read(): Msg {
+            val h = ByteArray(24); i.readFully(h)
+            val b = java.nio.ByteBuffer.wrap(h).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+            val cmd = b.int; val x = b.int; val y = b.int; val n = b.int
+            if (n < 0 || n > 1 shl 21) throw java.io.IOException("The Fire TV answered something strange.")
+            return Msg(cmd, x, y, ByteArray(n).also { i.readFully(it) })
+        }
+
+        fun greet(note: java.util.function.Consumer<String>) {
+            val me = com.halo.remote.core.ClientIdentity.loadOrCreate(Keys(c).identityFile)
+            s.soTimeout = 15_000
             send(Adb.CNXN, Adb.VERSION, 1 shl 18, "host::\u0000".toByteArray())
             var tried = 0
             while (true) {
@@ -150,15 +193,67 @@ object Tv {
                     else -> throw java.io.IOException("The Fire TV refused the connection.")
                 }
             }
-            s.soTimeout = 75_000
-            send(Adb.OPEN, 1, 0, ("$command\u0000").toByteArray())
+        }
+
+        /** `most`: how long it may be silent, in milliseconds. */
+        fun ask(command: String, most: Int): ByteArray {
+            taken = false
+            val id = ++last
+            s.soTimeout = most
+            send(Adb.OPEN, id, 0, ("$command\u0000").toByteArray())
             val all = java.io.ByteArrayOutputStream()
             while (true) {
                 val m = read()
-                if (m.cmd == Adb.CLSE) return all.toByteArray()
-                if (m.cmd == Adb.WRTE) { if (all.size() < 12 shl 20) all.write(m.data); send(Adb.OKAY, 1, m.a) }
+                if (m.b != id) { if (m.cmd == Adb.WRTE) send(Adb.CLSE, m.b, m.a); continue }  // The rest of an older one.
+                taken = true
+                if (m.cmd == Adb.CLSE) { send(Adb.CLSE, id, m.a); used = android.os.SystemClock.uptimeMillis(); return all.toByteArray() }
+                if (m.cmd == Adb.WRTE) { if (all.size() < 12 shl 20) all.write(m.data); send(Adb.OKAY, id, m.a) }
             }
         }
+        fun close() { try { s.close() } catch (e: java.io.IOException) { } }
+    }
+
+    /** Whether anything at all is at that address, asked in the ways a Fire TV answers. */
+    private fun alive(c: Context, host: String): Boolean {
+        for (port in listOf(8009, 8008, 60000)) java.net.Socket().use { s ->
+            try { wifi(c)?.bindSocket(s) } catch (e: java.io.IOException) { }
+            try { s.connect(java.net.InetSocketAddress(host, port), 1500); return true } catch (e: java.net.ConnectException) { if (e.toString().contains("refused", true)) return true } catch (e: java.io.IOException) { }
+        }
+        return try { java.net.InetAddress.getByName(host).isReachable(1500) } catch (e: java.io.IOException) { false }
+    }
+
+    private val links = HashMap<String, Link>()
+    private var tidy: java.util.Timer? = null
+    private fun unlink(host: String) { links.remove(host)?.close() }
+    /** After five minutes without a word the connection is given back. */
+    private fun tidyLater() {
+        tidy?.cancel()
+        tidy = java.util.Timer(true).also { t -> t.schedule(object : java.util.TimerTask() { override fun run() { synchronized(Tv) { if (tidy === t) { links.values.forEach { it.close() }; links.clear() } }; t.cancel() } }, 300_000) }
+    }
+
+    /** One command in the shell of a Fire TV, with its answer. The remote's own connection only sends. */
+    private fun shell(c: Context, host: String, command: String, note: java.util.function.Consumer<String>): String = String(ask(c, host, "shell:$command", note), Charsets.UTF_8)
+    private fun ask(c: Context, host: String, command: String, note: java.util.function.Consumer<String>, most: Int = 75_000): ByteArray {
+        tidyLater()
+        for (again in 0..1) {
+            val old = links[host]
+            val l = old ?: Link(c, host).also { try { it.greet(note) } catch (e: java.io.IOException) { it.close(); throw if (e is java.net.SocketTimeoutException) Away("It no longer answers me. Turn ADB debugging off and on once, or restart the Fire TV.") else e }; links[host] = it; Brain.log("tv link: open to $host") }
+            try { return l.ask(command, most) } catch (e: java.io.IOException) {
+                unlink(host)
+                // A connection from before may have been cut in the meantime. A command that has arrived is never given twice.
+                if (old == null || l.taken || again == 1) throw if (e is java.net.SocketTimeoutException) java.io.IOException("The Fire TV did not answer in time.") else e
+                Brain.log("tv link: was cut ($e), opens again")
+            }
+        }
+        throw java.io.IOException("The Fire TV did not answer.")
+    }
+
+    /** What is running on the TV: "playing" with sound, "player" when one is open but silent, or "". */
+    private fun plays(c: Context, d: TvDevice, front: String, note: java.util.function.Consumer<String>): String {
+        if (!Regex("(?i).*(player|playback|video).*").matches(front.substringAfter(' '))) return ""
+        // While sound comes out, the output is not on standby. This is the same in all versions of Fire OS.
+        val x = shell(c, d.host, "dumpsys media.audio_flinger | grep -i standby: | head -8", note)
+        return if (Regex("(?i)standby:\\s*(no|0)\\b").containsMatchIn(x)) "playing" else "player"
     }
 
     /** Halo TV comes in more than one app: on its own, in Halo and in Duet. Each with the part of it that can be asked for a film, from which version on. */
@@ -203,7 +298,8 @@ object Tv {
     /** The picture on the TV, small enough to send. Null when the TV gives none, as with protected films. */
     private fun picture(c: Context, d: TvDevice, note: java.util.function.Consumer<String>): android.graphics.Bitmap? {
         val at = android.os.SystemClock.uptimeMillis()
-        val raw = ask(c, d.host, "exec:screencap -p", note)
+        // Some never finish a picture while a film is on.
+        val raw = try { ask(c, d.host, "exec:screencap -p", note, 12_000) } catch (e: java.io.IOException) { Brain.log("tv eyes: no picture: $e"); return null }
         val b = android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.size)
         Brain.log("tv eyes: ${raw.size / 1024} kB after ${android.os.SystemClock.uptimeMillis() - at} ms" + (if (b == null) ", no picture" else ""))
         if (b == null) return null
@@ -213,10 +309,10 @@ object Tv {
     private fun front(c: Context, d: TvDevice, note: java.util.function.Consumer<String>) =
         Regex("([a-zA-Z0-9_.]+)/([a-zA-Z0-9_.]+)").find(shell(c, d.host, "dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity|mFocusedActivity' | head -1", note))?.let { it.groupValues[1] + " " + it.groupValues[2].substringAfterLast('.') } ?: "unknown"
 
-    /** Opens Halo TV if it is not in front, gets past its logo, and types the title into its search. What was done, for whoever looks next. */
+    /** Starts Halo TV afresh, gets past its logo, and types the title into its search. What was done, for whoever looks next. */
     private fun begin(c: Context, d: TvDevice, app: String, title: String, note: java.util.function.Consumer<String>): String {
-        shell(c, d.host, "input keyevent 224", note)
-        if (front(c, d, note).startsWith("$app ")) return "It was open already, so look first where it is."
+        // Whatever it shows, a film too, is ended first: only from its beginning is it sure where the search is.
+        shell(c, d.host, "input keyevent 224; am force-stop $app", note)
         note.accept("Opening Halo TV")
         shell(c, d.host, "monkey -p $app -c android.intent.category.LEANBACK_LAUNCHER 1 || monkey -p $app 1", note)
         if (app != "com.haloapps.halo") { Thread.sleep(6000); return "I just opened it. Its logo may still be playing." }
@@ -258,8 +354,19 @@ object Tv {
                 else -> return Said(false, "op can be see, keys, type or open.")
             }
             Thread.sleep(wait)
-            val f = front(c, d, note); val p = picture(c, d, note)
-            Brain.log("tv eyes: $x on ${d.name}: $f")
+            var f = front(c, d, note); var on = plays(c, d, f, note)
+            // A film from the internet takes some seconds until it runs.
+            var n = 0
+            var sure = false
+            while (on != "" && !sure && n++ < 10) {
+                // The click of a button is a sound too, for three seconds; a film goes on.
+                val was = on
+                Thread.sleep(if (was == "playing") 3600 else 2000); f = front(c, d, note); on = plays(c, d, f, note)
+                sure = was == "playing" && on == "playing"
+            }
+            Brain.log("tv eyes: $x on ${d.name}: $f $on")
+            if (on == "playing") return Said(true, "The film is PLAYING on ${d.name} now: a player is in front ($f) and its sound is on. No picture is needed.")
+            val p = picture(c, d, note)
             return Said(true, "In front on ${d.name}: $f." + (if (p == null) " The TV gives no picture now; a player with a protected film does that." else " The picture shows the TV now."), picture = p)
         } catch (e: java.io.IOException) { return Said(false, e.message ?: "The Fire TV did not answer.") }
     }
@@ -273,7 +380,7 @@ object Tv {
         fun round(tvs: List<TvDevice>): Asked? {
             for (d in tvs) {
                 if (asked.any { it.d.host == d.host }) continue
-                val a = try { askOne(c, d, title, more, note) } catch (e: java.io.IOException) { trouble = "${d.name}: " + (e.message ?: "no answer"); Brain.log("halo tv: $trouble"); continue }
+                val a = try { askOne(c, d, title, more, note) } catch (e: java.io.IOException) { trouble = (e.message ?: "It does not answer."); Brain.log("halo tv: ${d.name}: $trouble"); continue }
                 asked.add(a)
                 if (a.has.isNotEmpty()) return a
             }
@@ -285,7 +392,11 @@ object Tv {
         note.accept("Asking Halo TV for $title")
         var got = round(fires(c, which))
         // Perhaps it is on another TV, one that was off or not known yet.
-        if (got == null) { search(c); got = round(fires(c, which)) }
+        // One that did not answer gets a second chance when the search sees it.
+        if (got == null && turn == mine) {
+            val seen = search(c)?.map { it.host }?.toSet() ?: emptySet()
+            got = round(fires(c, which).filter { it.host in seen })
+        }
         if (got == null && asked.isEmpty()) return Said(false, "I can't reach your Fire TV. $trouble")
         val d = got?.d ?: asked[0].d
         if (got != null) { prefs(c).edit().putString("halo", d.name).apply(); save(c, listOf(d) + saved(c).filter { it.id != d.id }) }
@@ -308,7 +419,7 @@ object Tv {
             }
             return Said(false, "I found ${film.name}. To play it on ${d.name} I need VLC there: install it once from the Amazon Appstore, then say it again.")
         }
-        if (got == null) return Said(false, "I looked on ${asked.map { it.d.name }.distinct().joinToString(" and ")} and did not see Halo TV there." + (if (trouble.isEmpty()) "" else " I could not check $trouble") + " Sign in to Halo TV in my settings, and I can play it through VLC instead.")
+        if (got == null) return Said(false, "I looked on ${asked.map { it.d.name }.distinct().joinToString(" and ")} and did not see Halo TV there." + (if (trouble.isEmpty()) "" else " Another one did not answer.") + " Sign in to Halo TV in my settings, and I can play it through VLC instead.")
         val name = answer!!.substringAfter('|', "")
         return when (answer.substringBefore('|')) {
             "playing" -> Said(true, "Playing $name on Halo TV")
