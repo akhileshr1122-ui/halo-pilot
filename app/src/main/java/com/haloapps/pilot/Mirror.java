@@ -14,13 +14,13 @@ final class Mirror extends Thread {
     volatile boolean off;
     /** Whether the music is loud enough to be seen well: at a low volume only a few of the 256 steps are used, but then it is also no trouble. */
     volatile boolean sees;
-    private volatile int fits, breaks;
+    private volatile int fits, breaks, loudest;
     private long ended;
 
     /** `ended`: when the last mirror stopped, so that the time in between is not lost. */
     Mirror(Echo echo, long ended) { super("mirror"); this.echo = echo; this.ended = ended; }
 
-    String tells() { return fits + " pieces, " + breaks + " breaks"; }
+    String tells() { return "loudness " + loudest + " of 128, " + breaks + " gaps"; }
 
     @Override public void run() {
         android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO);
@@ -37,7 +37,7 @@ final class Mirror extends Thread {
             while (!off) {
                 long at = SystemClock.elapsedRealtimeNanos();
                 if (v.getWaveForm(b) == Visualizer.SUCCESS) p.piece(b, at);
-                fits = p.fits; breaks = p.breaks; sees |= p.sound;
+                loudest = p.loudest; fits = p.fits; breaks = p.breaks; sees |= p.sound;
                 SystemClock.sleep(6);
             }
         } catch (RuntimeException | UnsatisfiedLinkError e) { Brain.log("mirror: " + e); }
@@ -52,6 +52,7 @@ final class Mirror extends Thread {
         private long wasAt = -1;
         int fits, breaks;
         boolean sound;
+        int loudest;
         private double owed;
 
         Puzzle(int size, int rate, Echo echo) { this.size = size; this.rate = rate; this.echo = echo; was = new byte[size]; }
@@ -96,7 +97,7 @@ final class Mirror extends Thread {
             return best;
         }
 
-        private void put(byte[] b, int from) { for (int i = from; i < size; i++) { int x = (b[i] & 255) - 128; sound |= Math.abs(x) > 9; next(x / 128f); } if (n > 0) { echo.song(out, n); n = 0; } }
+        private void put(byte[] b, int from) { for (int i = from; i < size; i++) { int x = (b[i] & 255) - 128; loudest = Math.max(loudest, Math.abs(x)); sound |= Math.abs(x) > 9; next(x / 128f); } if (n > 0) { echo.song(out, n); n = 0; } }
 
         // A short, soft filter on the way to 16000 a second.
         private static final int TAPS = 48;

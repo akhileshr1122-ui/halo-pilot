@@ -158,7 +158,7 @@ final class Ear extends Thread {
             if (plays == 0 && music) blind = false;
             plays = music ? plays + 1 : 0;
             // After three seconds of music that Halo cannot see, the phone's own way is all there is.
-            if (plays == 95) { boolean sees = mirror != null && mirror.sees; Brain.log("ear: " + (sees ? "sees the music" : "cannot see the music")); blind = !sees; }
+            if (plays == 95) { boolean sees = mirror != null && mirror.sees; Brain.log("ear: " + (sees ? "sees the music" : "cannot see the music") + (mirror == null ? "" : ", " + mirror.tells())); blind = !sees; }
             own = way == Way.HALO || way == Way.AUTO && !blind;
             boolean want = !own && (sound || clean && quiet < 150);
             if (want != clean && (s == null || want)) {
