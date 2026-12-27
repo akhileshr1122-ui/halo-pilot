@@ -1,0 +1,59 @@
+te 1985 291
+te 1992 248
+te 1999 323
+te 2006 412
+te 2013 499
+te 2020 243
+hi 1985 553
+hi 1992 562
+hi 1999 583
+hi 2006 708
+hi 2013 831
+hi 2020 390
+ta 1985 207
+ta 1992 280
+ta 1999 329
+ta 2006 318
+ta 2013 571
+ta 2020 115
+ml 1985 166
+ml 1992 92
+ml 1999 112
+ml 2006 221
+ml 2013 266
+ml 2020 77
+kn 1985 18
+kn 1992 9
+kn 1999 20
+kn 2006 43
+kn 2013 87
+kn 2020 14
+en 1970 230
+en 1974 298
+en 1978 343
+en 1982 0 HTTP Error 500: Internal Server Error
+en 1982 422
+en 1986 0 HTTP Error 500: Internal Server Error
+en 1986 481
+en 1990 536
+en 1994 0 HTTP Error 500: Internal Server Error
+en 1994 663
+en 1998 780
+en 2002 953
+en 2006 1058
+en 2010 1022
+en 2014 952
+en 2018 1199
+en 2022 970
+en 2026 0 HTTP Error 500: Internal Server Error
+en 2026 243
+tv Q1860 707
+tv Q1568 76
+tv Q8097 0
+tv Q5146 3
+tv Q1321 30
+tv Q5287 20
+tv Q9176 31
+tv Q188 5
+tv Q150 12
+15462
