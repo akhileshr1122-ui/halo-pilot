@@ -38,7 +38,8 @@ final class Echo {
     boolean knows() { return late != Integer.MIN_VALUE; }
     /** How much of the sound it takes away at the moment, in decibels. */
     float gain() { return after <= 0 ? 0 : (float) (10 * Math.log10((before + 1e-9) / (after + 1e-9))); }
-    int delay() { return knows() ? late : -1; }
+    /** From the player to the microphone, in samples. */
+    synchronized int delay() { return knows() ? (int) (late - (micEnd - refEnd)) : -1; }
 
     /** Takes 512 samples of the microphone and gives 512 back, 64 ms later. */
     synchronized float[] clean(float[] x) {
