@@ -503,6 +503,8 @@ public final class MainActivity extends Activity {
         EditText e = new EditText(this);
         ui.look(e, "", 17, 24, 400, Ui.INK);
         e.setBackground(ui.box(Ui.FIELD, 22)); e.setPadding(ui.dp(20), ui.dp(14), ui.dp(20), ui.dp(14)); e.setHint(hint); e.setHintTextColor(Ui.SOFT); e.setSingleLine(true); e.setInputType(InputType.TYPE_CLASS_TEXT | kind);
+        e.setContentDescription(hint);
+        Ui.spot(e);
         return e;
     }
 

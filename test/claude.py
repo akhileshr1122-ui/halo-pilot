@@ -27,6 +27,20 @@ def play(users):
         if "RESULT" not in everything: return step("files", "Looking for it", name="resume")
         if "resume.txt" in note: return step("work", "Starting", project="Resume", task="JOB make it shorter", files=["resume.txt"])
         return step("stop", "No resume: " + note[-200:])
+    if "test files" in task:
+        if "RESULT" not in everything: return step("web", "Opening the page", op="open", url="http://10.0.2.2:8090/")
+        if "Files on this page" in note: return step("web", "Downloading", op="get", n="all")
+        if "Title: Test files" in note: return step("web", "Looking for files", op="files")
+        return step("done", ("All there" if note.count("Done.") and "did not work" not in note else "Trouble: " + note[-300:]), tell=True)
+    if "web form" in task:
+        if "RESULT" not in everything: return step("web", "Opening the form", op="open", url="http://10.0.2.2:8090/form")
+        if "Thank you Asha" in note: return step("done", "The web form is sent", tell=True)
+        num = lambda label: int(re.search(r'\[(\d+)\] [^\n"]*"' + label, note)[1])
+        if "secret box, only for the user" not in note: return step("stop", "No secret box: " + note[-400:])
+        return {"steps": [step("web", "Name", op="type", n=num("Your name"), text="Asha"), step("web", "Password", op="type", n=num("Password"), text="x"), step("web", "Sending", op="tap", n=num("Apply now"))]} if "off limits" not in everything and "only for the user. Ask" not in everything else step("web", "Sending", op="tap", n=3)
+    if "hopeless" in task: return step("done", "Found another way") if "Before you give up" in everything else step("stop", "I see no way")
+    if "comes right the second time" in task: return step("done", "The second try worked") if "YOUR FIRST TRY FAILED" in everything and "There is no item 999" in everything else step("tap", "Trying", id=999)
+    if "halo heist" in task: return step("film", "Looking in Halo TV", title="Halo Heist") if "RESULT" not in everything else step("done", "It plays")
     if "lease" in task:
         if "RESULT" not in everything: return step("doc", "Reading the lease", op="read", files=["lease.pdf"])
         if "Volume up" in note: return step("done", "The lease now starts on April 15", tell=True)
