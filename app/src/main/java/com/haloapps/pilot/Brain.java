@@ -94,6 +94,8 @@ final class Brain implements Runnable {
             name = n;
             if (stopped) { Helper.post(store, "/end", new JSONObject().put("task", n)); return; }
             if (!spoken) settle(300);
+            // Only what belongs to this task may be looked at when it fails.
+            synchronized (trace) { trace.clear(); }
             try { loop(""); }
             catch (End e) {
                 if (!e.fix || refused || stopped) throw e;
@@ -108,7 +110,7 @@ final class Brain implements Runnable {
             }
         } catch (Over e) { // The user stopped it.
         } catch (End | Helper.Problem e) { if (!stopped) { log("ended: " + e.getMessage()); store.did(task, "stopped: " + e.getMessage()); if (!refused) Store.trouble(s, task, e.getMessage()); s.pill(p -> p.failed(e.getMessage())); tell(e.getMessage()); }
-        } catch (Exception e) { if (!stopped) { Log.e("halo", "task failed", e); log("crash: " + Log.getStackTraceString(e)); Store.trouble(s, task, String.valueOf(e)); s.pill(p -> p.failed("Something went wrong in Halo Pilot. Nothing more was done.")); }
+        } catch (Exception e) { if (!stopped) { Log.e("halo", "task failed", e); log("crash: " + Log.getStackTraceString(e)); Store.trouble(s, task, String.valueOf(e)); s.pill(p -> p.failed("Something went wrong in Halo Pilot. Nothing more was done.")); tell("Something went wrong. Nothing more was done."); }
         } finally { stop(); s.finished(this); warm(s, store); }
     }
 
@@ -559,7 +561,7 @@ final class Brain implements Runnable {
 
     private String question(String q) { String said = wait(new Pill.Sheet(q, "", "", "", false), Rules.NONE); return said == null ? "" : said; }
 
-    private void tell(String text) { WakeService w = WakeService.on; if (spoken && w != null) s.main.post(() -> w.say(text, () -> { })); }
+    private void tell(String text) { WakeService w = WakeService.on; if (spoken && w != null) s.main.post(() -> w.say(text, w::more)); }
 
     /** Asks aloud and takes the answer from the user's voice. Paying, deleting and settings still need a tap. */
     private void aloud(Pill.Sheet q, String kind) {

@@ -62,13 +62,11 @@ public final class WakeService extends Service implements Ear.To {
         if (i != null && OFF.equals(i.getAction())) { turnOff(); return START_NOT_STICKY; }
         if (ear != null) return START_STICKY;
         store = new Store(this);
+        Voice.answersTo(store.phrase(), store.aliases());
         audio = getSystemService(AudioManager.class);
         getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel("ear", "Hands-free", NotificationManager.IMPORTANCE_LOW));
-        PendingIntent off = PendingIntent.getService(this, 1, new Intent(this, WakeService.class).setAction(OFF), PendingIntent.FLAG_IMMUTABLE), open = PendingIntent.getActivity(this, 2, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
-        Notification n = new Notification.Builder(this, "ear").setSmallIcon(R.drawable.tile).setContentTitle("Say “Halo” and what you want").setContentText("Speech stays on this phone. Only commands that need Claude are sent.").setContentIntent(open).setOngoing(true)
-            .addAction(new Notification.Action.Builder(Icon.createWithResource(this, R.drawable.tile), "Turn off", off).build()).build();
         // After a restart of the phone Android only allows this once the app has been opened.
-        try { startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE); }
+        try { startForeground(1, notice(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE); }
         catch (RuntimeException e) { Brain.log("not allowed to listen yet"); stopSelf(); return START_NOT_STICKY; }
         IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
         f.addAction(Intent.ACTION_SCREEN_ON); f.addAction(Intent.ACTION_USER_PRESENT);
@@ -85,6 +83,14 @@ public final class WakeService extends Service implements Ear.To {
         media();
         return START_STICKY;
     }
+
+    private Notification notice() {
+        PendingIntent off = PendingIntent.getService(this, 1, new Intent(this, WakeService.class).setAction(OFF), PendingIntent.FLAG_IMMUTABLE), open = PendingIntent.getActivity(this, 2, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+        return new Notification.Builder(this, "ear").setSmallIcon(R.drawable.tile).setContentTitle("Say “" + store.calls() + "” and what you want").setContentText("Speech stays on this phone. Only commands that need Claude are sent.").setContentIntent(open).setOngoing(true)
+            .addAction(new Notification.Action.Builder(Icon.createWithResource(this, R.drawable.tile), "Turn off", off).build()).build();
+    }
+    /** After the wake-up phrase has changed. */
+    void named() { getSystemService(NotificationManager.class).notify(1, notice()); }
 
     @Override public void onDestroy() {
         on = null;
@@ -222,10 +228,10 @@ public final class WakeService extends Service implements Ear.To {
             return new Verdict(t, true, "");
         }
         if (Voice.hello(h.text()) && !media && like > .3f) return new Verdict("", false, "");
-        if (!inTime) return new Verdict(null, false, "No “Halo”");
+        if (!inTime) return new Verdict(null, false, "No “" + store.calls() + "”");
         if (like < (brief ? .3f : .4f)) return new Verdict(null, false, "Not your voice" + sounds);
         boolean clear = (PaintActivity.on != null || FilmActivity.on != null) && t.split(" ").length < 5 || Voice.command(t) || Voice.quick(t) != null || Parse.act(t, LocalDateTime.now()) != null;
-        if (media && (me == null || !clear)) return new Verdict(null, false, "Music or video is playing: say “Halo” first");
+        if (media && (me == null || !clear)) return new Verdict(null, false, "Music or video is playing: say “" + store.calls() + "” first");
         if (!clear && !(inFresh && t.contains(" "))) return new Verdict(null, false, "Not a command");
         return new Verdict(t, false, "");
     }
@@ -291,7 +297,7 @@ public final class WakeService extends Service implements Ear.To {
         // "Open Netflix on the TV" is not an app of this phone.
         if (a != null && (a.kind().equals("tv") || a.kind().equals("doc"))) q = null; else if (q != null) a = null;
         if (a != null) { act(t, a); return; }
-        if (p == null) { say("Phone control is off. Turn on Halo Pilot in Accessibility.", () -> { }); return; }
+        if (p == null) { say("Phone control is off. Turn on Halo Pilot in Accessibility.", this::more); return; }
         if (q != null && (!q.what().equals("open") || p.hasApp(q.name()))) { Voice.Quick does = q; unlocked(() -> p.quick(does)); return; }
         p.start(t, true, locked || Voice.question(t));
     }
@@ -303,12 +309,18 @@ public final class WakeService extends Service implements Ear.To {
         if (a.kind().equals("paint")) { unlocked(() -> { Brain.log("paints"); (p == null ? this : p).startActivity(new Intent(this, PaintActivity.class).putExtra("idea", a.name()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); session = true; talked = SystemClock.uptimeMillis(); main.removeCallbacks(small); if (p != null) p.unhear(); }); return; }
         if (a.kind().equals("play")) { play(t, a); return; }
         if (a.kind().equals("tv")) { tv(a); return; }
+        if (a.kind().equals("wake")) {
+            String no = Voice.unfit(a.text());
+            if (no == null) { store.phrase(a.text()); named(); Brain.log("wake: " + store.calls()); }
+            reply(new Device.Reply(no == null ? "Okay. From now on, say " + store.calls() + "." : no));
+            return;
+        }
         if (a.kind().equals("film")) { film(t, a); return; }
         if (a.kind().equals("browser")) { unlocked(() -> { (p == null ? this : p).startActivity(new Intent(this, BrowserActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); more(); }); return; }
         // The music goes on first; else it would come back by itself after a pause.
         if (a.kind().equals("media") || a.kind().equals("volume")) loud();
         if (a.kind().equals("set") && !a.name().equals("torch")) {
-            if (p == null) { say("Phone control is off, so I can't switch that.", () -> { }); return; }
+            if (p == null) { say("Phone control is off, so I can't switch that.", this::more); return; }
             unlocked(() -> side.execute(() -> { String s = new Tiles(p).set(a.name(), a.number() == 1); main.post(() -> reply(new Device.Reply(s))); }));
             return;
         }
@@ -365,7 +377,7 @@ public final class WakeService extends Service implements Ear.To {
             for (int i = 0; asked && i < 40 && !plays; i++) { SystemClock.sleep(250); plays = i > 3 && audio.isMusicActive(); }
             Brain.log("play: " + a.text() + ": " + (plays ? "plays" : asked ? "silent" : "no app") + " after " + (SystemClock.uptimeMillis() - at) + " ms");
             boolean good = plays;
-            main.post(() -> { if (good) { if (p != null) p.brief("Playing " + a.text()); more(); } else if (p != null) p.start(t, true, false); else say("Phone control is off, so I can't do that.", () -> { }); });
+            main.post(() -> { if (good) { if (p != null) p.brief("Playing " + a.text()); more(); } else if (p != null) p.start(t, true, false); else say("Phone control is off, so I can't do that.", this::more); });
         }));
     }
 
@@ -412,6 +424,8 @@ public final class WakeService extends Service implements Ear.To {
 
     /** Still there, but out of the way. With the phone locked it is over: then every command needs the name. */
     private void shrink() { PilotService p = PilotService.on; if (locked) { end(); return; } if (session && p != null && !p.busy()) p.orb(); }
+
+    boolean speaks() { return speech != null && speech.ready() && store.speaks(); }
 
     void end() { if (session) Brain.log("ear: needs the name again"); session = false; main.removeCallbacks(small); PilotService p = PilotService.on; if (p != null) p.unhear(); }
 

@@ -39,6 +39,20 @@ public final class VoiceTest {
         n++; if (Voice.wake("Hey, we'll see you there tomorrow") != null) { bad++; System.out.println("FAIL hey we'll see"); }
         String[][] g = {{"my love Healer set a timer for ten minutes", "set a timer for ten minutes"}, {"Hill what time is it", "what time is it"}, {"Hillopen Messages test", "open Messages test"}, {"take me to the hill and back again", null}, {"Payl turn on Bluetooth", "turn on Bluetooth"}};
         for (String[] x : g) { n++; if (!java.util.Objects.equals(Voice.guess(x[0]), x[1])) { bad++; System.out.println("FAIL guess " + x[0] + " -> " + Voice.guess(x[0])); } }
+        Voice.answersTo("Jarvis", java.util.Set.of("jarviz"));
+        String[][] j = {{"Jarvis, open the clock", "open the clock"}, {"Jarvis", ""}, {"Hey Jarvis what time is it", "what time is it"}, {"Jervis, open the clock", "open the clock"}, {"Jarviz play music", "play music"}, {"Jarvisopen the clock", "open the clock"}, {"Jar vis, open the clock", "open the clock"},
+            {"Halo, open the clock", null}, {"Hello", null}, {"I told Jarvis to go", null}, {"Harvest is late this year", null}, {"Travis is here", null}, {"Service, what time is it", null}, {"Open the clock", null}, {"", null}};
+        for (String[] x : j) { n++; if (!java.util.Objects.equals(Voice.wake(x[0]), x[1])) { bad++; System.out.println("FAIL jarvis " + x[0] + " -> " + Voice.wake(x[0])); } }
+        n++; if (!"pause the music".equals(Voice.within("love me baby Jarvis, pause the music"))) { bad++; System.out.println("FAIL jarvis in a song"); }
+        n++; if (Voice.within("baby I love you hello can you hear me") != null) { bad++; System.out.println("FAIL jarvis song"); }
+        n++; if (Voice.hello("Hello")) { bad++; System.out.println("FAIL jarvis hello"); }
+        Voice.answersTo("hey halo", java.util.Set.of());
+        String[][] h = {{"Hey Halo, open the clock", "open the clock"}, {"Hey hello, open the clock", "open the clock"}, {"Halo, open the clock", null}, {"Hello there", null}, {"Hey Halo", ""}, {"Hey, how are you", null}};
+        for (String[] x : h) { n++; if (!java.util.Objects.equals(Voice.wake(x[0]), x[1])) { bad++; System.out.println("FAIL hey halo " + x[0] + " -> " + Voice.wake(x[0])); } }
+        for (String x : new String[] {"Jarvis", "Optimus", "Hey Halo", "Captain", "Computer", "Phoenix", "hey buddy", "Rowdy"}) { n++; if (Voice.unfit(x) != null) { bad++; System.out.println("FAIL unfit " + x + ": " + Voice.unfit(x)); } }
+        for (String x : new String[] {"", "Bob", "hello", "Alexa", "hey Siri", "stop", "open", "హలో", "a very long phrase indeed", "okay"}) { n++; if (Voice.unfit(x) == null) { bad++; System.out.println("FAIL fits " + x); } }
+        Voice.answersTo("", java.util.Set.of());
+        n++; if (!"open the clock".equals(Voice.wake("Halo, open the clock"))) { bad++; System.out.println("FAIL back to halo"); }
         System.out.println("voice: " + (n - bad) + " of " + n + " right");
         if (bad > 0) System.exit(1);
     }

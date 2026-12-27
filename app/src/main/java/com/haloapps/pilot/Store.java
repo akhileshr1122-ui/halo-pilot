@@ -43,9 +43,18 @@ final class Store {
         java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(v.length * 4);
         b.asFloatBuffer().put(v);
         voice = v;
-        p.edit().putString("voice", Base64.encodeToString(b.array(), Base64.NO_WRAP)).putStringSet("aliases", names).putBoolean("onlyMe", true).commit();
+        p.edit().putString("voice", Base64.encodeToString(b.array(), Base64.NO_WRAP)).putStringSet("aliases" + phrase(), names).putBoolean("onlyMe", true).commit();
+        Voice.answersTo(phrase(), names);
     }
-    Set<String> aliases() { return p.getStringSet("aliases", Set.of()); }
+    Set<String> aliases() { return p.getStringSet("aliases" + phrase(), Set.of()); }
+    void aliases(Set<String> names) { p.edit().putStringSet("aliases" + phrase(), names).commit(); Voice.answersTo(phrase(), names); }
+
+    /** The wake-up phrase in small letters, "" for Halo. */
+    String phrase() { return p.getString("phrase", ""); }
+    void phrase(String x) { x = x.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z' ]", "").replaceAll("\\s+", " ").trim(); p.edit().putString("phrase", x.equals("halo") ? "" : x).commit(); Voice.answersTo(phrase(), aliases()); }
+    /** As it is shown: "Hey Jarvis". */
+    String calls() { return calls(phrase()); }
+    static String calls(String x) { if (x.isEmpty()) return "Halo"; StringBuilder b = new StringBuilder(); for (String w : x.split(" ")) b.append(b.length() == 0 ? "" : " ").append(Character.toUpperCase(w.charAt(0))).append(w.substring(1)); return b.toString(); }
     boolean onlyMe() { return p.getBoolean("onlyMe", false) && voice() != null; }
     void onlyMe(boolean is) { p.edit().putBoolean("onlyMe", is).apply(); }
 

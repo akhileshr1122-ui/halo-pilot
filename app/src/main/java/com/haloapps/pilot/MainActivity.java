@@ -34,7 +34,7 @@ import org.json.JSONObject;
 
 /** Setup, the start screen, and what is off limits. */
 public final class MainActivity extends Activity {
-    private enum Page { NONE, SETUP, HOME, SAFETY, APPS, VOICES, LESSON, LATER, HEARD, KNOWS, CHECK, FILMS, TROUBLES }
+    private enum Page { NONE, SETUP, HOME, SAFETY, APPS, VOICES, LESSON, LATER, HEARD, KNOWS, CHECK, FILMS, TROUBLES, PHRASE }
 
     private Ui ui;
     private Store store;
@@ -133,7 +133,7 @@ public final class MainActivity extends Activity {
         mid.addView(head);
         mid.addView(sub, ui.at(Ui.WRAP, Ui.WRAP, 0, 10, 0, 0));
         l.addView(mid, new LinearLayout.LayoutParams(Ui.FILL, 0, 1));
-        Switch hey = toggle("Listen for “Halo”", "Say it in any app. No taps.", store.handsFree(), on -> { sub.setText(sub(on)); if (on) handsFree(); else WakeService.turn(this, false); });
+        Switch hey = toggle("Listen for “" + store.calls() + "”", "Say it in any app. No taps.", store.handsFree(), on -> { sub.setText(sub(on)); if (on) handsFree(); else WakeService.turn(this, false); });
         hey.setBackground(ui.box(Ui.FIELD, 22));
         hey.setPadding(ui.dp(20), ui.dp(12), ui.dp(16), ui.dp(12));
         this.hey = hey;
@@ -173,7 +173,7 @@ public final class MainActivity extends Activity {
         l.requestFocus();
     }
 
-    private static String sub(boolean on) { return on ? "Say “Halo” and what you want, in any app." : "Tap and say it. I'll use your phone for you."; }
+    private String sub(boolean on) { return on ? "Say “" + store.calls() + "” and what you want, in any app." : "Tap and say it. I'll use your phone for you."; }
     private Switch hey;
 
     private Switch toggle(String name, String more, boolean is, java.util.function.Consumer<Boolean> does) {
@@ -284,6 +284,7 @@ public final class MainActivity extends Activity {
         l.addView(toggle("Listen when locked", "For calls, texts, alarms, music and questions. Uses more battery.", store.whenLocked(), on -> { store.whenLocked(on); if (WakeService.on != null) WakeService.on.rest(); }), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
         if (store.voice() != null) l.addView(toggle("Only my voice", "Ignores other people, music and videos.", store.onlyMe(), store::onlyMe), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
         l.addView(row(store.voice() == null ? "Teach Halo your voice" : "Teach your voice again", store.voice() == null ? "Six short lines, so it only listens to you" : "Halo knows your voice", this::lesson), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        l.addView(row("Wake-up phrase", "Now “" + store.calls() + "”. Choose what you say", this::phrase), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("Halo's voice", "Choose how Halo sounds", this::voices), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("What Halo knows", "Facts about you that it uses", this::knows), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         List<String> tvs = Tv.names(this);
@@ -341,7 +342,7 @@ public final class MainActivity extends Activity {
         List<float[]> got = new ArrayList<>();
         java.util.Set<String> names = new java.util.HashSet<>();
         int[] at = {0};
-        Runnable show = () -> { count.setText("Say line " + (at[0] + 1) + " of " + LINES.length); say.setText("“" + LINES[at[0]][0] + "”"); if (at[0] == 0) note.setText("Hold the phone as you usually do and speak normally. Your voice stays on this phone."); };
+        Runnable show = () -> { count.setText("Say line " + (at[0] + 1) + " of " + LINES.length); say.setText("“" + LINES[at[0]][0].replaceFirst("^Halo", store.calls()) + "”"); if (at[0] == 0) note.setText("Hold the phone as you usually do and speak normally. Your voice stays on this phone."); };
         show.run();
         say.postDelayed(new Runnable() { @Override public void run() {
             if (page != Page.LESSON) return;
@@ -356,7 +357,7 @@ public final class MainActivity extends Activity {
                 got.add(h.voice());
                 // How the phone writes "Halo" when this user says it.
                 String name = cut > 0 ? Voice.tidy(low.substring(0, cut)) : "";
-                if (name.length() >= 3 && name.length() <= 9 && !name.contains(" ") && name.matches("[a-z]*l[a-z]*")) names.add(name);
+                if (store.phrase().isEmpty() ? name.length() >= 3 && name.length() <= 9 && !name.contains(" ") && name.matches("[a-z]*l[a-z]*") : Voice.like(name)) names.add(store.phrase().isEmpty() ? name : name.replaceAll("[^a-z']", ""));
                 note.setText("Got it");
                 if (++at[0] < LINES.length) { show.run(); return; }
                 float[] mean = new float[got.get(0).length];
@@ -402,7 +403,7 @@ public final class MainActivity extends Activity {
                 w.teach(h -> { String x = h.text(); Brain.log("check: \"" + x + "\""); if (Voice.within(x) != null || Voice.guess(x) != null || Voice.wake(x) != null) hits[now]++; });
                 halo.mode(HaloView.Mode.THINKING);
                 say.setText("Listening to your song"); note.setText("Test " + (at[0] + 1) + " of 2. Leave the music on.");
-            } else if (t == 6 || t == 12) { halo.mode(HaloView.Mode.LISTENING); say.setText(t == 6 ? "Say “Halo, what time is it?”" : "Once more: “Halo, what time is it?”"); note.setText("From where you usually are, in your normal voice."); }
+            } else if (t == 6 || t == 12) { halo.mode(HaloView.Mode.LISTENING); say.setText((t == 6 ? "Say “" : "Once more: “") + store.calls() + ", what time is it?”"); note.setText("From where you usually are, in your normal voice."); }
             say.postDelayed(this, 1000);
         }
         private void done(WakeService w) {
@@ -486,7 +487,7 @@ public final class MainActivity extends Activity {
         LinearLayout l = page(Page.LATER, true);
         head(l, "Alarms and reminders", this::safety);
         List<Later.One> all = Later.all(this);
-        if (all.isEmpty()) l.addView(ui.text("Nothing set. Say “Halo, wake me at 7” or “Halo, remind me to call mom at 5”.", 16, 23, 400, Ui.SOFT));
+        if (all.isEmpty()) l.addView(ui.text("Nothing set. Say “" + store.calls() + ", wake me at 7” or “" + store.calls() + ", remind me to call mom at 5”.", 16, 23, 400, Ui.SOFT));
         for (Later.One o : all) {
             LinearLayout r = ui.stack(false, Gravity.CENTER_VERTICAL);
             LinearLayout w = ui.stack(true, Gravity.NO_GRAVITY);
@@ -506,6 +507,68 @@ public final class MainActivity extends Activity {
         e.setContentDescription(hint);
         Ui.spot(e);
         return e;
+    }
+
+    // ---- What wakes it up
+
+    /** Heard well by the speech model with twelve different voices each: these were right 11 or 12 times, "Halo" 9 times. */
+    private static final String[][] PHRASES = {{"Halo", "The first one. Short, so sometimes heard as “Hello”"}, {"Hey Halo", "Fewer false starts than “Halo”"}, {"Optimus", "Heard best in my tests"}, {"Jarvis", "Heard very well"}, {"Captain", "Heard very well"}, {"Computer", "Heard very well, but people say it more often"}};
+
+    private void phrase() {
+        if (WakeService.on != null) WakeService.on.teach(null);
+        LinearLayout l = page(Page.PHRASE, true);
+        head(l, "Wake-up phrase", this::safety);
+        l.addView(ui.text("Say this first, then what you want. Change it whenever you like, also by voice: “change the wake word to Jarvis”.", 15, 22, 400, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, -10, 0, 14));
+        String now = store.calls();
+        boolean known = false;
+        for (String[] x : PHRASES) { boolean is = x[0].equals(now); known |= is; l.addView(row(x[0] + (is ? "  ✓" : ""), is ? "This one is on" : x[1], () -> choose(x[0])), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0)); }
+        if (!known) l.addView(row(now + "  ✓", "Your own. This one is on", () -> choose(now)), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        EditText own = box("Or your own phrase", InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        l.addView(own, ui.at(Ui.FILL, Ui.WRAP, 0, 22, 0, 10));
+        TextView no = ui.text("", 14, 20, 400, Ui.RED);
+        l.addView(ui.button("Use my phrase", Ui.BLUE, Ui.WHITE, 26, () -> { String x = own.getText().toString().trim(), why = Voice.unfit(x); if (why != null) { no.setText(why); Brain.log("phrase: no: " + why); } else choose(x); }), ui.at(Ui.FILL, 52, 0, 0, 0, 0));
+        l.addView(no, ui.at(Ui.FILL, Ui.WRAP, 4, 12, 4, 0));
+    }
+
+    /** Takes it at once, and then listens to how this phone writes it when the user says it. */
+    private void choose(String x) {
+        store.phrase(x);
+        Brain.log("phrase: " + store.calls());
+        if (WakeService.on == null) WakeService.turn(this, true); else WakeService.on.named();
+        LinearLayout l = page(Page.PHRASE, false);
+        head(l, store.calls(), this::phrase);
+        LinearLayout mid = ui.stack(true, Gravity.CENTER);
+        HaloView halo = new HaloView(this);
+        halo.mode(HaloView.Mode.LISTENING);
+        mid.addView(halo, ui.at(220, 220, 0, 0, 0, 0));
+        TextView say = ui.text("Say “" + store.calls() + ", what time is it?”", 28, 36, 600, Ui.INK), note = ui.text("Three times, the way you normally speak. It is already on, so you can also skip this.", 15, 22, 400, Ui.SOFT);
+        for (TextView t : new TextView[] {say, note}) { t.setGravity(Gravity.CENTER); mid.addView(t, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0)); }
+        l.addView(mid, new LinearLayout.LayoutParams(Ui.FILL, 0, 1));
+        TextView done = (TextView) ui.button("Skip", Ui.FIELD, Ui.INK, 26, this::phrase);
+        l.addView(done, ui.at(Ui.FILL, 52, 0, 0, 0, 0));
+        java.util.Set<String> names = new java.util.HashSet<>(store.aliases());
+        int[] n = {0, 0};
+        say.postDelayed(new Runnable() { @Override public void run() {
+            if (page != Page.PHRASE || !say.isAttachedToWindow()) return;
+            if (WakeService.on == null) { say.postDelayed(this, 300); return; }
+            Brain.log("phrase: listens");
+            WakeService.on.teach(h -> {
+                if (page != Page.PHRASE || !say.isAttachedToWindow()) return;
+                String t = Voice.tidy(h.text()), low = t.toLowerCase(java.util.Locale.ROOT);
+                Brain.log("phrase: \"" + t + "\"");
+                int cut = low.indexOf("what");
+                String name = cut > 0 ? Voice.tidy(low.substring(0, cut)) : "";
+                boolean right = Voice.wake(t) != null;
+                if (!right && !Voice.like(name)) { note.setText("I heard “" + t + "”. Once more, please."); if (++n[1] == 4) note.setText("I keep hearing “" + t + "”. Another phrase would work better."); return; }
+                if (!right || store.phrase().isEmpty() && name.matches("[a-z]*l[a-z]*") && name.length() > 2 && name.length() < 10) names.add(store.phrase().isEmpty() ? name : name.replaceAll("[^a-z']", ""));
+                note.setText(++n[0] < 3 ? "Got it. " + (3 - n[0]) + " more" : "I know it now. Say it in any app.");
+                if (n[0] < 3) return;
+                store.aliases(names);
+                Brain.log("phrase: done " + names);
+                WakeService.on.teach(null);
+                halo.mode(HaloView.Mode.DONE); say.setText("“" + store.calls() + "” is on"); done.setText("Done");
+            });
+        } }, 300);
     }
 
     /** The same sign-in as in Halo TV. */
@@ -636,6 +699,7 @@ public final class MainActivity extends Activity {
 
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {
+        if (page == Page.PHRASE && WakeService.on != null) WakeService.on.teach(null);
         if (page == Page.LESSON) endLesson();
         else if (page == Page.CHECK) endCheck();
         else if (page.ordinal() > Page.SAFETY.ordinal()) { quiet(); safety(); }

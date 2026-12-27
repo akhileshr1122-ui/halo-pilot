@@ -170,12 +170,23 @@ final class Pill {
     void answer(String said) { Consumer<String> o = open; if (o != null) { closeSheet(); o.accept(said); } }
 
     void done(String text) {
+        if (calm && aloud()) { glance(HaloView.Mode.DONE, text, "Done"); return; }
         if (text.length() > 46) { hide(); result("Done", text); return; }
         show(); paused = false; over = true; say(HaloView.Mode.DONE, text, ""); wide(true);
         s.main.postDelayed(away, 5000);
     }
 
-    void failed(String text) { hide(); result("I stopped here", text); }
+    void failed(String text) { if (calm && aloud()) { glance(HaloView.Mode.PAUSED, text, "That did not work"); return; } hide(); result("I stopped here", text); }
+
+    /** Hands-free it is said aloud, so nothing has to be read or closed. With "Speak answers" off, only the card can tell it. */
+    private boolean aloud() { return WakeService.on != null && WakeService.on.speaks(); }
+    private void glance(HaloView.Mode m, String text, String brief) {
+        hide(); show(); over = true;
+        say(m, text.length() > 46 ? brief : text, "");
+        wide(true);
+        Brain.log("glance: " + title.getText());
+        s.main.postDelayed(away, 3000);
+    }
 
     void hide() {
         s.main.removeCallbacks(away);

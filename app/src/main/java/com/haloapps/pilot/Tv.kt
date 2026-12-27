@@ -158,45 +158,86 @@ object Tv {
         }
     }
 
-    private const val HALO_TV = "com.halo.tv"
-    /** The version of Halo TV that can be asked for a film. */
-    private const val ASKS = 9
+    /** Halo TV comes in more than one app: on its own, in Halo and in Duet. Each with the part of it that can be asked for a film, from which version on. */
+    private class App(val id: String, val part: String, val from: Int, val flags: String)
+    private val HALOS = listOf(App("com.halo.tv", "com.halo.tv/.MainActivity -a com.halo.tv.ASK", 9, "0x24000000"),
+        App("com.haloapps.halo", "com.haloapps.halo/com.haloapps.duet.halotv.AskActivity", 0, "0x18000000"),
+        App("com.haloapps.duet", "com.haloapps.duet/com.haloapps.duet.halotv.AskActivity", 0, "0x18000000"))
 
-    /** Has Halo TV on the Fire TV look for a film, series or channel and play it. */
+    private fun q(s: String) = "'" + s.replace("'", "'\\''") + "'"
+
+    /** The Fire TVs, the one where Halo TV was found before first. */
+    private fun fires(c: Context, which: String): List<TvDevice> {
+        val all = saved(c).filter { it.platform == Platform.FIRE_TV }
+        val named = all.filter { fits(it, which) }
+        val last = prefs(c).getString("halo", "")
+        return named.ifEmpty { all }.sortedByDescending { it.name == last }
+    }
+
+    /** What one Fire TV said about Halo TV. `has`: its apps with Halo TV. `answer`: what Halo TV itself replied. */
+    private class Asked(val d: TvDevice, val has: List<String>, val answer: String?)
+
+    private fun askOne(c: Context, d: TvDevice, title: String, more: String, note: java.util.function.Consumer<String>): Asked {
+        val id = "a" + java.lang.Long.toString(System.currentTimeMillis(), 36)
+        // An app that is there but cannot be asked yet says "Error", and the next one gets its turn.
+        val script = StringBuilder("input keyevent 224; ")
+        for (a in HALOS) script.append("v=$(dumpsys package ${a.id} | grep -m1 versionCode=); if [ -n \"\$v\" ]; then echo HAS ${a.id} \$v; v=\${v#*versionCode=}; v=\${v%% *}; if [ \"\$v\" -ge ${a.from} ]; then " +
+            "o=$(am start -f ${a.flags} -n ${a.part} --es ask ${q(title)} --es id $id$more 2>&1); case \"\$o\" in *rror*|*xception*|*enial*) echo OLD ${a.id};; *) " +
+            "i=0; while [ \$i -lt 60 ]; do r=$(logcat -d -s HaloTVAsk:I | grep $id); if [ -n \"\$r\" ]; then echo \"\$r\"; case \"\$r\" in *login*) break;; *) exit;; esac; fi; sleep 1; i=\$((i+1)); done;; esac; fi; fi; ")
+        script.append("pm list packages | grep -iE 'halo|duet'")
+        val r = shell(c, d.host, script.toString(), note)
+        Brain.log("halo tv on ${d.name}: " + r.trim().replace("\n", " / ").take(500))
+        val has = r.lineSequence().filter { it.startsWith("HAS ") }.map { it.split(" ")[1] }.toList()
+        // A login that is missing in one app does not matter when another one played it.
+        val said = r.lineSequence().filter { it.contains("$id ") }.map { it.substringAfter("$id ").trim() }.toList()
+        return Asked(d, has, said.firstOrNull { !it.startsWith("login") } ?: said.firstOrNull())
+    }
+
+    /** Has Halo TV on the Fire TV look for a film, series or channel and play it, in whichever of its apps and on whichever TV it is. */
     private fun watch(c: Context, x: String, which: String, note: java.util.function.Consumer<String>): Said {
         val (title, season, episode) = x.split("|").let { Triple(it[0], it.getOrElse(1) { "" }, it.getOrElse(2) { "" }) }
-        fun fire() = saved(c).firstOrNull { it.platform == Platform.FIRE_TV && fits(it, which) } ?: saved(c).firstOrNull { it.platform == Platform.FIRE_TV }
-        var d = fire()
-        if (d == null) { note.accept("Looking for your Fire TV"); search(c); d = fire() }
-        if (d == null) return Said(false, "Halo TV runs on your Fire TV, and I can't find that one. It has to be on, on the same Wi-Fi, with ADB debugging on.")
-        close()
-        note.accept("Asking Halo TV for $title")
-        val id = "a" + java.lang.Long.toString(System.currentTimeMillis(), 36)
-        fun q(s: String) = "'" + s.replace("'", "'\\''") + "'"
         val more = (season.toIntOrNull()?.let { " --ei season $it" } ?: "") + (episode.toIntOrNull()?.let { " --ei episode $it" } ?: "")
-        val r = try {
-            shell(c, d.host, "input keyevent 224; v=$(dumpsys package $HALO_TV | grep -m1 versionCode); if [ -z \"\$v\" ]; then echo MISSING; exit; fi; echo VERSION \$v; " +
-                "am start -f 0x24000000 -n $HALO_TV/.MainActivity -a $HALO_TV.ASK --es ask ${q(title)} --es id $id$more >/dev/null 2>&1; " +
-                "i=0; while [ \$i -lt 55 ]; do r=$(logcat -d -s HaloTVAsk:I | grep $id); if [ -n \"\$r\" ]; then echo \"\$r\"; exit; fi; case \"\$v\" in ${(1 until ASKS).joinToString("|") { "*versionCode=$it\\ *" }}) exit;; esac; sleep 1; i=\$((i+1)); done", note)
-        } catch (e: java.io.IOException) { return Said(false, e.message ?: "The Fire TV did not answer.") }
-        Brain.log("halo tv: " + r.trim().replace("\n", " / ").take(400))
-        val answer = r.lineSequence().firstOrNull { it.contains("$id ") }?.substringAfter("$id ")?.trim()
-        // Without Halo TV there, or with an old one, the phone finds the film with the same sign-in and has VLC on the TV play it.
+        var trouble = ""
+        val asked = ArrayList<Asked>()
+        fun round(tvs: List<TvDevice>): Asked? {
+            for (d in tvs) {
+                if (asked.any { it.d.host == d.host }) continue
+                val a = try { askOne(c, d, title, more, note) } catch (e: java.io.IOException) { trouble = "${d.name}: " + (e.message ?: "no answer"); Brain.log("halo tv: $trouble"); continue }
+                asked.add(a)
+                if (a.has.isNotEmpty()) return a
+            }
+            return null
+        }
+        close()
+        if (fires(c, which).isEmpty()) { note.accept("Looking for your Fire TV"); search(c) }
+        if (fires(c, which).isEmpty()) return Said(false, "I can't find your Fire TV. It has to be on, on the same Wi-Fi, with ADB debugging on.")
+        note.accept("Asking Halo TV for $title")
+        var got = round(fires(c, which))
+        // Perhaps it is on another TV, one that was off or not known yet.
+        if (got == null) { search(c); got = round(fires(c, which)) }
+        if (got == null && asked.isEmpty()) return Said(false, "I can't reach your Fire TV. $trouble")
+        val d = got?.d ?: asked[0].d
+        if (got != null) { prefs(c).edit().putString("halo", d.name).apply(); save(c, listOf(d) + saved(c).filter { it.id != d.id }) }
+        val answer = got?.answer
+        // When Halo TV there cannot be asked yet, the phone finds the film with the same sign-in and has VLC on the TV play it.
         if ((answer == null || answer.startsWith("login")) && Films.signedIn(c)) {
             val f = Films.find(c, title, season.toIntOrNull() ?: 0, episode.toIntOrNull() ?: 0)
             val film = f.film ?: return Said(false, f.why)
-            val o = try { shell(c, d.host, "am start -n org.videolan.vlc/.gui.video.VideoPlayerActivity -a android.intent.action.VIEW -d ${q(film.urls[0])} -t 'video/*' --es title ${q(film.name)} 2>&1", note) } catch (e: java.io.IOException) { return Said(false, e.message ?: "The Fire TV did not answer.") }
-            Brain.log("vlc on the tv: " + (if (o.contains("Error")) "missing" else "started"))
-            return if (o.contains("Error")) Said(false, "I found ${film.name}, but VLC is not installed on ${d.name}. Install it from the Amazon Appstore, then say it again.") else Said(true, "Playing ${film.name} on ${d.name}")
+            for (t in listOf(d) + asked.map { it.d }.filter { it.host != d.host }) {
+                val o = try { shell(c, t.host, "am start -n org.videolan.vlc/.gui.video.VideoPlayerActivity -a android.intent.action.VIEW -d ${q(film.urls[0])} -t 'video/*' --es title ${q(film.name)} 2>&1", note) } catch (e: java.io.IOException) { continue }
+                Brain.log("vlc on ${t.name}: " + (if (o.contains("Error")) "missing" else "started"))
+                if (!o.contains("Error")) return Said(true, "Playing ${film.name} on ${t.name}")
+            }
+            return Said(false, "I found ${film.name}. To play it on ${d.name} I need VLC there: install it once from the Amazon Appstore, then say it again.")
         }
-        if (r.contains("MISSING")) return Said(false, "Halo TV is not installed on ${d.name}.")
+        if (got == null) return Said(false, "I looked on ${asked.joinToString(" and ") { it.d.name }} and did not see Halo TV there." + (if (trouble.isEmpty()) "" else " I could not check $trouble") + " Sign in to Halo TV in my settings, and I can play it through VLC instead.")
         if (answer == null) {
-            val v = Regex("versionCode=(\\d+)").find(r)?.groupValues?.get(1)?.toInt() ?: 0
-            return Said(false, if (v in 1 until ASKS) "I opened Halo TV, but it needs its new version before I can choose a film in it." else "I opened Halo TV, but it did not answer. Is it signed in, and is your IPTV service working?")
+            try { shell(c, d.host, "monkey -p ${got.has[0]} -c android.intent.category.LEANBACK_LAUNCHER 1", note) } catch (e: java.io.IOException) { }
+            return Said(false, "Halo TV is open on ${d.name}, but this version can't be told which film to play. Sign in to Halo TV once in my settings, and I'll find and start films there myself.")
         }
         val name = answer.substringAfter('|', "")
         return when (answer.substringBefore('|')) {
-            "playing" -> { save(c, listOf(d) + saved(c).filter { it.id != d.id }); Said(true, "Playing $name on Halo TV") }
+            "playing" -> Said(true, "Playing $name on Halo TV")
             "none" -> Said(false, "Halo TV does not have $title." + if (name.isBlank()) "" else " The closest are " + name.replace(";", ", ") + ".")
             "episode" -> Said(false, "Halo TV has $name, but not that episode.")
             "login" -> Said(false, "Halo TV is not signed in on the TV.")

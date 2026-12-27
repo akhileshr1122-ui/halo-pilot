@@ -32,7 +32,7 @@ task "make my resume shorter"; heard "work: started" "a job starts" 60; heard "j
 echo "--- question"
 task "ask me which one"; heard "asks: Which Sam" "asks a question" 40; sleep 2; adb shell input text "Sam%sSmith"; sleep 1; shot 14-question; press Answer; heard "done: You said Sam Smith" "uses the answer"; sleep 1
 echo "--- nonsense from Claude"
-task "talk nonsense"; heard "ended: Claude's answers could not" "stops when answers make no sense" 60; press Close
+task "talk nonsense"; heard "ended: Claude's answers could not" "stops when answers make no sense" 60; heard "looks into it: Claude" "after a second try"; press Close
 echo "--- stuck"
 task "something impossible"; heard "ended: I got stuck" "gives up when nothing works" 40; press Close
 echo "--- the user takes over, then goes on, then stops"

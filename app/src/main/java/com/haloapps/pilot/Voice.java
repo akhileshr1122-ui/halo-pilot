@@ -1,5 +1,7 @@
 package com.haloapps.pilot;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -21,8 +23,84 @@ final class Voice {
 
     static String tidy(String t) { return t.replaceAll("\\s+", " ").replaceAll("^[ ,.!?]+|[ ,.!?]+$", ""); }
 
+    // ---- A wake-up phrase of the user's own choice, instead of "Halo".
+
+    /** In small letters; "" is Halo itself. */
+    private static volatile String phrase = "";
+    /** Other ways in which this phone writes it. */
+    private static volatile java.util.Set<String> written = java.util.Set.of();
+    static void answersTo(String p, java.util.Set<String> also) { p = plain(p); phrase = p.equals("halo") ? "" : p; written = java.util.Set.copyOf(also); }
+
+    /** What is wrong with it as a wake-up phrase, or null when it is fine. */
+    static String unfit(String p) {
+        p = plain(p);
+        String x = p.replaceFirst("^(?:hey|ok|okay|hi) ", "").replace(" ", "");
+        if (p.isEmpty()) return "Type a word or two.";
+        if (!p.matches("[a-z' ]+")) return "Use English letters only, written the way it sounds.";
+        if (x.length() < 4) return "That is too short to hear reliably. Take four letters or more.";
+        if (p.split(" ").length > 3 || x.length() > 18) return "That is too long. One to three words work best.";
+        if (x.matches("alexa|siri|google|bixby|heygoogle|okgoogle")) return "That one would wake another assistant too.";
+        if (command(p) || quick(p) != null || p.matches("(?:hello|okay|yeah|thanks?|thank you|please|really|right|good|well|what|that|this|there|here|then|when|with|have|just|like|know|maybe|sorry|never ?mind|good morning|good night|change|wait)")) return "People say that all the time, so I would wake up by mistake. Take a rarer word.";
+        return null;
+    }
+
+    private static int apart(String a, String b) {
+        int[] d = new int[b.length() + 1];
+        for (int j = 0; j < d.length; j++) d[j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            int was = d[0]; d[0] = i;
+            for (int j = 1; j < d.length; j++) { int x = d[j]; d[j] = Math.min(Math.min(d[j], d[j - 1]) + 1, was + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1)); was = x; }
+        }
+        return d[b.length()];
+    }
+
+    /** `end`: where it ends in the text. `far`: how many letters are wrong. */
+    private record Found(int start, int end, int far) { }
+
+    /** The chosen phrase in the text. `first`: only at the beginning. `slack`: letters that may be wrong. The last one counts. */
+    private static Found chosen(String heard, boolean first, int slack) {
+        String want = phrase.replace(" ", "");
+        List<int[]> at = new ArrayList<>();
+        Matcher m = Pattern.compile("[\\p{L}\\p{N}']+").matcher(heard);
+        while (m.find()) at.add(new int[] {m.start(), m.end()});
+        Found best = null;
+        for (int i = 0; i < at.size(); i++) {
+            if (first && i > 0 && !(i == 1 && !phrase.contains(" ") && plain(heard.substring(at.get(0)[0], at.get(0)[1])).matches("hey|hay|he|a|ok|okay|hi"))) break;
+            Found here = null;
+            StringBuilder b = new StringBuilder();
+            for (int k = i; k < Math.min(at.size(), i + phrase.split(" ").length + 2); k++) {
+                String word = plain(heard.substring(at.get(k)[0], at.get(k)[1]));
+                b.append(word);
+                String got = b.toString();
+                int far = written.contains(got) ? 0 : apart(got, want);
+                // One wrong letter in eight is a slip of the ear; "Hey Halo" and "Halo" are not the same.
+                if (far <= slack && (here == null || far < here.far)) here = new Found(at.get(i)[0], at.get(k)[1], far);
+                // The next word stuck to it: "Jarvisopen".
+                if (here == null && got.length() > want.length() + 2 && got.startsWith(want) && got.substring(want.length()).matches("(?:open|play|pause|stop|scroll|text|call|set|turn|what|who).*")) here = new Found(at.get(i)[0], at.get(k)[1] - (got.length() - want.length()), 0);
+            }
+            if (here != null && (best == null || here.start >= best.end || here.far < best.far)) best = here;
+        }
+        return best;
+    }
+    /** Close enough to the chosen phrase to be another way of writing it. */
+    static boolean like(String name) {
+        String a = plain(name).replace(" ", ""), b = phrase.isEmpty() ? "halo" : phrase.replace(" ", "");
+        return a.length() > 2 && a.length() <= b.length() + 4 && apart(a, b) <= b.length() / 2 && unfit(name.trim()) == null | a.length() < 4;
+    }
+    private static int slip() { return phrase.replace(" ", "").length() < 5 ? 0 : phrase.length() < 9 ? 1 : 2; }
+    private static boolean clear(String t) { return !t.isEmpty() && (quick(t) != null || Parse.act(t, java.time.LocalDateTime.now()) != null || question(t) || t.contains(" ") && command(t)); }
+    /** A little off is fine; more than that needs a clear order behind it. */
+    private static String chosen(String heard, boolean first) {
+        Found f = chosen(heard, first, slip());
+        if (f != null) return tidy(heard.substring(f.end));
+        f = chosen(heard, first, slip() + 1);
+        String t = f == null ? "" : tidy(heard.substring(f.end));
+        return clear(t) ? t : null;
+    }
+
     /** What was said after the name, "" when only the name was said, or null when this was not for Halo. */
     static String wake(String heard) {
+        if (!phrase.isEmpty()) return chosen(heard, true);
         String t = heard.trim();
         for (Pattern p : new Pattern[] {NAME, NEAR}) { Matcher m = p.matcher(t); if (m.find()) return tidy(t.substring(m.end())); }
         // Many voices make it sound like "Hello". That counts when a clear order or question to a phone follows.
@@ -34,6 +112,7 @@ final class Voice {
     /** As above, and with the ways this phone has written the name in the user's own voice. */
     static String wake(String heard, java.util.Set<String> own) {
         String w = wake(heard), t = heard.trim(), low = t.toLowerCase(Locale.ROOT);
+        if (!phrase.isEmpty()) return w;
         if (w == null) for (String o : own) if (low.startsWith(o) && (low.length() == o.length() || !Character.isLetter(low.charAt(o.length())))) return tidy(t.substring(o.length()));
         return w;
     }
@@ -41,6 +120,7 @@ final class Voice {
     private static final Pattern INSIDE = Pattern.compile("(?:^|[^\\p{L}])hal+ow?(?=$|[^\\p{L}]|open|text|play|stop|scroll)", I);
     /** What comes after the last time the name was said, also in the middle of a song. */
     static String within(String heard) {
+        if (!phrase.isEmpty()) return chosen(heard, false);
         Matcher m = INSIDE.matcher(heard);
         String w = null;
         while (m.find()) w = tidy(heard.substring(m.end()));
@@ -56,11 +136,13 @@ final class Voice {
     private static final Pattern NEARLY = Pattern.compile("(?:^|[^\\p{L}])((?!hel[pd]|hol[deyi]|hal[ft]|halloween|hollywood|hulk|call)(?:h[aeiou]{1,3}[iy]?l+\\p{L}{0,3}|[pkcgt]a[iy]?l+(?:o|ow|a|e)?|health\\p{L}{0,2}))(?=$|[^\\p{L}])", I);
     /** Over music the name comes out mangled, as "Healer" or "Kale". Worth a moment of silence to hear better: only at the end of what was heard so far. */
     static boolean nearly(String heard) {
+        if (!phrase.isEmpty()) { String[] x = plain(heard).split(" "); int n = phrase.split(" ").length + 2; return chosen(String.join(" ", java.util.Arrays.copyOfRange(x, Math.max(0, x.length - n), x.length)), false, slip() + 2) != null; }
         String[] w = plain(STUCK.matcher(heard).replaceAll("$1 $2")).split(" ");
         return NEARLY.matcher(String.join(" ", java.util.Arrays.copyOfRange(w, Math.max(0, w.length - 3), w.length))).find();
     }
     /** The clear order after such a mangled name, or null. */
     static String guess(String heard) {
+        if (!phrase.isEmpty()) { Found f = chosen(heard, false, slip() + 2); String t = f == null ? "" : tidy(heard.substring(f.end)); return clear(t) ? t : null; }
         heard = STUCK.matcher(heard).replaceAll("$1 $2");
         Matcher m = NEARLY.matcher(heard);
         String w = null;
@@ -96,7 +178,7 @@ final class Voice {
     }
 
     /** People often sound like they say Hello. On its own that opens the ear, but then only a clear command counts. */
-    static boolean hello(String heard) { return ONLY_HELLO.matcher(heard.trim()).matches(); }
+    static boolean hello(String heard) { return phrase.isEmpty() && ONLY_HELLO.matcher(heard.trim()).matches(); }
     static boolean command(String t) { return COMMAND.matcher(tidy(t)).matches(); }
 
     static Quick quick(String said) {

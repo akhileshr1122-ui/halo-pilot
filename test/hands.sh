@@ -74,6 +74,9 @@ got "lease edited.pdf"; python3 test/docs.py edited "/tmp/d/lease edited.pdf"; o
 kill $R
 echo "--- a film through Halo TV"
 fresh; clear; adb install -r fake/build/outputs/apk/tv/debug/fake-tv-debug.apk >/dev/null; speak matrix; heard "HALO TV ASKED the matrix 0 0" "asks Halo TV on the Fire TV for a film" 40; heard "tv says: Playing The Matrix .1999. on Halo TV" "and hears back that it plays" 20; sleep 1; shot 88-halotv; adb shell am force-stop com.halo.tv; adb shell input keyevent HOME; sleep 2
+echo "--- Halo TV gone, then inside another app"
+adb uninstall com.halo.tv >/dev/null; fresh; clear; speak matrix; heard "tv says: I looked on .* did not see Halo TV" "looks on the TV and says it plainly" 60; heard "glance: That did not work" "no card, only a glance"; sleep 1; shot 89-glance; never "at Close @" "nothing to close"; sleep 14; speak down; heard "quick: down" "still listens after a failure, without the name"
+adb install -r fake/build/outputs/apk/halo/debug/fake-halo-debug.apk >/dev/null; fresh; clear; speak matrix; heard "HALO APP ASKED the matrix 0 0" "finds Halo TV under its other name" 60; heard "tv says: Playing The Matrix .1999. on Halo TV" "and it plays there" 20; adb shell am force-stop com.haloapps.halo; adb shell input keyevent HOME; sleep 2
 echo "--- the screen goes dark, no lock"
 sleep 3; adb shell input keyevent HOME; sleep 10; clear; adb shell input keyevent 223; sleep 3; speak l3; heard "device: time" "hears with the screen off"; speak open; heard "asks to unlock" "wakes the phone for an app"; heard "quick: open" "and opens it" 30
 pin() { adb shell input text 1234; adb shell input keyevent 66; }
@@ -86,6 +89,11 @@ press "Halo's voice"; sleep 4; shot 73-voices; adb shell input keyevent BACK; sl
 fresh; speak other; heard "Not your voice" "someone else says Halo: nothing"; never "quick:" "and nothing opens"; speak open; heard "quick: open" "my voice works"; speak otherdown; sleep 7; heard "Not your voice .*|No .Halo." "someone else goes on: nothing"; never "quick: down" "and nothing scrolls"; speak down; heard "quick: down" "I go on"
 adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; press "Safety and settings"; sleep 1; adb shell input swipe 540 1900 540 500 300; sleep 2; press "What Halo heard"; sleep 2; shot 75-heard; adb shell input keyevent BACK; sleep 1
 adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music true >/dev/null; sleep 2; adb shell input swipe 540 1900 540 500 300; sleep 2; clear; press "Test hearing with music"; sleep 10; shot 76-test; speak l3; sleep 8; heard "check: done" "the hearing test ends" 45; sleep 1; shot 77-tested; adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music false >/dev/null; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
+echo "--- another wake-up phrase"
+fresh; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; press "Safety and settings"; sleep 2; press "Wake-up phrase"; sleep 2; shot 78-phrase; clear; press "Optimus"; heard "phrase: listens" "takes a new wake-up phrase"; sleep 2; shot 79-say; for i in 1 2 3; do speak opttime; sleep 5; done; heard "phrase: done" "learns how it sounds" 30; sleep 1; shot 80-learned; press "Done"; sleep 1; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1; shot 81-home
+fresh; clear; speak opttime; heard "device: time" "answers to the new phrase"; fresh; clear; speak l3; heard "No .Optimus" "and no longer to Halo"; never "device: time" "nothing happens then"
+fresh; clear; speak optname; heard "wake: Captain" "changes it by voice"; fresh; clear; speak captime; heard "device: time" "answers to that one"
+fresh; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; press "Safety and settings"; sleep 2; press "Wake-up phrase"; sleep 2; clear; press "Halo"; heard "phrase: Halo" "back to Halo"; press "Skip"; sleep 1; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK
 echo "--- the ring still works, with Android's own speech recognition"
 fresh; task "text Sam from the ring"; heard "asks: Send this to Sam" "a task from the ring" 60; press "Don't send"; heard "ended: Okay" "ends"; press Close
 echo "--- off"
