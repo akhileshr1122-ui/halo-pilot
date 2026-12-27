@@ -14,7 +14,7 @@ final class Voice {
     private static final int I = Pattern.CASE_INSENSITIVE;
     private static final String VERBS = "open(?:ed)?|launch|text|message|call|search|scroll(?:ed)?|go|send|play|pause|set|turn|show|find|stop|cancel|start|take|read|write|check|look|add|make|create|book|order|reply|tell|ask|close|switch|navigate|remind|what|who|when|where|how (?:many|much)";
     // The name at the start. The next word is sometimes stuck to it, as in "Halotext Sam". "Halloween" is not the name.
-    private static final Pattern NAME = Pattern.compile("^(?:(?:hey|ok|okay|hi)[ ,.]+)?ha(?:l|ll|yl)ow?(?:'?s\\b)?(?=$|[ ,.!?]|open|text|tech|search|scroll|go|send|call|stop|play)[ ,.!?]*", I);
+    private static final Pattern NAME = Pattern.compile("^(?:(?:hey|ok|okay|hi)[ ,.]+)?(?:ha(?:l|ll|yl)ow?|kall?o)(?:'?s\\b)?(?=$|[ ,.!?]|open|text|tech|search|scroll|go|send|call|stop|play)[ ,.!?]*", I);
     // Close to the name, "Hello" too: only with a clear command to a phone behind it.
     private static final Pattern NEAR = Pattern.compile("^(?:(?:hey|ok|okay|hi)[ ,.]+)?(?:[hkgp][aeiy]{1,2}l+(?:o|ow|or|a|e)|hey,? (?:low|look|we'll|will|well)|hale)[ ,.!?]+(?=(?:open(?:ed)?|launch|text|message|call|search|scroll(?:ed)?|go (?:back|home|to)|send|play|pause|set|turn|stop|cancel|start|navigate|remind)\\b)", I);
     private static final Pattern LOOSE = Pattern.compile("^(?:(?:hey|ok|okay|hi)[ ,.]+)?(?:(?<=hey[ ,.]{1,2})(?:we'll|will|well|low|look)|h[aei][iy]?l+(?:o|ow|a|e|er|or|os)?|health|[gkpt]a[iy]?l+ow?)[ ,.!?]+(.+)$", I), ASKS = Pattern.compile("(?:what|who|when|where|how (?:many|much|tall|old|far|long|big|do|does)) .*", I);

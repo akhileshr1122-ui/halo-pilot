@@ -39,6 +39,7 @@ public final class VoiceTest {
         n++; if (Voice.wake("Hey, we'll see you there tomorrow") != null) { bad++; System.out.println("FAIL hey we'll see"); }
         String[][] g = {{"my love Healer set a timer for ten minutes", "set a timer for ten minutes"}, {"Hill what time is it", "what time is it"}, {"Hillopen Messages test", "open Messages test"}, {"take me to the hill and back again", null}, {"Payl turn on Bluetooth", "turn on Bluetooth"}};
         for (String[] x : g) { n++; if (!java.util.Objects.equals(Voice.guess(x[0]), x[1])) { bad++; System.out.println("FAIL guess " + x[0] + " -> " + Voice.guess(x[0])); } }
+        n++; if (!"be slow, please".equals(Voice.wake("Kalo, be slow, please"))) { bad++; System.out.println("FAIL kalo"); }
         Voice.answersTo("Jarvis", java.util.Set.of("jarviz"));
         String[][] j = {{"Jarvis, open the clock", "open the clock"}, {"Jarvis", ""}, {"Hey Jarvis what time is it", "what time is it"}, {"Jervis, open the clock", "open the clock"}, {"Jarviz play music", "play music"}, {"Jarvisopen the clock", "open the clock"}, {"Jar vis, open the clock", "open the clock"},
             {"Halo, open the clock", null}, {"Hello", null}, {"I told Jarvis to go", null}, {"Harvest is late this year", null}, {"Travis is here", null}, {"Service, what time is it", null}, {"Open the clock", null}, {"", null}};
