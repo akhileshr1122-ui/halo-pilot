@@ -408,7 +408,7 @@ public final class MainActivity extends Activity {
             store.way(none ? Ear.Way.AUTO : ways[best]); w.way(store.way());
             halo.mode(none ? HaloView.Mode.IDLE : HaloView.Mode.DONE);
             say.setText(none ? "I could not hear you over it" : "Done, I use the better one");
-            note.setText("Halo's own way: heard you " + Math.min(2, hits[0]) + " of 2 times. " + tells[0] + ".\n\nThe phone's way: heard you " + Math.min(2, hits[1]) + " of 2 times. " + tells[1] + "."
+            note.setText("Halo's own way: heard you " + Math.min(2, hits[0]) + " of 2 times, " + tells[0] + ".\n\nThe phone's way: heard you " + Math.min(2, hits[1]) + " of 2 times, " + tells[1] + "."
                 + (Math.max(hits[0], hits[1]) < 2 ? "\n\nWhat helps most: turn the music down a little, and in the phone's Settings turn on Accessibility, Hearing enhancements, Mono audio. Then both speakers play the same, and I can take it out better." : ""));
             Brain.log("check: done " + hits[0] + " " + hits[1] + " " + store.way());
         } }, 500);

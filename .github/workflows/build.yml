@@ -20,7 +20,12 @@ jobs:
         run: |
           mkdir -p out; bash .github/get-ear.sh
           curl -sSfL -o /tmp/g.zip https://services.gradle.org/distributions/gradle-8.11.1-bin.zip && unzip -q /tmp/g.zip -d /tmp
-          set -o pipefail; /tmp/gradle-8.11.1/bin/gradle --no-daemon -q :app:assembleRelease :app:assembleDebug :fake:assembleDebug 2>&1 | tee out/build.txt
+          set -o pipefail
+          # The library server sometimes refuses for a moment; then it is worth another try.
+          for i in 1 2 3; do
+            /tmp/gradle-8.11.1/bin/gradle --no-daemon -q :app:assembleRelease :app:assembleDebug :fake:assembleDebug 2>&1 | tee out/build.txt && exit 0
+            grep -qE "429|Too Many Requests|timed out|Connection reset|50[234]" out/build.txt || exit 1; sleep 60
+          done; exit 1
       - name: Helper with the real Claude Code
         run: |
           mkdir /tmp/cc && cd /tmp/cc && npm init -y >/dev/null && npm i --silent @anthropic-ai/claude-code@2.1.346

@@ -154,9 +154,11 @@ final class Ear extends Thread {
             // Going back can wait a while; music often has a pause.
             quiet = sound ? 0 : quiet + 1;
             watch(sound || mirror != null && quiet < 150);
-            plays = sound ? plays + 1 : 0;
+            // Halo's own voice can be silent for a moment, so only music tells whether it can be seen.
+            if (plays == 0 && music) blind = false;
+            plays = music ? plays + 1 : 0;
             // After three seconds of music that Halo cannot see, the phone's own way is all there is.
-            if (plays == 95) { boolean sees = mirror != null && mirror.sees; if (blind == sees) Brain.log("ear: " + (sees ? "sees the music" : "cannot see the music")); blind = !sees; }
+            if (plays == 95) { boolean sees = mirror != null && mirror.sees; Brain.log("ear: " + (sees ? "sees the music" : "cannot see the music")); blind = !sees; }
             own = way == Way.HALO || way == Way.AUTO && !blind;
             boolean want = !own && (sound || clean && quiet < 150);
             if (want != clean && (s == null || want)) {
@@ -177,7 +179,7 @@ final class Ear extends Thread {
             for (float v : x) sum += v * v;
             if (plays > 0 && plays % 32 == 0) {
                 takes = own ? echo.gain() : Math.max(0, 20 * (float) Math.log10(was / Math.max(usual, .0001f)));
-                tells = own ? "Halo's way, " + (echo.knows() ? Math.round(takes) + " dB quieter, delay " + echo.delay() / 16 + " ms" : "still looking for the song") + ", " + (mirror == null ? "" : mirror.tells()) : "The phone's way, " + Math.round(takes) + " dB quieter";
+                tells = own ? (echo.knows() ? Math.round(takes) + " dB quieter, delay " + echo.delay() / 16 + " ms" : "still looking for the song") + ", " + (mirror == null ? "" : mirror.tells()) : Math.round(takes) + " dB quieter";
                 if (plays % 320 == 0) Brain.log("ear: " + tells);
             }
             // A microphone that only gives zeros has been cut off. Opening it again often brings it back.

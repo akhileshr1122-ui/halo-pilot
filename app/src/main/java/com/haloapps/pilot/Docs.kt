@@ -95,13 +95,14 @@ object Docs {
                 require(find.isNotBlank()) { "Say which words." }
                 val o = out("$base edited.${kind(f)}")
                 var missed = 0
+                var under = false
                 val n = when (kind(f)) {
                     "docx" -> { val e = DocxEditor(f); val k = if (op == "replace") e.replaceAll(find, to) else e.replaceAll(find, "█".repeat(find.length.coerceAtMost(12))); if (k > 0) e.save(o); k }
-                    "pdf" -> edit(f, o, find, if (op == "hide") null else to).let { missed = it.missed; it.done }
+                    "pdf" -> edit(f, o, find, if (op == "hide") null else to).let { missed = it.missed; under = it.under; it.done }
                     else -> throw IllegalArgumentException("I can change words in PDF and Word files, not in ${f.name}.")
                 }
                 require(n > 0) { if (missed > 0) "The words “$find” run over two lines or two styles in ${f.name}, and I can't change that here." else "The words “$find” are not in ${f.name}." }
-                return Done(listOf(o), if (op == "hide") "I blacked out $find in $n ${if (n == 1) "place" else "places"}. The pages it was on are pictures now, so it is really gone." .let { if (kind(f) == "docx") "I replaced $find with bars in $n ${if (n == 1) "place" else "places"}." else it } else "I changed $n ${if (n == 1) "place" else "places"}." + if (missed > 0) " $missed more ${if (missed == 1) "runs" else "run"} over two lines or styles and ${if (missed == 1) "is" else "are"} not changed." else "")
+                return Done(listOf(o), if (op == "hide") "I blacked out $find in $n ${if (n == 1) "place" else "places"}. The pages it was on are pictures now, so it is really gone." .let { if (kind(f) == "docx") "I replaced $find with bars in $n ${if (n == 1) "place" else "places"}." else it } else "I changed $n ${if (n == 1) "place" else "places"}." + if (missed > 0) " $missed more ${if (missed == 1) "runs" else "run"} over two lines or styles and ${if (missed == 1) "is" else "are"} not changed." else "") + (if (under) " The page looks right, but a program that reads the file can still find the old words under the new ones." else "")
             }
             "to_pdf" -> { val o = out("$base.pdf"); toPdf(ctx, given, o); return Done(listOf(o), "I made a PDF.") }
             "to_word" -> { val o = out("$base.docx"); OfficeWriter.docx(PdfRead.read(pdf()), o); return Done(listOf(o), "I made a Word file. The layout can differ a little from the PDF.") }
@@ -158,7 +159,7 @@ object Docs {
         return b ?: BitmapFactory.decodeFile(f.path)
     }
 
-    private class Changed(val done: Int, val missed: Int)
+    private class Changed(val done: Int, val missed: Int, val under: Boolean = false)
 
     /** Where the words stand, also when they run over the end of a line: the words of the page that each find covers. */
     private fun places(f: File, find: String): List<List<com.haloapps.pdf.office.PdfWord>> = com.tom_roush.pdfbox.pdmodel.PDDocument.load(f).use { d ->
@@ -181,23 +182,30 @@ object Docs {
             if (ops.isNotEmpty()) PdfEdit.apply(f, ops, o, flatten = true)
             return Changed(all.size, 0)
         }
+        // First inside the text itself, then over what is left.
+        val inside = try { InPlace.replace(f, o, find, to, PdfEdit.lines(f).groupBy({ it.page }, { it.text })) } catch (e: Exception) { android.util.Log.w("halo", "in place", e); 0 }
+        if (inside > 0 && inside >= all.size) return Changed(inside, 0)
+        val left = if (inside > 0) File(o.parentFile, ".left.pdf").also { o.copyTo(it, true) } else f
+        // The new words may contain the old ones; what is changed already must not be changed again.
+        if (inside > 0 && to.contains(find, true)) { left.delete(); return Changed(inside, all.size - inside) }
         var n = 0
         var page = -1
         var shot: Bitmap? = null
-        val info = PdfEdit.pages(f)
+        val info = PdfEdit.pages(left)
         val want = Regex(Regex.escape(find), RegexOption.IGNORE_CASE)
-        for (l in PdfEdit.lines(f)) {
+        for (l in PdfEdit.lines(left)) {
             val times = want.findAll(l.text).count()
             if (times == 0) continue
             n += times
-            if (l.page != page) { shot?.recycle(); shot = EditUtil.renderPage(f, l.page, 1200); page = l.page }
+            if (l.page != page) { shot?.recycle(); shot = EditUtil.renderPage(left, l.page, 1200); page = l.page }
             val k = 1200f / info[l.page].width
             val paper = EditUtil.background(shot!!, (l.x * k).toInt(), (l.top * k).toInt(), (l.right * k).toInt(), (l.bottom * k).toInt())
             ops += PdfEditOp.Cover(l.page, l.x - 0.5f, l.top, l.right + 0.5f, l.bottom, paper)
             ops += PdfEditOp.Text(l.page, l.text.replace(want, Regex.escapeReplacement(to)), l.x, l.baseline, l.size, l.color, FontChoice.ORIGINAL, l.rawFont, l.bold, l.italic)
         }
         shot?.recycle()
-        if (n > 0) PdfEdit.apply(f, ops, o, flatten = false)
-        return Changed(n, maxOf(0, all.size - n))
+        if (n > 0) PdfEdit.apply(left, ops, o, flatten = false)
+        if (inside > 0) left.delete()
+        return Changed(n + inside, maxOf(0, all.size - n - inside), n > 0)
     }
 }

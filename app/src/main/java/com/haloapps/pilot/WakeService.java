@@ -281,7 +281,7 @@ public final class WakeService extends Service implements Ear.To {
         if (q != null && q.what().equals("off")) { turnOff(); return; }
         if (q != null && q.what().equals("stop")) { if (p != null) p.stop(); end(); return; }
         PaintActivity paints = PaintActivity.on;
-        if (paints != null && paints.said(t)) return;
+        if (paints != null && paints.said(t)) { session = true; if (p != null) p.unhear(); return; }
         String low = Voice.tidy(t).toLowerCase(java.util.Locale.ROOT);
         if (Work.on != null && low.matches("(?:stop|cancel|end) (?:the |that |this |my )?(?:job|work|working|project|coding|document)")) { Work.stop(this); say("I stopped the job", this::more); return; }
         if (Work.on != null && low.matches("(?:how is|how's|how far is|what about|status of|check) (?:the |that |my )?(?:job|work|project|code|coding|document|pdf)(?: going| doing| coming along)?")) { reply(new Device.Reply(Work.on.tell())); return; }
