@@ -33,6 +33,7 @@
     <queries>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <package android:name="com.termux" />
+        <package android:name="org.videolan.vlc" />
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
         <intent><action android:name="android.speech.RecognitionService" /></intent>
     </queries>
@@ -53,6 +54,8 @@
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.TIME_SET" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
         </receiver>
         <activity android:name=".PaintActivity" android:exported="false" android:screenOrientation="portrait" android:excludeFromRecents="true" android:taskAffinity="com.haloapps.pilot.paint" android:launchMode="singleTask" />
+        <activity android:name=".BrowserActivity" android:exported="false" android:launchMode="singleTask" android:taskAffinity="com.haloapps.pilot.web" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".FilmActivity" android:exported="false" android:launchMode="singleTask" android:taskAffinity="com.haloapps.pilot.film" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode" />
         <activity android:name=".UnlockActivity" android:exported="false" android:theme="@style/Over" android:excludeFromRecents="true" android:taskAffinity="com.haloapps.pilot.unlock" />
         <service android:name=".StartTile" android:exported="true" android:label="Halo Pilot" android:icon="@drawable/tile" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>

@@ -51,14 +51,17 @@ final class Voice {
         return w;
     }
 
+    /** "Hillopen": the name and the next word in one. */
+    private static final Pattern STUCK = Pattern.compile("\\b(h[aeiou]{1,2}ll?[ow]?)(open|play|pause|stop|scroll|text|call|set|turn|what|who)", I);
     private static final Pattern NEARLY = Pattern.compile("(?:^|[^\\p{L}])((?!hel[pd]|hol[deyi]|hal[ft]|halloween|hollywood|hulk|call)(?:h[aeiou]{1,3}[iy]?l+\\p{L}{0,3}|[pkcgt]a[iy]?l+(?:o|ow|a|e)?|health\\p{L}{0,2}))(?=$|[^\\p{L}])", I);
     /** Over music the name comes out mangled, as "Healer" or "Kale". Worth a moment of silence to hear better: only at the end of what was heard so far. */
     static boolean nearly(String heard) {
-        String[] w = plain(heard).split(" ");
+        String[] w = plain(STUCK.matcher(heard).replaceAll("$1 $2")).split(" ");
         return NEARLY.matcher(String.join(" ", java.util.Arrays.copyOfRange(w, Math.max(0, w.length - 3), w.length))).find();
     }
     /** The clear order after such a mangled name, or null. */
     static String guess(String heard) {
+        heard = STUCK.matcher(heard).replaceAll("$1 $2");
         Matcher m = NEARLY.matcher(heard);
         String w = null;
         while (m.find()) { String t = tidy(heard.substring(m.end())); if (!t.isEmpty() && (quick(t) != null || Parse.act(t, java.time.LocalDateTime.now()) != null || t.contains(" ") && command(t))) w = t; }

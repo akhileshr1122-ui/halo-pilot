@@ -22,6 +22,7 @@ final class Echo {
     private int head, turn;
     private final float[] re = new float[N], im = new float[N], tail = new float[B];
     private float before, after;
+    private boolean helps;
 
     Echo() { forget(); }
 
@@ -70,9 +71,11 @@ final class Echo {
         float was = 0, is = 0;
         for (int i = 0; i < B; i++) { float v = d[i] - yr[B + i]; er[B + i] = v; was += d[i] * d[i]; is += v * v; }
         before = .97f * before + .03f * was; after = .97f * after + .03f * is;
+        // Only used while it really takes something away; else the plain sound is better.
+        helps = helps ? before > after * 1.25f : before > after * 1.6f;
         // Worse than nothing for a while: start again.
         if (after > before * 1.8f && before > 1e-4f) { forget(); System.arraycopy(d, 0, out, o, B); return; }
-        for (int i = 0; i < B; i++) out[o + i] = is > was * 1.2f ? d[i] : er[B + i];
+        for (int i = 0; i < B; i++) out[o + i] = is > was * 1.2f || !helps ? d[i] : er[B + i];
         if (loud < 1e-4f) return;
         fft(er, ei, false);
         for (int k = 0; k < BINS; k++) left[k] = er[k] * er[k] + ei[k] * ei[k];

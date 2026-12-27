@@ -180,8 +180,16 @@ object Tv {
                 "i=0; while [ \$i -lt 55 ]; do r=$(logcat -d -s HaloTVAsk:I | grep $id); if [ -n \"\$r\" ]; then echo \"\$r\"; exit; fi; case \"\$v\" in ${(1 until ASKS).joinToString("|") { "*versionCode=$it\\ *" }}) exit;; esac; sleep 1; i=\$((i+1)); done", note)
         } catch (e: java.io.IOException) { return Said(false, e.message ?: "The Fire TV did not answer.") }
         Brain.log("halo tv: " + r.trim().replace("\n", " / ").take(400))
-        if (r.contains("MISSING")) return Said(false, "Halo TV is not installed on ${d.name}.")
         val answer = r.lineSequence().firstOrNull { it.contains("$id ") }?.substringAfter("$id ")?.trim()
+        // Without Halo TV there, or with an old one, the phone finds the film with the same sign-in and has VLC on the TV play it.
+        if ((answer == null || answer.startsWith("login")) && Films.signedIn(c)) {
+            val f = Films.find(c, title, season.toIntOrNull() ?: 0, episode.toIntOrNull() ?: 0)
+            val film = f.film ?: return Said(false, f.why)
+            val o = try { shell(c, d.host, "am start -n org.videolan.vlc/.gui.video.VideoPlayerActivity -a android.intent.action.VIEW -d ${q(film.urls[0])} -t 'video/*' --es title ${q(film.name)} 2>&1", note) } catch (e: java.io.IOException) { return Said(false, e.message ?: "The Fire TV did not answer.") }
+            Brain.log("vlc on the tv: " + (if (o.contains("Error")) "missing" else "started"))
+            return if (o.contains("Error")) Said(false, "I found ${film.name}, but VLC is not installed on ${d.name}. Install it from the Amazon Appstore, then say it again.") else Said(true, "Playing ${film.name} on ${d.name}")
+        }
+        if (r.contains("MISSING")) return Said(false, "Halo TV is not installed on ${d.name}.")
         if (answer == null) {
             val v = Regex("versionCode=(\\d+)").find(r)?.groupValues?.get(1)?.toInt() ?: 0
             return Said(false, if (v in 1 until ASKS) "I opened Halo TV, but it needs its new version before I can choose a film in it." else "I opened Halo TV, but it did not answer. Is it signed in, and is your IPTV service working?")

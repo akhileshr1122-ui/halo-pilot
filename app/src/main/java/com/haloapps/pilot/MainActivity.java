@@ -34,7 +34,7 @@ import org.json.JSONObject;
 
 /** Setup, the start screen, and what is off limits. */
 public final class MainActivity extends Activity {
-    private enum Page { NONE, SETUP, HOME, SAFETY, APPS, VOICES, LESSON, LATER, HEARD, KNOWS, CHECK }
+    private enum Page { NONE, SETUP, HOME, SAFETY, APPS, VOICES, LESSON, LATER, HEARD, KNOWS, CHECK, FILMS, TROUBLES }
 
     private Ui ui;
     private Store store;
@@ -288,8 +288,12 @@ public final class MainActivity extends Activity {
         l.addView(row("What Halo knows", "Facts about you that it uses", this::knows), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         List<String> tvs = Tv.names(this);
         l.addView(row("Your TV", tvs.isEmpty() ? "Find it once, then say “turn off the TV”" : String.join(", ", tvs), () -> { status2("Looking for TVs, about ten seconds"); new Thread(() -> { Tv.Said r = Tv.send(this, "find", 1, "", x -> { }); runOnUiThread(() -> { if (!isDestroyed()) { status2(r.text); if (page == Page.SAFETY) safety(); } }); }).start(); }), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        l.addView(row("Halo TV", Films.signedIn(this) ? "Signed in to " + Films.service(this) : "Sign in once, then say “play the movie …”", this::films), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        l.addView(row("Browser and downloads", "No ads, download buttons, repairs itself", () -> startActivity(new Intent(this, BrowserActivity.class))), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("Alarms and reminders", "See and cancel them", this::later), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("Test hearing with music", "Finds the best way for this phone", this::hearing), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        int bad = Store.troubles(this).length();
+        l.addView(row("Problems", bad == 0 ? "What failed, why, and try again" : bad == 1 ? "1 thing that did not work" : bad + " things that did not work", this::troubles), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("What Halo heard", "Find out why it did or did not listen", this::heard), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         if (missing().length > 0) l.addView(row("Allow calls, texts, calendar and camera", "Needed to do those by voice", () -> { if (tried) details(); else { tried = true; requestPermissions(missing(), 4); } }), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         if (!android.os.Environment.isExternalStorageManager()) l.addView(row("Allow files", "So Halo can find and edit your documents", () -> { try { startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.fromParts("package", getPackageName(), null))); } catch (RuntimeException e) { startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)); } }), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
@@ -493,6 +497,61 @@ public final class MainActivity extends Activity {
             r.addView(ui.button("Cancel", Ui.FIELD, Ui.INK, 24, () -> { Later.drop(this, o); later(); }), ui.at(Ui.WRAP, 48, 0, 0, 0, 0));
             l.addView(r, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 10));
         }
+    }
+
+    private EditText box(String hint, int kind) {
+        EditText e = new EditText(this);
+        ui.look(e, "", 17, 24, 400, Ui.INK);
+        e.setBackground(ui.box(Ui.FIELD, 22)); e.setPadding(ui.dp(20), ui.dp(14), ui.dp(20), ui.dp(14)); e.setHint(hint); e.setHintTextColor(Ui.SOFT); e.setSingleLine(true); e.setInputType(InputType.TYPE_CLASS_TEXT | kind);
+        return e;
+    }
+
+    /** The same sign-in as in Halo TV. */
+    private void films() {
+        LinearLayout l = page(Page.FILMS, true);
+        head(l, "Halo TV", this::safety);
+        boolean in = Films.signedIn(this);
+        l.addView(ui.text(in ? "Signed in to " + Films.service(this) + ". Say “play the movie …” for this phone, or “play … on the TV” for your Fire TV." : "Use the same three things as in Halo TV. You do this once. They stay locked on this phone and never go to Claude.", 15, 22, 400, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, -10, 0, 18));
+        if (in) { l.addView(ui.button("Sign out", Ui.FIELD, Ui.INK, 26, () -> { Films.signOut(this); films(); }), ui.at(Ui.FILL, 52, 0, 0, 0, 0)); return; }
+        EditText server = box("Server address", InputType.TYPE_TEXT_VARIATION_URI), user = box("Username", InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS), pass = box("Password", InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        for (EditText e : new EditText[] {server, user, pass}) l.addView(e, ui.at(Ui.FILL, Ui.WRAP, 0, 0, 0, 10));
+        TextView no = ui.text("", 14, 20, 400, Ui.RED);
+        TextView[] go = {null};
+        go[0] = (TextView) ui.button("Sign in", Ui.BLUE, Ui.WHITE, 26, () -> {
+            go[0].setText("Signing in …"); go[0].setEnabled(false);
+            String s = server.getText().toString(), u = user.getText().toString(), p = pass.getText().toString();
+            new Thread(() -> { String why = Films.signIn(this, s, u, p); Brain.log("films: signed in: " + (why == null)); runOnUiThread(() -> { if (isDestroyed() || page != Page.FILMS) return; if (why == null) { films(); return; } no.setText(why); go[0].setText("Sign in"); go[0].setEnabled(true); }); }).start();
+        });
+        l.addView(go[0], ui.at(Ui.FILL, 52, 0, 4, 0, 0));
+        l.addView(no, ui.at(Ui.FILL, Ui.WRAP, 4, 12, 4, 0));
+    }
+
+    /** What went wrong lately, with the log, to try again or to send on. */
+    private void troubles() {
+        LinearLayout l = page(Page.TROUBLES, true);
+        head(l, "Problems", this::safety);
+        org.json.JSONArray all = Store.troubles(this);
+        l.addView(ui.text(all.length() == 0 ? "Nothing failed lately. When something does, Halo first looks into it and tries another way by itself. What still does not work is kept here." : "Halo already tried these a second time in another way. The log stays on this phone unless you copy it.", 15, 22, 400, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, -10, 0, 14));
+        for (int i = 0; i < all.length(); i++) {
+            org.json.JSONObject o = all.optJSONObject(i);
+            if (o == null) continue;
+            String task = o.optString("task"), log = o.optString("log");
+            LinearLayout r = ui.stack(true, Gravity.NO_GRAVITY);
+            r.addView(ui.text("“" + task + "”", 17, 24, 600, Ui.INK));
+            r.addView(ui.text(new java.text.SimpleDateFormat("EEE d MMM, HH:mm", java.util.Locale.ENGLISH).format(new java.util.Date(o.optLong("at"))) + ". " + o.optString("why"), 15, 22, 400, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, 4, 0, 0));
+            TextView full = ui.text(log, 12, 17, 400, Ui.SOFT);
+            full.setVisibility(View.GONE); full.setTextIsSelectable(true); full.setBackground(ui.box(Ui.FIELD, 16)); full.setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12));
+            LinearLayout b = ui.stack(false, Gravity.CENTER_VERTICAL);
+            b.addView(ui.button("Try again", Ui.BLUE, Ui.WHITE, 22, () -> { if (PilotService.on == null) { status2("Phone control is off"); return; } PilotService.on.start(task); }), ui.rest(44));
+            LinearLayout.LayoutParams p1 = ui.rest(44), p2 = ui.rest(44); p1.leftMargin = p2.leftMargin = ui.dp(8);
+            b.addView(ui.button("Log", Ui.FIELD, Ui.INK, 22, () -> full.setVisibility(full.getVisibility() == View.GONE ? View.VISIBLE : View.GONE)), p1);
+            b.addView(ui.button("Copy", Ui.FIELD, Ui.INK, 22, () -> { getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Halo Pilot " + BuildConfig.VERSION_NAME, "Halo Pilot " + BuildConfig.VERSION_NAME + ", Android " + android.os.Build.VERSION.RELEASE + ", " + android.os.Build.MODEL + "\nTask: " + task + "\nProblem: " + o.optString("why") + "\n\n" + log)); status2("Copied. You can paste it to Claude."); }), p2);
+            r.addView(b, ui.at(Ui.FILL, Ui.WRAP, 0, 12, 0, 0));
+            r.addView(full, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+            l.addView(r, ui.at(Ui.FILL, Ui.WRAP, 0, 12, 0, 16));
+            l.addView(line());
+        }
+        if (all.length() > 0) l.addView(ui.button("Clear all", Ui.FIELD, Ui.INK, 26, () -> { Store.untrouble(this); troubles(); }), ui.at(Ui.FILL, 52, 0, 16, 0, 0));
     }
 
     private void knows() {

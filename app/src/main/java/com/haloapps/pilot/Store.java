@@ -52,6 +52,21 @@ final class Store {
     Ear.Way way() { try { return Ear.Way.valueOf(p.getString("way", "AUTO")); } catch (IllegalArgumentException e) { return Ear.Way.AUTO; } }
     void way(Ear.Way w) { p.edit().putString("way", w.name()).apply(); }
 
+    /** Something failed: kept with what led to it, for the page "Problems". The last five. */
+    static void trouble(Context c, String task, String why) {
+        SharedPreferences t = c.getSharedPreferences("troubles", Context.MODE_PRIVATE);
+        synchronized (Store.class) {
+            org.json.JSONArray l = troubles(c), n = new org.json.JSONArray();
+            try {
+                n.put(new org.json.JSONObject().put("at", System.currentTimeMillis()).put("task", Eyes.clean(task, 300)).put("why", Eyes.clean(why, 400)).put("log", Brain.trace(7000)));
+                for (int i = 0; i < Math.min(4, l.length()); i++) n.put(l.get(i));
+            } catch (org.json.JSONException e) { return; }
+            t.edit().putString("list", n.toString()).apply();
+        }
+    }
+    static org.json.JSONArray troubles(Context c) { try { return new org.json.JSONArray(c.getSharedPreferences("troubles", Context.MODE_PRIVATE).getString("list", "[]")); } catch (org.json.JSONException e) { return new org.json.JSONArray(); } }
+    static void untrouble(Context c) { c.getSharedPreferences("troubles", Context.MODE_PRIVATE).edit().clear().apply(); }
+
     /** Facts the user wants Halo to know, one a line. They stay on the phone and go to Claude with a task. */
     static final String TV = "For the TV use the built-in OneBeam remote (the tv step), unless I say the Samsung app";
     synchronized java.util.List<String> knows() { String s = p.getString("knows", TV); return s.isEmpty() ? new java.util.ArrayList<>() : new java.util.ArrayList<>(java.util.Arrays.asList(s.split("\n"))); }

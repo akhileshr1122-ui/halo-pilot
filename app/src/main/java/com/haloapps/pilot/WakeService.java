@@ -224,7 +224,7 @@ public final class WakeService extends Service implements Ear.To {
         if (Voice.hello(h.text()) && !media && like > .3f) return new Verdict("", false, "");
         if (!inTime) return new Verdict(null, false, "No “Halo”");
         if (like < (brief ? .3f : .4f)) return new Verdict(null, false, "Not your voice" + sounds);
-        boolean clear = PaintActivity.on != null && t.split(" ").length < 5 || Voice.command(t) || Voice.quick(t) != null || Parse.act(t, LocalDateTime.now()) != null;
+        boolean clear = (PaintActivity.on != null || FilmActivity.on != null) && t.split(" ").length < 5 || Voice.command(t) || Voice.quick(t) != null || Parse.act(t, LocalDateTime.now()) != null;
         if (media && (me == null || !clear)) return new Verdict(null, false, "Music or video is playing: say “Halo” first");
         if (!clear && !(inFresh && t.contains(" "))) return new Verdict(null, false, "Not a command");
         return new Verdict(t, false, "");
@@ -280,6 +280,8 @@ public final class WakeService extends Service implements Ear.To {
         Voice.Quick q = Voice.quick(t);
         if (q != null && q.what().equals("off")) { turnOff(); return; }
         if (q != null && q.what().equals("stop")) { if (p != null) p.stop(); end(); return; }
+        FilmActivity film = FilmActivity.on;
+        if (film != null && film.said(t)) { loud(); if (p != null) p.unhear(); return; }
         PaintActivity paints = PaintActivity.on;
         if (paints != null && paints.said(t)) { session = true; if (p != null) p.unhear(); return; }
         String low = Voice.tidy(t).toLowerCase(java.util.Locale.ROOT);
@@ -301,6 +303,8 @@ public final class WakeService extends Service implements Ear.To {
         if (a.kind().equals("paint")) { unlocked(() -> { Brain.log("paints"); (p == null ? this : p).startActivity(new Intent(this, PaintActivity.class).putExtra("idea", a.name()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); session = true; talked = SystemClock.uptimeMillis(); main.removeCallbacks(small); if (p != null) p.unhear(); }); return; }
         if (a.kind().equals("play")) { play(t, a); return; }
         if (a.kind().equals("tv")) { tv(a); return; }
+        if (a.kind().equals("film")) { film(t, a); return; }
+        if (a.kind().equals("browser")) { unlocked(() -> { (p == null ? this : p).startActivity(new Intent(this, BrowserActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); more(); }); return; }
         // The music goes on first; else it would come back by itself after a pause.
         if (a.kind().equals("media") || a.kind().equals("volume")) loud();
         if (a.kind().equals("set") && !a.name().equals("torch")) {
@@ -317,6 +321,21 @@ public final class WakeService extends Service implements Ear.To {
             // What can be heard or seen anyway is not said aloud.
             if (x != null && !x.ask() && java.util.Set.of("media", "volume").contains(a.kind())) { main.post(() -> { if (p != null) p.brief(x.say()); more(); }); return; }
             main.post(() -> { if (x != null) reply(x); else if (p != null) p.start(t, true, locked); });
+        });
+    }
+
+    /** A film from the user's TV service, on this phone. What is not there goes on to Claude. */
+    private void film(String t, Parse.Act a) {
+        PilotService p = PilotService.on;
+        if (!Films.signedIn(this) && !t.toLowerCase(java.util.Locale.ROOT).matches(".*\\b(?:movie|film|episode|halo ?tv)\\b.*") && p != null) { p.start(t, true, locked); return; }
+        String[] x = a.text().substring(6).split("\\|", -1);
+        if (p != null) p.brief("Looking for " + x[0]);
+        far.execute(() -> {
+            Films.Found f = Films.find(this, x[0], x[1].isEmpty() ? 0 : Integer.parseInt(x[1]), x[2].isEmpty() ? 0 : Integer.parseInt(x[2]));
+            main.post(() -> {
+                if (f.film == null) { if (p != null) p.brief(f.why); say(f.why, this::more); return; }
+                unlocked(() -> { if (p != null) p.unhear(); (p == null ? this : p).startActivity(FilmActivity.of(this, f.film)); end(); });
+            });
         });
     }
 
