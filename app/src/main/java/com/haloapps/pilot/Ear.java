@@ -175,7 +175,8 @@ final class Ear extends Thread {
             float[] x = new float[STEP];
             double sum = 0;
             for (int i = 0; i < STEP; i++) x[i] = b[i] / 32768f;
-            if (own && mirror != null) x = echo.clean(x);
+            // Always the same way, so that nothing is lost or heard twice when a song begins or ends.
+            if (own) x = echo.clean(x);
             for (float v : x) sum += v * v;
             if (plays > 0 && plays % 32 == 0) {
                 takes = own ? echo.gain() : Math.max(0, 20 * (float) Math.log10(was / Math.max(usual, .0001f)));

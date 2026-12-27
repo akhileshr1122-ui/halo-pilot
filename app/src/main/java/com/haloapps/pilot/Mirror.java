@@ -57,7 +57,7 @@ final class Mirror extends Thread {
 
         Puzzle(int size, int rate, Echo echo) { this.size = size; this.rate = rate; this.echo = echo; was = new byte[size]; }
 
-        void pause(double seconds) { echo.hole((int) Math.min(100_000, Math.max(0, seconds * 16000))); }
+        void pause(double seconds) { echo.hole((long) (seconds * 16000)); }
 
         void piece(byte[] b, long at) {
             if (wasAt < 0) { put(b, 0); keep(b, at); return; }
@@ -97,7 +97,7 @@ final class Mirror extends Thread {
             return best;
         }
 
-        private void put(byte[] b, int from) { for (int i = from; i < size; i++) { int x = (b[i] & 255) - 128; loudest = Math.max(loudest, Math.abs(x)); sound |= Math.abs(x) > 9; next(x / 128f); } if (n > 0) { echo.song(out, n); n = 0; } }
+        private void put(byte[] b, int from) { for (int i = from; i < size; i++) { int x = (b[i] & 255) - 128; loudest = Math.max(loudest, Math.abs(x)); sound |= Math.abs(x) > 5; next(x / 128f); } if (n > 0) { echo.song(out, n); n = 0; } }
 
         // A short, soft filter on the way to 16000 a second.
         private static final int TAPS = 48;

@@ -16,7 +16,7 @@ final class Echo {
     private static final int MASK = (1 << 17) - 1;
     /** The song is this many samples earlier in its stream than its sound is in the microphone's. */
     private int late = Integer.MIN_VALUE, candidate, votes;
-    private long looked;
+    private long looked, lookedAt;
     private final float[][] xr = new float[PARTS][BINS], xi = new float[PARTS][BINS], wr = new float[PARTS][BINS], wi = new float[PARTS][BINS], p = new float[PARTS][BINS];
     private final float[] noise = new float[BINS], left = new float[BINS];
     private int head, turn;
@@ -33,7 +33,7 @@ final class Echo {
     /** The next piece of the song. */
     synchronized void song(float[] x, int n) { for (int i = 0; i < n; i++) refs[(int) (refEnd++ & MASK)] = x[i]; }
     /** The song had a hole; what comes next does not follow on. */
-    synchronized void hole(int n) { for (int i = 0; i < n; i++) refs[(int) (refEnd++ & MASK)] = 0; }
+    synchronized void hole(long n) { if (n <= 0) return; if (n > MASK) Arrays.fill(refs, 0); else for (long i = 0; i < n; i++) refs[(int) (refEnd + i & MASK)] = 0; refEnd += n; }
 
     boolean knows() { return late != Integer.MIN_VALUE; }
     /** How much of the sound it takes away at the moment, in decibels. */
@@ -44,7 +44,7 @@ final class Echo {
     synchronized float[] clean(float[] x) {
         for (float v : x) mics[(int) (micEnd++ & MASK)] = v;
         float[] out = new float[x.length];
-        if (micEnd - looked >= LOOK / 4 && micEnd > LOOK / 2 && refEnd > LOOK / 2) { looked = micEnd; look(); }
+        if (micEnd - looked >= LOOK / 4 && micEnd > LOOK / 2 && refEnd > LOOK / 2) { looked = micEnd; if (refEnd - lookedAt > LOOK / 8) look(); lookedAt = refEnd; }
         for (int o = 0; o + B <= x.length; o += B) block(out, o, micEnd - x.length - HOLD + o);
         return out;
     }
