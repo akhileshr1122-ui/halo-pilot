@@ -12,7 +12,7 @@ final class Mirror extends Thread {
     private static final int SIZE = 1024;
     private final Echo echo;
     volatile boolean off;
-    /** Whether anything but silence has come. */
+    /** Whether the music is loud enough to be seen well: at a low volume only a few of the 256 steps are used, but then it is also no trouble. */
     volatile boolean sees;
     private volatile int fits, breaks;
     private long ended;
@@ -96,7 +96,7 @@ final class Mirror extends Thread {
             return best;
         }
 
-        private void put(byte[] b, int from) { for (int i = from; i < size; i++) { int x = (b[i] & 255) - 128; sound |= Math.abs(x) > 3; next(x / 128f); } if (n > 0) { echo.song(out, n); n = 0; } }
+        private void put(byte[] b, int from) { for (int i = from; i < size; i++) { int x = (b[i] & 255) - 128; sound |= Math.abs(x) > 9; next(x / 128f); } if (n > 0) { echo.song(out, n); n = 0; } }
 
         // A short, soft filter on the way to 16000 a second.
         private static final int TAPS = 48;

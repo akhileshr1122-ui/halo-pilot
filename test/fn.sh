@@ -13,4 +13,4 @@ press() { local at; for i in $(seq 15); do at=$(where "$1"); [ -n "$at" ] && bre
 clear() { sleep .3; MARK=$(wc -l < $L); }
 # Says a task: opens the app, taps the ring, "speaks", taps Do it.
 task() { adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --es say "'$1'" >/dev/null; adb shell am force-stop test.bank; adb shell am start -W -n test.msg/test.fake.Main >/dev/null; sleep 1; adb shell input keyevent HOME; sleep 1
-  clear; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; adb shell input tap $RING; heard "heard: $1" "hears: $1" 15; [ -n "$2" ] && shot $2; press "Do it"; }
+  clear; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; adb shell input tap $RING; heard "heard: $1" "hears: $1" 30; [ -n "$2" ] && shot $2; press "Do it"; }

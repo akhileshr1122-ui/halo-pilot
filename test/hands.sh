@@ -41,7 +41,7 @@ fresh; speak bank; heard "test bank: My Test Bank is off limits" "will not open 
 echo "--- just the name"
 fresh; speak halo; heard "ear: .H[ae]l+o.* -> Listening" "hears its name"; sleep 1; shot 57-listening; speak open; heard "quick: open" "then the command"
 echo "--- music plays"
-fresh; adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music true >/dev/null; heard "music plays" "music"; heard "ear: sees the music" "knows what the phone is playing" 8; sleep 1; clear; speak open; heard "music paused" "pauses the music"; heard "quick: open" "hears Halo over music"; sleep 9; clear; speak insong; heard "quick: open" "hears Halo in the middle of singing"; sleep 9; clear; speak down; heard "say .Halo. first" "but nothing else while it plays" 15; never "quick:" "so songs do nothing"; adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music false >/dev/null
+adb shell cmd media_session volume --stream 3 --set 15 >/dev/null; fresh; adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music true >/dev/null; heard "music plays" "music"; heard "ear: sees the music" "knows what the phone is playing" 8; sleep 1; clear; speak open; heard "music paused" "pauses the music"; heard "quick: open" "hears Halo over music"; sleep 9; clear; speak insong; heard "quick: open" "hears Halo in the middle of singing"; sleep 9; clear; speak down; heard "say .Halo. first" "but nothing else while it plays" 15; never "quick:" "so songs do nothing"; adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music false >/dev/null
 echo "--- a song by name"
 sleep 6; fresh; N=$(count); speak song; heard "PLAY blinding lights" "asks the music app"; heard "play: blinding lights: plays" "and it plays" 20; sleep 4; shot 80-plays; never "SAYS" "says nothing over the song"; [ $(count) = $N ]; ok $? "without Claude"; adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music false >/dev/null
 echo "--- the user speaks while Halo speaks"
@@ -63,7 +63,6 @@ class R(h.BaseHTTPRequestHandler):
 h.ThreadingHTTPServer(('0.0.0.0',8060),R).serve_forever()" > $O/tv.txt & R=$!
 tvgot() { for i in $(seq 15); do [ "$(grep -c "$1" $O/tv.txt)" = $2 ] && break; sleep 1; done; [ "$(grep -c "$1" $O/tv.txt)" = $2 ]; ok $? "$3"; }
 fresh; N=$(count); speak tvup; heard "tv: found .*Roku" "finds the TV in the home" 40; heard "tv says: Volume up, 3 times" "turns it up"; tvgot keypress/VolumeUp 3 "the TV gets louder three times"; sleep 1; shot 84-tv
-clear; adb install -r fake/build/outputs/apk/tv/debug/fake-tv-debug.apk >/dev/null; speak matrix; heard "HALO TV ASKED the matrix 0 0" "asks Halo TV on the Fire TV for a film" 40; heard "tv says: Playing The Matrix .1999. on Halo TV" "and hears back that it plays" 20; sleep 1; shot 88-halotv; adb shell am force-stop com.halo.tv; adb shell input keyevent HOME; sleep 9
 clear; speak tvapp; heard "tv says: Opening Netflix" "opens an app on the TV"; tvgot launch/12 1 "the TV gets it"; clear; speak tvoff; heard "tv says: Power" "turns it off"; tvgot keypress/Power 1 "the TV gets it too"; never "SAYS" "nothing is said aloud for that"; [ $(count) = $N ]; ok $? "without Claude"
 echo "--- documents, on the phone itself"
 pip install -q reportlab pypdf python-docx pypdfium2 >/dev/null 2>&1; mkdir -p /tmp/d; python3 test/docs.py make /tmp/d; touch -d '-90 sec' /tmp/d/second.pdf; adb shell appops set $P MANAGE_EXTERNAL_STORAGE allow
@@ -73,6 +72,8 @@ fresh; N=$(count); speak merge; heard "device: doc: I merged 2 documents into on
 sleep 5; fresh; speak lease; heard "doc: read" "reads the lease" 60; heard "doc: replace .*I changed 1 place" "changes the date in it" 60; heard "doc: hide .*blacked out" "blacks out the phone number" 60; heard "done: The lease now starts" "says so" 60; tvgot keypress/VolumeUp 5 "and Claude can use the TV too"
 got "lease edited.pdf"; python3 test/docs.py edited "/tmp/d/lease edited.pdf"; ok $? "only the date is different"; got "lease edited edited.pdf"; python3 test/docs.py hidden "/tmp/d/lease edited edited.pdf" $O/86-hidden.png; ok $? "the phone number is really gone"
 kill $R
+echo "--- a film through Halo TV"
+fresh; clear; adb install -r fake/build/outputs/apk/tv/debug/fake-tv-debug.apk >/dev/null; speak matrix; heard "HALO TV ASKED the matrix 0 0" "asks Halo TV on the Fire TV for a film" 40; heard "tv says: Playing The Matrix .1999. on Halo TV" "and hears back that it plays" 20; sleep 1; shot 88-halotv; adb shell am force-stop com.halo.tv; adb shell input keyevent HOME; sleep 2
 echo "--- the screen goes dark, no lock"
 sleep 3; adb shell input keyevent HOME; sleep 10; clear; adb shell input keyevent 223; sleep 3; speak l3; heard "device: time" "hears with the screen off"; speak open; heard "asks to unlock" "wakes the phone for an app"; heard "quick: open" "and opens it" 30
 pin() { adb shell input text 1234; adb shell input keyevent 66; }
