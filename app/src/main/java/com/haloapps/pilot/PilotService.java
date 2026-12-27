@@ -86,7 +86,7 @@ public final class PilotService extends AccessibilityService {
     void ask(Pill.Sheet q, Consumer<String> out) { pill.calm = true; pill.ask(q, out); }
     void unask() { pill.hide(); }
     private volatile boolean watching;
-    void tell(String text) { pill.failed(text); }
+    void tell(String text) { pill.calm = true; pill.failed(text); }
 
     boolean hasApp(String name) { return new Hands(this).find(name, 3).size() == 1; }
 

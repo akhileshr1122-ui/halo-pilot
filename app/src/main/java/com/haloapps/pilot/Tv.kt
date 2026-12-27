@@ -230,7 +230,7 @@ object Tv {
             }
             return Said(false, "I found ${film.name}. To play it on ${d.name} I need VLC there: install it once from the Amazon Appstore, then say it again.")
         }
-        if (got == null) return Said(false, "I looked on ${asked.joinToString(" and ") { it.d.name }} and did not see Halo TV there." + (if (trouble.isEmpty()) "" else " I could not check $trouble") + " Sign in to Halo TV in my settings, and I can play it through VLC instead.")
+        if (got == null) return Said(false, "I looked on ${asked.map { it.d.name }.distinct().joinToString(" and ")} and did not see Halo TV there." + (if (trouble.isEmpty()) "" else " I could not check $trouble") + " Sign in to Halo TV in my settings, and I can play it through VLC instead.")
         if (answer == null) {
             try { shell(c, d.host, "monkey -p ${got.has[0]} -c android.intent.category.LEANBACK_LAUNCHER 1", note) } catch (e: java.io.IOException) { }
             return Said(false, "Halo TV is open on ${d.name}, but this version can't be told which film to play. Sign in to Halo TV once in my settings, and I'll find and start films there myself.")

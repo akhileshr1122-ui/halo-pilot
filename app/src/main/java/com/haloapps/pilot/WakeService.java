@@ -345,7 +345,7 @@ public final class WakeService extends Service implements Ear.To {
         far.execute(() -> {
             Films.Found f = Films.find(this, x[0], x[1].isEmpty() ? 0 : Integer.parseInt(x[1]), x[2].isEmpty() ? 0 : Integer.parseInt(x[2]));
             main.post(() -> {
-                if (f.film == null) { if (p != null) p.brief(f.why); say(f.why, this::more); return; }
+                if (f.film == null) { if (p != null) p.tell(f.why); say(f.why, this::more); return; }
                 unlocked(() -> { if (p != null) p.unhear(); (p == null ? this : p).startActivity(FilmActivity.of(this, f.film)); end(); });
             });
         });
@@ -362,7 +362,7 @@ public final class WakeService extends Service implements Ear.To {
             Brain.log("tv says: " + r.text);
             if (r.code) { reply(new Device.Reply(r.text, true, false, "", "", s -> { told(Tv.code(this, s)); return null; })); return; }
             // What the TV does can be seen there; only trouble is said aloud.
-            if (p != null) p.brief(r.text);
+            if (p != null) { if (r.good) p.brief(r.text); else p.tell(r.text); }
             if (r.good && !r.text.startsWith("I found") && !r.text.contains("connected")) more(); else say(r.text, this::more);
         });
     }

@@ -240,7 +240,7 @@ final class Parse {
         if (sum != null) return new Act("math", "", sum, null, 0);
         // Before the TV: "change the wake word to Captain".
         // "Wake word" is often heard as "way chord", so then only the phrases on the settings page count.
-        if ((m = Pattern.compile("changed? the wa\\w* ?(?:up )?(?:\\w+ )?to (hey halo|halo|hello|hallo|optimus|jarvis|captain|computer)").matcher(t)).matches()) return new Act("wake", "", m.group(1).replaceFirst("hello|hallo", "halo"), null, 0);
+        if ((m = Pattern.compile("changed? the w\\w+ ?(?:up )?(?:\\w+ )?to (hey halo|halo|hello|hallo|optimus|jarvis|captain|computer)").matcher(t)).matches()) return new Act("wake", "", m.group(1).replaceFirst("hello|hallo", "halo"), null, 0);
         if ((m = Pattern.compile("(?:(?:change|set|make|switch) (?:the |your |my )?(?:wake|wake ?up|wakeup|activation|hot) ?(?:word|phrase|name|words)|(?:change|set) your name|change what i call you) (?:to|into|as) (.+)|(?:i want to |i'll |let me )?call (?:you|yourself) (.+)|(?:your (?:new )?name is|answer to|listen (?:to|for)|wake up (?:to|when i say)) (?:the (?:name|word) )?(.+)").matcher(t)).matches()) {
             String x = m.group(1) != null ? m.group(1) : m.group(2) != null ? m.group(2) : m.group(3);
             x = x.replaceFirst("^(hey )?(?:hello|hallo|hollow|hallow|hilo)$", "$1halo");
