@@ -19,6 +19,7 @@ def play(users):
             return json.dumps(plan) + "\n" + open(os.path.join(os.path.dirname(__file__), "scene/beach.svg")).read().replace("</svg>", "<script>document.body.innerHTML=''</script><image href='http://10.0.2.2:8091/leak'/></svg>")
         wish = last.split("THE USER NOW WANTS:")[-1] if "THE USER NOW WANTS" in last else last
         if "beach" in wish: return {"look": ["woman running, side view", "x"]}
+        if "heaven" in wish: return json.dumps({"base": "photo", "name": "Above the clouds", "say": "The light comes from the left", **more, "pull": 0, "brush": "long", "detail": .85, "focus": [[.4, .1, .25, .3]]}) + "\n" + open(os.path.join(os.path.dirname(__file__), "scene/heaven.svg")).read().replace("<svg ", "<svg id=\"back\" ", 1)
         if "black" in wish: return {"base": "photo", "recolor": [{"what": "sun", "area": [[290, 390], [380, 250], [520, 250], [610, 390], [520, 530], [380, 530]], "color": "#17171C"}], "name": "Black sun", "say": "Only the sun has changed", **more, "pull": 0, "brush": "long"}
         if "night" in wish: return {"name": "Night over the field", "say": "The sun is the only warm thing here", **more}
         return {"name": "Late sun", "say": "The sun is the only warm thing here", **more, "palette": ["#4B3B47", "#B5542F", "#E08E45", "#F6D8A8", "#6B7FA3"], "brush": "short", "extra": [{"color": "#FFE9A8", "width": .006, "line": [.1, .1, .2, .12, .3, .1]}, {"color": "#FFE9A8", "width": .006, "line": [.7, .1, .8, .12, .9, .1]}]}

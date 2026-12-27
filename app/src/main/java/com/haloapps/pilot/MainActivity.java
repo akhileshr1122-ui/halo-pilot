@@ -512,7 +512,7 @@ public final class MainActivity extends Activity {
     // ---- What wakes it up
 
     /** Heard well by the speech model with twelve different voices each: these were right 11 or 12 times, "Halo" 9 times. */
-    private static final String[][] PHRASES = {{"Halo", "The first one. Short, so sometimes heard as “Hello”"}, {"Hey Halo", "Fewer false starts than “Halo”"}, {"Optimus", "Heard best in my tests"}, {"Jarvis", "Heard very well"}, {"Captain", "Heard very well"}, {"Computer", "Heard very well, but people say it more often"}};
+    private static final String[][] PHRASES = {{"Halo", "The first one. Short, so sometimes heard as “Hello”"}, {"Hey Halo", "Fewer false starts than “Halo”"}, {"Optimus", "Heard best in my tests, also from across the room"}, {"Jarvis", "Heard very well"}, {"Captain", "Heard very well"}, {"Computer", "Heard very well, but people say it more often"}};
 
     private void phrase() {
         if (WakeService.on != null) WakeService.on.teach(null);

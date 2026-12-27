@@ -217,14 +217,14 @@ public final class WakeService extends Service implements Ear.To {
         PilotService p = PilotService.on;
         boolean busy = p != null && p.busy();
         if (!own.isEmpty() && asked == null && w == null && !Voice.stop(t) && (me == null || like < .35f)) return new Verdict(null, false, "Halo was speaking");
-        if (asked != null) return like < (locked ? .3f : .2f) && !brief ? new Verdict(null, false, "Not your voice" + sounds) : new Verdict(t, w != null, "");
+        if (asked != null) return like < (media ? .05f : locked ? .25f : .12f) && !brief ? new Verdict(null, false, "Not your voice" + sounds) : new Verdict(t, w != null, "");
         if (busy) {
             if (Voice.stop(t)) return like < .15f ? new Verdict(null, false, "Not your voice" + sounds) : new Verdict(t, true, "");
             if (w == null) return new Verdict(null, false, "Busy with a task");
         }
         if (w != null) {
             // Music mixes into the voice, so less is asked of it then. Locked, more is.
-            if (!w.isEmpty() && like < (media ? .2f : locked ? .38f : .3f)) return new Verdict(null, true, "Not your voice" + sounds);
+            if (!w.isEmpty() && like < (media ? .05f : locked ? .3f : .22f)) return new Verdict(null, true, "Not your voice" + sounds);
             return new Verdict(t, true, "");
         }
         // Only the name. Music changes how a voice sounds, so then it is enough to pause the music and listen: a song that says it costs a few seconds.

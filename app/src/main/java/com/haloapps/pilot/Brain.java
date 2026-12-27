@@ -629,7 +629,11 @@ final class Brain implements Runnable {
         log("asks: " + sheet.title() + " | " + sheet.where() + " | " + sheet.text());
         s.pill(p -> p.ask(sheet, said -> { synchronized (gate) { got[0] = said; in[0] = true; gate.notifyAll(); } }));
         aloud(sheet, kind);
-        synchronized (gate) { while (!in[0] && !stopped) try { gate.wait(); } catch (InterruptedException e) { if (stopped) break; } }
+        WakeService w0 = WakeService.on;
+        long until = SystemClock.uptimeMillis() + 75_000;
+        // A question that is only spoken is not left open for ever.
+        boolean aside = spoken && !sheet.risky() && w0 != null && w0.speaks();
+        synchronized (gate) { while (!in[0] && !stopped && !(aside && SystemClock.uptimeMillis() > until)) try { if (aside) gate.wait(1000); else gate.wait(); } catch (InterruptedException e) { if (stopped) break; } }
         asking = false;
         WakeService w = WakeService.on;
         if (w != null) s.main.post(() -> { w.answered(); w.quietNow(); });

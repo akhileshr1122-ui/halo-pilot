@@ -87,6 +87,8 @@ final class Ear extends Thread {
         int least = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
         AudioRecord a = new AudioRecord(clean ? MediaRecorder.AudioSource.VOICE_COMMUNICATION : MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(least, RATE));
         if (a.getState() != AudioRecord.STATE_INITIALIZED) { a.release(); return null; }
+        // The whole room, not only whoever is right in front.
+        try { a.setPreferredMicrophoneFieldDimension(-1f); a.setPreferredMicrophoneDirection(android.media.MicrophoneDirection.MIC_DIRECTION_UNSPECIFIED); } catch (RuntimeException ignored) { }
         // This way the phone subtracts what its own speaker plays. Samsung and others only do that for the microphone that calls use.
         if (clean) try { if (AcousticEchoCanceler.isAvailable()) { AcousticEchoCanceler e = AcousticEchoCanceler.create(a.getAudioSessionId()); if (e != null) e.setEnabled(true); } } catch (RuntimeException ignored) { }
         a.registerAudioRecordingCallback(Runnable::run, new AudioManager.AudioRecordingCallback() {
@@ -137,7 +139,7 @@ final class Ear extends Thread {
         ArrayDeque<float[]> before = new ArrayDeque<>();
         float[] all = new float[RATE * 10];
         int length = 0, speech = 0, still = 0, tick = 0, failed = 0, long_ = 0, dead = 0;
-        float level = 0, usual = 0, was = 0;
+        float level = 0, usual = 0, was = 0, peak = 0;
         int from = 0, quiet = 0;
         boolean call = false, checked = false, mixed = false, clean = false, own = false;
         int plays = 0;
@@ -186,7 +188,13 @@ final class Ear extends Thread {
             // A microphone that only gives zeros has been cut off. Opening it again often brings it back.
             dead = sum == 0 ? dead + 1 : 0;
             if (dead > 900 && !BuildConfig.DEBUG) { dead = 0; mic.release(); mic = null; continue; }
-            float e = (float) Math.sqrt(sum / STEP), p = vad.compute(x);
+            float e = (float) Math.sqrt(sum / STEP);
+            // A voice from across the room is faint; what decides whether someone speaks hears it louder.
+            peak = Math.max(e, peak * .985f);
+            float up = Math.max(1, Math.min(8, .05f / Math.max(peak, 1e-4f)));
+            float[] near = x;
+            if (up > 1.1f) { near = new float[STEP]; for (int i = 0; i < STEP; i++) near[i] = Math.max(-1, Math.min(1, x[i] * up)); }
+            float p = vad.compute(near);
             usual = usual * .95f + e * .05f;
             // Tells the user, once per song, how well it goes.
             if (plays == 640) to.note("Music is on. " + tells);

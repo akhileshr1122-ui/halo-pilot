@@ -153,10 +153,10 @@ final class Pill {
 
     private boolean hears;
     boolean hears() { return hears; }
-    boolean asks() { return sheet != null; }
+    boolean asks() { return sheet != null || open != null; }
     /** What the user is saying, while they say it. */
     void hearing(String text, float loud) {
-        if (!(shown && hears) || tiny) { show(); paused = false; }
+        if (!(shown && hears) || tiny) { Consumer<String> keep = sheet == null ? open : null; show(); open = keep; paused = false; }
         over = hears = true;
         say(HaloView.Mode.LISTENING, text, text.equals("Listening") || text.equals("Anything else?") ? "Say what you want" : "");
         halo.voice(loud);
@@ -310,6 +310,8 @@ final class Pill {
 
     /** A question that the user answers by speaking. Typing is there for when that is not possible. */
     private void spoken(String head, Consumer<String> out) {
+        // It is said aloud, and the answer as well: nothing has to be read, and nothing covers the screen.
+        if (aloud()) { show(); open = out; paused = over = false; say(HaloView.Mode.ASKING, head.length() > 40 ? "Your answer?" : head, "Just say it"); wide(true); Brain.log("asks in the capsule"); return; }
         LinearLayout card = open(false, true);
         open = out;
         LinearLayout top = ui.stack(false, Gravity.CENTER_VERTICAL);
