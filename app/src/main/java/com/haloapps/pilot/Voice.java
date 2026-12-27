@@ -18,7 +18,7 @@ final class Voice {
     // Close to the name, "Hello" too: only with a clear command to a phone behind it.
     private static final Pattern NEAR = Pattern.compile("^(?:(?:hey|ok|okay|hi)[ ,.]+)?(?:[hkgp][aeiy]{1,2}l+(?:o|ow|or|a|e)|hey,? (?:low|look|we'll|will|well)|hale)[ ,.!?]+(?=(?:open(?:ed)?|launch|text|message|call|search|scroll(?:ed)?|go (?:back|home|to)|send|play|pause|set|turn|stop|cancel|start|navigate|remind)\\b)", I);
     private static final Pattern LOOSE = Pattern.compile("^(?:(?:hey|ok|okay|hi)[ ,.]+)?(?:(?<=hey[ ,.]{1,2})(?:we'll|will|well|low|look)|h[aei][iy]?l+(?:o|ow|a|e|er|or|os)?|health|[gkpt]a[iy]?l+ow?)[ ,.!?]+(.+)$", I), ASKS = Pattern.compile("(?:what|who|when|where|how (?:many|much|tall|old|far|long|big|do|does)) .*", I);
-    private static final Pattern ONLY_HELLO = Pattern.compile("^(?:hey[ ,.]+)?h[ei]ll?ow?[ ,.!?]*$", I);
+    private static final Pattern ONLY_HELLO = Pattern.compile("^(?:hey[ ,.]+)?(?:h[aei]ll?ow?[ ,.!?]*){1,3}$", I);
     private static final Pattern COMMAND = Pattern.compile("^(?:please |can you |could you )?(?:" + VERBS + ")\\b.*", I);
 
     static String tidy(String t) { return t.replaceAll("\\s+", " ").replaceAll("^[ ,.!?]+|[ ,.!?]+$", ""); }

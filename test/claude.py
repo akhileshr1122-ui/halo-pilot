@@ -7,15 +7,21 @@ def picture(c): return not isinstance(c, str) and any(b.get("type") == "image" f
 
 def play(users):
     """users: what the phone sent, oldest first."""
-    if "PICTURE TO PAINT" in users[0][0] and "beach" in users[0][0]:
-        if len(users) == 1: return {"scene": True, "look": ["woman running, side view", "x"]}
-        if "HOW YOUR DRAWING LOOKS NOW" in users[-1][0]: return {"good": True} if users[-1][1] else {"bad": "no picture"}
-        import os
-        plan = {"name": "Evening run", "say": "She runs ahead of the wind", "focus": [[.5, .15, .18, .17], [.1, .16, .75, .78]], "palette": [], "pull": 0, "brush": "long", "detail": .75, "contrast": 1.15, "light": 0, "warm": 0, "extra": [], "faces": [{"from": [.5, .325, .1, .075], "to": [.595, .235, .06, 10]}]}
-        return json.dumps(plan) + "\n" + open(os.path.join(os.path.dirname(__file__), "scene/beach.svg")).read().replace("</svg>", "<script>document.body.innerHTML=''</script><image href='http://10.0.2.2:8091/leak'/></svg>") if users[-1][1] and "pose" in users[-1][0] else {"no": "pictures"}
+    if "TITLE HEARD" in users[-1][0]: return {"title": re.search(r'channel: "(.*)"', users[-1][0])[1]}
     if "PICTURE TO PAINT" in users[0][0]:
-        night = "night" in users[0][0]
-        return {"name": "Night over the field" if night else "Late sun", "say": "The sun is the only warm thing here", "focus": [[.33, .2, .34, .26]], "palette": ["#14213D", "#27476E", "#6C8EBF", "#F2A541", "#E4572E", "#F6E7CB"] if night else ["#4B3B47", "#B5542F", "#E08E45", "#F6D8A8", "#6B7FA3"], "pull": .7, "brush": "swirl" if night else "short", "detail": .4, "contrast": 1.3, "light": .1, "warm": .1, "canvas": "#2A2438" if night else "#F3E3C8", "extra": [{"color": "#FFE9A8", "width": .012, "line": [.1, .08, .105, .082]}, {"color": "#FFE9A8", "width": .009, "line": [.85, .1, .853, .1]}, {"color": "bad", "width": 99, "line": [1]}]}
+        import os
+        last, pic = users[-1]
+        if not pic: return {"no": "picture"}
+        if "HOW IT LOOKS NOW" in last: return {"good": True}
+        more = {"focus": [[.33, .2, .34, .26]], "palette": ["#14213D", "#27476E", "#6C8EBF", "#F2A541", "#E4572E", "#F6E7CB"], "pull": .7, "brush": "swirl", "detail": .3, "contrast": 1.3, "light": -.1, "warm": 0, "extra": []}
+        if "WHAT WAS FOUND" in last:
+            plan = {"base": "new", "name": "Evening run", "say": "She runs ahead of the wind", "focus": [[.5, .15, .18, .17], [.1, .16, .75, .78]], "palette": [], "pull": 0, "brush": "long", "detail": .8, "contrast": 1.1, "light": 0, "warm": 0, "extra": [], "faces": [{"from": [.5, .325, .1, .075], "to": [.595, .235, .06, 10]}]}
+            return json.dumps(plan) + "\n" + open(os.path.join(os.path.dirname(__file__), "scene/beach.svg")).read().replace("</svg>", "<script>document.body.innerHTML=''</script><image href='http://10.0.2.2:8091/leak'/></svg>")
+        wish = last.split("THE USER NOW WANTS:")[-1] if "THE USER NOW WANTS" in last else last
+        if "beach" in wish: return {"look": ["woman running, side view", "x"]}
+        if "black" in wish: return {"base": "photo", "recolor": [{"what": "sun", "area": [[290, 390], [380, 250], [520, 250], [610, 390], [520, 530], [380, 530]], "color": "#17171C"}], "name": "Black sun", "say": "Only the sun has changed", **more, "pull": 0, "brush": "long"}
+        if "night" in wish: return {"name": "Night over the field", "say": "The sun is the only warm thing here", **more}
+        return {"name": "Late sun", "say": "The sun is the only warm thing here", **more, "palette": ["#4B3B47", "#B5542F", "#E08E45", "#F6D8A8", "#6B7FA3"], "brush": "short", "extra": [{"color": "#FFE9A8", "width": .006, "line": [.1, .1, .2, .12, .3, .1]}, {"color": "#FFE9A8", "width": .006, "line": [.7, .1, .8, .12, .9, .1]}]}
     if "ready" in users[-1][0].lower() and "TASK" not in users[-1][0]: return "I am ready."
     task = re.search(r"TASK[^:\n]*: (.*)", next(u for u, _ in users if "TASK" in u))[1].lower()
     last, pic = users[-1]; note, screen = (last.split("<screen>") + [""])[:2]
@@ -24,6 +30,14 @@ def play(users):
     def box(): m = re.search(r'\[(\d+)\] text box "Message"', screen); return int(m[1]) if m else None
     def step(do, say, **k): return {"do": do, "say": say, **k}
     everything = "\n".join(u for u, _ in users)
+    if "search the web for rain" in task: return step("web", "Searching", op="open", url="http://10.0.2.2:8090/turnedaway?q=rain") if "<page>" not in everything else step("done", "Searched")
+    if "on the fire tv: play" in task:
+        if "DUET" in everything_said: pass
+        if len(users) == 1: return step("tv", "Looking at the TV", op="see")
+        if not pic: return step("stop", "No picture of the TV came")
+        if len(users) == 2: return step("tv", "Typing the title", op="type", text="the matrix")
+        if len(users) == 3: return step("tv", "Choosing it", op="keys", keys="down ok")
+        return step("done", "The Matrix is playing on your TV")
     if "The user said no" in note: return step("stop", "Okay, I did not send it.")
     if "slow" in task and len(users) == 1: time.sleep(7); return step("open", "Opening Messages", app="Messages Test")
     if "slow" in task: time.sleep(4); return step("wait", "Waiting")
@@ -142,7 +156,9 @@ class H(BaseHTTPRequestHandler):
         try:
             send({"type": "message_start", "message": {"id": "msg_1", "type": "message", "role": "assistant", "model": q["model"], "content": [], "stop_reason": None, "stop_sequence": None, "usage": {"input_tokens": 9, "output_tokens": 1}}})
             send({"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}})
-            send({"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": a}})
+            # A long answer, such as a drawing, comes bit by bit.
+            bits = 14 if len(a) > 3000 else 1
+            for i in range(bits): send({"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": a[len(a) * i // bits:len(a) * (i + 1) // bits]}}); time.sleep(.6 if bits > 1 else 0)
             send({"type": "content_block_stop", "index": 0})
             send({"type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": None}, "usage": {"output_tokens": 20}})
             send({"type": "message_stop"})

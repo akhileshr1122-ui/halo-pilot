@@ -30,6 +30,11 @@ final class Painter {
     private final Random dice = new Random(7);
 
     Painter(int[] photo, int w, int h) { this(photo, w, h, Plan.COPY); }
+    /** `more`: how much each point matters at least, such as the person in it, or null. */
+    Painter(int[] photo, int w, int h, Plan plan, float[] more) {
+        this(photo, w, h, plan, more, true);
+    }
+    private Painter(int[] photo, int w, int h, Plan plan, float[] more, boolean x) { this.w = w; this.h = h; this.plan = plan; matters = matters(); if (more != null) for (int i = 0; i < matters.length; i++) matters[i] = Math.max(plan.focus.length == 0 ? 0 : matters[i], more[i]); this.photo = see(photo); }
     Painter(int[] photo, int w, int h, Plan plan) { this.w = w; this.h = h; this.plan = plan; matters = matters(); this.photo = plan == Plan.COPY ? photo : see(photo); }
 
     private float[] matters() {
@@ -119,7 +124,7 @@ final class Painter {
             float m = matters[Math.min(h - 1, y) * w + Math.min(w - 1, x)];
             // What does not matter is left broad, the more so the finer the brush gets.
             if (depth == 5 && m < .95f || depth > 2 && m < .2f && plan.detail < .5f) continue;
-            float strict = plan == Plan.COPY ? picky : picky * (m > .9f ? .75f : 1 + (1 - m) * (1 - plan.detail) * (.4f + depth * .5f));
+            float strict = plan == Plan.COPY ? picky : picky * (.55f + .45f * Math.min(1, light[wy * w + wx] / 110)) * (m > .9f ? .75f : 1 + (1 - m) * (1 - plan.detail) * (.4f + depth * .5f));
             if (depth == 0 || sum / Math.max(1, n) > strict) now.add(stroke(canvas, like, light, wx, wy, r, depth));
         }
         java.util.Collections.shuffle(now, dice);

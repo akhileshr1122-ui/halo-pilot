@@ -212,11 +212,34 @@ final class Brain implements Runnable {
                     if (spoken && w != null) s.main.post(() -> w.say(now, w::more));
                     return;
                 }
+                case "paint" -> {
+                    unlock();
+                    String idea = Eyes.clean(a.optString("idea"), 400), of = a.optString("from");
+                    log("paint: from " + of + ": " + idea);
+                    s.pill(p -> p.done("Opening the easel"));
+                    store.did(task, "opened the painter with: " + (idea.isEmpty() ? "its own way" : idea));
+                    PaintActivity open = PaintActivity.on;
+                    s.main.post(() -> { if (open != null && !idea.isEmpty() && !of.equals("screen")) open.wish(idea); else if (of.equals("screen")) s.paint(idea); else s.startActivity(new android.content.Intent(s, PaintActivity.class).putExtra("idea", idea).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); if (spoken && WakeService.on != null) WakeService.on.more(); });
+                    return;
+                }
                 case "tv" -> {
                     s.pill(p -> p.working(line));
+                    if (a.has("op")) {
+                        String op = a.optString("op"), x = op + (op.equals("keys") ? " " + (a.optJSONArray("keys") == null ? a.optString("keys") : a.optJSONArray("keys").join(" ").replace("\"", "")) : op.equals("type") ? " " + a.optString("text") : op.equals("open") ? " " + a.optString("app") : op.equals("see") && a.has("wait") ? " " + a.optInt("wait") : "");
+                        String risk = Rules.claim(a.optString("risk"), a.optString("ask"));
+                        if (!risk.isEmpty() && !approved(risk, a, r, "On the TV", () -> true)) { plan.clear(); result = "RESULT: " + refused(); picture = null; continue; }
+                        Tv.Said see = Tv.send(s, "eyes:" + x, 1, a.optString("which"), n -> s.pill(p -> p.working(n)));
+                        plan.clear();
+                        result = "RESULT: " + (see.good ? "Done. " : "Not done. ") + see.text;
+                        picture = see.picture;
+                        stuck = see.good ? 0 : stuck + 1;
+                        if (stuck >= 5) throw new End("I could not reach the TV, so I stopped.");
+                        continue;
+                    }
                     Parse.Act t = Parse.act(a.optString("command") + (a.optString("command").toLowerCase(Locale.ROOT).matches(".*\\btv\\b.*") ? "" : " on the tv"), java.time.LocalDateTime.now());
                     if (t == null || !t.kind().equals("tv")) { plan.clear(); result = "RESULT: Not done. That is not a TV command. Only these work: turn on or off, volume up or down with a number, mute, pause, channel with a number, home, back, up, down, left, right, ok, menu, input, open with an app name, type with a text."; continue; }
                     Tv.Said tvr = Tv.send(s, t.text(), (int) t.number(), a.optString("which", t.name()), x -> s.pill(p -> p.working(x)));
+                    if (!tvr.more.isEmpty()) { plan.clear(); result = "RESULT: Not finished. " + tvr.more + " Go on with op see."; picture = null; continue; }
                     if (tvr.code) { String c = question(tvr.text); tvr = Tv.code(s, c); }
                     result += (result.endsWith(":") ? " " : "\n") + (tvr.good ? "Done: " : "Not done: ") + tvr.text;
                     stuck = tvr.good ? 0 : stuck + 1;
@@ -391,6 +414,24 @@ final class Brain implements Runnable {
         return id > 0;
     }
 
+    /** What the phone heard as a title is often spelled in a way that no list knows ("Praymaloo"). Claude knows what is meant. Gives back what it got when there is no answer in time. */
+    static String title(android.content.Context c, Store store, String watch) {
+        String[] x = watch.substring(6).split("\\|", -1);
+        if (!store.connected()) return watch;
+        java.util.concurrent.FutureTask<String> f = new java.util.concurrent.FutureTask<>(() -> {
+            Helper.wake(c, store);
+            String t = Helper.post(store, "/begin", Helper.who(c, store, true)).getString("task");
+            try { String a = Helper.post(store, "/step", new JSONObject().put("task", t).put("content", "TITLE HEARD\nThe phone heard the user ask for this film, series or channel: \"" + Eyes.clean(x[0], 120) + "\"")).getString("text"); return new JSONObject(a.substring(a.indexOf('{'), a.lastIndexOf('}') + 1)).optString("title"); }
+            finally { Helper.post(store, "/end", new JSONObject().put("task", t)); }
+        });
+        new Thread(f, "title").start();
+        try {
+            String t = f.get(9, java.util.concurrent.TimeUnit.SECONDS).replaceAll("[|\\n]", " ").trim();
+            log("title: " + x[0] + " is " + t);
+            return t.isEmpty() || t.length() > 120 ? watch : "watch:" + t + "|" + x[1] + "|" + x[2];
+        } catch (Exception e) { log("title: " + e); if (e instanceof InterruptedException) Thread.currentThread().interrupt(); return watch; }
+    }
+
     /** Has one Claude started ahead. Not on the main thread's time. */
     static void warm(android.content.Context c, Store store) {
         if (!store.connected()) return;
@@ -398,7 +439,7 @@ final class Brain implements Runnable {
     }
 
     /** Steps that need neither the screen nor an app. */
-    private static final java.util.Set<String> BLIND = java.util.Set.of("done", "question", "stop", "ignore", "tv", "doc", "files", "work", "film", "web");
+    private static final java.util.Set<String> BLIND = java.util.Set.of("done", "question", "stop", "ignore", "tv", "doc", "files", "work", "film", "web", "paint");
 
     /** Waits until the user has unlocked the phone. Without that no app can be used; that is Android's rule. */
     private void unlock() throws End {
@@ -543,11 +584,11 @@ final class Brain implements Runnable {
     private boolean approved(String kind, JSONObject a, Eyes.Screen r, String presses, Same same) {
         String typed = "";
         AccessibilityNodeInfo box = null;
-        for (Eyes.Item i : r.items) if (i.text && !i.secret && i.node.refresh()) { String in = Eyes.typed(i.node); if (in.trim().length() > typed.trim().length()) { typed = in; box = i.node; } }
+        if (r != null) for (Eyes.Item i : r.items) if (i.text && !i.secret && i.node.refresh()) { String in = Eyes.typed(i.node); if (in.trim().length() > typed.trim().length()) { typed = in; box = i.node; } }
         String title = switch (kind) { case Rules.SEND -> "Send this?"; case Rules.PAY -> "Pay or order this?"; case Rules.DELETE -> "Delete this?"; case Rules.SETTINGS -> "Change this?"; default -> "Tap here?"; };
         String ask = Eyes.clean(a.optString("ask"), 90), yes = switch (kind) { case Rules.SEND -> "Send"; case Rules.PAY -> "Yes, go ahead"; case Rules.DELETE -> "Delete"; default -> "Yes"; };
         String shown = typed.trim();
-        String where = "In " + r.name + ", by pressing " + (presses.equals("Enter") || presses.startsWith("the place") ? presses : "“" + Eyes.clean(presses, 80) + "”");
+        String where = r == null ? presses : "In " + r.name + ", by pressing " + (presses.equals("Enter") || presses.startsWith("the place") ? presses : "“" + Eyes.clean(presses, 80) + "”");
         String said = wait(new Pill.Sheet(ask.isEmpty() ? title : ask, where, shown, yes, true), kind);
         if (said == null) { log("refused by the user"); refused = true; return false; }
         if (!said.isEmpty()) { note = "Not done. The user wants a change first. USER: " + said; return false; }

@@ -21,7 +21,8 @@ import java.util.concurrent.TimeUnit
  */
 object Tv {
     /** What to tell the user. `code`: the TV shows a code that has to be given to `code()`. */
-    class Said(@JvmField val good: Boolean, @JvmField val text: String, @JvmField val code: Boolean = false)
+    /** `more`: what is left to do by looking at the TV, as a task for Claude. `picture`: what the TV shows now. */
+    class Said(@JvmField val good: Boolean, @JvmField val text: String, @JvmField val code: Boolean = false, @JvmField val more: String = "", @JvmField val picture: android.graphics.Bitmap? = null)
 
     private class Keys(c: Context) : CredentialStore {
         private val p = c.getSharedPreferences("tv", Context.MODE_PRIVATE)
@@ -103,6 +104,7 @@ object Tv {
         }
         if (address(c) == null) return Said(false, "This phone is not on Wi-Fi, so I can't reach the TV.")
         if (what.startsWith("watch:")) return watch(c, what.substringAfter(':'), which, note)
+        if (what.startsWith("eyes:")) return eyes(c, what.substringAfter(':'), which, note)
         var d = saved(c).firstOrNull { fits(it, which) }
         if (d == null) {
             note.accept("Looking for your TV")
@@ -118,7 +120,8 @@ object Tv {
     }
 
     /** One command in the shell of a Fire TV, with its answer. The remote's own connection only sends. */
-    private fun shell(c: Context, host: String, command: String, note: java.util.function.Consumer<String>): String {
+    private fun shell(c: Context, host: String, command: String, note: java.util.function.Consumer<String>): String = String(ask(c, host, "shell:$command", note), Charsets.UTF_8)
+    private fun ask(c: Context, host: String, command: String, note: java.util.function.Consumer<String>): ByteArray {
         val me = com.halo.remote.core.ClientIdentity.loadOrCreate(Keys(c).identityFile)
         java.net.Socket().use { s ->
             try { s.connect(java.net.InetSocketAddress(host, 5555), 5000) } catch (e: java.io.IOException) { throw java.io.IOException("Can't reach the Fire TV. It has to be on, with ADB debugging on: Settings, My Fire TV, Developer options.") }
@@ -132,10 +135,10 @@ object Tv {
                 val h = ByteArray(24); i.readFully(h)
                 val b = java.nio.ByteBuffer.wrap(h).order(java.nio.ByteOrder.LITTLE_ENDIAN)
                 val cmd = b.int; val x = b.int; val y = b.int; val n = b.int
-                if (n < 0 || n > 1 shl 20) throw java.io.IOException("The Fire TV answered something strange.")
+                if (n < 0 || n > 1 shl 21) throw java.io.IOException("The Fire TV answered something strange.")
                 return Msg(cmd, x, y, ByteArray(n).also { i.readFully(it) })
             }
-            send(Adb.CNXN, Adb.VERSION, 4096, "host::\u0000".toByteArray())
+            send(Adb.CNXN, Adb.VERSION, 1 shl 18, "host::\u0000".toByteArray())
             var tried = 0
             while (true) {
                 val m = read()
@@ -148,12 +151,12 @@ object Tv {
                 }
             }
             s.soTimeout = 75_000
-            send(Adb.OPEN, 1, 0, ("shell:$command\u0000").toByteArray())
+            send(Adb.OPEN, 1, 0, ("$command\u0000").toByteArray())
             val all = java.io.ByteArrayOutputStream()
             while (true) {
                 val m = read()
-                if (m.cmd == Adb.CLSE) return all.toString("UTF-8")
-                if (m.cmd == Adb.WRTE) { if (all.size() < 1 shl 20) all.write(m.data); send(Adb.OKAY, 1, m.a) }
+                if (m.cmd == Adb.CLSE) return all.toByteArray()
+                if (m.cmd == Adb.WRTE) { if (all.size() < 12 shl 20) all.write(m.data); send(Adb.OKAY, 1, m.a) }
             }
         }
     }
@@ -193,6 +196,74 @@ object Tv {
         return Asked(d, has, said.firstOrNull { !it.startsWith("login") } ?: said.firstOrNull())
     }
 
+    // ---- Looking at the TV and pressing its buttons, as a person on the couch does
+
+    private val CODES = mapOf("up" to 19, "down" to 20, "left" to 21, "right" to 22, "ok" to 23, "enter" to 66, "back" to 4, "home" to 3, "menu" to 82, "play" to 126, "pause" to 127, "playpause" to 85, "forward" to 90, "rewind" to 89, "delete" to 67, "space" to 62)
+
+    /** The picture on the TV, small enough to send. Null when the TV gives none, as with protected films. */
+    private fun picture(c: Context, d: TvDevice, note: java.util.function.Consumer<String>): android.graphics.Bitmap? {
+        val at = android.os.SystemClock.uptimeMillis()
+        val raw = ask(c, d.host, "exec:screencap -p", note)
+        val b = android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.size)
+        Brain.log("tv eyes: ${raw.size / 1024} kB after ${android.os.SystemClock.uptimeMillis() - at} ms" + (if (b == null) ", no picture" else ""))
+        if (b == null) return null
+        val w = minOf(960, b.width)
+        return android.graphics.Bitmap.createScaledBitmap(b, w, w * b.height / b.width, true)
+    }
+    private fun front(c: Context, d: TvDevice, note: java.util.function.Consumer<String>) =
+        Regex("([a-zA-Z0-9_.]+)/([a-zA-Z0-9_.]+)").find(shell(c, d.host, "dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity|mFocusedActivity' | head -1", note))?.let { it.groupValues[1] + " " + it.groupValues[2].substringAfterLast('.') } ?: "unknown"
+
+    /** Opens Halo TV if it is not in front, gets past its logo, and types the title into its search. What was done, for whoever looks next. */
+    private fun begin(c: Context, d: TvDevice, app: String, title: String, note: java.util.function.Consumer<String>): String {
+        shell(c, d.host, "input keyevent 224", note)
+        if (front(c, d, note).startsWith("$app ")) return "It was open already, so look first where it is."
+        note.accept("Opening Halo TV")
+        shell(c, d.host, "monkey -p $app -c android.intent.category.LEANBACK_LAUNCHER 1 || monkey -p $app 1", note)
+        if (app != "com.haloapps.halo") { Thread.sleep(6000); return "I just opened it. Its logo may still be playing." }
+        // Any button ends the logo and does nothing else. Search is the first of the tabs at the top.
+        Thread.sleep(4500); shell(c, d.host, "input keyevent 19", note)
+        Thread.sleep(2500)
+        shell(c, d.host, "input keyevent 19 19 19 19 21 21 21 21 21 21 21 21 21 23", note)
+        Thread.sleep(1200)
+        note.accept("Searching for $title")
+        shell(c, d.host, "input text ${q(typed(title))}", note)
+        Thread.sleep(1800)
+        return "I opened it, went to its search and typed the title. Look whether that worked."
+    }
+    /** As the TV's shell takes it: letters and numbers, spaces as %s. */
+    private fun typed(t: String) = java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").replace(Regex("[^A-Za-z0-9 ]"), " ").trim().replace(Regex(" +"), "%s").take(80)
+
+    /** `x`: see, "keys up up ok", "type some words", "clear" or "open app". Always answers with what the TV shows after it. */
+    private fun eyes(c: Context, x: String, which: String, note: java.util.function.Consumer<String>): Said {
+        close()
+        if (fires(c, which).isEmpty()) { note.accept("Looking for your Fire TV"); search(c) }
+        val d = fires(c, which).firstOrNull() ?: return Said(false, "I can only see and work a Fire TV like this, and I found none. It has to be on, on the same Wi-Fi, with ADB debugging on.")
+        try {
+            val op = x.substringBefore(' '); val rest = x.substringAfter(' ', "")
+            var wait = 0L
+            when (op) {
+                "see" -> { wait = rest.toLongOrNull()?.coerceIn(0, 10)?.times(1000) ?: 0 }
+                "keys" -> {
+                    val k = rest.lowercase().split(Regex("[ ,]+")).filter { it.isNotEmpty() }.take(40).map { CODES[it] ?: return Said(false, "There is no button \"$it\". There are: " + CODES.keys.joinToString(", ") + ".") }
+                    if (k.isEmpty()) return Said(false, "Say which buttons.")
+                    shell(c, d.host, "input keyevent " + k.joinToString(" "), note); wait = if (k.last() in listOf(23, 66, 4, 3)) 1800 else 700
+                }
+                "type" -> { val t = typed(rest); if (t.isEmpty()) return Said(false, "Only English letters and numbers can be typed on the TV."); shell(c, d.host, "input text ${q(t)}", note); wait = 1500 }
+                "open" -> {
+                    val name = rest.lowercase().trim()
+                    val app = if (name.contains("halo") || name.contains("duet")) { val l = shell(c, d.host, "pm list packages", note); HALOS.map { it.id }.reversed().sortedBy { if (it == "com.haloapps.halo") 0 else 1 }.firstOrNull { l.contains("package:$it\n") || l.contains("package:$it\r") } } else if (name.matches(Regex("[a-z0-9_]+(?:\\.[a-z0-9_]+)+"))) name else null
+                    if (app == null) return Said(false, "I don't know that app on the TV. Use home and the buttons.")
+                    shell(c, d.host, "input keyevent 224; monkey -p $app -c android.intent.category.LEANBACK_LAUNCHER 1 || monkey -p $app 1", note); wait = 6000
+                }
+                else -> return Said(false, "op can be see, keys, type or open.")
+            }
+            Thread.sleep(wait)
+            val f = front(c, d, note); val p = picture(c, d, note)
+            Brain.log("tv eyes: $x on ${d.name}: $f")
+            return Said(true, "In front on ${d.name}: $f." + (if (p == null) " The TV gives no picture now; a player with a protected film does that." else " The picture shows the TV now."), picture = p)
+        } catch (e: java.io.IOException) { return Said(false, e.message ?: "The Fire TV did not answer.") }
+    }
+
     /** Has Halo TV on the Fire TV look for a film, series or channel and play it, in whichever of its apps and on whichever TV it is. */
     private fun watch(c: Context, x: String, which: String, note: java.util.function.Consumer<String>): Said {
         val (title, season, episode) = x.split("|").let { Triple(it[0], it.getOrElse(1) { "" }, it.getOrElse(2) { "" }) }
@@ -219,7 +290,14 @@ object Tv {
         val d = got?.d ?: asked[0].d
         if (got != null) { prefs(c).edit().putString("halo", d.name).apply(); save(c, listOf(d) + saved(c).filter { it.id != d.id }) }
         val answer = got?.answer
-        // When Halo TV there cannot be asked yet, the phone finds the film with the same sign-in and has VLC on the TV play it.
+        // Halo TV is there, but in a version that cannot be asked. Then it is done as a person would: open it, search, choose, by looking at the TV.
+        if (got != null && answer == null) {
+            val part = if (season.isEmpty() && episode.isEmpty()) "" else " (season ${season.ifEmpty { "1" }}, episode ${episode.ifEmpty { "1" }})"
+            val app = got.has.firstOrNull { it != "com.halo.tv" } ?: got.has[0]
+            val state = try { begin(c, d, app, title, note) } catch (e: java.io.IOException) { return Said(false, e.message ?: "The Fire TV did not answer.") }
+            return Said(false, "Halo TV is open on ${d.name}, but I need Claude to find $title there, and Claude is not connected.", more = "On the Fire TV: play \"$title\"$part in Halo TV (app $app). $state")
+        }
+        // When there is no Halo TV that can play it, the phone finds the film with the same sign-in and has VLC on the TV play it.
         if ((answer == null || answer.startsWith("login")) && Films.signedIn(c)) {
             val f = Films.find(c, title, season.toIntOrNull() ?: 0, episode.toIntOrNull() ?: 0)
             val film = f.film ?: return Said(false, f.why)
@@ -231,11 +309,7 @@ object Tv {
             return Said(false, "I found ${film.name}. To play it on ${d.name} I need VLC there: install it once from the Amazon Appstore, then say it again.")
         }
         if (got == null) return Said(false, "I looked on ${asked.map { it.d.name }.distinct().joinToString(" and ")} and did not see Halo TV there." + (if (trouble.isEmpty()) "" else " I could not check $trouble") + " Sign in to Halo TV in my settings, and I can play it through VLC instead.")
-        if (answer == null) {
-            try { shell(c, d.host, "monkey -p ${got.has[0]} -c android.intent.category.LEANBACK_LAUNCHER 1", note) } catch (e: java.io.IOException) { }
-            return Said(false, "Halo TV is open on ${d.name}, but this version can't be told which film to play. Sign in to Halo TV once in my settings, and I'll find and start films there myself.")
-        }
-        val name = answer.substringAfter('|', "")
+        val name = answer!!.substringAfter('|', "")
         return when (answer.substringBefore('|')) {
             "playing" -> Said(true, "Playing $name on Halo TV")
             "none" -> Said(false, "Halo TV does not have $title." + if (name.isBlank()) "" else " The closest are " + name.replace(";", ", ") + ".")

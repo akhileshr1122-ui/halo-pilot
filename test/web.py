@@ -23,6 +23,7 @@ class H(BaseHTTPRequestHandler):
         if p == "/":
             zipped = "/new/photo-set.zip" if n > 1 else "/old/photo-set.zip"
             return self.out(200, f'<title>Test files</title><h1>Files</h1><a href="/secret/report.pdf">The report</a> <a href="{zipped}">Photo set</a> <a href="/go/music.mp3">Music</a> <a href="/busy/notes.txt">Notes</a> <a href="/broken/big.bin">Big one</a>'.encode(), "text/html")
+        if p.startswith("/turnedaway"): return self.out(200, b"<title>Sorry</title><p>Our systems have detected unusual traffic from your computer network.</p>", "text/html")
         if p == "/form": return self.out(200, b'<title>Form</title><form method=post action=/form><label>Your name <input name=name required></label><br><label>Password <input type=password name=pw></label><br><button>Apply now</button></form>', "text/html")
         if p == "/secret/report.pdf": return self.out(200, PDF, "application/pdf") if "Windows" in self.headers.get("User-Agent", "") else self.out(403)
         if p == "/new/photo-set.zip": return self.out(200, ZIP, "application/zip")

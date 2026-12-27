@@ -227,10 +227,11 @@ public final class WakeService extends Service implements Ear.To {
             if (!w.isEmpty() && like < (media ? .2f : locked ? .38f : .3f)) return new Verdict(null, true, "Not your voice" + sounds);
             return new Verdict(t, true, "");
         }
-        if (Voice.hello(h.text()) && !media && like > .3f) return new Verdict("", false, "");
+        // Only the name. Music changes how a voice sounds, so then it is enough to pause the music and listen: a song that says it costs a few seconds.
+        if (Voice.hello(h.text()) && (media ? like > .07f : like > .3f)) return new Verdict("", media, "");
         if (!inTime) return new Verdict(null, false, "No “" + store.calls() + "”");
         if (like < (brief ? .3f : .4f)) return new Verdict(null, false, "Not your voice" + sounds);
-        boolean clear = (PaintActivity.on != null || FilmActivity.on != null) && t.split(" ").length < 5 || Voice.command(t) || Voice.quick(t) != null || Parse.act(t, LocalDateTime.now()) != null;
+        boolean clear = PaintActivity.on != null && t.split(" ").length < 40 || FilmActivity.on != null && t.split(" ").length < 5 || Voice.command(t) || Voice.quick(t) != null || Parse.act(t, LocalDateTime.now()) != null;
         if (media && (me == null || !clear)) return new Verdict(null, false, "Music or video is playing: say “" + store.calls() + "” first");
         if (!clear && !(inFresh && t.contains(" "))) return new Verdict(null, false, "Not a command");
         return new Verdict(t, false, "");
@@ -276,6 +277,7 @@ public final class WakeService extends Service implements Ear.To {
         }
         if (p != null && p.busy() && !v.text.isEmpty() && !Voice.stop(v.text)) p.stop();
         if (p != null && p.busy() && Voice.stop(v.text)) { p.stop(); say("Stopped", this::more); return; }
+        if (v.text.isEmpty() && v.named && media) duck();
         if (v.text.isEmpty()) { if (v.named || !session) listen("Listening"); if (!v.named) talked = 0; return; }
         command(v.text);
     }
@@ -296,6 +298,8 @@ public final class WakeService extends Service implements Ear.To {
         Parse.Act a = Parse.act(t, LocalDateTime.now());
         // "Open Netflix on the TV" is not an app of this phone.
         if (a != null && (a.kind().equals("tv") || a.kind().equals("doc"))) q = null; else if (q != null) a = null;
+        // In front of the easel, everything that is not clearly meant for something else is about the painting.
+        if (paints != null && q == null && (a == null && !low.matches("(?:open|call|text|send|message|search|google|look up|remind|play|go to|what|who|when|where|how|why|is|are|do|does|can|tell me)\\b.*") || a != null && a.kind().equals("paint") && !a.name().isEmpty())) { session = true; if (p != null) p.unhear(); paints.wish(a == null ? low : a.name()); return; }
         if (a != null) { act(t, a); return; }
         if (p == null) { say("Phone control is off. Turn on Halo Pilot in Accessibility.", this::more); return; }
         if (q != null && (!q.what().equals("open") || p.hasApp(q.name()))) { Voice.Quick does = q; unlocked(() -> p.quick(does)); return; }
@@ -306,7 +310,10 @@ public final class WakeService extends Service implements Ear.To {
     private void act(String t, Parse.Act a) {
         PilotService p = PilotService.on;
         long at = SystemClock.uptimeMillis();
-        if (a.kind().equals("paint")) { unlocked(() -> { Brain.log("paints"); (p == null ? this : p).startActivity(new Intent(this, PaintActivity.class).putExtra("idea", a.name()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); session = true; talked = SystemClock.uptimeMillis(); main.removeCallbacks(small); if (p != null) p.unhear(); }); return; }
+        if (a.kind().equals("paint")) { unlocked(() -> {
+            // "This photo", with a gallery in front, is the one on the screen.
+            if (p != null && t.toLowerCase(java.util.Locale.ROOT).matches(".*\\b(?:this|the|that|my) (?:photo|picture|pic|image|selfie)\\b.*") && p.gallery()) { p.paint(a.name()); session = true; talked = SystemClock.uptimeMillis(); return; }
+            Brain.log("paints"); (p == null ? this : p).startActivity(new Intent(this, PaintActivity.class).putExtra("idea", a.name()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); session = true; talked = SystemClock.uptimeMillis(); main.removeCallbacks(small); if (p != null) p.unhear(); }); return; }
         if (a.kind().equals("play")) { play(t, a); return; }
         if (a.kind().equals("tv")) { tv(a); return; }
         if (a.kind().equals("wake")) {
@@ -354,12 +361,14 @@ public final class WakeService extends Service implements Ear.To {
     private final ExecutorService far = Executors.newSingleThreadExecutor();
     /** The TV, over the home Wi-Fi. Works while the phone is locked. */
     private void tv(Parse.Act a) {
-        far.execute(() -> told(Tv.send(this, a.text(), (int) a.number(), a.name(), x -> main.post(() -> { PilotService p = PilotService.on; if (p != null) p.brief(x); say(x, () -> { }); }))));
+        far.execute(() -> told(Tv.send(this, a.text().startsWith("watch:") ? Brain.title(this, store, a.text()) : a.text(), (int) a.number(), a.name(), x -> main.post(() -> { PilotService p = PilotService.on; if (p != null) p.brief(x); say(x, () -> { }); }))));
     }
     private void told(Tv.Said r) {
         main.post(() -> {
             PilotService p = PilotService.on;
             Brain.log("tv says: " + r.text);
+            // The TV has it open; from there on Claude looks at its picture and presses the buttons.
+            if (!r.more.isEmpty() && p != null && store.connected()) { p.start(r.more, true, true); return; }
             if (r.code) { reply(new Device.Reply(r.text, true, false, "", "", s -> { told(Tv.code(this, s)); return null; })); return; }
             // What the TV does can be seen there; only trouble is said aloud.
             if (p != null) { if (r.good) p.brief(r.text); else p.tell(r.text); }

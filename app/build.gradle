@@ -33,6 +33,8 @@ dependencies {
     implementation "com.tom-roush:pdfbox-android:2.0.27.0"
     // For the parts that come from Halo Downloader.
     implementation "com.squareup.okhttp3:okhttp:4.12.0"
+    // Finds the people in a photo, on the phone itself: the model is inside the app.
+    implementation "com.google.mlkit:segmentation-selfie:16.0.0-beta6"
     implementation "org.jsoup:jsoup:1.18.3"
     // Plays films from Halo TV's service, as Halo TV does.
     implementation "androidx.media3:media3-exoplayer:1.4.1"

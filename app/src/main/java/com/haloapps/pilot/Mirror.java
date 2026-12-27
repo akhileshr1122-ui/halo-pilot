@@ -94,6 +94,12 @@ final class Mirror extends Thread {
                 while (i < n && was[d + from + i] == b[from + i]) i++;
                 if (i == n) { best = d; near = far; }
             }
+            // Some phones change the numbers a little from one look to the next, such as while they adjust the sound.
+            if (best < 0) for (int d = (int) Math.max(0, want - 260); d <= Math.min(size - 200, want + 260); d++) {
+                int n = Math.min(size - d, 320), from = size - d - n, off = 0, loud = 0;
+                for (int i = 0; i < n && off <= n; i++) { int x = was[d + from + i] & 255, y = b[from + i] & 255; off += Math.abs(x - y); loud += Math.abs(x - 128); }
+                if (off <= n && loud > n * 5 && Math.abs(d - want) < near) { best = d; near = Math.abs(d - want); }
+            }
             return best;
         }
 

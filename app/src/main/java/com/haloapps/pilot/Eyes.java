@@ -159,6 +159,13 @@ final class Eyes {
 
     /** A picture of the app in front, or null. Never while a password box is on the screen. */
     Bitmap picture(Screen r) {
+        Bitmap b = whole(r);
+        if (b == null) return null;
+        int w = Math.min(560, b.getWidth()), h = Math.round(w * (float) b.getHeight() / b.getWidth());
+        return Bitmap.createScaledBitmap(b, w, h, true);
+    }
+    /** The same in full size. */
+    Bitmap whole(Screen r) {
         if (r.secret || r.window < 0) return null;
         Bitmap[] got = {null};
         CountDownLatch wait = new CountDownLatch(1);
@@ -174,9 +181,7 @@ final class Eyes {
             else s.takeScreenshot(Display.DEFAULT_DISPLAY, Runnable::run, back);
             wait.await(4, TimeUnit.SECONDS);
         } catch (RuntimeException e) { return null; } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-        if (got[0] == null) return null;
-        int w = Math.min(560, got[0].getWidth()), h = Math.round(w * (float) got[0].getHeight() / got[0].getWidth());
-        return Bitmap.createScaledBitmap(got[0], w, h, true);
+        return got[0];
     }
 
     static String jpeg(Bitmap b) { ByteArrayOutputStream o = new ByteArrayOutputStream(); b.compress(Bitmap.CompressFormat.JPEG, 78, o); return Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP); }

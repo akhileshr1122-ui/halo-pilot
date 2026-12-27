@@ -68,17 +68,39 @@ final class Web {
     /** What a numbered thing on the page is, to know whether pressing it needs a yes. Null when there is no such number. */
     static JSONObject item(int n) { for (int i = 0; i < items.length(); i++) if (items.optJSONObject(i).optInt("n") == n) return items.optJSONObject(i); return null; }
 
+    private static final String[] ENGINES = {"https://duckduckgo.com/?q=", "https://www.bing.com/search?q=", "https://search.brave.com/search?q="};
+
+    /** An address, or a search for words. Google turns away browsers inside apps, so its searches go to another engine. */
+    static String target(String typed) {
+        String u = com.haloapps.downloader.data.FileTypesKt.browserTarget(typed.trim());
+        String w = u.matches("(?i)https?://(?:www\\.)?google\\.[a-z.]+/(?:search|sorry)\\b.*") ? words(u) : "";
+        return w.isEmpty() ? u.matches("(?i)https?://(?:www\\.)?google\\.[a-z.]+/?") ? "https://duckduckgo.com" : u : ENGINES[0] + Uri.encode(w);
+    }
+    /** What a search page was asked for, or "". */
+    private static String words(String u) {
+        try { Uri x = Uri.parse(u); String h = String.valueOf(x.getHost()); if (!h.matches("(?i)(?:www\\.|html\\.|search\\.)?(?:google\\.[a-z.]+|duckduckgo\\.com|bing\\.com|brave\\.com|10\\.0\\.2\\.2)")) return ""; String q = x.getQueryParameter("q"); if (q == null && x.getQueryParameter("continue") != null) q = Uri.parse(x.getQueryParameter("continue")).getQueryParameter("q"); return q == null ? "" : q; } catch (RuntimeException e) { return ""; }
+    }
+    /** The page is not the results, but a doubt whether we are a person. That is left alone. */
+    private static boolean away(BrowserActivity b) {
+        if (b.url.contains("/sorry/")) return true;
+        String t = js(b, "document.body?document.body.innerText.slice(0,1500):''", 5);
+        return t.matches("(?is).*(?:unusual traffic|are you a robot|not a robot|bots use duckduckgo|verify you are (?:a )?human|one last step).*") ;
+    }
+
     static String run(Context c, JSONObject a, java.util.function.Consumer<String> note) {
         String op = a.optString("op");
         BrowserActivity b = BrowserActivity.on;
         if (op.equals("open")) {
-            String u = com.haloapps.downloader.data.FileTypesKt.browserTarget(a.optString("url").trim());
+            String u = target(a.optString("url"));
             if (never(u)) return "Not done. Banks and other places for money are off limits.";
             c.startActivity(new Intent(c, BrowserActivity.class).putExtra("url", u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             for (int i = 0; i < 40 && ((b = BrowserActivity.on) == null || b.web == null); i++) SystemClock.sleep(100);
             if (b == null) return "Not done. The browser did not open.";
             SystemClock.sleep(300);
             still(b, 20_000);
+            // One search engine may turn us away; then another one gets the same words.
+            String words = words(u);
+            for (int i = 0; i < ENGINES.length && !words.isEmpty() && away(b); i++) { String next = ENGINES[i] + Uri.encode(words); BrowserActivity x = b; Brain.log("web: turned away, tries " + Uri.parse(next).getHost()); b.runOnUiThread(() -> x.go(next)); SystemClock.sleep(400); still(b, 20_000); }
             return "Done. " + page(b, false);
         }
         if (b == null || b.web == null) return "Not done. Halo's browser is not open. Use open with an address first.";

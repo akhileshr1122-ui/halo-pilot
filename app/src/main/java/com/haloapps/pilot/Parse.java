@@ -282,6 +282,8 @@ final class Parse {
         if (t.matches("(?:play )?(?:the )?(?:next|skip)(?: this| the)?(?: song| track| one)?|skip(?: this| it)?(?: song| track)?")) return new Act("media", "next");
         if (t.matches("(?:play )?(?:the )?(?:previous|last)(?: song| track| one)")) return new Act("media", "previous");
         if (t.matches("(?:paint|draw|sketch)(?: me)?(?: this| that| it| what you see| what (?:i am|i'm) showing(?: you)?| (?:this|a|the|my) (?:picture|photo|drawing|painting))?(?: (?:with|using|from) (?:the|your) camera)?|(?:open |start )(?:the )?(?:painter|painting)|look at this and (?:paint|draw)(?: it)?")) return new Act("paint", "");
+        // "Pin this photo": the ear often misses the word "paint".
+        t = t.replaceFirst("^(?:pin|pint|pain|paints|pains|point|pained|painted|paying|bent) (?=(?:(?:this|that|the|my) (?:photo|picture|pic|image|selfie)\\b|(?:me|him|her|them) (?:in|with|as|wearing) (?:an? |the )?\\w+(?: \\w+)* ?(?:shirt|saree|sari|gown|dress|suit|jacket|beach|style|hat)\\b))", "paint ");
         // "Paint this like a stormy night": the rest is the idea for it.
         if (t.matches("(?:open|start|show)(?: me)? (?:the |your |halo'?s? )?(?:own )?(?:browser|downloader|halo browser|halo downloader)")) return new Act("browser", "");
         if ((m = Pattern.compile("(?:paint|draw)(?: me)?(?: this| that| it| (?:this|a|the|my) (?:picture|photo|drawing|painting))(?: picture| photo)? ((?:like|as|in|with|but|so|more|very|using) .+)").matcher(t)).matches()) return new Act("paint", m.group(1));
@@ -305,13 +307,19 @@ final class Parse {
 
     /** Something for the TV. name: which TV, text: what to send, number: how often. Null when it is not, or when only Claude can work it out. */
     private static Act tv(String said) {
-        String t = digits(said).replaceAll("\\bapple tv\\b(?= on)", "apple tee vee");
+        String t = digits(said).replaceAll("\\bapple tv\\b(?= on)", "apple tee vee").replaceAll("\\bh[aeo]ll?ow? ?t ?v\\b", "halo tv");
         if (t.matches(".*\\b(?:samsung (?:smart )?(?:app|things)|smart ?things)\\b.*")) return null;
         if (t.matches("(?:find|look for|search for|connect (?:to )?|pair (?:with )?|set up) ?(?:the |my |our )?(?:tvs?|televisions?)(?: again)?")) return new Act("tv", "", "find", null, 1);
         Matcher m = TV.matcher(t);
         if (!m.find()) return null;
         String which = m.group(1).trim(), x = (t.substring(0, m.start()) + " " + t.substring(m.end())).replaceAll("\\bapple tee vee\\b", "apple tv").replaceAll("\\s+", " ").trim();
-        if (which.equals("halo")) which = "";
+        boolean halo = which.equals("halo");
+        if (halo) which = "";
+        // "It's open, open the search bar and search for Premalu", "search Premalu on the TV".
+        Matcher find = Pattern.compile("(?:(?:it )?(?:is|it's|its) (?:already |now )?(?:open|on|opened)[ ,]*)?(?:(?:and|then|now) )*(?:open (?:the |its )?search(?: bar| box| page)?[ ,]*)?(?:(?:and|then|now) )*(?:search|look|find)(?: for| up)? (.+)").matcher(x.replace(",", " ").replaceAll("\\s+", " "));
+        if (find.matches() && !x.matches("(?:find|look)(?: for)? (?:an?|some|something|anything|any|good|new|cheap)\\b.*") && !find.group(1).matches("(?:the |a |my )?(?:movie|film|it|this|that|one|show|series|tvs?)(?: now)?")) return watch(which, find.group(1).replaceAll(" and (?:play|start|open)(?: it)?$", ""));
+        // "Premalu movie on Halo TV", without a verb.
+        if (halo && !x.isEmpty() && !x.matches("(?:open|start|launch|close|turn|go|press|is|the|on|off|up|down|left|right|volume|mute|pause|stop|play|back|home|ok|menu|find|what|why|how|can|do|does).*")) return watch(which, x);
         if (which.isEmpty() && m.group().contains("fire")) which = "fire";
         double n = 1;
         Matcher c = Pattern.compile("(.*?) (?:by )?(\\d{1,2})(?: times| steps| points)?").matcher(x);

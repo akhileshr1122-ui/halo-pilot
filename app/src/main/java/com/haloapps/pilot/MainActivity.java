@@ -611,6 +611,7 @@ public final class MainActivity extends Activity {
             LinearLayout.LayoutParams p1 = ui.rest(44), p2 = ui.rest(44); p1.leftMargin = p2.leftMargin = ui.dp(8);
             b.addView(ui.button("Log", Ui.FIELD, Ui.INK, 22, () -> full.setVisibility(full.getVisibility() == View.GONE ? View.VISIBLE : View.GONE)), p1);
             b.addView(ui.button("Copy", Ui.FIELD, Ui.INK, 22, () -> { getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Halo Pilot " + BuildConfig.VERSION_NAME, "Halo Pilot " + BuildConfig.VERSION_NAME + ", Android " + android.os.Build.VERSION.RELEASE + ", " + android.os.Build.MODEL + "\nTask: " + task + "\nProblem: " + o.optString("why") + "\n\n" + log)); status2("Copied. You can paste it to Claude."); }), p2);
+            for (int k = 0; k < b.getChildCount(); k++) { TextView x = (TextView) b.getChildAt(k); x.setPadding(ui.dp(4), 0, ui.dp(4), 0); x.setMaxLines(1); x.setAutoSizeTextTypeUniformWithConfiguration(11, 16, 1, android.util.TypedValue.COMPLEX_UNIT_SP); }
             r.addView(b, ui.at(Ui.FILL, Ui.WRAP, 0, 12, 0, 0));
             r.addView(full, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
             l.addView(r, ui.at(Ui.FILL, Ui.WRAP, 0, 12, 0, 16));

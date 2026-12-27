@@ -101,14 +101,14 @@ public final class BrowserActivity extends Activity {
         String u = getIntent().getStringExtra("url");
         go(u == null || u.isEmpty() ? "https://duckduckgo.com" : u);
     }
-    private static String FileTypes_target(String t) { return com.haloapps.downloader.data.FileTypesKt.browserTarget(t.trim()); }
+    private static String FileTypes_target(String t) { return Web.target(t); }
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); String u = i.getStringExtra("url"); if (u != null && !u.isEmpty()) go(u); }
     @Override protected void onResume() { super.onResume(); on = this; }
     @Override protected void onDestroy() { if (on == this) on = null; if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
     @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else finish(); }
 
-    void go(String u) { again = 0; load(u); }
+    void go(String u) { again = 0; load(u.contains("://") ? Web.target(u) : u); }
     private void load(String u) { synchronized (seen) { seen.clear(); } loaded = 0; moved = android.os.SystemClock.uptimeMillis(); url = u; web.loadUrl(u); }
     void say(String t) { runOnUiThread(() -> { state.setText(t); state.setVisibility(t.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE); }); }
 

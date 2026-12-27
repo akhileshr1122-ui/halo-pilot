@@ -88,6 +88,38 @@ public final class PilotService extends AccessibilityService {
     private volatile boolean watching;
     void tell(String text) { pill.calm = true; pill.failed(text); }
 
+    /** Whether an app that shows photos is in front. */
+    boolean gallery() {
+        try { Eyes.Screen r = new Eyes(this, new Store(this)).who(); return r.is == Eyes.Is.FINE && r.app.matches("(?i).*(?:gallery|photos|album|myfiles|files|whatsapp|instagram|facebook|snapchat|telegram|messag|chrome|browser|pinterest|image|com\\.haloapps\\.(?:forever|duet)).*"); }
+        catch (RuntimeException e) { return false; }
+    }
+    /** Cuts the photo out of a picture of the screen: bars and plain edges go. Gives the file, or null when there is no photo. */
+    private String photo(android.graphics.Bitmap b) {
+        int w = b.getWidth(), h = b.getHeight();
+        int[] px = new int[w * h];
+        b.getPixels(px, 0, w, 0, 0, w, h);
+        int[] c = Look.busy(px, w, h);
+        if (c == null) return null;
+        java.io.File f = new java.io.File(getCacheDir(), "screen.png");
+        try (java.io.OutputStream o = new java.io.FileOutputStream(f)) { android.graphics.Bitmap.createBitmap(b, c[0], c[1], c[2] - c[0], c[3] - c[1]).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o); return f.getPath(); }
+        catch (java.io.IOException e) { return null; }
+    }
+    /** Paints the photo that is on the screen. */
+    void paint(String idea) {
+        pill.hide();
+        side.execute(() -> {
+            SystemClock.sleep(350);
+            Eyes eyes = new Eyes(this, new Store(this));
+            Eyes.Screen r = eyes.who();
+            android.graphics.Bitmap b = r.is == Eyes.Is.FINE ? eyes.whole(r) : null;
+            String file = b == null ? null : photo(b);
+            Brain.log("paints " + (file == null ? "from the camera" : "what is on the screen"));
+            android.content.Intent i = new android.content.Intent(this, PaintActivity.class).putExtra("idea", idea).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (file != null) i.putExtra("photo", file);
+            main.post(() -> startActivity(i));
+        });
+    }
+
     boolean hasApp(String name) { return new Hands(this).find(name, 3).size() == 1; }
 
     /** The small things the phone does by itself. The same apps stay off limits. */

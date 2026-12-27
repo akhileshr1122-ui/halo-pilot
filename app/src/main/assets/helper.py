@@ -10,7 +10,7 @@ PORT = 8378
 HOME = os.path.dirname(os.path.abspath(__file__))
 TOKEN = open(os.path.join(HOME, "token")).read().strip()
 MODELS = ("claude-sonnet-5-6", "claude-haiku-5-5", "claude-opus-5-6")
-VERSION = 3
+VERSION = 4
 WORK = os.path.join(HOME, "..", "halo-work"); WORK = os.path.abspath(WORK)
 PROOF = os.path.join(HOME, "answered")  # Claude has answered on this phone at least once.
 SPARE_S, TASK_S, LIFE_S, SILENCE_S, MOST = 600, 900, 3600, 60, 8_000_000
@@ -20,7 +20,7 @@ unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL
 mkdir -p ~/.halopilot/empty && cd ~/.halopilot/empty || exit 1
 head -c "$2" > "../$3.txt"
 command -v claude >/dev/null || { echo "claude: not found" >&2; exit 127; }
-exec claude -p --input-format stream-json --output-format stream-json --verbose --safe-mode --tools "" \
+exec claude -p --input-format stream-json --output-format stream-json --verbose --include-partial-messages --safe-mode --tools "" \
   --disallowedTools "*" --permission-prompts none --no-session-persistence --model "$1" --effort "$4" --system-prompt-file "../$3.txt"
 '''
 
@@ -55,7 +55,7 @@ class Problem(Exception): pass
 
 class Claude:
     def __init__(self, model, system, effort="low"):
-        self.key, self.born, self.used, self.err, self.turn = (model, system, effort), time.time(), time.time(), [], threading.Lock()
+        self.key, self.born, self.used, self.err, self.turn, self.soft = (model, system, effort), time.time(), time.time(), [], threading.Lock(), ""
         data = system.encode()
         self.p = subprocess.Popen(["proot-distro", "login", "ubuntu", "--", "bash", "-c", RUN, "halopilot", model, str(len(data)), hashlib.sha256(data).hexdigest()[:12], effort],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
@@ -74,7 +74,7 @@ class Claude:
     def ask(self, content, silence=SILENCE_S):
         """One step: what the phone shows goes in, Claude's text comes out."""
         with self.turn:
-            self.used = time.time()
+            self.used = time.time(); self.soft = ""
             try: self.p.stdin.write(json.dumps({"type": "user", "message": {"role": "user", "content": content}}).encode() + b"\n"); self.p.stdin.flush()
             except OSError: pass
             while True:
@@ -83,6 +83,10 @@ class Claude:
                 if line is None: time.sleep(.2); self.lines.put(None); raise Problem(explain("".join(self.err)[-600:]))
                 try: e = json.loads(line)
                 except ValueError: continue
+                if e.get("type") == "stream_event":
+                    d = (e.get("event") or {}).get("delta") or {}
+                    if d.get("type") == "text_delta": self.soft += d.get("text", "")
+                    continue
                 if e.get("type") == "result":
                     self.used = time.time()
                     if e.get("is_error"): raise Problem(explain(str(e.get("result") or e.get("errors") or "")))
@@ -249,6 +253,9 @@ class Web(BaseHTTPRequestHandler):
                 with lock: c = tasks.get(q["task"])
                 if not c: self.say(410, {"error": "over"}); return
                 text = c.ask(q["content"], max(SILENCE_S, min(420, int(q.get("wait", 0))))); open(PROOF, "w").close(); self.say(200, {"text": text})
+            elif self.path == "/sofar":
+                with lock: c = tasks.get(q["task"])
+                self.say(200, {"text": c.soft if c else ""})
             elif self.path == "/end":
                 with lock: c = tasks.pop(q["task"], None)
                 if c: c.stop()
