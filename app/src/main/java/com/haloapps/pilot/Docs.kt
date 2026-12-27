@@ -102,7 +102,11 @@ object Docs {
                     else -> throw IllegalArgumentException("I can change words in PDF and Word files, not in ${f.name}.")
                 }
                 require(n > 0) { if (missed > 0) "The words “$find” run over two lines or two styles in ${f.name}, and I can't change that here." else "The words “$find” are not in ${f.name}." }
-                return Done(listOf(o), if (op == "hide") "I blacked out $find in $n ${if (n == 1) "place" else "places"}. The pages it was on are pictures now, so it is really gone." .let { if (kind(f) == "docx") "I replaced $find with bars in $n ${if (n == 1) "place" else "places"}." else it } else "I changed $n ${if (n == 1) "place" else "places"}." + if (missed > 0) " $missed more ${if (missed == 1) "runs" else "run"} over two lines or styles and ${if (missed == 1) "is" else "are"} not changed." else "") + (if (under) " The page looks right, but a program that reads the file can still find the old words under the new ones." else "")
+                val where = "$n ${if (n == 1) "place" else "places"}"
+                if (op == "hide") return Done(listOf(o), if (kind(f) == "docx") "I replaced $find with bars in $where." else "I blacked out $find in $where. The pages it was on are pictures now, so it is really gone.")
+                val rest = if (missed > 0) " $missed more ${if (missed == 1) "runs" else "run"} over two lines or styles and ${if (missed == 1) "is" else "are"} not changed." else ""
+                val old = if (under) " The page looks right, but a program that reads the file can still find the old words under the new ones." else ""
+                return Done(listOf(o), "I changed $where.$rest$old")
             }
             "to_pdf" -> { val o = out("$base.pdf"); toPdf(ctx, given, o); return Done(listOf(o), "I made a PDF.") }
             "to_word" -> { val o = out("$base.docx"); OfficeWriter.docx(PdfRead.read(pdf()), o); return Done(listOf(o), "I made a Word file. The layout can differ a little from the PDF.") }
