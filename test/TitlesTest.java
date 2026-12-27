@@ -15,6 +15,11 @@ public final class TitlesTest {
     static void order(String said, String want) { Parse.Act a = Parse.act(said, LocalDateTime.now()); ok(said + " -> " + want + ", got " + a, a != null && a.kind().equals("tv") && a.text().equals("watch:" + want + "||")); }
 
     public static void main(String[] x) throws Exception {
+        java.nio.file.Path made = java.nio.file.Path.of("app/src/main/assets/films.tsv");
+        List<String> now = Titles.make(java.nio.file.Files.readAllLines(java.nio.file.Path.of("test/films-source.tsv")));
+        // After a change to how names are heard: java ... TitlesTest make
+        if (x.length > 0) java.nio.file.Files.write(made, now);
+        ok("the list in the app is the one made from the source", now.equals(java.nio.file.Files.readAllLines(made)));
         t = new Titles(new FileReader("app/src/main/assets/films.tsv"));
         film("Dhurandhar", true, "Dhurandhar"); film("Dhurandhar", true, "Durandhar"); film("Dhurandhar", true, "Dhurandar"); film("Dhurandhar", false, "duranda"); film("Dhurandhar", false, "deur undor"); film("Dhurandhar", false, "Thurandhar");
         film("Premalu", true, "Premalu"); film("Premalu", false, "Prema Lu"); film("Premalu", false, "praymaloo"); film("Premalu", false, "Primaloo"); film("Premalu", false, "Premlu");

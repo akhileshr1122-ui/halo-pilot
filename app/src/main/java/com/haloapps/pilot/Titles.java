@@ -21,22 +21,24 @@ final class Titles {
     private record Name(String text, String sound, float known) { }
     private final List<Name> all = new ArrayList<>();
 
-    /** Lines of name, year, how many Wikipedias know it, and language. */
+    /** Lines of name, how it sounds and how well known it is, as made by `make`. */
     Titles(Reader in) throws IOException {
-        Set<String> had = new HashSet<>();
-        try (BufferedReader r = new BufferedReader(in)) {
-            for (String l; (l = r.readLine()) != null; ) {
-                String[] x = l.split("\t");
-                if (x.length < 4) continue;
-                float known = (float) Math.log10(1 + Integer.parseInt(x[2])) * (x[3].equals("en") || x[3].equals("tv") ? .03f : .045f) + (Integer.parseInt(x[1]) >= 2015 ? .02f : 0);
-                add(x[0], known, had);
-                // People say "Pushpa" for "Pushpa: The Rise" and "Kalki" for "Kalki 2898 AD".
-                String brief = x[0].replaceFirst("(?: ?[:–—]| - | \\().*$", "").replaceFirst(" (?:\\d{3,}.*|Chapter .*|Part .*)$", "").trim();
-                if (!brief.equals(x[0]) && brief.length() > 2) add(brief, known, had);
-            }
-        }
+        try (BufferedReader r = new BufferedReader(in)) { for (String l; (l = r.readLine()) != null; ) { String[] x = l.split("\t"); all.add(new Name(x[0], x[1], Float.parseFloat(x[2]))); } }
     }
-    private void add(String t, float known, Set<String> had) { String s = sound(t); if (s.length() > 1 && had.add(s)) all.add(new Name(t, s, known)); }
+
+    /** Makes that list, before the app is built, from lines of name, year, how many Wikipedias know it, and language. */
+    static List<String> make(List<String> from) {
+        Set<String> had = new HashSet<>();
+        List<String> out = new ArrayList<>();
+        for (String l : from) {
+            String[] x = l.split("\t");
+            float known = (float) Math.log10(1 + Integer.parseInt(x[2])) * (x[3].equals("en") || x[3].equals("tv") ? .03f : .045f) + (Integer.parseInt(x[1]) >= 2015 ? .02f : 0);
+            // People say "Pushpa" for "Pushpa: The Rise" and "Kalki" for "Kalki 2898 AD".
+            String brief = x[0].replaceFirst("(?: ?[:–—]| - | \\().*$", "").replaceFirst(" (?:\\d{3,}.*|Chapter .*|Part .*)$", "").trim();
+            for (String t : brief.equals(x[0]) || brief.length() < 3 ? new String[] {x[0]} : new String[] {x[0], brief}) { String s = sound(t); if (s.length() > 1 && had.add(s)) out.add(t + "\t" + s + "\t" + String.format(Locale.ROOT, "%.3f", known)); }
+        }
+        return out;
+    }
 
     private static final String[] DIGITS = {"zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"};
     /** Roughly how it sounds, so that different ways of writing it come out alike. */
@@ -51,16 +53,22 @@ final class Titles {
     }
 
     private static final String VOWELS = "aeiou", PAIRS = "td dt pb bp kg gk vf fv mn nm lr rl sj js cj jc sc cs bv vb dn nd tc ct";
-    private static float swap(char a, char b) { return a == b ? 0 : VOWELS.indexOf(a) >= 0 && VOWELS.indexOf(b) >= 0 ? .4f : PAIRS.contains("" + a + b) ? .5f : 1; }
-    private static float drop(char a) { return VOWELS.indexOf(a) >= 0 ? .45f : a == 'h' ? .35f : .85f; }
+    private static final float[][] SWAP = new float[128][128];
+    static { for (char a = 0; a < 128; a++) for (char b = 0; b < 128; b++) SWAP[a][b] = apart(a, b); }
+    private static float swap(char a, char b) { return a < 128 && b < 128 ? SWAP[a][b] : a == b ? 0 : 1; }
+    private static float apart(char a, char b) { return a == b ? 0 : VOWELS.indexOf(a) >= 0 && VOWELS.indexOf(b) >= 0 ? .4f : PAIRS.contains("" + a + b) ? .5f : 1; }
+    private static float drop(char a) { return a == 'a' || a == 'e' || a == 'i' || a == 'o' || a == 'u' ? .45f : a == 'h' ? .35f : .85f; }
     /** 1 for the same sound, 0 for nothing in common. */
     static float near(String a, String b) {
         int n = b.length();
+        float most = Math.max(1, Math.max(a.length(), n) * .8f) * .56f;
         float[] d = new float[n + 1];
         for (int j = 1; j <= n; j++) d[j] = d[j - 1] + drop(b.charAt(j - 1));
         for (int i = 1; i <= a.length(); i++) {
-            float was = d[0]; d[0] += drop(a.charAt(i - 1));
-            for (int j = 1; j <= n; j++) { float x = d[j]; d[j] = Math.min(Math.min(d[j] + drop(a.charAt(i - 1)), d[j - 1] + drop(b.charAt(j - 1))), was + swap(a.charAt(i - 1), b.charAt(j - 1))); was = x; }
+            char p = a.charAt(i - 1);
+            float was = d[0], out = drop(p), least = d[0] += out;
+            for (int j = 1; j <= n; j++) { char q = b.charAt(j - 1); float x = d[j]; d[j] = Math.min(Math.min(x + out, d[j - 1] + drop(q)), was + swap(p, q)); was = x; least = Math.min(least, d[j]); }
+            if (least > most) return 0;
         }
         return Math.max(0, 1 - d[n] / Math.max(1, Math.max(a.length(), n) * .8f));
     }
@@ -98,6 +106,6 @@ final class Titles {
     static Hit sure(List<Hit> l) {
         if (l.isEmpty()) return null;
         Hit a = l.get(0);
-        return a.near >= .9f && a.name.length() > 3 && (l.size() < 2 || a.rank - l.get(1).rank > .08f) ? a : null;
+        return a.near >= .9f && sound(a.name).length() > 2 && a.name.length() > 3 && (l.size() < 2 || a.rank - l.get(1).rank > .08f) ? a : null;
     }
 }

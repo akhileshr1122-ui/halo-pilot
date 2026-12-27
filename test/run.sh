@@ -45,7 +45,7 @@ task "be slow again"; sleep 3; adb shell am start -n test.bank/test.fake.Main >/
 echo "--- the phone locks"
 task "be slow once more"; sleep 3; adb shell input keyevent 223; heard "halo.*: stopped" "stops when the screen goes dark" 8; adb shell input keyevent 224; sleep 1; adb shell wm dismiss-keyguard; sleep 1
 echo "--- typed task and the other screens"
-clear; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; press "Safety and settings"; sleep 2; shot 18-safety; press "What Halo knows"; sleep 2; shot 24-knows; adb shell input keyevent BACK; sleep 1; adb shell input swipe 540 1900 540 500 300; sleep 2; shot 25-more; press "Choose blocked apps"; sleep 3; shot 19-apps; adb shell input keyevent BACK; adb shell input keyevent BACK; sleep 2
+clear; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; press "Safety and settings"; sleep 2; shot 18-safety; press "What Halo knows"; sleep 2; shot 24-knows; adb shell input keyevent BACK; sleep 1; adb shell input swipe 540 1900 540 500 300; sleep 1; adb shell input swipe 540 1900 540 500 300; sleep 2; shot 25-more; press "Choose blocked apps"; sleep 3; shot 19-apps; adb shell input keyevent BACK; adb shell input keyevent BACK; sleep 2
 set -- $(where "Send task"); adb shell input tap 400 $2; sleep 2; adb shell input text "open%smy%sbank"; sleep 1; shot 20-typed; press "Send task"; heard "task: open my bank" "a typed task starts"; heard "ended: My Test" "and runs" 40; press Close
 python3 - $O/requests.jsonl <<'X'
 import json, sys

@@ -140,6 +140,7 @@ public final class WakeService extends Service implements Ear.To {
         if (ear == null || ear.asleep) return;
         PilotService p = PilotService.on;
         if (p == null || !p.busy()) Brain.warm(this, store);
+        side.execute(() -> Brain.names(this));
         if (p != null) side.execute(() -> p.hasApp(""));
         if (store.sharp() && !BuildConfig.DEBUG) sharpen(false);
         main.postDelayed(warm, 8 * 60_000);

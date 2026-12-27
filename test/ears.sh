@@ -4,9 +4,10 @@ cd "$(dirname "$0")/.."; O=$PWD/out; mkdir -p $O; . test/fn.sh
 . test/start.sh
 speak() { echo "speak $1"; adb push test/voice/$1.pcm /data/local/tmp/say.pcm >/dev/null; adb shell "cat /data/local/tmp/say.pcm | run-as $P sh -c 'cat > files/say.tmp && mv files/say.tmp files/say.pcm'"; }
 fresh() { adb shell am force-stop test.bank; adb shell am start -W -n test.msg/test.fake.Main >/dev/null; sleep 1; adb shell input keyevent HOME; sleep 10; clear; }
+for p in POST_NOTIFICATIONS CALL_PHONE READ_CONTACTS SEND_SMS READ_CALENDAR WRITE_CALENDAR CAMERA; do adb shell pm grant $P android.permission.$p; done; adb shell dumpsys deviceidle whitelist +$P >/dev/null
 clear; press "Listen for “Halo”"; heard "ear: ready" "the ear starts" 60; sleep 2
 echo "--- gets the large model"
-press "Safety and settings"; sleep 2; adb shell input swipe 540 1900 540 700 300; sleep 2; shot 100-before; clear; press "Better hearing"; sleep 8; shot 101-loading; heard "sharp: unpacks" "loads 480 MB" 300; heard "sharp: loaded" "unpacks it and checks every file" 500; heard "sharp: ready after" "it starts" 90
+adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; press "Safety and settings"; sleep 2; adb shell input swipe 540 1900 540 700 300; sleep 2; shot 100-before; press "Better hearing"; MARK=0; sleep 8; shot 101-loading; heard "sharp: unpacks" "loads 480 MB" 300; heard "sharp: loaded" "unpacks it and checks every file" 500; heard "sharp: ready after" "it starts" 90
 adb shell input keyevent BACK; sleep 1; press "Safety and settings"; sleep 2; adb shell input swipe 540 1900 540 700 300; sleep 2; shot 102-on; adb shell input keyevent BACK; sleep 1
 adb install -r fake/build/outputs/apk/duet/debug/fake-duet-debug.apk >/dev/null
 echo "--- a film by its Indian name"

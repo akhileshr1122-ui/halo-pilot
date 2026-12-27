@@ -7,6 +7,6 @@ public class AskActivity extends Activity {
     private void ask(Intent i) {
         String q = i.getStringExtra("ask"), id = i.getStringExtra("id"); if (q == null) return;
         Log.i("fake", "HALO APP ASKED " + q + " " + i.getIntExtra("season", 0) + " " + i.getIntExtra("episode", 0));
-        Log.i("HaloTVAsk", id + (q.contains("matrix") ? " playing|The Matrix (1999)" : " none|Something Else"));
+        Log.i("HaloTVAsk", id + (q.toLowerCase().contains("matrix") ? " playing|The Matrix (1999)" : " none|Something Else"));
     }
 }

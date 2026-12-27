@@ -442,6 +442,8 @@ final class Brain implements Runnable {
             return t.isEmpty() || t.length() > 120 ? best : "watch:" + t + "|" + x[1] + "|" + x[2];
         } catch (Exception e) { log("title: " + e); if (e instanceof InterruptedException) Thread.currentThread().interrupt(); return best; }
     }
+    /** Has the film names ready. */
+    static void names(android.content.Context c) { try { titles(c); } catch (java.io.IOException e) { log("title: no list: " + e); } }
     private static Titles titles;
     private static synchronized Titles titles(android.content.Context c) throws java.io.IOException { if (titles == null) titles = new Titles(new java.io.InputStreamReader(c.getAssets().open("films.tsv"), java.nio.charset.StandardCharsets.UTF_8)); return titles; }
 
