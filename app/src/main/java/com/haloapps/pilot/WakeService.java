@@ -216,7 +216,8 @@ public final class WakeService extends Service implements Ear.To {
         float like = me == null || h.voice().length == 0 ? 1 : Ear.like(me, h.voice());
         String sounds = me == null ? "" : " (" + Math.round(like * 100) + "% you)";
         boolean brief = h.seconds() < .9f, media = h.mixed();
-        String own = lately();
+        // The answer to a question may use its words, once it has been asked to the end.
+        String own = asked != null ? "" : lately();
         if (own.isEmpty()) own = over.isEmpty() && media ? saying : over;
         // An answer must not share one word with the question Halo is just asking, or Halo could say yes to itself.
         if (Voice.echo(h.text(), own) || asked != null && Voice.shares(h.text(), own)) return new Verdict(null, false, "Halo's own voice");
