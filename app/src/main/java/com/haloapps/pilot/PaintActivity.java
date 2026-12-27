@@ -309,6 +309,7 @@ public final class PaintActivity extends Activity {
         String brush = r.optString("brush");
         name[0] = Eyes.clean(r.optString("name"), 60);
         String why = Eyes.clean(r.optString("say"), 160);
+        if (!why.isEmpty() && !why.matches("(?s).*[.!?…]")) why += ".";
         name[0] = name[0].isEmpty() ? why : "“" + name[0] + "”. " + why;
         Brain.log("paint: plan after " + (SystemClock.uptimeMillis() - at) + " ms: " + brush + ", " + focus.size() + " places, " + pal.size() + " colours, " + extra.size() + " own strokes, " + name[0]);
         return new Painter.Plan(focus.toArray(new float[0][]), pal.stream().mapToInt(i -> i).toArray(), in(r.optDouble("pull"), 0, .9, .5), brush, in(r.optDouble("detail"), 0, 1, .5), in(r.optDouble("contrast"), .7, 1.8, 1.25), in(r.optDouble("light"), -1, 1, 0), in(r.optDouble("warm"), -1, 1, 0), color(r.optString("canvas"), Painter.CLOTH), extra);
