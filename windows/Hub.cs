@@ -104,7 +104,8 @@ public sealed class Hub : Ear.ITo
         Last = text; Log.Write((spoken ? "said: " : "typed: ") + text);
         Quiet();
         if (HaloPilot.Voice.Stop(text)) { Stop(); return; }
-        if (runner is { } r && r.Say(text)) { Show(Mode.Thinking, text); return; }
+        // What the PC does by itself is done at once, beside the task.
+        if (!Known(text) && runner is { } r && r.Say(text)) { Show(Mode.Thinking, text); return; }
         work.Add(() =>
         {
             if (Skills.Teach(text) is { } how) { Finish(null, how, false, spoken); return; }
@@ -133,6 +134,7 @@ public sealed class Hub : Ear.ITo
     void Think(string text, bool spoken)
     {
         if (Claude.Where() == null) { Finish(null, "That needs Claude Code on this computer. Open Halo Pilot to set it up.", true, spoken); return; }
+        if (runner is { } old && old.Say(text)) return;
         var r = new Runner(this, text, spoken); runner = r; Changed?.Invoke(); r.Start();
     }
 
