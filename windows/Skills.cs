@@ -89,6 +89,9 @@ public sealed class Skills
         s = Regex.Replace(s, @"^(?:(?:please|okay|ok|hey|now|just|and|then|so) )+", "");
         s = Regex.Replace(s, @"^(?:can|could|would|will) you (?:please )?(?:just )?", "");
         s = Regex.Replace(s, @"^(?:i want you to|i want to|i need to|i would like to|i'd like to|let's|go ahead and) ", "");
+        // The ear now and then makes "increased the brightness" of an order.
+        s = Regex.Replace(s, @"^(increase|decrease|raise|reduce|close|mute|minimize|maximize|paste|save|type|resume|pause)d ", "$1 ");
+        s = Regex.Replace(s, @"^(open|turn|lower|select|refresh|reload|click|press|search|play|scroll|lock|restart|launch|start)ed ", "$1 ");
         return Regex.Replace(s, @"(?: (?:please|for me|now|right now|thanks|thank you))+$", "").Trim();
     }
 

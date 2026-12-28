@@ -58,7 +58,7 @@ public static class Eyes
             all = AutomationElement.FromHandle(h).FindAll(TreeScope.Descendants, new AndCondition(new PropertyCondition(AutomationElement.IsControlElementProperty, true), new PropertyCondition(AutomationElement.IsOffscreenProperty, false)));
         Win.GetWindowRect(h, out var w);
         var seen = new HashSet<string>();
-        int texts = 0;
+        int texts = 0, papers = 0;
         foreach (AutomationElement e in all)
         {
             if (l.Count >= 320) break;
@@ -76,7 +76,9 @@ public static class Eyes
             if (o is ToggleState on) { x.OnOff = true; x.On = on == ToggleState.On; }
             else if (e.GetCachedPropertyValue(SelectionItemPattern.IsSelectedProperty, true) is bool sel && i.ControlType == ControlType.RadioButton) { x.OnOff = true; x.On = sel; }
             if ((x.Text || kind == "drop-down") && !x.Secret && e.GetCachedPropertyValue(ValuePattern.ValueProperty, true) is string v) x.Value = Clean(v, 300);
-            if (Rules.Secret(x.Label) && x.Text) x.Secret = true;
+            if (Rules.Secret(x.Label) && x.Text) { x.Secret = true; x.Value = ""; }
+            // Notepad and Word do not give their text as a value.
+            if (x.Text && !x.Secret && x.Value.Length == 0 && ++papers < 5 && e.TryGetCurrentPattern(TextPattern.Pattern, out var tp)) x.Value = Clean(((TextPattern)tp).DocumentRange.GetText(300), 300);
             if (x.Label.Length == 0 && !x.Text && !x.Button) continue;
             // The words on a button come a second time as text.
             if (x.Kind is "text" or "picture") { if (++texts > 170 || !seen.Add(x.Label) || x.Label.Length < 2) continue; } else seen.Add(x.Label);

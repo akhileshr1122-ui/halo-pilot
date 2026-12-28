@@ -6,7 +6,7 @@ namespace HaloPilot;
 public static class Voice
 {
     const RegexOptions I = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
-    const string Verbs = "open|launch|start|text|message|call|search|scroll|go|send|play|pause|set|turn|show|find|stop|cancel|take|read|write|check|look|add|make|create|reply|tell|ask|close|switch|remind|type|copy|paste|refresh|reload|increase|decrease|raise|lower|mute|unmute|minimi[sz]e|maximi[sz]e|click|press|save|print|undo|redo|select|delete|lock|shut|restart|volume|brightness|what|who|when|where|how|why|is|are|can|next|previous|new|zoom|snap|move|connect|help";
+    const string Verbs = "opened|played|increased|decreased|turned|closed|selected|open|launch|start|text|message|call|search|scroll|go|send|play|pause|set|turn|show|find|stop|cancel|take|read|write|check|look|add|make|create|reply|tell|ask|close|switch|remind|type|copy|paste|refresh|reload|increase|decrease|raise|lower|mute|unmute|minimi[sz]e|maximi[sz]e|click|press|save|print|undo|redo|select|delete|lock|shut|restart|volume|brightness|what|who|when|where|how|why|is|are|can|next|previous|new|zoom|snap|move|connect|help";
     static readonly Regex Name = new(@"^(?:(?:hey|ok|okay|hi)[ ,.]+)?(?:ha(?:l|ll|yl)ow?|kall?o)(?:'?s\b)?(?=$|[ ,.!?])[ ,.!?]*", I);
     static readonly Regex Near = new(@"^(?:(?:hey|ok|okay|hi)[ ,.]+)?(?:h[aeiou]+[iy]?l+(?:o|ow|a|e|er|or|os|u)?|[gkpt]a[iy]?l+ow?|hale|health|hail)[ ,.!?]+(?=(?:please |can you |could you )?(?:" + Verbs + @")\b)", I);
     static readonly Regex Inside = new(@"(?<![\p{L}])(?:hey[ ,.]+)?ha(?:l|ll|yl)ow?[ ,.!?]+", I), InsideNear = new(@"(?<![\p{L}])h[aeiou]+[iy]?l+(?:o|ow)?[ ,.!?]+(?=(?:" + Verbs + @")\b)", I), Only = new(@"^(?:(?:hey|hi|ok|okay)[ ,.]+)?(?:h[aei]ll?ow?[ ,.!?]*){1,3}$", I);
