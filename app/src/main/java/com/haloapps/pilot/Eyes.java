@@ -164,8 +164,32 @@ final class Eyes {
         int w = Math.min(560, b.getWidth()), h = Math.round(w * (float) b.getHeight() / b.getWidth());
         return Bitmap.createScaledBitmap(b, w, h, true);
     }
-    /** The same in full size. */
+    /** Whether a password box is on the screen. Looks at nothing else. */
+    boolean secret() {
+        for (AccessibilityWindowInfo w : s.getWindows()) if (w.getType() == AccessibilityWindowInfo.TYPE_APPLICATION && secrets(w.getRoot(), new int[] {0}, 0)) return true;
+        return false;
+    }
+    private static boolean secrets(AccessibilityNodeInfo n, int[] count, int deep) {
+        if (n == null || deep > 60) return false;
+        // More than can be checked: then it counts as one.
+        if (++count[0] > 2500) return true;
+        if (n.isVisibleToUser() && secret(n)) return true;
+        for (int i = 0; i < n.getChildCount(); i++) if (secrets(n.getChild(i), count, deep + 1)) return true;
+        return false;
+    }
+
+    private static final Object ONE = new Object();
+    private static long shotAt;
+    /** The same in full size. Android gives at most three a second, so they are taken one after the other. */
     Bitmap whole(Screen r) {
+        synchronized (ONE) {
+            long wait = shotAt + 350 - android.os.SystemClock.uptimeMillis();
+            if (wait > 0) try { Thread.sleep(wait); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return null; }
+            shotAt = android.os.SystemClock.uptimeMillis();
+            return shoot(r);
+        }
+    }
+    private Bitmap shoot(Screen r) {
         if (r.secret || r.window < 0) return null;
         Bitmap[] got = {null};
         CountDownLatch wait = new CountDownLatch(1);

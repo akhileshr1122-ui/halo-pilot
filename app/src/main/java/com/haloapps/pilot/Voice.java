@@ -16,7 +16,7 @@ final class Voice {
     // The name at the start. The next word is sometimes stuck to it, as in "Halotext Sam". "Halloween" is not the name.
     private static final Pattern NAME = Pattern.compile("^(?:(?:hey|ok|okay|hi)[ ,.]+)?(?:ha(?:l|ll|yl)ow?|kall?o)(?:'?s\\b)?(?=$|[ ,.!?]|open|text|tech|search|scroll|go|send|call|stop|play)[ ,.!?]*", I);
     // Close to the name, "Hello" too: only with a clear command to a phone behind it.
-    private static final Pattern NEAR = Pattern.compile("^(?:(?:hey|ok|okay|hi)[ ,.]+)?(?:[hkgp][aeiy]{1,2}l+(?:o|ow|or|a|e)|hey,? (?:low|look|we'll|will|well)|hale)[ ,.!?]+(?=(?:open(?:ed)?|launch|text|message|call|search|scroll(?:ed)?|go (?:back|home|to)|send|play|pause|set|turn|stop|cancel|start|navigate|remind)\\b)", I);
+    private static final Pattern NEAR = Pattern.compile("^(?:(?:hey|ok|okay|hi)[ ,.]+)?(?:[hkgp][aeiy]{1,2}l+(?:o|ow|or|a|e)|hey,? (?:low|look|we'll|will|well)|hale)[ ,.!?]+(?=(?:open(?:ed)?|launch|text|message|call|search|scroll(?:ed)?|go (?:back|home|to|live|life)|send|play|pause|set|turn|stop|cancel|start|navigate|remind)\\b)", I);
     private static final Pattern LOOSE = Pattern.compile("^(?:(?:hey|ok|okay|hi)[ ,.]+)?(?:(?<=hey[ ,.]{1,2})(?:we'll|will|well|low|look)|h[aei][iy]?l+(?:o|ow|a|e|er|or|os)?|health|[gkpt]a[iy]?l+ow?)[ ,.!?]+(.+)$", I), ASKS = Pattern.compile("(?:what|who|when|where|how (?:many|much|tall|old|far|long|big|do|does)) .*", I);
     private static final Pattern ONLY_HELLO = Pattern.compile("^(?:hey[ ,.]+)?(?:h[aei]ll?ow?[ ,.!?]*){1,3}$", I);
     private static final Pattern COMMAND = Pattern.compile("^(?:please |can you |could you )?(?:" + VERBS + ")\\b.*", I);
@@ -220,5 +220,90 @@ final class Voice {
         if (t.matches("(?:no|nope|nah)(?: (?:thanks?|thank you|don't|do not|don't send(?: it)?|stop|cancel))?|don't(?: send(?: it| that)?)?|do not send(?: it| that)?|cancel|stop|never ?mind")) return Say.NO;
         if (t.matches("(?:no )?(?:change|make|say|write|instead|add|replace|use|remove) .{2,}")) return Say.CHANGE;
         return Say.UNCLEAR;
+    }
+
+    // ---- Meant for Halo, or for someone in the room?
+
+    enum For { ME, MAYBE, OTHERS }
+
+    /** Small words of spoken English, without those that are common in other languages too. Side talk in another language lacks them. From Optimus AI. */
+    private static final java.util.Set<String> SMALL = java.util.Set.of(("the of and to is it you that this these those we i they she him her his my your our their its what when where who why how which there here are were be been being have had does did done can could would should "
+        + "might must may not but if then than because for from with without about into onto over under after before between at by up out down off again just only very really actually also too now today tomorrow yesterday still even much many more most some any all every each other another same such few first second last next new good great right sure okay ok yes yeah "
+        + "well like know think want need get got getting go going went make made take give let tell told say said see look help use used using work works working thing things something anything nothing everything someone anyone people time way lot kind bit back one two three don doesn didn isn aren wasn weren won wouldn couldn shouldn haven hasn hadn ll ve re "
+        + "please thanks thank hi hello hey sorry maybe probably already always never through around while until them us").split(" "));
+    /** Speech in another language: the ear writes it as that language's words, or as nonsense that only looks like English. */
+    static boolean foreign(String t) {
+        int all = 0, small = 0;
+        for (String x : t.trim().split("\\s+")) {
+            if (x.codePoints().anyMatch(c -> Character.isLetter(c) && c > 0x24F)) return true;
+            String w = x.split("['’]")[0].toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}]", "");
+            if (w.isEmpty()) continue;
+            all++; if (SMALL.contains(w)) small++;
+        }
+        return all >= 5 && small < all * .15f;
+    }
+
+    private static final Pattern FILLER = Pattern.compile("^(?:(?:yeah|yes|yep|no|nope|okay|ok|oh|ah|hmm+|um+|uh+|haha|well|so|but|and|then|because|anyway|really|right|exactly|sure|sorry|bye|hey|hi|hello|hang on|hold on|one (?:second|sec|minute)|wait|now|babe|baby|honey|dear|bro|dude|man|mom|mum|dad|amma|nanna|guys)\\b[ ,.!?]*)+"),
+        STATES = Pattern.compile("^(?:i|i'm|i've|i'll|i'd|we|we're|we've|we'll|they|they're|he|he's|he'll|she|she's|she'll|it|it's|that's|that|you|you're|you've|you'll|my|his|her|our|their|there's|this is|these are|let's|lets|nobody|everybody|everyone|someone|somebody|people)\\b.*"),
+        WISHES = Pattern.compile("^(?:i (?:want|need|would like|wanna|wish)|i'd like|you (?:can|could|should|need to|have to))\\b.*"),
+        ASKS_THEM = Pattern.compile(".*\\b(?:(?:do|are|were|did|have|had|will|would|should|don't|didn't|aren't|won't|can't|haven't) you|you (?:say|said|mean|meant|want|eat|ate|come|coming|go|going|doing|did|remember|feel|like|done|ready|okay|hungry|tired|sure|there|guys|both|all))\\b.*"),
+        THEM = Pattern.compile(".*\\b(?:he|she|they|him|them|we|us|your|yours|yourself|you guys)\\b.*"),
+        TO_THEM = Pattern.compile("^(?:(?:call|ask|text) your\\b|come|bring|pass|hurry|eat|drink|sit|stand|listen|guess|relax|calm|careful|give (?:me (?:a (?:second|sec|minute|moment|break|hug|hand)|that|your|one)|him|her|it)|take (?:it|care|your|a seat|this|that|him|her)|go (?:ahead|on|away|get|and|wash|eat|there|inside|outside|upstairs|downstairs|to (?:sleep|bed|your|the (?:kitchen|bathroom|door|car|shop|store)))|look (?:at (?:him|her|them|you|me|the (?:dog|cat|baby|kid|kids|bird|sky|car))|who)|what(?:'s| is) up|what happened|how (?:are|was) |how come|no way|are |were |did |have |do you|don't |why (?:not|did|are|do|is (?:he|she))|put (?:it|that|this|the|your|on your)|wash|clean|get (?:me|up|in|out|off|it|your)|leave (?:it|me|that)|let (?:me|him|her|us|them|it|go)|shut|stay|try (?:it|this|that)|tell me (?:honestly|again|later))\\b?.*"),
+        THINGS = Pattern.compile("^(?:open|close|take|make|check|start|set|turn|add|order|call|find|pause|show|play)\\b.*\\b(?:door|doors|window|fridge|gate|curtains?|tap|stove|oven|shoes|dishes|dinner|lunch|breakfast|tea|coffee|water|salt|plates?|chairs?|bag|car|keys|jacket|coat|baby|kids?|dog|cat|bed|outside|with (?:the|your|my) (?:dog|cat|kids?|friends?|toys?|brother|sister))$"),
+        CLEAR = Pattern.compile("^(?:please )?(?:open|launch|search|scroll|play|pause|set|turn|show|find|start|read|write|check|add|make|create|book|order|reply|close|switch|navigate|remind|text|message|call|send|translate|summari[sz]e|explain|download|save|copy|delete|type|paint|draw|watch|compare|cancel|stop|google)\\b.+");
+
+    /** For words without the name, when the user may be talking to other people as well. MAYBE is for Claude to decide, quietly. */
+    static For meant(String said) {
+        String t = tidy(said).toLowerCase(Locale.ROOT).replace('’', '\'');
+        if (live(t) != null) return For.ME;
+        Quick q = quick(t);
+        // "Go to sleep" and "good night" are said to children too.
+        if (q != null && q.what.equals("off")) return t.matches(".*\\b(?:listening|hands ?free|halo|yourself)\\b.*") ? For.ME : For.OTHERS;
+        if (q != null && !q.what.equals("open")) return For.ME;
+        String r = FILLER.matcher(t).replaceFirst("");
+        if (r.isEmpty()) return For.OTHERS;
+        r = r.replaceFirst("^(?:can|could|will|would) you (?:please )?(?=" + "(?:" + VERBS + "|explain|translate|help|summari[sz]e|download|save)\\b)", "");
+        boolean act = Parse.act(r, java.time.LocalDateTime.now()) != null, order = act || q != null || quick(r) != null || CLEAR.matcher(r).matches();
+        if (!order && foreign(r)) return For.OTHERS;
+        if (THINGS.matcher(r).matches() || TO_THEM.matcher(r).matches()) return For.OTHERS;
+        // What is written or said to someone else in a message is full of "you" and "he".
+        boolean letter = r.matches("^(?:text|message|send|reply|write|type|email|remind|call|tell|search|translate|play|watch)\\b.+");
+        if (!letter && ASKS_THEM.matcher(r).matches()) return r.matches("^(?:what|who|how|where|which) .*\\byou (?:see|think|know)\\b.*") ? For.MAYBE : For.OTHERS;
+        if (STATES.matcher(r).matches()) return WISHES.matcher(r).matches() && !THEM.matcher(r).matches() ? For.MAYBE : For.OTHERS;
+        if (act) return For.ME;
+        if (!letter && THEM.matcher(r).matches()) return r.matches("^who(?:'s| is| was) (?:he|she)\\b.*") ? For.MAYBE : For.OTHERS;
+        if (order) return For.ME;
+        if (r.matches("^(?:what|who|whose|when|where|which|how (?:many|much|long|old|far|tall|big|do i|do|does|to)|why|explain|define|is|does|can i)\\b.+")) return For.ME;
+        return r.contains(" ") ? For.MAYBE : For.OTHERS;
+    }
+
+    /** What is an order in it. After one is given, people often go on talking to someone else in the same breath. */
+    static String only(String said) {
+        String t = tidy(said);
+        // In a message, a note or a search everything belongs to it.
+        if (t.toLowerCase(Locale.ROOT).matches("^(?:please |can you |could you )?(?:text|message|send|reply|write|type|email|mail|remind|note|tell|translate|paint|draw|remember|add)\\b.*")) return t;
+        String[] p = t.split("(?<=[.!?])\\s+|,? (?=(?:yeah|yes|anyway|haha),? )|, (?=(?:so|and|but|because) (?:i|he|she|they|we|you)\\b)");
+        if (p.length < 2 || !clear(tidy(p[0])) && meant(p[0]) != For.ME) return t;
+        StringBuilder b = new StringBuilder(p[0]);
+        for (int i = 1; i < p.length; i++) { if (meant(p[i]) == For.OTHERS) break; b.append(' ').append(p[i]); }
+        return tidy(b.toString());
+    }
+
+    /** The order after the name in the middle of other talk: "so I told him, Halo, pause the music". Only a clear one counts. */
+    static String amid(String heard) { String w = within(heard); if (w == null || w.isEmpty()) return null; w = only(w); return clear(w) && meant(w) == For.ME ? w : null; }
+
+    /** A word in between while Halo works: a correction or an addition, not talk. */
+    static boolean steers(String said) {
+        String t = tidy(said).toLowerCase(Locale.ROOT).replace('’', '\'');
+        return t.matches("(?:no[ ,.]+)?(?:not (?:that|this|the)|the (?:other|first|second|third|last|next|left|right|top|bottom|blue|red|green|cheaper|cheapest|bigger|smaller|newer|older)|instead|actually|also|use|choose|pick|select|skip|don't|do not|wrong|wait|undo|go back|try|tap|press|click|scroll|make it|change it|that one|this one|and then|then|only|under|below|above|with|without)\\b.*") && !ASKS_THEM.matcher(t).matches() && !THEM.matcher(t).matches() && !foreign(t);
+    }
+
+    /** Live view: true to start it, false to end it, null when this is about something else. */
+    static Boolean live(String said) {
+        String t = tidy(said).toLowerCase(Locale.ROOT).replaceAll("[,.!?]", "").replaceFirst("^(?:please|can you|could you) ", "").replaceFirst(" please$", "");
+        String v = "(?:a?li[vf]e|live)(?: ?(?:view|video|mode|screen))?";
+        if (t.matches("(?:stop|end|turn off|switch off|close|exit|leave|quit) (?:the |my )?(?:" + v + "|(?:watching|looking at|seeing)(?: (?:me|my screen|the screen))?|(?:screen )?sharing(?: (?:my|the) screen)?)|turn (?:the )?" + v + " off|" + v + " off|(?:don't|do not) (?:watch|look at) my screen(?: any ?more)?")) return false;
+        if (t.matches("(?:go|start|turn on|switch on|begin|open) (?:the |a |my )?" + v + "(?: now| again)?|turn (?:the )?" + v + " on|(?:live|life) (?:view|video|mode)(?: on)?|(?:watch|see|look at|follow) (?:my|the) screen(?: (?:live|with me|now|and help(?: me)?|and tell me))?|(?:share|start sharing) (?:my |the )?screen(?: with you)?|start (?:screen ?sharing|watching(?: my screen)?)|(?:look|watch) (?:along )?with me")) return true;
+        return null;
     }
 }

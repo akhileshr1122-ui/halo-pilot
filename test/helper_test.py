@@ -88,7 +88,7 @@ M, S = "claude-sonnet-5-6", "You steer a phone. é" * 900
 try:
     out = subprocess.run([sys.executable, d + "/helper.py", "setup"], env=env, capture_output=True, text=True, timeout=90).stdout
     ok("the setup line ends with READY", "READY (" in out and "NOT READY" not in out, out)
-    ok("health", call("/health") == (200, {"ok": True, "version": 4, "tested": True}))
+    ok("health", call("/health") == (200, {"ok": True, "version": 5, "tested": True}))
     ok("a stranger is refused", all(call(p, x, t)[0] == 403 for t in ("", "wrong") for p, x in (("/health", None), ("/begin", {"model": M, "system": S}), ("/quit", {}))))
     ok("unknown model is refused", call("/begin", {"model": "x", "system": S})[0] == 400)
     ok("broken request is refused", call("/begin", {})[0] == 400 and call("/step", {"task": "x"})[0] == 410)
@@ -106,6 +106,14 @@ try:
     r = call("/step", {"task": t, "content": [{"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": png}}, {"type": "text", "text": "screen three"}]})
     ok("a picture reaches Claude", r[0] == 200 and json.loads(r[1]["text"])["picture"], r)
     print(f"     overhead per step: first {first:.2f} s, then {second:.2f} s")
+    res = []; th = threading.Thread(target=lambda: res.append(call("/step", {"task": t, "content": "slowly now"}))); th.start(); time.sleep(1.5)
+    at = time.time(); call("/cut", {"task": t}); th.join(20)
+    ok("an answer can be cut short", time.time() - at < 3 and res[0] == (200, {"text": ""}), (time.time() - at, res))
+    r = call("/step", {"task": t, "content": "the user says: the other one"})
+    ok("and the conversation goes on", r[0] == 200 and "n" in json.loads(r[1]["text"]) and "screen one" in json.dumps(seen[-1]["messages"]), r)
+    call("/cut", {"task": t}); time.sleep(.5); r = call("/step", {"task": t, "content": "again"}); ok("a cut that comes too late does no harm", r[0] == 200 and r[1]["text"], r)
+    w = call("/begin", {"model": M, "system": S, "aside": True})[1]["task"]; ok("one that only watches leaves the task alone", call("/step", {"task": w, "content": "x"})[0] == 200 and call("/step", {"task": t, "content": "y"})[0] == 200)
+    w2 = call("/begin", {"model": M, "system": S, "aside": True})[1]["task"]; ok("only one watches at a time", call("/step", {"task": w, "content": "x"})[0] == 410); call("/end", {"task": w2})
     res = []; th = threading.Thread(target=lambda: res.append(call("/step", {"task": t, "content": "slowly"}))); th.start(); time.sleep(1.5)
     at = time.time(); call("/end", {"task": t}); th.join(20)
     ok("Stop ends a step that is still running", time.time() - at < 3 and res[0][0] == 502, res)

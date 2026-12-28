@@ -18,7 +18,7 @@ import org.json.JSONObject;
 /** The way to the user's own Claude Code, which runs in Termux on this phone. See assets/helper.py. */
 final class Helper {
     static final String TERMUX = "com.termux", MAY_START = "com.termux.permission.RUN_COMMAND", CAREFUL = "claude-sonnet-5-6", FAST = "claude-haiku-5-5", BEST = "claude-opus-5-6";
-    static final int VERSION = 4;
+    static final int VERSION = 5;
     private static final String FILES = "/data/data/com.termux/files/";
 
     /** Something went wrong, in words the user can act on. */

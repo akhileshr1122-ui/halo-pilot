@@ -43,7 +43,10 @@ final class Pill {
     boolean calm;
     private Consumer<String> open;
     private View sheet, ring;
-    private final Runnable away = this::hide;
+    private final Runnable away = this::hide, back = this::back;
+    private final View eye;
+    /** The capsule tells that the live view is on, and Stop ends that. */
+    private boolean card;
 
     Pill(PilotService s) {
         this.s = s;
@@ -65,10 +68,18 @@ final class Pill {
         words.addView(title);
         words.addView(more, ui.at(Ui.WRAP, Ui.WRAP, 0, 3, 0, 0));
         capsule.addView(words, ui.rest(Ui.WRAP));
-        stop = ui.button("Stop", Ui.RED, Ui.WHITE, 26, s::stop);
+        stop = ui.button("Stop", Ui.RED, Ui.WHITE, 26, () -> { if (card) s.endLive("by a tap"); else s.stop(); });
         capsule.addView(stop, ui.at(Ui.WRAP, 52, 8, 0, 22, 0));
         room.addView(capsule, new FrameLayout.LayoutParams(ui.dp(WIDE), ui.dp(TALL), Gravity.CENTER));
-        capsule.setOnClickListener(v -> { if (over) s.dismiss(); else if (paused) s.go(); else s.touched(1); });
+        // A red light, as on any camera that is on.
+        eye = new View(s);
+        android.graphics.drawable.GradientDrawable d = ui.box(Ui.RED, 7);
+        d.setStroke(ui.dp(2), Ui.WHITE);
+        eye.setBackground(d); eye.setElevation(ui.dp(9)); eye.setVisibility(View.GONE);
+        FrameLayout.LayoutParams corner = new FrameLayout.LayoutParams(ui.dp(15), ui.dp(15), Gravity.TOP | Gravity.END);
+        corner.setMargins(0, ui.dp(10), ui.dp(10), 0);
+        room.addView(eye, corner);
+        capsule.setOnClickListener(v -> { if (tiny && s.live() != null) card(); else if (over) s.dismiss(); else if (paused) s.go(); else s.touched(1); });
         room.setOnTouchListener((v, e) -> { if (e.getActionMasked() == MotionEvent.ACTION_OUTSIDE || e.getActionMasked() == MotionEvent.ACTION_DOWN) { if (BuildConfig.DEBUG) android.util.Log.i("halo", "touch " + e.getActionMasked() + " device " + e.getDeviceId()); s.touched(e.getActionMasked() == MotionEvent.ACTION_DOWN ? 1 : e.getDeviceId()); } return false; });
         at = params(ui.dp(WIDE + 2 * SHADE), ui.dp(TALL + 2 * SHADE), LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH);
         at.setTitle("Halo Pilot");
@@ -80,9 +91,9 @@ final class Pill {
     }
 
     private void show() {
-        s.main.removeCallbacks(away);
+        s.main.removeCallbacks(away); s.main.removeCallbacks(back);
         closeSheet();
-        over = hears = false;
+        over = hears = card = false;
         boolean typing = false;
         for (AccessibilityWindowInfo w : s.getWindows()) typing |= w.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD;
         // The buttons for the PIN are at the bottom too.
@@ -103,6 +114,7 @@ final class Pill {
         halo.getLayoutParams().width = halo.getLayoutParams().height = s;
         capsule.getLayoutParams().width = s; capsule.getLayoutParams().height = s;
         words.setVisibility(small ? View.GONE : View.VISIBLE);
+        eye.setVisibility(small && this.s.live() != null ? View.VISIBLE : View.GONE);
         at.width = ui.dp(small ? 76 : WIDE + 2 * SHADE); at.height = ui.dp(small ? 76 : TALL + 2 * SHADE);
         capsule.requestLayout();
     }
@@ -120,11 +132,27 @@ final class Pill {
         at.gravity = Gravity.BOTTOM | Gravity.END;
         at.y += ui.dp(72);
         wm.updateViewLayout(room, at);
+        awake();
         Brain.log("orb");
     }
 
+    /** While it watches for something, the screen must not go dark. */
+    void awake() { Live l = s.live(); if (tiny) bright(l != null && l.watches()); }
+
+    /** After anything else, the small halo returns for as long as the live view is on. */
+    private void back() { if (s.live() != null && !shown && sheet == null && open == null && !s.busy()) orb(); }
+    private void card() {
+        show();
+        over = card = true; paused = false;
+        say(HaloView.Mode.LISTENING, "I see your screen", "Just talk to me");
+        wide(true);
+        stop.setVisibility(View.VISIBLE);
+        s.main.postDelayed(away, 6000);
+    }
+    void unlive() { eye.setVisibility(View.GONE); if (tiny || card) hide(); }
+
     /** A touch beside it: what only tells something goes away. */
-    void outside() { if (over || light) hide(); }
+    void outside() { if ((over || light) && !(tiny && s.live() != null)) hide(); }
 
     /** The screen stays on while a task runs, not while Halo only listens. */
     private void bright(boolean is) { int f = is ? at.flags | LayoutParams.FLAG_KEEP_SCREEN_ON : at.flags & ~LayoutParams.FLAG_KEEP_SCREEN_ON; if (f != at.flags) { at.flags = f; if (shown) wm.updateViewLayout(room, at); } }
@@ -193,6 +221,8 @@ final class Pill {
         closeSheet();
         paused = over = hears = false;
         if (shown) { wm.removeView(room); shown = false; if (grow != null) grow.cancel(); if (tiny) size(false); capsule.getLayoutParams().width = ui.dp(TALL); halo.mode(HaloView.Mode.IDLE); }
+        card = false;
+        if (s.live() != null) { s.main.removeCallbacks(back); s.main.postDelayed(back, 500); }
     }
 
     void through(boolean is) {
@@ -202,6 +232,10 @@ final class Pill {
 
     /** A ring where it presses. Touches go through it. */
     void point(int x, int y) { ring(x, y, false); }
+    /** Shows the user a place, long enough to find it. */
+    void show(int x, int y) { ring(x, y, false); View v = ring; long until = SHOWS; s.main.removeCallbacks(unring); unring = () -> { if (ring == v) { wm.removeView(v); ring = null; } }; s.main.postDelayed(unring, until); }
+    private static final int SHOWS = 6000;
+    private Runnable unring = () -> { };
 
     private int[] marked;
     /** The next question is about this place: the ring stays there, on top, until the user has answered. */
@@ -220,7 +254,8 @@ final class Pill {
         wm.addView(v, p);
         ring = v;
         if (stays) { Brain.log("ring stays at " + x + " " + y); return; }
-        s.main.postDelayed(() -> { if (ring == v) { wm.removeView(v); ring = null; } }, 700);
+        s.main.removeCallbacks(unring); unring = () -> { if (ring == v) { wm.removeView(v); ring = null; } };
+        s.main.postDelayed(unring, 700);
     }
 
     private boolean light;

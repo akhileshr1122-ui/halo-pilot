@@ -110,6 +110,10 @@ public final class MainActivity extends Activity {
 
     // ---- Start screen
 
+    /** Tells the start screen that the live view went on or off. */
+    static Runnable seen;
+    private static boolean sees() { PilotService s = PilotService.on; return s != null && s.live() != null; }
+
     private void home() {
         if (page == Page.HOME) return;
         LinearLayout l = page(Page.HOME, false);
@@ -140,6 +144,17 @@ public final class MainActivity extends Activity {
         hey.setPadding(ui.dp(20), ui.dp(12), ui.dp(16), ui.dp(12));
         this.hey = hey;
         l.addView(hey, ui.at(Ui.FILL, Ui.WRAP, 0, 12, 0, 0));
+        Switch sees = toggle("Live view", "I see your screen while we talk.", sees(), on -> {
+            PilotService s = PilotService.on;
+            if (s == null || on == sees()) return;
+            if (!on) { s.endLive("by a tap"); return; }
+            if (!store.handsFree()) handsFree();
+            s.goLive(false);
+        });
+        sees.setBackground(ui.box(Ui.FIELD, 22));
+        sees.setPadding(ui.dp(20), ui.dp(12), ui.dp(16), ui.dp(12));
+        l.addView(sees, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        seen = () -> { if (sees.isChecked() != sees()) sees.setChecked(sees()); };
         LinearLayout box = ui.stack(false, Gravity.CENTER_VERTICAL);
         box.setBackground(ui.box(Ui.FIELD, 28));
         box.setPadding(ui.dp(20), ui.dp(6), ui.dp(6), ui.dp(6));
