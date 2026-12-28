@@ -41,6 +41,7 @@ final class Ear extends Thread {
         void partly(String text, float loud, boolean mixed);
         /** `last`: they have been silent for longer, so nothing more comes. True when it was enough. */ boolean said(Heard h, boolean last);
         void note(String what);
+        /** Someone talks over the music. Comes again and again while they do. */ void voice();
         void broken(String why);
     }
 
@@ -51,8 +52,8 @@ final class Ear extends Thread {
     volatile boolean off, asleep, held;
     /** While music, a video or Halo's own voice plays. Then the phone takes its own sound out of what the microphone hears, as in a call. */
     volatile boolean music, speaking;
-    /** How the phone's own sound is taken out: by Halo, which knows the song, or by the phone's own filter for calls. Some phones cut the user's voice with that one too. */
-    enum Way { AUTO, HALO, PHONE }
+    /** How the phone's own sound is taken out: by Halo, which knows the song, or by the phone's own filter for calls. Some phones cut the user's voice with that one too. CALL: the same filter with the whole phone in call mode, as Duet does; Samsung's only works then. */
+    enum Way { AUTO, HALO, PHONE, CALL }
     volatile Way way = Way.AUTO;
     /** What the last seconds of music were like, for the hearing check. */
     volatile String tells = "";
@@ -116,6 +117,36 @@ final class Ear extends Thread {
         if (at >= pretend.length) { pretend = null; Brain.log("ear: played"); }
     }
 
+    // ---- Call mode, only while music comes out of the phone's own loudspeaker
+
+    /** Whether this app has put the phone into call mode. */
+    private boolean ours;
+    private void callMode(AudioManager m, boolean is) {
+        if (ours == is) return;
+        try {
+            if (is) {
+                m.setMode(AudioManager.MODE_IN_COMMUNICATION);
+                for (android.media.AudioDeviceInfo d : m.getAvailableCommunicationDevices()) if (d.getType() == android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) { m.setCommunicationDevice(d); break; }
+            } else { m.clearCommunicationDevice(); m.setMode(AudioManager.MODE_NORMAL); }
+            ours = is;
+            Brain.log("ear: call mode " + (is ? "on" : "off"));
+        } catch (RuntimeException e) { ours = false; Brain.log("ear: no call mode: " + e); }
+    }
+    /** A real call, or one in another app, always comes first. */
+    private boolean calls(AudioManager m) {
+        int now = m.getMode();
+        if (!ours) return now != AudioManager.MODE_NORMAL;
+        if (now != AudioManager.MODE_IN_COMMUNICATION && now != AudioManager.MODE_NORMAL) return true;
+        int n = 0;
+        for (AudioRecordingConfiguration x : m.getActiveRecordingConfigurations()) if (x.getClientAudioSource() == MediaRecorder.AudioSource.VOICE_COMMUNICATION) n++;
+        return n > 1;
+    }
+    /** With earphones or a speaker elsewhere the filter has nothing to do, and call mode would only spoil the sound. */
+    private static boolean loudspeaker(AudioManager m) {
+        try { for (android.media.AudioDeviceInfo d : m.getAudioDevicesForAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).build())) if (d.getType() == android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) return true; } catch (RuntimeException e) { return false; }
+        return false;
+    }
+
     private final Echo echo = new Echo();
     private Mirror mirror;
     private long mirrored;
@@ -145,13 +176,20 @@ final class Ear extends Thread {
         float level = 0, usual = 0, was = 0, peak = 0;
         int from = 0, quiet = 0;
         boolean call = false, checked = false, mixed = false, clean = false, own = false;
-        int plays = 0;
+        int plays = 0, tried = 0, talk = 0;
+        // Loudness of the song in the plain microphone and in call mode, and what is left of it between the words.
+        float plain = 0, filtered = 0, rest = 0;
+        Store store = new Store(c);
+        boolean broke = false;
+        // Test build only: the emulator has no loudspeaker beside its microphone.
+        boolean sham = BuildConfig.DEBUG && new File(c.getFilesDir(), "callhelps").exists();
+        boolean helps = System.currentTimeMillis() - store.callFailed() > 24 * 3600_000L;
         while (!off) {
-            if (tick++ % 30 == 0) { int m = audio.getMode(); call = m != AudioManager.MODE_NORMAL; }
+            if (tick++ % 30 == 0) { call = calls(audio); if (call) callMode(audio, false); }
             if (asleep || held || call) {
                 if (mic != null) { mic.stop(); mic.release(); mic = null; }
                 if (s != null) { s.release(); s = null; }
-                before.clear(); speech = 0; watch(false);
+                before.clear(); speech = 0; watch(false); callMode(audio, false);
                 SystemClock.sleep(50);
                 continue;
             }
@@ -164,8 +202,21 @@ final class Ear extends Thread {
             plays = music ? plays + 1 : 0;
             // After three seconds of music that Halo cannot see, the phone's own way is all there is.
             if (plays == 95) { boolean sees = mirror != null && mirror.sees; Brain.log("ear: " + (sees ? "sees the music" : "cannot see the music") + (mirror == null ? "" : ", " + mirror.tells())); blind = !sees; }
-            own = way == Way.HALO || way == Way.AUTO && !blind;
-            boolean want = !own && (sound || clean && quiet < 150);
+            // The first second of a song is heard plainly, to know what the filter does to it.
+            if (plays == 0 && quiet > 150) { tried = 0; plain = filtered = 0; }
+            if (plays > 8 && !ours && tried == 0) plain = plain == 0 ? usual : plain * .95f + usual * .05f;
+            boolean calling = !broke && (way == Way.CALL || way == Way.AUTO && helps) && (ours ? quiet < 150 : music && plays > 40 && s == null && loudspeaker(audio));
+            if (calling != ours && (s == null || !calling)) { callMode(audio, calling); tried = calling ? 1 : tried; if (calling && !ours) { helps = false; broke = true; } }
+            if (ours && music && ++tried > 90) {
+                filtered = filtered == 0 ? usual : filtered * .97f + usual * .03f;
+                if (tried == 220 && way == Way.AUTO) {
+                    float dB = sham ? 12 : 20 * (float) Math.log10(Math.max(plain, 1e-5f) / Math.max(filtered, 1e-5f));
+                    Brain.log("ear: call mode takes " + Math.round(dB) + " dB");
+                    if (dB < 4) { helps = false; store.callFailed(System.currentTimeMillis()); }
+                }
+            }
+            own = !ours && (way == Way.HALO || way == Way.AUTO && !blind);
+            boolean want = !own && (sound || clean && quiet < 150 || ours);
             if (want != clean && (s == null || want)) {
                 clean = want;
                 if (mic != null) { mic.stop(); mic.release(); mic = null; }
@@ -184,6 +235,7 @@ final class Ear extends Thread {
             if (own) x = echo.clean(x);
             for (float v : x) sum += v * v;
             if (plays > 0 && plays % 32 == 0) {
+                if (ours && plain > 0) was = plain;
                 takes = own ? echo.gain() : Math.max(0, 20 * (float) Math.log10(was / Math.max(usual, .0001f)));
                 tells = own ? (echo.knows() ? Math.round(takes) + " dB quieter, delay " + echo.delay() / 16 + " ms" : "still looking for the song") + ", " + (mirror == null ? "" : mirror.tells()) : Math.round(takes) + " dB quieter";
                 if (plays % 320 == 0) Brain.log("ear: " + tells);
@@ -202,6 +254,12 @@ final class Ear extends Thread {
             // Tells the user, once per song, how well it goes.
             if (plays == 640) to.note("Music is on. " + tells);
             boolean speaks = p > (s == null ? .5f : .35f);
+            // As in Duet: whoever talks over the music gets it turned down at once, before a word is understood.
+            if (music && ours && (takes >= 4 || sham) && tried > 90 || music && own && takes >= 8) {
+                if (p < .2f) rest = rest == 0 ? e : rest * .98f + e * .02f;
+                talk = p > .6f && e > Math.max(.004f, rest * 1.8f) ? talk + 1 : Math.max(0, talk - 1);
+                if (talk >= 4) { talk = Math.min(talk, 8); to.voice(); }
+            } else talk = 0;
             if (s == null) {
                 before.add(x);
                 if (before.size() > BEFORE) before.poll();
@@ -254,7 +312,7 @@ final class Ear extends Thread {
         }
         if (s != null) s.release();
         if (mic != null) { mic.stop(); mic.release(); }
-        watch(false);
+        watch(false); callMode(audio, false);
         r.release(); vad.release(); who.release();
         Sharp z = sharp; sharp = null; if (z != null) z.close();
         Brain.log("ear: off");

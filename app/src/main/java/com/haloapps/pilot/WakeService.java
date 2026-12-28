@@ -76,6 +76,7 @@ public final class WakeService extends Service implements Ear.To {
         speech = new Speech(this, store, u -> main.postDelayed(() -> spoke(u), 150));
         ear = new Ear(this, this);
         ear.way = store.way();
+        if (store.volume() >= 0) rise();
         ear.start();
         on = this;
         rest();
@@ -98,7 +99,7 @@ public final class WakeService extends Service implements Ear.To {
     @Override public void onDestroy() {
         on = null;
         main.removeCallbacksAndMessages(null);
-        if (ear != null) { ear.off = true; unregisterReceiver(screen); awake.release(); unduck(); speech.close(); }
+        if (ear != null) { rise(); ear.off = true; unregisterReceiver(screen); awake.release(); unduck(); speech.close(); }
         side.shutdown();
         far.shutdown();
         super.onDestroy();
@@ -156,7 +157,7 @@ public final class WakeService extends Service implements Ear.To {
     private boolean ducked;
     private void media() { media = audio.isMusicActive() && !(ear != null && ear.speaking); if (ear != null) ear.music = media; main.postDelayed(watch, 300); }
     /** Turns music and videos down while the user is speaking to Halo. */
-    private void duck() { if (!ducked && media) { ducked = audio.requestAudioFocus(quiet) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED; Brain.log("ear: music paused"); if (ear != null) ear.named(); } main.removeCallbacks(louder); main.postDelayed(louder, 4000); }
+    private void duck() { if (!ducked && media) { ducked = audio.requestAudioFocus(quiet) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED; idle = 0; if (low >= 0) rise(); Brain.log("ear: music paused"); if (ear != null) ear.named(); } main.removeCallbacks(louder); main.postDelayed(louder, 4000); }
     private long doubted = -60_000;
     /** That may have been the name: two seconds of silence to find out, but not again and again in the same song. */
     private void perhaps() {
@@ -166,7 +167,38 @@ public final class WakeService extends Service implements Ear.To {
         duck();
         main.removeCallbacks(louder); main.postDelayed(louder, 2500);
     }
-    private boolean doubts() { return SystemClock.uptimeMillis() - doubted < 9000; }
+    private boolean doubts() { return SystemClock.uptimeMillis() - Math.max(doubted, dipped) < 9000; }
+
+    /** Someone talks: the music goes down within a tenth of a second and comes back when they are done. */
+    private volatile long dipped = -60_000;
+    private int low = -1, idle;
+    private long idleFrom, restUntil;
+    private final Runnable rise = this::rise;
+    @Override public void voice() { main.post(this::dip); }
+    private void dip() {
+        if (!store.dips() || ducked || ear == null || ear.speaking || pupil != null || !media && low < 0) return;
+        long now = SystemClock.uptimeMillis();
+        if (low < 0) {
+            if (now < restUntil) return;
+            int v = audio.getStreamVolume(AudioManager.STREAM_MUSIC), to = Math.max(audio.getStreamMinVolume(AudioManager.STREAM_MUSIC) + 1, Math.round(v * .35f));
+            if (to >= v) return;
+            // People who only talk to each other should not have their music go up and down all the time.
+            if (now - idleFrom > 60_000) { idleFrom = now; idle = 0; }
+            if (++idle > 4) { restUntil = now + 45_000; idle = 0; Brain.log("ear: leaves the music alone for a while"); return; }
+            store.volume(v); low = to;
+            try { audio.setStreamVolume(AudioManager.STREAM_MUSIC, to, 0); } catch (SecurityException e) { low = -1; store.volume(-1); return; }
+            Brain.log("ear: a voice, music from " + v + " to " + to);
+        }
+        dipped = now;
+        main.removeCallbacks(rise); main.postDelayed(rise, 1800);
+    }
+    private void rise() {
+        main.removeCallbacks(rise);
+        int v = store.volume();
+        // Whoever changed the volume in between meant it.
+        if (v >= 0 && (low < 0 || audio.getStreamVolume(AudioManager.STREAM_MUSIC) == low)) try { audio.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0); Brain.log("ear: music back to " + v); } catch (SecurityException ignored) { }
+        store.volume(-1); low = -1;
+    }
     private void unduck() { if (asked != null && ducked) { main.postDelayed(louder, 4000); return; } loud(); }
     private void loud() { main.removeCallbacks(louder); if (ducked) { audio.abandonAudioFocusRequest(quiet); ducked = false; } }
 
@@ -363,7 +395,7 @@ public final class WakeService extends Service implements Ear.To {
         if (a.kind().equals("film")) { film(t, a); return; }
         if (a.kind().equals("browser")) { unlocked(() -> { (p == null ? this : p).startActivity(new Intent(this, BrowserActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); more(); }); return; }
         // The music goes on first; else it would come back by itself after a pause.
-        if (a.kind().equals("media") || a.kind().equals("volume")) loud();
+        if (a.kind().equals("media") || a.kind().equals("volume")) { loud(); if (low >= 0) rise(); }
         if (a.kind().equals("set") && !a.name().equals("torch")) {
             if (p == null) { say("Phone control is off, so I can't switch that.", this::more); return; }
             unlocked(() -> side.execute(() -> { String s = new Tiles(p).set(a.name(), a.number() == 1); main.post(() -> reply(new Device.Reply(s))); }));

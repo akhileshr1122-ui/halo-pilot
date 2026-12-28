@@ -283,6 +283,7 @@ public final class MainActivity extends Activity {
         l.addView(ui.text("Speed and voice", 15, 21, 600, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, 0, 0, 6));
         l.addView(toggle("Fast mode", "Quick model for small things, a smarter one for the rest. Off: the smartest one, slower and with more of your plan.", store.fast(), store::fast), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
         l.addView(toggle("Speak answers", "Says questions and results aloud when hands-free.", store.speaks(), store::speaks), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
+        l.addView(toggle("Lower music when I speak", "Turns your music down as soon as someone talks, so Halo hears the rest.", store.dips(), on -> store.dips(on)), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
         l.addView(toggle("Listen when locked", "For calls, texts, alarms, music and questions. Uses more battery.", store.whenLocked(), on -> { store.whenLocked(on); if (WakeService.on != null) WakeService.on.rest(); }), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
         if (store.voice() != null) l.addView(toggle("Only my voice", "Ignores other people, music and videos.", store.onlyMe(), store::onlyMe), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
         l.addView(row(store.voice() == null ? "Teach Halo your voice" : "Teach your voice again", store.voice() == null ? "Six short lines, so it only listens to you" : "Halo knows your voice", this::lesson), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
@@ -399,10 +400,10 @@ public final class MainActivity extends Activity {
         for (TextView t : new TextView[] {say, note}) t.setGravity(Gravity.CENTER);
         mid.addView(say, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 10)); mid.addView(note, ui.at(Ui.FILL, Ui.WRAP, 0, 0, 0, 0));
         l.addView(mid, new LinearLayout.LayoutParams(Ui.FILL, 0, 1));
-        Ear.Way[] ways = {Ear.Way.HALO, Ear.Way.PHONE};
-        String[] tells = {"", ""};
-        int[] hits = {0, 0}, at = {-1, 0};
-        float[] takes = {0, 0};
+        Ear.Way[] ways = {Ear.Way.CALL, Ear.Way.HALO, Ear.Way.PHONE};
+        String[] tells = {"", "", ""};
+        int[] hits = {0, 0, 0}, at = {-1, 0};
+        float[] takes = {0, 0, 0};
         say.postDelayed(new Runnable() { @Override public void run() {
             if (page != Page.CHECK || isDestroyed()) return;
             WakeService w = WakeService.on;
@@ -411,25 +412,26 @@ public final class MainActivity extends Activity {
             if (at[0] < 0 || t >= 19) {
                 if (at[0] >= 0) { takes[at[0]] = w.takes(); tells[at[0]] = w.tells(); }
                 at[1] = 0;
-                if (++at[0] == 2) { done(w); return; }
+                if (++at[0] == 3) { done(w); return; }
                 w.way(ways[at[0]]);
                 int now = at[0];
                 w.teach(h -> { String x = h.text(); Brain.log("check: \"" + x + "\""); if (Voice.within(x) != null || Voice.guess(x) != null || Voice.wake(x) != null) hits[now]++; });
                 halo.mode(HaloView.Mode.THINKING);
-                say.setText("Listening to your song"); note.setText("Test " + (at[0] + 1) + " of 2. Leave the music on.");
+                say.setText("Listening to your song"); note.setText("Test " + (at[0] + 1) + " of 3. Leave the music on.");
             } else if (t == 6 || t == 12) { halo.mode(HaloView.Mode.LISTENING); say.setText((t == 6 ? "Say “" : "Once more: “") + store.calls() + ", what time is it?”"); note.setText("From where you usually are, in your normal voice."); }
             say.postDelayed(this, 1000);
         }
         private void done(WakeService w) {
             w.teach(null);
-            int best = hits[0] != hits[1] ? hits[0] > hits[1] ? 0 : 1 : takes[0] >= takes[1] ? 0 : 1;
-            boolean none = hits[0] + hits[1] == 0;
+            int best = 0;
+            for (int i = 1; i < 3; i++) if (hits[i] > hits[best] || hits[i] == hits[best] && takes[i] > takes[best] + 3) best = i;
+            boolean none = hits[0] + hits[1] + hits[2] == 0;
             store.way(none ? Ear.Way.AUTO : ways[best]); w.way(store.way());
             halo.mode(none ? HaloView.Mode.IDLE : HaloView.Mode.DONE);
             say.setText(none ? "I could not hear you over it" : "Done, I use the better one");
-            note.setText("Halo's own way: heard you " + Math.min(2, hits[0]) + " of 2 times, " + tells[0] + ".\n\nThe phone's way: heard you " + Math.min(2, hits[1]) + " of 2 times, " + tells[1] + "."
-                + (Math.max(hits[0], hits[1]) < 2 ? "\n\nWhat helps most: turn the music down a little, and in the phone's Settings turn on Accessibility, Hearing enhancements, Mono audio. Then both speakers play the same, and I can take it out better." : ""));
-            Brain.log("check: done " + hits[0] + " " + hits[1] + " " + store.way());
+            note.setText("As in a call, like Duet: heard you " + Math.min(2, hits[0]) + " of 2 times, " + tells[0] + ".\n\nHalo's own way: " + Math.min(2, hits[1]) + " of 2, " + tells[1] + ".\n\nThe phone's filter: " + Math.min(2, hits[2]) + " of 2, " + tells[2] + "."
+                + (hits[best] < 2 ? "\n\nWhat helps most: turn the music down a little, and in the phone's Settings turn on Accessibility, Hearing enhancements, Mono audio. Then both speakers play the same, and I can take it out better." : ""));
+            Brain.log("check: done " + hits[0] + " " + hits[1] + " " + hits[2] + " " + store.way());
         } }, 500);
     }
     private void endCheck() { WakeService w = WakeService.on; if (w != null) { w.teach(null); w.way(store.way()); } safety(); }

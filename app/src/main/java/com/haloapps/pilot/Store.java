@@ -59,8 +59,16 @@ final class Store {
     boolean onlyMe() { return p.getBoolean("onlyMe", false) && voice() != null; }
     void onlyMe(boolean is) { p.edit().putBoolean("onlyMe", is).apply(); }
 
-    Ear.Way way() { try { return Ear.Way.valueOf(p.getString("way", "AUTO")); } catch (IllegalArgumentException e) { return Ear.Way.AUTO; } }
-    void way(Ear.Way w) { p.edit().putString("way", w.name()).apply(); }
+    /** When call mode did not make the music quieter in the microphone. */
+    long callFailed() { return p.getLong("callFailed", 0); }
+    void callFailed(long at) { p.edit().putLong("callFailed", at).apply(); }
+    /** The volume before it was turned down for a voice, or -1. Kept, so that it comes back even after a crash. */
+    int volume() { return p.getInt("volume", -1); }
+    void volume(int v) { p.edit().putInt("volume", v).apply(); }
+    boolean dips() { return p.getBoolean("dips", true); }
+    void dips(boolean is) { p.edit().putBoolean("dips", is).apply(); }
+    Ear.Way way() { try { return Ear.Way.valueOf(p.getString("way2", "AUTO")); } catch (IllegalArgumentException e) { return Ear.Way.AUTO; } }
+    void way(Ear.Way w) { p.edit().putString("way2", w.name()).apply(); }
 
     /** Something failed: kept with what led to it, for the page "Problems". The last five. */
     static void trouble(Context c, String task, String why) {
