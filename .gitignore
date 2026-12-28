@@ -5,3 +5,8 @@ local.properties
 __pycache__/
 app/libs/
 app/src/main/assets/ear/
+windows/ear/
+windows/bin/
+windows/obj/
+pub/
+out/
