@@ -283,7 +283,6 @@ public final class MainActivity extends Activity {
         l.addView(ui.text("Speed and voice", 15, 21, 600, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, 0, 0, 6));
         l.addView(toggle("Fast mode", "Quick model for small things, a smarter one for the rest. Off: the smartest one, slower and with more of your plan.", store.fast(), store::fast), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
         l.addView(toggle("Speak answers", "Says questions and results aloud when hands-free.", store.speaks(), store::speaks), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
-        l.addView(toggle("Lower music when I speak", "Turns your music down as soon as someone talks, so Halo hears the rest.", store.dips(), on -> store.dips(on)), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
         l.addView(toggle("Listen when locked", "For calls, texts, alarms, music and questions. Uses more battery.", store.whenLocked(), on -> { store.whenLocked(on); if (WakeService.on != null) WakeService.on.rest(); }), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
         if (store.voice() != null) l.addView(toggle("Only my voice", "Ignores other people, music and videos.", store.onlyMe(), store::onlyMe), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
         l.addView(row(store.voice() == null ? "Teach Halo your voice" : "Teach your voice again", store.voice() == null ? "Six short lines, so it only listens to you" : "Halo knows your voice", this::lesson), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
@@ -300,6 +299,7 @@ public final class MainActivity extends Activity {
             l.addView(b, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
             follow(b, (TextView) ((ViewGroup) ((ViewGroup) b).getChildAt(0)).getChildAt(1), "");
         }
+        l.addView(toggle("Lower music when I speak", "Turns your music down as soon as someone talks, so Halo hears the rest.", store.dips(), on -> store.dips(on)), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
         l.addView(row("Test hearing with music", "Finds the best way for this phone", this::hearing), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         int bad = Store.troubles(this).length();
         l.addView(row("Problems", bad == 0 ? "What failed, why, and try again" : bad == 1 ? "1 thing that did not work" : bad + " things that did not work", this::troubles), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
