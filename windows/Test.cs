@@ -33,7 +33,7 @@ public static class Test
         Ok("knows the programs here", Apps.All().Count > 10, Apps.All().Count + ""); Ok("Claude Code is found", Claude.Where() != null);
 
         Say("--- programs and keys");
-        Do("open notepad"); Heard("ends: Opened notepad", "opens Notepad", 25); Ok("it is in front", Until(() => Win.App(Win.GetForegroundWindow()) == "notepad"), Win.App(Win.GetForegroundWindow())); Shot("03-notepad");
+        Do("open notepad"); Heard("ends: Opened Notepad", "opens Notepad", 25); Ok("it is in front", Until(() => Win.App(Win.GetForegroundWindow()) == "notepad"), Win.App(Win.GetForegroundWindow())); Shot("03-notepad");
         Do("Type Good morning, Sam. It is 7:30 already"); Heard("ends: Typed", "types"); Ok("the words are there", Until(() => There().Contains("Good morning, Sam. It is 7:30 already")), There());
         Do("copy everything"); Heard("ends: Copy everything", "copies"); Ok("it is in the clipboard", Until(() => Clip().Contains("Good morning, Sam")), Clip());
         Do("delete the last word"); Heard("ends: Delete the last word", "deletes a word"); Do("undo"); Heard("ends: Undo", "undoes"); 
@@ -69,13 +69,13 @@ public static class Test
         Say("--- hearing");
         Un(() => hub.Listen(true, true)); Ok("the ear starts", Until(() => hub.Ears?.Ready == true, 60)); var voices = Path.Combine(AppContext.BaseDirectory, "voice");
         void Speak(string f) { Clear(); var b = File.ReadAllBytes(Path.Combine(voices, f + ".pcm")); var x = new float[b.Length / 2 + 24000]; for (int i = 0; i < b.Length / 2; i++) x[i] = BitConverter.ToInt16(b, i * 2) / 32768f; hub.Ears!.Pretend(x); }
-        Do("switch to notepad"); Heard("ends: Go to an open app", "Notepad again"); Speak("time"); Heard(@"ends: It's \d+:", "Halo, what time is it", 20); Speak("bright"); Heard("Brightness|does not let programs", "Halo, increase the brightness", 20); Speak("select"); Heard("ends: Select all", "Halo, select all", 20); Speak("notepad"); Heard("ends: Opened notepad", "Halo, open Notepad", 25);
+        Do("switch to notepad"); Heard("ends: Go to an open app", "Notepad again"); Speak("time"); Heard(@"ends: It's \d+:", "Halo, what time is it", 20); Speak("bright"); Heard("Brightness|does not let programs", "Halo, increase the brightness", 20); Speak("select"); Heard("ends: Select all", "Halo, select all", 20); Speak("notepad"); Heard("ends: Opened Notepad", "Halo, open Notepad", 25);
         Thread.Sleep(13_000); Speak("noname"); Heard("-> No “Halo”", "without the name nothing happens", 20); Ok("really nothing", !Regex.IsMatch(Since, "does |step ")); Shot("08-heard");
         if (Environment.GetEnvironmentVariable("HALO_BIG") == "1")
         {
             Sharp.Fetch().Wait(600_000); Ok("the large model is loaded", Sharp.There, Sharp.State); Speak("dhurandhar"); Heard("sharp: \".*Dh?urandh?ar", "it hears Dhurandhar", 40); Heard("said: play Dh?urandh?ar", "and the order is right", 20); hub.Stop();
         }
-        Un(() => hub.Listen(false)); Do("close notepad"); Heard("ends: Closing notepad", "closes Notepad"); foreach (var p in Process.GetProcessesByName("FakeApp")) p.Kill();
+        Un(() => hub.Listen(false)); Do("close notepad"); Heard("ends: Closing Notepad", "closes Notepad"); foreach (var p in Process.GetProcessesByName("FakeApp")) p.Kill();
         Ok("no crash", !Log.Text.Contains("crash:")); File.WriteAllText(Path.Combine(Out, "log.txt"), Log.Text); foreach (var p in Process.GetProcessesByName("notepad")) p.Kill();
         Say($"windows: {n - bad} of {n} right"); return bad;
     }

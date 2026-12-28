@@ -173,10 +173,10 @@ public sealed class Hub : Ear.ITo
             case "open":
             {
                 if (Apps.Find(t) == null && Apps.Window(t) == null) { if (Sites.TryGetValue(t, out var u)) { Apps.Web(u); return "Opening " + t; } return null; }
-                var no = Apps.Open(t); return no.Length == 0 ? "Opened " + t : throw new Device.No(no);
+                var no = Apps.Open(t); return no.Length == 0 ? "Opened " + (Apps.Find(t)?.Name ?? t) : throw new Device.No(no);
             }
-            case "switch": { var w = Apps.Window(t); if (w == null) { if (Apps.Find(t) == null) return null; var no = Apps.Open(t); return no.Length == 0 ? "Opened " + t : throw new Device.No(no); } if (Rules.Never(w.App, w.Title)) throw new Device.No("That window is off limits for Halo."); Win.Raise(w.Handle); return ""; }
-            case "close": { var w = Apps.Window(t); if (w == null) return Apps.Find(t) != null ? throw new Device.No(t + " is not open.") : null; Win.PostMessage(w.Handle, 0x10, 0, 0); return "Closing " + t; }
+            case "switch": { var w = Apps.Window(t); if (w == null) { if (Apps.Find(t) == null) return null; var no = Apps.Open(t); return no.Length == 0 ? "Opened " + (Apps.Find(t)?.Name ?? t) : throw new Device.No(no); } if (Rules.Never(w.App, w.Title)) throw new Device.No("That window is off limits for Halo."); Win.Raise(w.Handle); return ""; }
+            case "close": { var w = Apps.Window(t); if (w == null) return Apps.Find(t) != null ? throw new Device.No(t + " is not open.") : null; Win.PostMessage(w.Handle, 0x10, 0, 0); return "Closing " + (Apps.Find(t)?.Name ?? t); }
             case "minimize": { var w = Apps.Window(t); if (w == null) return null; Win.ShowWindow(w.Handle, 6); return ""; }
             case "ontop": { var h = Win.Front(); bool is_ = (Win.GetWindowLongPtr(h, -20) & 8) != 0; Win.SetWindowPos(h, is_ ? -2 : -1, 0, 0, 0, 0, 0x13); return is_ ? "No longer on top" : "Stays on top"; }
             case "click":
