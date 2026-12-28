@@ -107,12 +107,13 @@ public static class Eyes
         var t = Task.Run(() =>
         {
             var c = new CacheRequest { AutomationElementMode = AutomationElementMode.None, TreeScope = TreeScope.Element }; c.Add(AutomationElement.NameProperty); c.Add(AutomationElement.IsPasswordProperty);
+            var root = AutomationElement.FromHandle(h);
             using (c.Activate())
-                foreach (AutomationElement e in AutomationElement.FromHandle(h).FindAll(TreeScope.Descendants, new AndCondition(new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Edit), new PropertyCondition(AutomationElement.IsOffscreenProperty, false))))
+                foreach (AutomationElement e in root.FindAll(TreeScope.Descendants, new AndCondition(new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Edit), new PropertyCondition(AutomationElement.IsOffscreenProperty, false))))
                     if (e.Cached.IsPassword || Rules.Secret(Clean(e.Cached.Name, 160))) return true;
             return false;
         });
-        try { if (t.Wait(3000)) return t.Result; Log.Write("eyes: could not check for a password box"); return true; } catch (AggregateException) { return true; }
+        try { if (t.Wait(3000)) return t.Result; Log.Write("eyes: could not check for a password box in time"); return true; } catch (AggregateException e) { Log.Write("eyes: could not check for a password box: " + e.InnerException?.Message); return true; }
     }
 
     public sealed record Shot(string Jpeg, int W, int H, int Left, int Top, double Scale, nint Window);
