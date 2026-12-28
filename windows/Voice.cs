@@ -112,6 +112,9 @@ public static class Voice
         return Tidy(b);
     }
 
+    /// <summary>A word in between while Halo works: a correction or an addition, not talk.</summary>
+    public static bool Steers(string said) { var t = Tidy(said).ToLowerInvariant().Replace('’', '\''); return Regex.IsMatch(t, @"^(?:(?:no[ ,.]+)?(?:not (?:that|this|the)|the (?:other|first|second|third|last|next|left|right|top|bottom|blue|red|green|cheaper|cheapest|bigger|smaller|newer|older)|instead|actually|also|use|choose|pick|select|skip|don't|do not|wrong|wait|undo|go back|try|tap|press|click|scroll|make it|change it|that one|this one|and then|then|only|under|below|above|with|without)\b.*)$") && !AsksThem.IsMatch(t) && !Them.IsMatch(t) && !Foreign(t); }
+
     /// <summary>The order after the name in the middle of other talk: "so I told him, Halo, pause the music". Only a clear one counts.</summary>
     public static string? Amid(string heard, Func<string, bool> known) { var w = Wake(heard, true); if (string.IsNullOrEmpty(w)) return null; w = Order(w, known); return (known(w) || Clear.IsMatch(w)) && Meant(w, known) == For.Me ? w : null; }
 }

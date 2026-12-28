@@ -66,6 +66,36 @@ public static class Test
         foreach (var p in Process.GetProcessesByName("FakeApp")) if (p.MainWindowTitle.Contains("Bank")) p.Kill();
         Do("open powershell"); Heard("trouble: .*off limits", "will not open a terminal", 20);
 
+        Say("--- the live view");
+        foreach (var p in Process.GetProcessesByName("FakeApp")) p.Kill(); Thread.Sleep(500);
+        string Asked() => File.ReadAllText(Path.Combine(Out, "requests.jsonl")); int Asks() => Asked().Split('\n').Length; void Hear(string s) { Clear(); hub.Heard(s, s, false); }
+        void Start(string what, string title) { Process.Start(fake, "--fake " + what); Ok("the window is open: " + title, Until(() => Win.Title(Win.GetForegroundWindow()) == title), Win.Title(Win.GetForegroundWindow())); }
+        void End(string title) { foreach (var p in Process.GetProcessesByName("FakeApp")) if (p.MainWindowTitle == title) p.Kill(); Thread.Sleep(400); }
+        double Cost(int s) { var me = Process.GetCurrentProcess(); var a = me.TotalProcessorTime; Thread.Sleep(s * 1000); me.Refresh(); return (me.TotalProcessorTime - a).TotalMilliseconds / (s * 10.0); }
+        Start("sam", "Sam Test"); var before = Cost(5); Do("go live"); Heard("live: on", "goes on"); Heard("live: live view sees fakeapp, \\d+ by \\d+", "sees the window in front"); Thread.Sleep(3000); Shot("10-live"); var after = Cost(6); Say($"processor: {before:0.0}% of one core before, {after:0.0}% with the live view, {hub.Live?.Count} pictures"); Ok("it costs little", after < 30, after + "");
+        int n0 = Asks(); Hear("What does this mean?"); Heard("done: Sam asks when you come", "asks without the name, and Claude sees the window", 40); Ok("one question, one answer", Asks() == n0 + 1, $"{n0} {Asks()}"); Shot("11-answer");
+        Thread.Sleep(9000); Hear("Did you eat already?"); Heard("-> Not for me", "side talk is not for Halo"); Hear("Yeah, I was telling him the same thing"); Heard("-> Not for me", "nor is a story"); Thread.Sleep(1500); Ok("and nothing is sent", Asks() == n0 + 1);
+        Hear("What does this mean?"); Heard("done: Sam", "asks again", 40); Hear("I want to see my photos"); Heard("step 1 .*ignore", "Claude decides when it is not sure", 30); Thread.Sleep(800); Ok("quietly", !Regex.IsMatch(Since, "meant for Halo|ends: |says: "));
+        Hear("Where do I send it?"); Heard("RESULT: Shown", "puts a ring around it", 40); Thread.Sleep(500); Shot("12-shows"); Heard("done: Press Send", "and says it");
+        Start("flash", "Flash Test"); Thread.Sleep(8500); Hear("What was that?"); Heard("done: Something red came and went", "sees what is gone already", 40); End("Flash Test");
+        Hear("think hard about it"); Heard("said: think hard", "a long thought"); Thread.Sleep(2500); var sw = Stopwatch.StartNew(); Hear("No, not that one."); Heard("done: You said No, not that one", "a correction breaks in", 15); Ok("at once", sw.ElapsedMilliseconds < 7000, sw.ElapsedMilliseconds + " ms"); 
+        Hear("think hard about it"); Heard("said: think hard", "another"); Thread.Sleep(2500); hub.Do("stop", false); Heard("stopped", "stops at once"); Thread.Sleep(500); Hear("What does this mean?"); Heard("done: Sam asks", "and the conversation goes on after that", 40);
+        Ok("it is one conversation", Regex.Matches(Asked(), "\"n\": (\\d+)").Select(m => int.Parse(m.Groups[1].Value)).Max() > 5);
+        End("Sam Test"); Start("chat", "Messages Test"); Thread.Sleep(1500); Hear("What does this mean?"); Heard("done: I see no picture", "no picture beside a password box", 40); End("Messages Test");
+        Start("bank", "My Test Bank - Accounts"); Thread.Sleep(1500); n0 = Asks(); Hear("What does this mean?"); Heard("off limits", "a bank is off limits here too", 20); Ok("nothing of it goes to Claude", Asks() == n0 && !Asked().Contains("1234.56")); End("My Test Bank - Accounts");
+        Say("--- watches for something");
+        Start("load", "Load Test"); Hear("Tell me when the download is done"); Heard("live: watches for Download", "watches", 40); Heard("live: look \\d+ .*not yet", "looks by itself", 30); Start("sam", "Sam Test"); Win.SetWindowPos(Win.GetForegroundWindow(), 0, 100, 70, 900, 700, 0x40); Thread.Sleep(700); Shot("13-watches"); n0 = Asks();
+        Heard("live: look \\d+ .*seen: The download is done", "sees it while another window lies over it", 70); Heard("says: The download is done", "and says so by itself"); Shot("14-seen"); Thread.Sleep(7000); n0 = Asks(); Thread.Sleep(7000); Ok("then it asks nothing more", Asks() == n0); End("Load Test");
+        var red = Path.Combine(Out, "red.html"); File.WriteAllText(red, "<title>Red Test</title><body style='background:#e00000'>"); var edge = @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe";
+        if (File.Exists(edge))
+        {
+            Process.Start(edge, "--no-first-run --new-window \"file:///" + red.Replace('\\', '/') + "\""); nint ed = 0; Ok("Edge is open", Until(() => (ed = Win.Windows().FirstOrDefault(w => w.Title.StartsWith("Red Test"))?.Handle ?? 0) != 0, 30)); Thread.Sleep(3000);
+            double Red() { using var b = Eyes.Grab(ed, out _); if (b == null) return -1; int c = 0; for (int y = 0; y < 20; y++) for (int x = 0; x < 20; x++) { var q = b.GetPixel(b.Width * x / 20, b.Height * y / 20); if (q.R > 170 && q.G < 80 && q.B < 80) c++; } return c / 400.0; }
+            var open_ = Red(); Ok("sees a page in Edge", open_ > .4, open_ + ""); Start("sam", "Sam Test"); Thread.Sleep(600); var under = Red(); Ok("also under another window", under > .4, under + ""); foreach (var p in Process.GetProcessesByName("msedge")) try { p.Kill(); } catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { }
+        }
+        Hear("Stop watching"); Heard("live: off, by voice", "ends by voice"); Thread.Sleep(13_500); n0 = Asks(); Hear("What does this mean?"); Heard("-> No “Halo”", "then the name is needed again"); Ok("nothing is sent", Asks() == n0);
+        foreach (var p in Process.GetProcessesByName("FakeApp")) p.Kill(); Un(() => Program.Open(false)); Thread.Sleep(900); Un(() => { var b = Find<System.Windows.Controls.CheckBox>(Program.Main_!, x => System.Windows.Automation.AutomationProperties.GetName(x) == "Live view"); b!.IsChecked = true; }); Ok("the switch turns it on", Until(() => hub.Live != null)); Thread.Sleep(1200); Shot("15-switch"); Un(() => Program.Eye(hub)); Ok("and it goes off", Until(() => !hub.Sees)); Un(() => Program.Main_!.WindowState = WindowState.Minimized);
+
         Say("--- hearing");
         Un(() => hub.Listen(true, true)); Ok("the ear starts", Until(() => hub.Ears?.Ready == true, 60)); var voices = Path.Combine(AppContext.BaseDirectory, "voice");
         void Speak(string f) { Clear(); var b = File.ReadAllBytes(Path.Combine(voices, f + ".pcm")); var x = new float[b.Length / 2 + 24000]; for (int i = 0; i < b.Length / 2; i++) x[i] = BitConverter.ToInt16(b, i * 2) / 32768f; hub.Ears!.Pretend(x); }
@@ -85,13 +115,22 @@ public static class Test
     /// <summary>Small programs to practise on.</summary>
     public static int Fake(string what)
     {
-        var f = new System.Windows.Forms.Form { Text = what == "bank" ? "My Test Bank - Accounts" : "Messages Test", Width = 620, Height = 460, StartPosition = System.Windows.Forms.FormStartPosition.Manual, Left = 120, Top = 90, Font = new System.Drawing.Font("Segoe UI", 11) };
+        var f = new System.Windows.Forms.Form { Text = what switch { "bank" => "My Test Bank - Accounts", "sam" => "Sam Test", "flash" => "Flash Test", "load" => "Load Test", _ => "Messages Test" }, Width = 620, Height = 460, StartPosition = System.Windows.Forms.FormStartPosition.Manual, Left = 120, Top = 90, Font = new System.Drawing.Font("Segoe UI", 11) };
         if (what == "bank") f.Controls.Add(new System.Windows.Forms.Label { Text = "Your balance is 1234.56 dollars", AutoSize = true, Left = 30, Top = 40 });
+        else if (what == "flash")
+        {
+            f.BackColor = System.Drawing.Color.White; var t = new System.Windows.Forms.Timer { Interval = 4000 }; t.Tick += (_, _) => { if (f.BackColor == System.Drawing.Color.White) { f.BackColor = System.Drawing.Color.FromArgb(224, 0, 0); t.Interval = 1600; } else { f.BackColor = System.Drawing.Color.White; t.Stop(); } }; t.Start();
+        }
+        else if (what == "load")
+        {
+            var l = new System.Windows.Forms.Label { Text = "Download 0%", AutoSize = true, Left = 30, Top = 40 }; var bar = new System.Windows.Forms.ProgressBar { Left = 30, Top = 90, Width = 500 }; f.Controls.Add(l); f.Controls.Add(bar); int done = 0;
+            var t = new System.Windows.Forms.Timer { Interval = 1500 }; t.Tick += (_, _) => { done = Math.Min(100, done + 4); l.Text = $"Download {done}%"; bar.Value = done; if (done == 100) t.Stop(); }; t.Start();
+        }
         else
         {
             File.Delete(Path.Combine(Path.GetTempPath(), "halo-sent.txt")); var to = new System.Windows.Forms.Label { Text = "Chat with Sam", AutoSize = true, Left = 30, Top = 20 }; var last = new System.Windows.Forms.Label { Text = "Sam: when do you come?", AutoSize = true, Left = 30, Top = 60 };
             var box = new System.Windows.Forms.TextBox { Left = 30, Top = 330, Width = 400, AccessibleName = "Message" }; var send = new System.Windows.Forms.Button { Text = "Send", Left = 450, Top = 326, Width = 110, Height = 34 }; var pin = new System.Windows.Forms.TextBox { Left = 30, Top = 270, Width = 180, UseSystemPasswordChar = true, AccessibleName = "Unlock code" };
-            send.Click += (_, _) => { File.AppendAllText(Path.Combine(Path.GetTempPath(), "halo-sent.txt"), box.Text + "\n"); last.Text = "You: " + box.Text; box.Text = ""; }; f.Controls.AddRange(new System.Windows.Forms.Control[] { to, last, box, send, pin });
+            send.Click += (_, _) => { File.AppendAllText(Path.Combine(Path.GetTempPath(), "halo-sent.txt"), box.Text + "\n"); last.Text = "You: " + box.Text; box.Text = ""; }; f.Controls.AddRange(new System.Windows.Forms.Control[] { to, last, box, send }); if (what != "sam") f.Controls.Add(pin);
         }
         System.Windows.Forms.Application.Run(f); return 0;
     }

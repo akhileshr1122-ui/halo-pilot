@@ -1,9 +1,23 @@
 """The stand-in for Claude's server, with the Windows tasks."""
-import os, re, sys
+import os, re, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "test"))
 import claude
 
+def live(users):
+    last, pic = users[-1]; note = last.split("<screen>")[0]
+    if "WATCHING FOR" in last: return {"seen": True, "say": "The download is done"} if "Download 100%" in last else {"seen": False}
+    if "USER SAYS NOW: " in note: return {"do": "done", "say": "You said " + note.split("USER SAYS NOW: ")[1].split("\n")[0], "tell": True}
+    start = next(u for u, _ in reversed(users) if "TASK" in u); task = re.findall(r"TASK[^:\n]*: (.*)", start)[-1].lower()
+    if "what was that" in task:
+        c = claude.colours(); return {"do": "done", "say": "Something red came and went" if len(c) == 2 and c[0][2] > .1 and c[1][2] < .02 else f"I saw nothing: {c}", "tell": True}
+    if "this mean" in task: return {"do": "done", "say": "Sam asks when you come" if pic and "when do you come" in last else "I see no picture", "tell": True}
+    if "download" in task: return {"do": "watch", "for": "Download reaches 100%", "every": 3, "say": "I'll tell you when it's done"}
+    if "where" in task: return {"do": "done", "say": "Press Send", "tell": True} if "RESULT: Shown" in last else {"do": "show", "id": next((int(m[1]) for m in re.finditer(r'\[(\d+)\] button "Send"', last)), 0), "text": "Click here to send", "say": "Here"}
+    if "think hard" in task: time.sleep(12); return {"do": "done", "say": "Thought about it"}
+    return {"do": "ignore", "say": ""} if "Said without your name" in start else None
+
 def play(users):
+    if "WATCHING FOR" in users[-1][0] or any("The live view is on" in u for u, _ in users): return live(users) or {"do": "stop", "say": "I do not know this one."}
     task = re.search(r"TASK[^:\n]*: (.*)", next(u for u, _ in users if "TASK" in u))[1].lower()
     last, pic = users[-1]; note = last.split("<screen>")[0]; every = "\n".join(u for u, _ in users)
     step = lambda do, say, **k: {"do": do, "say": say, **k}

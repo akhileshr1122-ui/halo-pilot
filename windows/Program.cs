@@ -31,23 +31,26 @@ public static class Program
             var hub = new Hub(app.Dispatcher); hub.Orb.Rest(); Keys(hub);
             tray = new System.Windows.Forms.NotifyIcon { Text = "Halo Pilot", Visible = true, Icon = new System.Drawing.Icon(Application.GetResourceStream(new Uri("pack://application:,,,/assets/halo.ico")).Stream) };
             tray.MouseClick += (_, e) => { if (e.Button == System.Windows.Forms.MouseButtons.Left) Open(false); };
-            var m = new System.Windows.Forms.ContextMenuStrip(); m.Items.Add("Open Halo Pilot", null, (_, _) => Open(false)); m.Items.Add("What can I say?", null, (_, _) => Open(true)); m.Items.Add("Quit", null, (_, _) => Quit()); tray.ContextMenuStrip = m;
+            var m = new System.Windows.Forms.ContextMenuStrip(); m.Items.Add("Open Halo Pilot", null, (_, _) => Open(false)); var see = new System.Windows.Forms.ToolStripMenuItem("Live view", null, (_, _) => Eye(hub)); m.Items.Add(see); m.Opening += (_, _) => see.Checked = hub.Sees; m.Items.Add("What can I say?", null, (_, _) => Open(true)); m.Items.Add("Quit", null, (_, _) => Quit()); tray.ContextMenuStrip = m;
             new Thread(() => { while (wake.WaitOne()) app.Dispatcher.BeginInvoke(() => Open(false)); }) { IsBackground = true }.Start();
             if (!args.Contains("--quiet")) Open(false);
             if (Testing) new Thread(() => { int bad; try { bad = Test.Run(hub, app.Dispatcher); } catch (Exception e) { Test.Say("CRASH " + e); bad = 99; } Environment.Exit(bad > 0 ? 1 : 0); }) { IsBackground = true }.Start();
         };
         return app.Run();
     }
-    public static void Quit() { if (tray != null) tray.Visible = false; Claude.Cool(); if (Hub.On?.Listening == true) Hub.On.Ears!.Dispose(); Application.Current.Shutdown(); }
+    public static void Quit() { if (tray != null) tray.Visible = false; Hub.On?.EndLive("Halo closes"); Claude.Cool(); if (Hub.On?.Listening == true) Hub.On.Ears!.Dispose(); Application.Current.Shutdown(); }
     public static void Open(bool learn) { Main_ ??= new MainWindow(Hub.On!); Main_.Show(); if (Main_.WindowState == WindowState.Minimized) Main_.WindowState = WindowState.Normal; Main_.Activate(); if (learn) Main_.Learn(); }
 
-    /// <summary>Ctrl+Alt+Space: type to Halo. Ctrl+Alt+H: talk to it.</summary>
+    /// <summary>Turns the live view on, or off.</summary>
+    public static void Eye(Hub hub) { if (hub.Sees) { hub.EndLive("by a click"); return; } try { hub.GoLive(); } catch (Device.No e) { hub.Finish(null, e.Message, true, false); } }
+    /// <summary>Ctrl+Alt+Space: type to Halo. Ctrl+Alt+H: talk to it. Ctrl+Alt+L: the live view.</summary>
     static void Keys(Hub hub)
     {
         var s = new HwndSource(new HwndSourceParameters("Halo keys") { ParentWindow = -3 });
-        s.AddHook((nint _, int m, nint w, nint _, ref bool done) => { if (m == 0x312) { done = true; if (w == 1) hub.Orb.Type(); else hub.Call(); } return 0; });
+        s.AddHook((nint _, int m, nint w, nint _, ref bool done) => { if (m == 0x312) { done = true; if (w == 1) hub.Orb.Type(); else if (w == 3) Eye(hub); else hub.Call(); } return 0; });
         if (!Win.RegisterHotKey(s.Handle, 1, 0x4003, 0x20)) Log.Write("Ctrl+Alt+Space belongs to another program"); if (!Win.RegisterHotKey(s.Handle, 2, 0x4003, 0x48)) Log.Write("Ctrl+Alt+H belongs to another program");
-        keep = s;
+        if (!Win.RegisterHotKey(s.Handle, 3, 0x4003, 0x4C)) Log.Write("Ctrl+Alt+L belongs to another program");
+        keep = s; SystemEvents.SessionSwitch += (_, e) => { if (e.Reason is SessionSwitchReason.SessionLock or SessionSwitchReason.ConsoleDisconnect) hub.EndLive("the computer was locked"); };
     }
     static HwndSource? keep;
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -57,7 +60,7 @@ public static class Program
 /// <summary>The window: on the left what to do now, on the right everything that can be said.</summary>
 public sealed class MainWindow : Window
 {
-    readonly Hub hub; readonly TextBox find, task; readonly StackPanel list = new(); readonly CheckBox listen; readonly TextBlock status, better; readonly Border dot; readonly StackPanel setup = new() { Visibility = Visibility.Collapsed }; bool quiet;
+    readonly Hub hub; readonly TextBox find, task; readonly StackPanel list = new(); readonly CheckBox listen, view; readonly TextBlock status, better; readonly Border dot; readonly StackPanel setup = new() { Visibility = Visibility.Collapsed }; bool quiet;
     public MainWindow(Hub hub)
     {
         this.hub = hub; Title = "Halo Pilot"; Width = 1040; Height = 760; MinWidth = 820; MinHeight = 600; Background = Look.White; FontFamily = Look.Font; WindowStartupLocation = WindowStartupLocation.CenterScreen; UseLayoutRounding = true; Icon = Look.Image("halo.ico");
@@ -69,7 +72,7 @@ public sealed class MainWindow : Window
         task = Look.Box(Look.Ink, Look.Ink, "Type a task"); var send = Look.Button(new System.Windows.Shapes.Path { Data = Geometry.Parse("M8,15 V1 M2,7 L8,1 L14,7"), Stroke = Look.White, StrokeThickness = 2, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round }, Look.Ink, Look.White, 20, Go, "Do it"); send.Width = send.Height = 40; send.Padding = new Thickness(0);
         var row = new DockPanel(); DockPanel.SetDock(send, Dock.Right); row.Children.Add(send); row.Children.Add(Look.Hint(task, "Type a task", Look.Soft)); left.Children.Add(Card(row, new Thickness(18, 5, 5, 5), 25)); task.KeyDown += (_, e) => { if (e.Key == Key.Enter) Go(); };
         listen = Look.Switch(hub.Listening, "Listen for Halo", on => { if (!quiet) hub.Listen(on); });
-        var rows = new StackPanel(); rows.Children.Add(Row("Listen for “Halo”", "Stays on in every program. Speech stays on this computer.", listen)); left.Children.Add(Card(rows, new Thickness(18, 10, 16, 10), 18));
+        var rows = new StackPanel(); rows.Children.Add(Row("Listen for “Halo”", "Stays on in every program. Speech stays on this computer.", listen)); view = Look.Switch(hub.Sees, "Live view", on => { if (!quiet && on != hub.Sees) { Program.Eye(hub); Now_(); } }); rows.Children.Add(Row("Live view", "I see the window in front while we talk. Ctrl+Alt+L", view)); left.Children.Add(Card(rows, new Thickness(18, 10, 16, 10), 18));
         var more = new StackPanel();
         better = Look.Text("", 12.5, Look.Soft); var b = Look.Button("Get it", Look.White, Look.Ink, 14, () => _ = Sharp.Fetch(), "Get better hearing"); b.Tag = "better"; more.Children.Add(Row("Better hearing", null, b, better)); getIt = b;
         more.Children.Add(Row("Lower other sound when I speak", null, Look.Switch(Store.D.Dip, "Lower other sound when I speak", on => { Store.D.Dip = on; Store.Save(); })));
@@ -93,7 +96,7 @@ public sealed class MainWindow : Window
     void Go() { var t = task.Text.Trim(); if (t.Length == 0) return; task.Clear(); WindowState = WindowState.Minimized; hub.Do(t, false); }
     void Now_()
     {
-        quiet = true; listen.IsChecked = hub.Listening; quiet = false; var c = Claude.Where() != null; dot.Background = c ? Look.Green : Look.Red; status.Text = c ? "Claude Code is ready" : "Claude Code is not set up"; setup.Visibility = c ? Visibility.Collapsed : Visibility.Visible;
+        quiet = true; listen.IsChecked = hub.Listening; view.IsChecked = hub.Sees; quiet = false; var c = Claude.Where() != null; dot.Background = c ? Look.Green : Look.Red; status.Text = c ? "Claude Code is ready" : "Claude Code is not set up"; setup.Visibility = c ? Visibility.Collapsed : Visibility.Visible;
         better.Text = Sharp.There ? "On. A large speech model hears names better" : Sharp.State.Length > 0 ? Sharp.State : "A large speech model, 488 MB, once"; getIt.Visibility = Sharp.There || Sharp.Loading ? Visibility.Collapsed : Visibility.Visible;
     }
     public void Learn() { find.Focus(); }

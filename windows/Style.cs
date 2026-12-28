@@ -84,11 +84,14 @@ public class QuietWindow : Window
 public sealed class OrbWindow : QuietWindow
 {
     readonly Hub hub; readonly HaloRing ring = new(104); readonly Border card = new() { Background = Look.Night, CornerRadius = new CornerRadius(26), Padding = new Thickness(20, 14, 20, 14), MaxWidth = 400, Margin = new Thickness(0, 0, -10, 0), VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
+    readonly Ellipse eye = new() { Width = 15, Height = 15, Fill = Look.Red, Stroke = Look.White, StrokeThickness = 2, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 21, 21, 0), IsHitTestVisible = false, Visibility = Visibility.Collapsed };
+    /// <summary>A red light, as on any camera that is on.</summary>
+    public void Eye(bool on) { eye.Visibility = on ? Visibility.Visible : Visibility.Collapsed; if (on && !IsVisible) base.Show(); }
     readonly StackPanel inside = new(); readonly System.Windows.Threading.DispatcherTimer rest = new(); bool asking; Point from; bool moved;
     public OrbWindow(Hub hub)
     {
         this.hub = hub; Title = "Halo"; SizeToContent = SizeToContent.WidthAndHeight; FontFamily = Look.Font; UseLayoutRounding = true;
-        var hit = new Border { Background = Brushes.Transparent, Child = ring, Cursor = Cursors.Hand, ToolTip = "Click and speak. Right-click to type. Drag to move." };
+        var hit = new Border { Background = Brushes.Transparent, Child = new Grid { Children = { ring, eye } }, Cursor = Cursors.Hand, ToolTip = "Click and speak. Right-click to type. Drag to move." };
         System.Windows.Automation.AutomationProperties.SetName(hit, "Halo"); card.Child = inside;
         var row = new DockPanel { LastChildFill = false }; DockPanel.SetDock(hit, Dock.Right); DockPanel.SetDock(card, Dock.Right); row.Children.Add(hit); row.Children.Add(card); Content = row;
         hit.MouseLeftButtonDown += (_, e) => { from = PointToScreen(e.GetPosition(this)); moved = false; hit.CaptureMouse(); };

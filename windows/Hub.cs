@@ -30,6 +30,32 @@ public sealed class Hub : Ear.ITo
     public OrbWindow Orb => orb;
     static long Now => Environment.TickCount64;
 
+    // ---- The live view
+
+    volatile Live? live; volatile Watcher? watcher;
+    public Live? Live => live; public bool Busy => runner != null; public bool Sees => live != null || watcher != null;
+    public void GoLive()
+    {
+        if (live is { } l) { l.Touch(); return; }
+        if (Claude.Where() == null) throw new Device.No("The live view needs Claude Code on this computer. Open Halo Pilot to set it up.");
+        Log.Write("live: on"); live = new Live(this); Looks();
+        if (ear == null && !Program.Testing) ui.BeginInvoke(() => Listen(true));
+    }
+    public void EndLive(string why)
+    {
+        if (!Sees) return;
+        var l = live; live = null; var w = watcher; watcher = null; l?.Close(runner != null); w?.Dispose(); Log.Write("live: off, " + why); Looks();
+    }
+    public void Watch(Watcher.Order o) { var w = watcher; watcher = new Watcher(this, o); w?.Dispose(); Looks(); }
+    /// <summary>What it watched for has happened, or it gives up.</summary>
+    public void Seen(Watcher w, string say, string then, bool again)
+    {
+        if (watcher != w) return;
+        if (!again) { watcher = null; Looks(); }
+        Finish(null, say, false, true); if (then.Length > 0) Do(then, true);
+    }
+    void Looks() => ui.BeginInvoke(() => { orb.Eye(Sees); Changed?.Invoke(); });
+
     // ---- The ear
 
     public bool Listening => ear != null; public Ear? Ears => ear;
@@ -51,7 +77,7 @@ public sealed class Hub : Ear.ITo
         var w = HaloPilot.Voice.Wake(text, music);
         if (w != null) { ducker.Down(7000); dips = 0; }
         if (asked != null || runner != null && w == null) return;
-        if (w == null && (music || Now > session || HaloPilot.Voice.Meant(text, Known) != HaloPilot.Voice.For.Me)) return;
+        if (w == null && (music || Now > session && live == null || HaloPilot.Voice.Meant(text, Known) != HaloPilot.Voice.For.Me)) return;
         Show(Mode.Listening, w == "" ? "Listening" : w ?? text);
     }
 
@@ -60,23 +86,27 @@ public sealed class Hub : Ear.ITo
 
     public void Heard(string text, string small, bool music)
     {
+        bool unsure = false;
         var own = saying.Length > 0 ? saying : Now - wasSaying < 1500 ? wasSaid : "";
         string Judge(string t, out string? order)
         {
-            order = null;
+            order = null; unsure = false;
             if (asked == null && HaloPilot.Voice.Echo(t, own) || asked != null && saying.Length > 0 && HaloPilot.Voice.Shares(t, saying)) return "Halo's own voice";
             var w = HaloPilot.Voice.Wake(t, music);
             if (w == null && asked == null) w = HaloPilot.Voice.Amid(t, Known);
             if (w is { Length: > 0 }) w = HaloPilot.Voice.Order(w, Known);
+            // The live view: a correction counts without the name.
+            if (w == null && live != null && runner != null && asked == null && !music && HaloPilot.Voice.Steers(t)) { order = HaloPilot.Voice.Tidy(t); return "Doing it"; }
             var to = w == null ? HaloPilot.Voice.Meant(t, Known) : HaloPilot.Voice.For.Me;
-            if (to == HaloPilot.Voice.For.Others && (asked == null ? Now < session || Now - called < 9000 : HaloPilot.Voice.Answer(t) == null)) return Aside;
+            if (to == HaloPilot.Voice.For.Others && (asked == null ? live != null || Now < session || Now - called < 9000 : HaloPilot.Voice.Answer(t) == null)) return Aside;
             // Halfway into a song the name is easily lost: the order right after it was turned down counts too.
             if (asked != null) { order = w is { Length: > 0 } ? w : HaloPilot.Voice.Tidy(t); return "Answer"; }
             if (w != null) { order = w; return w.Length == 0 ? "Listening" : "Doing it"; }
             bool clear = to == HaloPilot.Voice.For.Me; t = HaloPilot.Voice.Order(t, Known);
             if (Now - called < 9000 && (clear || t.Contains(' '))) { order = HaloPilot.Voice.Tidy(t); return "Doing it"; }
-            if (runner != null) return "Busy: say “Halo” first";
-            if (Now < session && clear && !music) { order = HaloPilot.Voice.Tidy(t); return "Doing it"; }
+            if (runner != null && live == null) return "Busy: say “Halo” first";
+            if (live != null && Now < session && !clear && !music && t.Contains(' ')) { order = HaloPilot.Voice.Tidy(t); unsure = true; return "Doing it"; }
+            if ((Now < session || live != null) && clear && !music) { order = HaloPilot.Voice.Tidy(t); return "Doing it"; }
             return "No “Halo”";
         }
         var how = Judge(text, out var o);
@@ -85,7 +115,7 @@ public sealed class Hub : Ear.ITo
         if (o == null) { if (runner == null && asked == null) ui.BeginInvoke(orb.Rest); return; }
         if (asked is { } a) { a(o); return; }
         if (o.Length == 0) { called = Now; Show(Mode.Listening, "Listening"); return; }
-        called = 0; ducker.Up(); Do(o, true);
+        called = 0; ducker.Up(); live?.Touch(); Do(o, true, unsure);
     }
 
     /// <summary>A click on the ring: the next words count without the name.</summary>
@@ -99,19 +129,19 @@ public sealed class Hub : Ear.ITo
     // ---- What to do
 
     /// <summary>What was said or typed.</summary>
-    public void Do(string text, bool spoken)
+    public void Do(string text, bool spoken, bool unsure = false)
     {
         Last = text; Log.Write((spoken ? "said: " : "typed: ") + text);
         Quiet();
         if (HaloPilot.Voice.Stop(text)) { Stop(); return; }
         // What the PC does by itself is done at once, beside the task.
-        if (!Known(text) && runner is { } r && r.Say(text)) { Show(Mode.Thinking, text); return; }
+        if (!Known(text) && runner is { } r && r.Say(text)) { if (!unsure) Show(Mode.Thinking, text); return; }
         work.Add(() =>
         {
             if (Skills.Teach(text) is { } how) { Finish(null, how, false, spoken); return; }
             if (Skills.Sum(text) is { } sum) { Finish(null, "That's " + sum + ".", false, spoken); return; }
             var l = Skills.Understand(text);
-            if (l.Count == 0) { Think(text, spoken); return; }
+            if (l.Count == 0) { Think(text, spoken, unsure); return; }
             string say = ""; bool aloud = false;
             foreach (var (o, i) in l.Select((o, i) => (o, i)))
             {
@@ -131,11 +161,11 @@ public sealed class Hub : Ear.ITo
         });
     }
 
-    void Think(string text, bool spoken)
+    void Think(string text, bool spoken, bool unsure = false)
     {
         if (Claude.Where() == null) { Finish(null, "That needs Claude Code on this computer. Open Halo Pilot to set it up.", true, spoken); return; }
         if (runner is { } old && old.Say(text)) return;
-        var r = new Runner(this, text, spoken); runner = r; Changed?.Invoke(); r.Start();
+        var r = new Runner(this, text, spoken, unsure); runner = r; Changed?.Invoke(); r.Start();
     }
 
     static readonly Dictionary<string, string> Sites = new() { ["youtube"] = "www.youtube.com", ["gmail"] = "mail.google.com", ["google"] = "www.google.com", ["google maps"] = "maps.google.com", ["maps"] = "maps.google.com", ["facebook"] = "www.facebook.com", ["instagram"] = "www.instagram.com", ["amazon"] = "www.amazon.ca", ["netflix"] = "www.netflix.com", ["linkedin"] = "www.linkedin.com", ["twitter"] = "x.com", ["reddit"] = "www.reddit.com", ["github"] = "github.com", ["wikipedia"] = "www.wikipedia.org", ["google drive"] = "drive.google.com", ["google docs"] = "docs.google.com", ["google calendar"] = "calendar.google.com", ["chatgpt"] = "chatgpt.com", ["claude"] = "claude.ai", ["whatsapp"] = "web.whatsapp.com", ["prime video"] = "www.primevideo.com", ["ebay"] = "www.ebay.ca" };
@@ -210,6 +240,8 @@ public sealed class Hub : Ear.ITo
                 switch (rest)
                 {
                     case "stop": Stop(); return "no";
+                    case "live": { bool was = live != null; GoLive(); tell = true; return was ? "I still see your screen" : "I see your screen. Just talk to me."; }
+                    case "unlive": { bool was = Sees; EndLive("by voice"); tell = true; return was ? "I stopped looking" : "I'm not looking at your screen"; }
                     case "off": ui.BeginInvoke(() => Listen(false)); return "Hands-free is off. Click the ring to talk to me.";
                     case "learn": ui.BeginInvoke(() => Program.Open(true)); return "Here is all you can say";
                     default: ui.BeginInvoke(() => Program.Open(false)); return "";

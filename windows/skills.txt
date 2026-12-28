@@ -202,4 +202,6 @@ Accessibility | Voice access | settings easeofaccess-speechrecognition | [open] 
 Halo | Stop | halo stop | stop;halt;cancel;never mind;nevermind;stop (it|that|listening to me|working)
 Halo | What can I say | halo learn | what can (i|you) (say|do);help;show (me|) [the|all] (commands|shortcuts)
 Halo | Turn hands-free off | halo off | (stop listening|turn off hands free|go to sleep halo|turn yourself off)
+Halo | Live view on | halo live | go live;go life;go alive;(start|turn on|open|begin) [the] live (view|video|mode);live (view|video|mode) [on];(watch|look at|see) my screen [with me];share my screen [with you];start (watching|sharing) my screen
+Halo | Live view off | halo unlive | stop (watching|looking|sharing) [my screen];stop looking at my screen;stop live;(stop|end|close|turn off|exit) [the] live (view|video|mode);live (view|video|mode) off
 Halo | Halo's window | halo window | open halo [pilot];show halo

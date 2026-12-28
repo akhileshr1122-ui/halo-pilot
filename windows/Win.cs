@@ -21,7 +21,10 @@ public static class Win
     [DllImport("user32.dll")] public static extern bool ShowWindow(nint h, int how);
     [DllImport("user32.dll")] public static extern bool IsIconic(nint h);
     [DllImport("user32.dll")] public static extern bool IsWindow(nint h);
-    [DllImport("user32.dll")] static extern bool IsWindowVisible(nint h);
+    [DllImport("user32.dll")] public static extern bool IsHungAppWindow(nint h);
+    [DllImport("user32.dll")] public static extern bool PrintWindow(nint h, nint dc, uint f);
+    [DllImport("user32.dll")] public static extern nint GetWindow(nint h, uint what);
+    [DllImport("user32.dll")] public static extern bool IsWindowVisible(nint h);
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(nint h, out uint pid);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(nint h, StringBuilder s, int n);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(nint h, StringBuilder s, int n);
