@@ -131,7 +131,12 @@ try:
     seen.clear(); r, x, _ = work_on("JOB two"); ok("the next job in a project goes on with it", x["end"] == "done" and "JOB one" in json.dumps(seen[-1]["messages"]), x)
     call("/work", {"project": "b", "text": "JOB forever", "model": M}); time.sleep(3); ok("one job at a time", call("/work", {"project": "c", "text": "JOB", "model": M})[0] == 502)
     call("/halt", {}); time.sleep(2); ok("a job can be stopped", call("/working", {})[1]["end"] == "failed")
-    call("/quit", {}); time.sleep(2); ok("quitting leaves nothing running", claudes() == 0, claudes())
+    # The app was installed anew: another token, while the helper from before still runs and holds the port.
+    call("/ready", {"model": M, "system": S}); open(d + "/token", "w").write("newer\n")
+    out = subprocess.run([sys.executable, d + "/helper.py", "setup"], env=env, capture_output=True, text=True, timeout=90).stdout
+    ok("setup replaces the helper of an earlier install", "READY (" in out and "NOT READY" not in out, out)
+    ok("only the new token opens it", call("/health")[0] == 403 and call("/health", None, "newer")[0] == 200)
+    call("/quit", {}, "newer"); time.sleep(3); ok("quitting leaves nothing running", claudes() == 0, claudes())
     print(f"helper: all {checks} checks passed")
 finally:
     subprocess.run(["pkill", "-f", d + "/helper.py"])

@@ -315,9 +315,24 @@ def start():
         except OSError: time.sleep(.2)
 
 
+def replace():
+    """Stops a helper that does not know our token: it was set up before the app was installed anew, and holds the port."""
+    me, found = os.path.realpath(__file__), []
+    for n in os.listdir("/proc"):
+        if not n.isdigit() or int(n) == os.getpid(): continue
+        try:
+            with open(f"/proc/{n}/cmdline", "rb") as f: a = f.read().decode("utf-8", "replace").split("\0")
+        except OSError: continue
+        if "serve" in a and any(x.endswith("helper.py") and os.path.realpath(x) == me for x in a): found.append(int(n))
+    for n in found:
+        try: os.kill(n, signal.SIGKILL)
+        except OSError: pass
+    if found: time.sleep(1)
+
+
 def setup():
     try: call("/quit", {}); time.sleep(1)
-    except OSError: pass
+    except OSError: replace()
     print("Starting the helper...")
     if not start(): print("The helper did not start. Close Termux, open it and try again."); return
     print("Asking Claude a test question...")
