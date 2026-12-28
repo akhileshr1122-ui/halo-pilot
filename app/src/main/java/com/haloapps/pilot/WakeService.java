@@ -283,7 +283,7 @@ public final class WakeService extends Service implements Ear.To {
         if (!inTime) return new Verdict(null, false, "No “" + store.calls() + "”");
         if (like < (brief ? .3f : .4f)) return new Verdict(null, false, "Not your voice" + sounds);
         Voice.For to = Voice.meant(t);
-        if (to == Voice.For.OTHERS && Later.ringing < 0 && !(PaintActivity.on != null && t.toLowerCase(java.util.Locale.ROOT).matches("(?:it|the|more|less|his|her|my|i (?:want|like))\\b.*"))) return new Verdict(null, false, ASIDE);
+        if (to == Voice.For.OTHERS && Later.ringing < 0 && !(PaintActivity.on != null && t.toLowerCase(java.util.Locale.ROOT).matches("(?:please )?(?:it|the|more|less|his|her|my|i (?:want|like)|make|put|paint|draw|change|add|turn|give|remove|as|like|with|without|in)\\b.*"))) return new Verdict(null, false, ASIDE);
         t = Voice.only(t);
         boolean clear = to == Voice.For.ME || PaintActivity.on != null && t.split(" ").length < 40 || FilmActivity.on != null && t.split(" ").length < 5;
         if (media && (me == null || !clear)) return new Verdict(null, false, "Music or video is playing: say “" + store.calls() + "” first");

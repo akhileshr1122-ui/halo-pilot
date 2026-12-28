@@ -105,7 +105,7 @@ public final class PilotService extends AccessibilityService {
     }
 
     /** The user says something while Halo works. */
-    void steer(String words) { Brain b = brain; if (b != null) b.steer(words); }
+    void steer(String words) { Brain b = brain; if (b == null || !b.steer(words)) start(words, true, false); }
 
     void stop() {
         Brain b = brain;

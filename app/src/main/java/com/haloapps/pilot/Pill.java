@@ -80,6 +80,7 @@ final class Pill {
         corner.setMargins(0, ui.dp(10), ui.dp(10), 0);
         room.addView(eye, corner);
         capsule.setOnClickListener(v -> { if (tiny && s.live() != null) card(); else if (over) s.dismiss(); else if (paused) s.go(); else s.touched(1); });
+        capsule.setOnTouchListener((v, m) -> drag(m));
         room.setOnTouchListener((v, e) -> { if (e.getActionMasked() == MotionEvent.ACTION_OUTSIDE || e.getActionMasked() == MotionEvent.ACTION_DOWN) { if (BuildConfig.DEBUG) android.util.Log.i("halo", "touch " + e.getActionMasked() + " device " + e.getDeviceId()); s.touched(e.getActionMasked() == MotionEvent.ACTION_DOWN ? 1 : e.getDeviceId()); } return false; });
         at = params(ui.dp(WIDE + 2 * SHADE), ui.dp(TALL + 2 * SHADE), LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH);
         at.setTitle("Halo Pilot");
@@ -98,11 +99,14 @@ final class Pill {
         for (AccessibilityWindowInfo w : s.getWindows()) typing |= w.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD;
         // The buttons for the PIN are at the bottom too.
         typing |= s.getSystemService(android.app.KeyguardManager.class).isKeyguardLocked();
+        // And away from the place it is showing.
+        typing |= low && ring != null;
         // The keyboard sits at the bottom, so the capsule moves up for it.
+        at.x = 0;
         int gravity = (typing ? Gravity.TOP : Gravity.BOTTOM) | Gravity.CENTER_HORIZONTAL;
         android.graphics.Insets in = wm.getCurrentWindowMetrics().getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
         int y = (typing ? in.top : in.bottom);
-        boolean moved = gravity != at.gravity || y != at.y || tiny;
+        boolean moved = gravity != at.gravity || y != at.y || at.x != 0 || tiny;
         if (tiny) size(false);
         at.gravity = gravity; at.y = y;
         if (!shown) { wm.addView(room, at); shown = true; } else if (moved) wm.updateViewLayout(room, at);
@@ -114,6 +118,7 @@ final class Pill {
         halo.getLayoutParams().width = halo.getLayoutParams().height = s;
         capsule.getLayoutParams().width = s; capsule.getLayoutParams().height = s;
         words.setVisibility(small ? View.GONE : View.VISIBLE);
+        halo.slow = small;
         eye.setVisibility(small && this.s.live() != null ? View.VISIBLE : View.GONE);
         at.width = ui.dp(small ? 76 : WIDE + 2 * SHADE); at.height = ui.dp(small ? 76 : TALL + 2 * SHADE);
         capsule.requestLayout();
@@ -131,9 +136,35 @@ final class Pill {
         halo.voice(0);
         at.gravity = Gravity.BOTTOM | Gravity.END;
         at.y += ui.dp(72);
+        // With the live view it stays while the user works, so it goes where they put it, at first beside the middle.
+        if (s.live() != null) { android.graphics.Rect all = wm.getCurrentWindowMetrics().getBounds(); at.x = Math.max(0, Math.min(all.width() - at.width, spotX)); at.y = Math.max(0, Math.min(all.height() - at.height, spotY < 0 ? Math.round(all.height() * .36f) : spotY)); }
         wm.updateViewLayout(room, at);
         awake();
-        Brain.log("orb");
+        Brain.log("orb" + (s.live() == null ? "" : " @ " + (wm.getCurrentWindowMetrics().getBounds().width() - at.x - at.width / 2) + " " + (wm.getCurrentWindowMetrics().getBounds().height() - at.y - at.height / 2)));
+    }
+
+    private int spotX, spotY = -1;
+    private float fromX, fromY;
+    private int wasX, wasY;
+    private boolean drags;
+    /** The small halo can be put anywhere. */
+    private boolean drag(MotionEvent e) {
+        if (!tiny || s.live() == null) return false;
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN -> { fromX = e.getRawX(); fromY = e.getRawY(); wasX = at.x; wasY = at.y; drags = false; }
+            case MotionEvent.ACTION_MOVE -> {
+                float dx = e.getRawX() - fromX, dy = e.getRawY() - fromY;
+                if (!drags && Math.hypot(dx, dy) < ui.dp(10)) return true;
+                drags = true;
+                android.graphics.Rect all = wm.getCurrentWindowMetrics().getBounds();
+                at.x = spotX = Math.max(0, Math.min(all.width() - at.width, Math.round(wasX - dx)));
+                at.y = spotY = Math.max(0, Math.min(all.height() - at.height, Math.round(wasY - dy)));
+                wm.updateViewLayout(room, at);
+            }
+            case MotionEvent.ACTION_UP -> { if (drags) Brain.log("orb put at " + at.x + " " + at.y); else capsule.performClick(); }
+            default -> { }
+        }
+        return true;
     }
 
     /** While it watches for something, the screen must not go dark. */
@@ -231,11 +262,12 @@ final class Pill {
     }
 
     /** A ring where it presses. Touches go through it. */
-    void point(int x, int y) { ring(x, y, false); }
+    void point(int x, int y) { low = false; ring(x, y, false); }
     /** Shows the user a place, long enough to find it. */
-    void show(int x, int y) { ring(x, y, false); View v = ring; long until = SHOWS; s.main.removeCallbacks(unring); unring = () -> { if (ring == v) { wm.removeView(v); ring = null; } }; s.main.postDelayed(unring, until); }
+    void show(int x, int y) { low = y > wm.getCurrentWindowMetrics().getBounds().height() * .6f; ring(x, y, false); View v = ring; long until = SHOWS; s.main.removeCallbacks(unring); unring = () -> { if (ring == v) { wm.removeView(v); ring = null; } }; s.main.postDelayed(unring, until); }
     private static final int SHOWS = 6000;
     private Runnable unring = () -> { };
+    private boolean low;
 
     private int[] marked;
     /** The next question is about this place: the ring stays there, on top, until the user has answered. */

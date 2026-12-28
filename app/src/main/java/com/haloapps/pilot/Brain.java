@@ -56,14 +56,24 @@ final class Brain implements Runnable {
     private final java.util.ArrayDeque<String> words = new java.util.ArrayDeque<>();
 
     /** The user says something while this runs: a correction, an addition, or something else to do. */
-    void steer(String said) {
+    /** False when it has just ended: then it is something new. */
+    boolean steer(String said) {
+        synchronized (words) { if (closed) return false; words.add(said); }
         log("steer: " + said);
-        synchronized (words) { words.add(said); }
         if (paused) go();
         String n = name;
         // What Claude is working out right now is no longer what the user wants.
         if (thinking && n != null) new Thread(() -> { try { Helper.post(store, "/cut", new JSONObject().put("task", n)); } catch (Helper.Problem | JSONException ignored) { } }).start();
         s.pill(p -> p.thinking("Okay"));
+        return true;
+    }
+    private boolean closed;
+    /** What was said in the last moment, too late for this task, is the next one. */
+    private void left() {
+        boolean ended = !stopped;
+        String t;
+        synchronized (words) { closed = true; t = said(); }
+        if (ended && !t.isEmpty()) s.main.post(() -> s.start(t, spoken, false));
     }
     private String said() { synchronized (words) { String t = String.join(". ", words); words.clear(); return t; } }
     private boolean spokenTo() { synchronized (words) { return !words.isEmpty(); } }
@@ -152,7 +162,7 @@ final class Brain implements Runnable {
         } catch (Over e) { // The user stopped it.
         } catch (End | Helper.Problem e) { if (!stopped && hush) log("ignored: " + e.getMessage()); else if (!stopped) { log("ended: " + e.getMessage()); store.did(task, "stopped: " + e.getMessage()); if (!refused) Store.trouble(s, task, e.getMessage()); s.pill(p -> p.failed(e.getMessage())); tell(e.getMessage()); }
         } catch (Exception e) { if (!stopped) { Log.e("halo", "task failed", e); log("crash: " + Log.getStackTraceString(e)); Store.trouble(s, task, String.valueOf(e)); s.pill(p -> p.failed("Something went wrong in Halo Pilot. Nothing more was done.")); tell("Something went wrong. Nothing more was done."); }
-        } finally { stop(); s.finished(this); warm(s, store); }
+        } finally { left(); stop(); s.finished(this); warm(s, store); }
     }
 
     /** `more`: what a second try should know about the first one. */

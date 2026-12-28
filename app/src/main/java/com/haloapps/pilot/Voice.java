@@ -265,9 +265,10 @@ final class Voice {
         r = r.replaceFirst("^(?:can|could|will|would) you (?:please )?(?=" + "(?:" + VERBS + "|explain|translate|help|summari[sz]e|download|save)\\b)", "");
         boolean act = Parse.act(r, java.time.LocalDateTime.now()) != null, order = act || q != null || quick(r) != null || CLEAR.matcher(r).matches();
         if (!order && foreign(r)) return For.OTHERS;
+        if (r.matches("^(?:tell me (?:when|if|once|about|what|which|who|how|where|why|the)|let me know|warn me|notify me|alert me|keep an eye|help me)\\b.*")) return THEM.matcher(r).matches() && !r.matches("^(?:tell me (?:when|if|once)|let me know)\\b.*") ? For.OTHERS : For.ME;
         if (THINGS.matcher(r).matches() || TO_THEM.matcher(r).matches()) return For.OTHERS;
         // What is written or said to someone else in a message is full of "you" and "he".
-        boolean letter = r.matches("^(?:text|message|send|reply|write|type|email|remind|call|tell|search|translate|play|watch)\\b.+");
+        boolean letter = r.matches("^(?:text|message|send|reply|write|type|email|remind|call|tell|search|translate|play|watch|paint|draw|make it|make this)\\b.+");
         if (!letter && ASKS_THEM.matcher(r).matches()) return r.matches("^(?:what|who|how|where|which) .*\\byou (?:see|think|know)\\b.*") ? For.MAYBE : For.OTHERS;
         if (STATES.matcher(r).matches()) return WISHES.matcher(r).matches() && !THEM.matcher(r).matches() ? For.MAYBE : For.OTHERS;
         if (act) return For.ME;

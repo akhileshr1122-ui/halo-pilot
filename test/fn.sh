@@ -4,8 +4,8 @@ ok() { if [ "$1" = 0 ]; then echo "PASS $2"; else echo "FAIL $2"; fails=$((fails
 L=$O/all-$(basename $0 .sh).txt; : > $L; MARK=0
 follow() { adb logcat -c; adb logcat -v time -s halo:V fake:V >> $L & LC=$!; }
 logs() { tail -n +$((MARK+1)) $L; }
-heard() { for i in $(seq ${3:-25}); do logs | grep -qE "$1" && { ok 0 "$2"; return 0; }; sleep 1; done; ok 1 "$2"; logs | tail -15 | cut -c1-300; return 1; }
-never() { ! logs | grep -qE "$1"; ok $? "$2"; }
+heard() { for i in $(seq ${3:-25}); do logs | grep -qE -- "$1" && { ok 0 "$2"; return 0; }; sleep 1; done; ok 1 "$2"; logs | tail -15 | cut -c1-300; return 1; }
+never() { ! logs | grep -qE -- "$1"; ok $? "$2"; }
 shot() { adb exec-out screencap -p > $O/$1.png; }
 # Buttons tell where they are in the log of the test build.
 where() { cat $L | grep -F "at $1 @" | tail -1 | sed 's/.*@ //'; }
