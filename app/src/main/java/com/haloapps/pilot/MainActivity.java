@@ -17,6 +17,7 @@ import android.text.InputType;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
@@ -293,7 +294,11 @@ public final class MainActivity extends Activity {
         l.addView(row("Halo TV", Films.signedIn(this) ? "Signed in to " + Films.service(this) : "Sign in once, then say “play the movie …”", this::films), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("Browser and downloads", "No ads, download buttons, repairs itself", () -> startActivity(new Intent(this, BrowserActivity.class))), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("Alarms and reminders", "See and cancel them", this::later), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
-        if (Sharp.fits(this)) l.addView(row("Better hearing", Sharp.there(this) ? "On. A large speech model on this phone hears names and titles better" : Sharp.busy() ? Sharp.state.isEmpty() ? "Loading" : Sharp.state : "480 MB, once. " + (Sharp.state.isEmpty() ? "Tap to load it" : Sharp.state), () -> { if (Sharp.there(this)) return; if (WakeService.on != null) WakeService.on.sharpen(true); else Sharp.fetch(this, true, () -> { }); status2("Loading it in the background. This page shows how far it is."); new Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { if (!isDestroyed() && page == Page.SAFETY) safety(); }, 1500); }), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        if (Sharp.fits(this)) {
+            View b = row("Better hearing", Sharp.says(this), () -> { if (!Sharp.there(this) && !Sharp.busy()) LoadService.start(this); });
+            l.addView(b, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+            follow(b, (TextView) ((ViewGroup) ((ViewGroup) b).getChildAt(0)).getChildAt(1), "");
+        }
         l.addView(row("Test hearing with music", "Finds the best way for this phone", this::hearing), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         int bad = Store.troubles(this).length();
         l.addView(row("Problems", bad == 0 ? "What failed, why, and try again" : bad == 1 ? "1 thing that did not work" : bad + " things that did not work", this::troubles), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
@@ -308,6 +313,13 @@ public final class MainActivity extends Activity {
 
     private boolean tried;
     private void status2(String t) { android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_LONG).show(); }
+
+    /** Keeps the line about the download true for as long as it can be seen. */
+    private void follow(View row, TextView line, String was) {
+        String now = Sharp.says(this);
+        if (!now.equals(was)) { line.setText(now); if (!BuildConfig.DEBUG) row.setContentDescription("Better hearing. " + now); else if (!now.replaceAll("\\d+", "").equals(was.replaceAll("\\d+", ""))) Brain.log("sharp row: " + now); }
+        row.postDelayed(() -> { if (!isDestroyed() && row.isAttachedToWindow()) follow(row, line, now); }, 500);
+    }
 
     private View row(String name, String more, Runnable does) {
         LinearLayout r = ui.stack(false, Gravity.CENTER_VERTICAL);

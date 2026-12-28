@@ -40,8 +40,10 @@ final class Sharp {
         "decoder.int8.onnx", "0222a86147299d4dee90edf95b6d13827edb42ad8b7c9cf0b2582f030937c0b5",
         "joiner.int8.onnx", "cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98",
         "tokens.txt", "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d");
-    /** For the settings page. */
-    static volatile String state = "";
+    /** What it is doing, or why it stopped. Empty when nothing has happened yet. */
+    private static volatile String state = "";
+    /** How far the current step is. Below zero: not known yet. */
+    static volatile int percent = -1;
     private static volatile boolean loading;
     private OfflineRecognizer r;
 
@@ -51,20 +53,38 @@ final class Sharp {
     static boolean fits(Context c) { if (BuildConfig.DEBUG) return true; ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo(); c.getSystemService(ActivityManager.class).getMemoryInfo(m); return m.totalMem > 7_000_000_000L; }
     static boolean busy() { return loading; }
 
+    /** One line for the settings page and the notification. */
+    static String says(Context c) {
+        if (there(c)) return "On. A large speech model on this phone hears names and titles better";
+        String s = state;
+        if (loading) return s;
+        return s.isEmpty() ? "480 MB, once. Tap to download it" : s + " Tap to try again";
+    }
+
     /** Loads it, once. `any`: also over mobile data, because the user asked for it now. `then` comes on another thread. */
     static void fetch(Context c, boolean any, Runnable then) {
         if (there(c) || !fits(c)) return;
         ConnectivityManager m = c.getSystemService(ConnectivityManager.class);
-        if (m.getActiveNetwork() == null || !any && m.isActiveNetworkMetered()) { state = "Waits for Wi-Fi"; return; }
-        synchronized (Sharp.class) { if (loading) return; loading = true; }
+        if (m.getActiveNetwork() == null || !any && m.isActiveNetworkMetered()) { state = any ? "There is no internet connection." : "Waits for Wi-Fi."; return; }
+        synchronized (Sharp.class) { if (loading) return; loading = true; state = "Starting"; percent = -1; }
         new Thread(() -> {
             try {
                 load(c); state = ""; Brain.log("sharp: loaded"); then.run();
             } catch (IOException | RuntimeException e) {
                 Brain.log("sharp: not loaded: " + e);
-                state = e.getMessage() != null && e.getMessage().contains("ENOSPC") ? "Needs 1.2 GB of free space" : "Stopped. Tap to go on";
+                state = why(c, e);
+                if (any) Store.trouble(c, "Download Better hearing", state + " (" + e + ")");
             } finally { loading = false; }
         }, "sharp").start();
+    }
+
+    private static String why(Context c, Exception e) {
+        String m = String.valueOf(e.getMessage());
+        if (m.contains("ENOSPC")) return String.format(java.util.Locale.US, "Needs 1.3 GB of free space and there is %.1f GB.", c.getFilesDir().getUsableSpace() / 1e9);
+        if (m.contains("damaged") || m.contains("missing") || e.getClass().getSimpleName().contains("Compress")) return "The download arrived damaged.";
+        if (m.startsWith("the server says")) return "The download server refused (" + m.replaceAll("\\D+", "") + ").";
+        if (e instanceof java.net.UnknownHostException || e instanceof java.net.SocketException || e instanceof java.net.SocketTimeoutException) return "The internet connection dropped.";
+        return "The download stopped: " + (m.length() > 80 ? m.substring(0, 80) : m) + ".";
     }
 
     private static void load(Context c) throws IOException {
@@ -75,9 +95,10 @@ final class Sharp {
         // Goes on where it stopped when the Wi-Fi was lost.
         for (int n = 0; pack.length() < SIZE; n++) {
             long had = pack.length();
-            try { part(pack); } catch (IOException e) { Brain.log("sharp: " + e); if (n >= 8 && pack.length() == had) throw e; SystemClock.sleep(3000L * Math.min(n + 1, 5)); if (n > 60) throw e; }
+            try { part(pack); } catch (IOException e) { Brain.log("sharp: " + e); state = "Connection lost. Trying again"; if (n >= 8 && pack.length() == had) throw e; SystemClock.sleep(3000L * Math.min(n + 1, 5)); if (n > 60) throw e; }
         }
-        state = "Unpacking";
+        state = "Unpacking"; percent = 0;
+        long out = 0;
         Brain.log("sharp: unpacks");
         try (TarArchiveInputStream t = new TarArchiveInputStream(new BZip2CompressorInputStream(new BufferedInputStream(new FileInputStream(pack), 1 << 20)))) {
             byte[] b = new byte[1 << 18];
@@ -86,7 +107,7 @@ final class Sharp {
                 if (sum == null || !e.isFile()) continue;
                 MessageDigest m;
                 try { m = MessageDigest.getInstance("SHA-256"); } catch (java.security.NoSuchAlgorithmException x) { throw new IOException(x); }
-                try (OutputStream o = new BufferedOutputStream(new FileOutputStream(new File(d, name)), 1 << 18)) { for (int k; (k = t.read(b)) > 0; ) { o.write(b, 0, k); m.update(b, 0, k); } }
+                try (OutputStream o = new BufferedOutputStream(new FileOutputStream(new File(d, name)), 1 << 18)) { for (int k; (k = t.read(b)) > 0; ) { o.write(b, 0, k); m.update(b, 0, k); out += k; percent = (int) Math.min(99, out * 100 / 671_000_000L); state = "Unpacking, " + percent + "%"; } }
                 StringBuilder s = new StringBuilder();
                 for (byte x : m.digest()) s.append(String.format("%02x", x));
                 if (!s.toString().equals(sum)) { pack.delete(); throw new IOException(name + " arrived damaged"); }
@@ -107,8 +128,7 @@ final class Sharp {
         if (code == 200) had = 0;
         try (InputStream i = u.getInputStream(); OutputStream o = new FileOutputStream(pack, had > 0)) {
             byte[] b = new byte[1 << 17];
-            long shown = 0;
-            for (int k; (k = i.read(b)) > 0; ) { o.write(b, 0, k); had += k; if (had - shown > 5_000_000) { shown = had; state = "Loading, " + had * 100 / SIZE + "%"; } }
+            for (int k; (k = i.read(b)) > 0; ) { o.write(b, 0, k); had += k; percent = (int) (had * 100 / SIZE); state = "Downloading, " + had / 1_000_000 + " of " + SIZE / 1_000_000 + " MB"; }
         } finally { u.disconnect(); }
     }
 
