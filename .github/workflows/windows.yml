@@ -31,4 +31,4 @@ jobs:
       - name: Put the app and the pictures on a builds branch
         if: always()
         run: |
-          mkdir o && cp out/*.txt out/*.png out/*.jsonl o/ 2>/dev/null; [ -f out/Halo-Pilot-Setup.exe ] && split -b 90m out/Halo-Pilot-Setup.exe o/Halo-Pilot-Setup.exe.part-; cd o; git init -q -b builds-windows; git add -A; git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Build ${{ github.run_number }}"; git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" builds-windows
+          mkdir o; cp out/*.txt out/*.png out/*.jsonl o/ 2>/dev/null || true; [ -f out/Halo-Pilot-Setup.exe ] && split -b 90m out/Halo-Pilot-Setup.exe o/Halo-Pilot-Setup.exe.part- || true; cd o; git init -q -b builds-windows; git add -A; git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Build ${{ github.run_number }}"; git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" builds-windows

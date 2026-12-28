@@ -24,7 +24,7 @@
     <PackageReference Include="System.Management" Version="8.0.0" />
   </ItemGroup>
   <ItemGroup>
-    <Using Remove="System.Windows.Forms" /><Using Remove="System.Drawing" />
+    <Using Include="System.IO" /><Using Include="System.Net.Http" /><Using Remove="System.Windows.Forms" /><Using Remove="System.Drawing" />
     <Resource Include="assets\*.png;assets\halo.ico" />
     <EmbeddedResource Include="skills.txt;pilot.txt" LogicalName="%(Filename)%(Extension)" />
     <Content Include="ear\**" CopyToOutputDirectory="PreserveNewest" />
