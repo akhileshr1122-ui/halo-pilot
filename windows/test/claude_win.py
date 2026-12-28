@@ -4,7 +4,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import claude
 
 def live(users):
-    last, pic = users[-1]; note = last.split("<screen>")[0]
+    last, pic = users[-1]; # Claude Code puts a message that was interrupted and the next one together.
+    note = last.split("[Request interrupted by user]")[-1].split("<screen>")[0]
     if "WATCHING FOR" in last: return {"seen": True, "say": "The download is done"} if "Download 100%" in last else {"seen": False}
     if "USER SAYS NOW: " in note: return {"do": "done", "say": "You said " + note.split("USER SAYS NOW: ")[1].split("\n")[0], "tell": True}
     start = next(u for u, _ in reversed(users) if "TASK" in u); task = re.findall(r"TASK[^:\n]*: (.*)", start)[-1].lower()
