@@ -51,9 +51,12 @@ public sealed class Hub : Ear.ITo
         var w = HaloPilot.Voice.Wake(text, music);
         if (w != null) { ducker.Down(7000); dips = 0; }
         if (asked != null || runner != null && w == null) return;
-        if (w == null && (music || Now > session)) return;
+        if (w == null && (music || Now > session || HaloPilot.Voice.Meant(text, Known) != HaloPilot.Voice.For.Me)) return;
         Show(Mode.Listening, w == "" ? "Listening" : w ?? text);
     }
+
+    bool Known(string x) => Skills.Understand(x).Count > 0 || Skills.Sum(x) != null;
+    const string Aside = "Not for me, you were talking to someone";
 
     public void Heard(string text, string small, bool music)
     {
@@ -63,17 +66,21 @@ public sealed class Hub : Ear.ITo
             order = null;
             if (asked == null && HaloPilot.Voice.Echo(t, own) || asked != null && saying.Length > 0 && HaloPilot.Voice.Shares(t, saying)) return "Halo's own voice";
             var w = HaloPilot.Voice.Wake(t, music);
+            if (w == null && asked == null) w = HaloPilot.Voice.Amid(t, Known);
+            if (w is { Length: > 0 }) w = HaloPilot.Voice.Order(w, Known);
+            var to = w == null ? HaloPilot.Voice.Meant(t, Known) : HaloPilot.Voice.For.Me;
+            if (to == HaloPilot.Voice.For.Others && (asked == null ? Now < session || Now - called < 9000 : HaloPilot.Voice.Answer(t) == null)) return Aside;
             // Halfway into a song the name is easily lost: the order right after it was turned down counts too.
             if (asked != null) { order = w is { Length: > 0 } ? w : HaloPilot.Voice.Tidy(t); return "Answer"; }
             if (w != null) { order = w; return w.Length == 0 ? "Listening" : "Doing it"; }
-            bool clear = HaloPilot.Voice.Command(t) || HaloPilot.Voice.Stop(t) || Skills.Understand(t).Count > 0 || Skills.Sum(t) != null;
-            if (Now - called < 9000 && (clear || HaloPilot.Voice.Question(t) || t.Contains(' '))) { order = HaloPilot.Voice.Tidy(t); return "Doing it"; }
+            bool clear = to == HaloPilot.Voice.For.Me; t = HaloPilot.Voice.Order(t, Known);
+            if (Now - called < 9000 && (clear || t.Contains(' '))) { order = HaloPilot.Voice.Tidy(t); return "Doing it"; }
             if (runner != null) return "Busy: say “Halo” first";
             if (Now < session && clear && !music) { order = HaloPilot.Voice.Tidy(t); return "Doing it"; }
             return "No “Halo”";
         }
         var how = Judge(text, out var o);
-        if (o == null && how != "Halo's own voice" && small != text) { var h2 = Judge(small, out var o2); if (o2 != null) { how = h2; o = o2; } }
+        if (o == null && how != "Halo's own voice" && how != Aside && small != text) { var h2 = Judge(small, out var o2); if (o2 != null) { how = h2; o = o2; } }
         Log.Write($"ear: \"{text}\"{(small != text ? $" (\"{small}\")" : "")} -> {how}"); Heard_?.Invoke(text, how);
         if (o == null) { if (runner == null && asked == null) ui.BeginInvoke(orb.Rest); return; }
         if (asked is { } a) { a(o); return; }
