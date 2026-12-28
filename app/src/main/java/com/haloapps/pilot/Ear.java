@@ -178,12 +178,13 @@ final class Ear extends Thread {
         boolean call = false, checked = false, mixed = false, clean = false, own = false;
         int plays = 0, tried = 0, talk = 0;
         // Loudness of the song in the plain microphone and in call mode, and what is left of it between the words.
-        float plain = 0, filtered = 0, rest = 0;
+        float plain = 0, filtered = 0, rest = 0, share = 1;
         Store store = new Store(c);
         boolean broke = false;
         // Test build only: the emulator has no loudspeaker beside its microphone.
-        boolean sham = BuildConfig.DEBUG && new File(c.getFilesDir(), "callhelps").exists();
-        boolean helps = System.currentTimeMillis() - store.callFailed() > 24 * 3600_000L;
+        boolean sham = false;
+        boolean helps = System.currentTimeMillis() - store.callFailed() > 6 * 3600_000L;
+        int useless = 0;
         while (!off) {
             if (tick++ % 30 == 0) { call = calls(audio); if (call) callMode(audio, false); }
             if (asleep || held || call) {
@@ -204,15 +205,21 @@ final class Ear extends Thread {
             if (plays == 95) { boolean sees = mirror != null && mirror.sees; Brain.log("ear: " + (sees ? "sees the music" : "cannot see the music") + (mirror == null ? "" : ", " + mirror.tells())); blind = !sees; }
             // The first second of a song is heard plainly, to know what the filter does to it.
             if (plays == 0 && quiet > 150) { tried = 0; plain = filtered = 0; }
-            if (plays > 8 && !ours && tried == 0) plain = plain == 0 ? usual : plain * .95f + usual * .05f;
-            boolean calling = !broke && (way == Way.CALL || way == Way.AUTO && helps) && (ours ? quiet < 150 : music && plays > 40 && s == null && loudspeaker(audio));
+            if (BuildConfig.DEBUG && plays == 1) { sham = new File(c.getFilesDir(), "callhelps").exists(); helps |= sham; }
+            // Songs get louder and softer by themselves, so the microphone is measured against the song.
+            if (plays > 0 && plays % 8 == 0) { float song = echo.loudness(); share = song < .004f ? 0 : usual / song; }
+            if (plays > 16 && !ours && tried == 0 && share > 0) plain = plain == 0 ? share : plain * .95f + share * .05f;
+            boolean calling = !broke && (way == Way.CALL || way == Way.AUTO && helps) && (ours ? quiet < 150 : music && plays > 48 && s == null && loudspeaker(audio));
             if (calling != ours && (s == null || !calling)) { callMode(audio, calling); tried = calling ? 1 : tried; if (calling && !ours) { helps = false; broke = true; } }
             if (ours && music && ++tried > 90) {
-                filtered = filtered == 0 ? usual : filtered * .97f + usual * .03f;
+                if (share > 0) filtered = filtered == 0 ? share : filtered * .97f + share * .03f;
                 if (tried == 220 && way == Way.AUTO) {
                     float dB = sham ? 12 : 20 * (float) Math.log10(Math.max(plain, 1e-5f) / Math.max(filtered, 1e-5f));
                     Brain.log("ear: call mode takes " + Math.round(dB) + " dB");
-                    if (dB < 4) { helps = false; store.callFailed(System.currentTimeMillis()); }
+                    // Without a song to measure against, nobody can tell: then it stays on.
+                    if (plain == 0 || filtered == 0) takes = 6;
+                    else if (dB >= 4) useless = 0;
+                    else if (++useless >= 3) { helps = false; useless = 0; store.callFailed(System.currentTimeMillis()); }
                 }
             }
             own = !ours && (way == Way.HALO || way == Way.AUTO && !blind);
@@ -235,8 +242,7 @@ final class Ear extends Thread {
             if (own) x = echo.clean(x);
             for (float v : x) sum += v * v;
             if (plays > 0 && plays % 32 == 0) {
-                if (ours && plain > 0) was = plain;
-                takes = own ? echo.gain() : Math.max(0, 20 * (float) Math.log10(was / Math.max(usual, .0001f)));
+                takes = own ? echo.gain() : ours ? plain == 0 || filtered == 0 ? tried > 220 ? 6 : 0 : Math.max(0, 20 * (float) Math.log10(plain / Math.max(filtered, 1e-5f))) : Math.max(0, 20 * (float) Math.log10(was / Math.max(usual, .0001f)));
                 tells = own ? (echo.knows() ? Math.round(takes) + " dB quieter, delay " + echo.delay() / 16 + " ms" : "still looking for the song") + ", " + (mirror == null ? "" : mirror.tells()) : Math.round(takes) + " dB quieter";
                 if (plays % 320 == 0) Brain.log("ear: " + tells);
             }

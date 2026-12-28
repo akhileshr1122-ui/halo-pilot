@@ -36,6 +36,8 @@ final class Echo {
     /** The song had a hole; what comes next does not follow on. */
     synchronized void hole(long n) { if (n <= 0) return; if (n > MASK) Arrays.fill(refs, 0); else for (long i = 0; i < n; i++) refs[(int) (refEnd + i & MASK)] = 0; refEnd += n; }
 
+    /** How loud the song itself has been in the last half second, whatever the microphone hears of it. 0 when it cannot be seen. */
+    synchronized float loudness() { if (refEnd < 8000) return 0; double s = 0; for (int i = 1; i <= 8000; i++) { float v = refs[(int) (refEnd - i & MASK)]; s += v * v; } return (float) Math.sqrt(s / 8000); }
     boolean knows() { return late != Integer.MIN_VALUE; }
     /** How much of the sound it takes away at the moment, in decibels. */
     float gain() { return after <= 0 ? 0 : (float) (10 * Math.log10((before + 1e-9) / (after + 1e-9))); }
