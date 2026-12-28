@@ -18,7 +18,7 @@ sleep 3; clear; speak dune; heard "title: .*sounds like Dune" "hears Dune" 40; h
 echo "--- the connection is cut"
 adb root >/dev/null; sleep 5; adb wait-for-device; kill $LC 2>/dev/null; adb logcat -v time -T 1 -s halo:V fake:V >> $L & LC=$!; adb reverse tcp:8378 tcp:8378; sleep 3; clear; speak premalu; heard "title: .*sounds like Premalu" "hears Premalu" 40; heard "tv link: (was cut|open)" "connects again by itself" 60; heard "DUET LOADS [Pp]remalu" "starts it" 120; heard "done: Playing [Pp]remalu" "and it plays" 60
 echo "--- short things stay quick"
-adb shell am force-stop com.haloapps.duet; fresh; speak l3; heard "device: time: It's [0-9]" "tells the time"; never "sharp: .[A-Z]" "without the large model"; speak note; heard "sharp: .*note to Sam" "a task goes through it"; heard "asks: Send this to Sam" "and is done" 60; speak yes; heard "SENT to Sam" "the yes is heard as before"
+adb shell am force-stop com.haloapps.duet; fresh; speak l3; heard "device: time: It's [0-9]" "tells the time"; never "sharp: .[A-Z]" "without the large model"; speak note; heard "sharp: .*note to Sam" "a task goes through it"; heard "asks: Send this to Sam" "and is done" 60; heard "waits for an answer" "waits for the answer"; speak yes; heard "SENT to Sam" "the yes is heard as before"
 grep -oE "sharp: .*ms" $L | tail -12; adb shell dumpsys meminfo $P | grep -E "TOTAL PSS|TOTAL:" 
 logs > $O/log.txt; adb logcat -d -s AndroidRuntime DEBUG > $O/crash.txt; ! grep -q "$P" $O/crash.txt; ok $? "no crash"
 kill $S; pkill -f /tmp/host/helper.py; adb reverse --remove-all
