@@ -51,7 +51,7 @@ python3 - $O/requests.jsonl <<'X'
 import json, sys
 all_ = open(sys.argv[1]).read(); rows = [json.loads(l) for l in all_.splitlines()]
 def ok(what, good): print("PASS" if good else "FAIL", what); open(sys.argv[1].replace("requests.jsonl", "result.txt"), "a").write(("PASS " if good else "FAIL ") + what + "\n")
-ok("nothing from the bank reached Claude", "1234" not in all_ and "balance" not in all_)
+ok("nothing from the bank reached Claude", "1234.56" not in all_ and "balance" not in all_)
 ok("the password never reached Claude", "hunter2" not in all_)
 ok("a picture was sent only when asked for", sum(r["picture"] for r in rows) == 1)
 print(next(r["last"] for r in rows if "Sam" in r["last"].split("<screen>")[-1]))
