@@ -11,7 +11,7 @@ adb shell svc wifi disable; adb shell svc data disable; sleep 4; clear; settings
 clear; press "Better hearing"; heard "sharp row: Downloading" "the page shows the download moving" 20; shot 101-loading
 adb shell input keyevent HOME; sleep 4; adb shell dumpsys notification --noredact | grep -q "Downloading, [0-9]* of 488 MB"; ok $? "a notification shows how far it is"; adb shell cmd statusbar expand-notifications; sleep 2; shot 101-notice; adb shell cmd statusbar collapse
 heard "sharp: unpacks" "loads 480 MB with the app closed" 400; heard "sharp: loaded" "unpacks it and checks every file" 600
-adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; press "Listen for “Halo”"; heard "ear: ready" "the ear starts" 60; heard "sharp: ready after" "and uses it" 90
+adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; shot 102-done; adb shell input keyevent BACK; sleep 2; press "Listen for “Halo”"; heard "ear: ready" "the ear starts" 60; heard "sharp: ready after" "and uses it" 90
 adb shell input keyevent BACK; sleep 1; press "Safety and settings"; sleep 2; adb shell input swipe 540 1900 540 700 300; sleep 2; shot 102-on; adb shell input keyevent BACK; sleep 1
 adb install -r fake/build/outputs/apk/duet/debug/fake-duet-debug.apk >/dev/null
 echo "--- a film by its Indian name"
