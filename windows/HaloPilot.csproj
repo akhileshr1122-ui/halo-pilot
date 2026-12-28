@@ -6,7 +6,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
+    <LangVersion>12</LangVersion>
     <AssemblyName>HaloPilot</AssemblyName>
     <RootNamespace>HaloPilot</RootNamespace>
     <ApplicationIcon>assets\halo.ico</ApplicationIcon>
