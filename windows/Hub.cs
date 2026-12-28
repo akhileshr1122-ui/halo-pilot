@@ -104,7 +104,7 @@ public sealed class Hub : Ear.ITo
         Last = text; Log.Write((spoken ? "said: " : "typed: ") + text);
         Quiet();
         if (HaloPilot.Voice.Stop(text)) { Stop(); return; }
-        if (runner is { } r) { r.Say(text); Show(Mode.Thinking, text); return; }
+        if (runner is { } r && r.Say(text)) { Show(Mode.Thinking, text); return; }
         work.Add(() =>
         {
             if (Skills.Teach(text) is { } how) { Finish(null, how, false, spoken); return; }
@@ -226,6 +226,7 @@ public sealed class Hub : Ear.ITo
 
     public void Finish(Runner? r, string text, bool trouble, bool aloud)
     {
+        if (r != null && r.Left() is { Length: > 0 } left) work.Add(() => Do(left, aloud));
         if (r != null && r == runner) { runner = null; ui.BeginInvoke(() => Changed?.Invoke()); }
         session = Now + 12_000;
         ui.BeginInvoke(() => { if (text.Length == 0) orb.Rest(); else orb.End(text, trouble); });

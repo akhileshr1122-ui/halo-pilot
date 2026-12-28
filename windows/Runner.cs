@@ -21,7 +21,11 @@ public sealed class Runner
     public void Start() => new Thread(Run) { IsBackground = true, Name = "runner" }.Start();
     public void Stop() { stop.Cancel(); }
     /// <summary>The user goes on talking while it works.</summary>
-    public void Say(string t) { said.Enqueue(t); Log.Write("steers: " + t); }
+    /// <returns>false when it has just ended: then it is something new.</returns>
+    public bool Say(string t) { lock (said) { if (closed) return false; said.Enqueue(t); } Log.Write("steers: " + t); return true; }
+    bool closed;
+    /// <summary>What was said in the last moment, too late for this task.</summary>
+    public string Left() { lock (said) { closed = true; var l = stop.IsCancellationRequested ? "" : string.Join(". ", said); said.Clear(); return l; } }
 
     void Run()
     {
