@@ -23,7 +23,7 @@ class H(BaseHTTPRequestHandler):
         if self.path.startswith("/sent/"): return w("Sent", f"<h1>Shipment sent for {self.path[6:]}</h1><a href=/orders>All orders</a>")
         if self.path == "/files": return w("Invoices", f"<h1>Invoices</h1><p>{len(S['files'])} received</p><a href=/orders.csv>Get the list</a><form method=post enctype=multipart/form-data><p><label>Invoice <input type=file name=f></label><p><button onclick=\"return confirm('Send this invoice?')\">Send invoice</button></form>")
         w("Vendor Portal", "<h1>Open purchase orders</h1><table border=1 cellpadding=9><tr><th>PO number<th>Ship by<th>Status</tr>" + "".join(f"<tr><td><a href=/po/{n}>PO {n}</a><td>{p['by']}<td>{p['status']}</tr>" for n, p in POS.items()) + "</table>")
-B = "http://10.0.2.2:8097"
+B = "http://10.0.2.2:8093"
 lists = [l for l in json.load(open("app/src/main/assets/logic.json")) if l["name"] == "Orders to ship"]
 ship = [{"do": "web", "url": B + "/orders"}, {"do": "each", "of": {"kind": "link", "like": "^PO (\\d+)$"}, "as": "po", "there": {"name": "Open purchase orders"}, "once": True, "fields": {"status": "Status", "ship by": "Ship by"}, "steps": [
     {"do": "decide", "logic": "Orders to ship", "with": {"status": "{po.status}", "ship by": "{po.ship by}"}, "as": "todo"}, {"do": "case", "of": "{todo}", "cases": {"Ship": [{"do": "click", "at": {"item": "po"}}, {"do": "wait", "at": {"name": "Purchase order {po}"}}, {"do": "read", "at": {"like": "^\\d+ units$"}, "as": "qty", "match": "(\\d+)"},
@@ -31,4 +31,4 @@ ship = [{"do": "web", "url": B + "/orders"}, {"do": "each", "of": {"kind": "link
 inv = [{"do": "web", "url": B + "/files"}, {"do": "click", "at": {"kind": "link", "name": "Get the list"}}, {"do": "file", "how": "wait", "file": "orders*.csv", "as": "list"}, {"do": "rows", "file": "{list}", "as": "o", "when": "{o.Units} > 0", "steps": [{"do": "upload", "at": {"kind": "file box"}, "file": "invoice {o.PO}.txt"}, {"do": "click", "at": {"kind": "button", "name": "Send invoice"}, "risk": "send"}, {"do": "wait", "at": {"name": "1 received"}}]}, {"do": "say", "text": "Invoices are sent."}]
 if __name__ == "__main__":
     for f, r in (("ship.halo", {"Name": "Ship orders", "Sum": "Ships every new order.", "Says": ["ship my orders"], "Steps": ship, "Allow": [], "Done": [], "When": ""}), ("invoices.halo", {"Name": "Invoices", "Sum": "Sends the invoices.", "Says": ["send my invoices"], "Steps": inv, "Allow": ["send:send invoice"], "Done": [], "When": ""}), ("desk.halo", {"Name": "Desk", "Steps": [{"do": "open", "app": "Excel"}]})): json.dump({"halo": 1, "routine": r, "logic": lists, "tables": []}, open("/tmp/" + f, "w"))
-    state(); ThreadingHTTPServer(("0.0.0.0", 8097), H).serve_forever()
+    state(); ThreadingHTTPServer(("0.0.0.0", 8093), H).serve_forever()
