@@ -18,7 +18,8 @@ public interface IWorld
     List<Thing> See(); string Place(); string App(); DateTime Now { get; }
     /// <summary>Only a trial: nothing may be kept from it.</summary>
     bool Dry => false;
-    void Press(Thing t, string how); bool Write(Thing t, string text, bool add); bool Choose(Thing t, string option); void Keys(string keys); void Open(string app); void Web(string url);
+    void Press(Thing t, string how); /// <summary>The user has allowed the next click.</summary>
+    void Sure() { } bool Write(Thing t, string text, bool add); bool Choose(Thing t, string option); void Keys(string keys); void Open(string app); void Web(string url);
     /// <summary>Waits; throws OperationCanceledException when the user has stopped it.</summary>
     void Wait(int ms); void Settle();
     /// <summary>true, false, or null without an answer. `always`: the user allows it for this routine from now on.</summary>
@@ -28,6 +29,10 @@ public interface IWorld
     string Save(string file, List<Dictionary<string, string>> rows, bool add);
     /// <summary>A list from Amazon, Walmart or Shopify.</summary>
     List<Dictionary<string, string>> Shop(string of, string get, Dictionary<string, string> with) => throw new Player.Stuck("No shop is connected here.");
+    /// <summary>The user has to see the page now.</summary>
+    void Forward() { }
+    /// <summary>Puts a file into a box for files.</summary>
+    void Upload(Thing t, string file) => throw new Player.Stuck("I can't hand over files here.");
     /// <summary>copy, move, wait (for a download), find, path.</summary>
     string Handle(string how, string file, string to);
     /// <summary>Another way to do a step that no longer works, or null.</summary>
@@ -42,7 +47,8 @@ public sealed class Routine
     public HashSet<string> Allow { get; set; } = new();
     /// <summary>What was done already in lists that are worked off once.</summary>
     public HashSet<string> Done { get; set; } = new();
-    public string When { get; set; } = ""; public DateTime Ran { get; set; } public DateTime Due { get; set; } public int Runs { get; set; } public int Fixes { get; set; } public string Last { get; set; } = ""; /// <summary>What the last run left for the user.</summary>
+    public string When { get; set; } = ""; /// <summary>In Halo's own browser, beside whatever the user does.</summary>
+    public bool Own { get; set; } public DateTime Ran { get; set; } public DateTime Due { get; set; } public int Runs { get; set; } public int Fixes { get; set; } public string Last { get; set; } = ""; /// <summary>What the last run left for the user.</summary>
     public List<string> Notes { get; set; } = new();
 
     static string Home => Path.Combine(Log.Home, "routines"); static readonly object gate = new(); static List<Routine>? all; string? file;
@@ -105,7 +111,7 @@ public sealed class Routine
 
     // ---- Whether the steps make sense, before they are kept
 
-    static readonly Dictionary<string, string[]> Needs = new() { ["open"] = new[] { "app" }, ["web"] = new[] { "url" }, ["click"] = new[] { "at" }, ["type"] = new[] { "at", "text" }, ["choose"] = new[] { "at", "option" }, ["tick"] = new[] { "at" }, ["keys"] = new[] { "keys" }, ["read"] = new[] { "at", "as" }, ["set"] = new[] { "as" }, ["wait"] = new[] { "at" }, ["pause"] = Array.Empty<string>(), ["each"] = new[] { "of", "as", "there", "steps" }, ["rows"] = new[] { "as", "steps" }, ["if"] = new[] { "steps" }, ["while"] = new[] { "steps" }, ["ask"] = new[] { "text", "as" }, ["say"] = new[] { "text" }, ["stop"] = new[] { "text" }, ["decide"] = new[] { "logic", "with", "as" }, ["case"] = new[] { "of", "cases" }, ["map"] = new[] { "text", "table", "as" }, ["pick"] = new[] { "as" }, ["loop"] = new[] { "times", "steps" }, ["next"] = Array.Empty<string>(), ["leave"] = Array.Empty<string>(), ["try"] = new[] { "steps" }, ["add"] = new[] { "to", "row" }, ["save"] = new[] { "rows", "file" }, ["file"] = new[] { "how", "file" }, ["check"] = new[] { "when", "text" }, ["shop"] = new[] { "of", "get", "as" } };
+    static readonly Dictionary<string, string[]> Needs = new() { ["open"] = new[] { "app" }, ["web"] = new[] { "url" }, ["click"] = new[] { "at" }, ["type"] = new[] { "at", "text" }, ["choose"] = new[] { "at", "option" }, ["tick"] = new[] { "at" }, ["keys"] = new[] { "keys" }, ["read"] = new[] { "at", "as" }, ["set"] = new[] { "as" }, ["wait"] = new[] { "at" }, ["pause"] = Array.Empty<string>(), ["each"] = new[] { "of", "as", "there", "steps" }, ["rows"] = new[] { "as", "steps" }, ["if"] = new[] { "steps" }, ["while"] = new[] { "steps" }, ["ask"] = new[] { "text", "as" }, ["say"] = new[] { "text" }, ["stop"] = new[] { "text" }, ["decide"] = new[] { "logic", "with", "as" }, ["case"] = new[] { "of", "cases" }, ["map"] = new[] { "text", "table", "as" }, ["pick"] = new[] { "as" }, ["loop"] = new[] { "times", "steps" }, ["next"] = Array.Empty<string>(), ["leave"] = Array.Empty<string>(), ["try"] = new[] { "steps" }, ["add"] = new[] { "to", "row" }, ["save"] = new[] { "rows", "file" }, ["file"] = new[] { "how", "file" }, ["check"] = new[] { "when", "text" }, ["shop"] = new[] { "of", "get", "as" }, ["upload"] = new[] { "at", "file" } };
     static readonly string[] Places = { "name", "like", "id", "row", "near", "column", "item", "kind", "nth" };
     public static List<string> Check(JsonNode? steps, Func<string, bool>? keys = null)
     {
@@ -166,7 +172,7 @@ public sealed class Routine
             {
                 "open" => "Open " + T("app"), "web" => "Go to " + T("url"), "click" => (T("how") == "double" ? "Double-click " : T("how") == "right" ? "Right-click " : "Click ") + at, "type" => $"Type “{T("text")}” in {at}", "choose" => $"Choose “{T("option")}” in {at}", "tick" => (T("on") == "false" ? "Untick " : "Tick ") + at,
                 "keys" => "Press " + T("keys"), "read" => $"Read {at}, as {{{T("as")}}}", "set" => $"Keep “{(T("value").Length > 0 ? T("value") : T("text"))}” as {{{T("as")}}}", "wait" => T("gone") == "true" ? $"Wait until {at} is gone" : $"Wait for {at}", "pause" => $"Wait {T("seconds")} seconds",
-                "each" => $"For each {Where((JsonObject)s["of"]!)}, as {{{T("as")}}}" + (T("once") == "true" ? ", never the same one twice" : "") + Only() + ":", "rows" => $"For each row of {(T("file").Length > 0 ? T("file") : T("table"))}, as {{{T("as")}}}{Only()}:", "if" => $"If {(T("when").Length > 0 ? T("when") : at.Length > 0 ? at + (T("gone") == "true" ? " is not there" : " is there") : T("var") + " is " + T("is"))}:", "while" => $"As long as {(T("when").Length > 0 ? T("when") : at + " is there")}:", "decide" => $"Decide with “{T("logic")}”, as {{{T("as")}}}", "case" => $"Depending on {T("of")}:", "map" => $"Look up “{T("text")}” in the table “{T("table")}”, as {{{T("as")}}}", "pick" => $"Pick {(T("best").Length > 0 ? $"the one with the {(T("order") == "highest" ? "highest" : "lowest")} {T("best")}" : "the first one")}{Only()}, as {{{T("as")}}}", "loop" => $"{T("times")} times:", "next" => "Go on with the next one", "leave" => "Leave this loop", "try" => $"Try{(T("times").Length > 0 ? $", up to {T("times")} times" : "")}:", "add" => $"Add a row to “{T("to")}”: {string.Join(", ", (s["row"] as JsonObject)?.Select(x => $"{x.Key} = {x.Value}") ?? Array.Empty<string>())}", "save" => $"Save “{T("rows")}” as {T("file")}", "file" => T("how") switch { "wait" => $"Wait for the file {T("file")}", "copy" => $"Copy {T("file")} to {T("to")}", "move" => $"Move {T("file")} to {T("to")}", _ => $"Find the file {T("file")}" }, "shop" => $"Get {T("get")}{((s["with"] as JsonObject)?["report"] is { } rp ? $" “{rp}”" : "")} from {T("of")}, as the list “{T("as")}”", "check" => $"Make sure that {T("when")}, or stop: “{T("text")}”",
+                "each" => $"For each {Where((JsonObject)s["of"]!)}, as {{{T("as")}}}" + (T("once") == "true" ? ", never the same one twice" : "") + Only() + ":", "rows" => $"For each row of {(T("file").Length > 0 ? T("file") : T("table"))}, as {{{T("as")}}}{Only()}:", "if" => $"If {(T("when").Length > 0 ? T("when") : at.Length > 0 ? at + (T("gone") == "true" ? " is not there" : " is there") : T("var") + " is " + T("is"))}:", "while" => $"As long as {(T("when").Length > 0 ? T("when") : at + " is there")}:", "decide" => $"Decide with “{T("logic")}”, as {{{T("as")}}}", "case" => $"Depending on {T("of")}:", "map" => $"Look up “{T("text")}” in the table “{T("table")}”, as {{{T("as")}}}", "pick" => $"Pick {(T("best").Length > 0 ? $"the one with the {(T("order") == "highest" ? "highest" : "lowest")} {T("best")}" : "the first one")}{Only()}, as {{{T("as")}}}", "loop" => $"{T("times")} times:", "next" => "Go on with the next one", "leave" => "Leave this loop", "try" => $"Try{(T("times").Length > 0 ? $", up to {T("times")} times" : "")}:", "add" => $"Add a row to “{T("to")}”: {string.Join(", ", (s["row"] as JsonObject)?.Select(x => $"{x.Key} = {x.Value}") ?? Array.Empty<string>())}", "save" => $"Save “{T("rows")}” as {T("file")}", "file" => T("how") switch { "wait" => $"Wait for the file {T("file")}", "copy" => $"Copy {T("file")} to {T("to")}", "move" => $"Move {T("file")} to {T("to")}", _ => $"Find the file {T("file")}" }, "shop" => $"Get {T("get")}{((s["with"] as JsonObject)?["report"] is { } rp ? $" “{rp}”" : "")} from {T("of")}, as the list “{T("as")}”", "upload" => $"Give the file {T("file")} to {at}", "check" => $"Make sure that {T("when")}, or stop: “{T("text")}”",
                 "ask" => $"Ask you: “{T("text")}”", "say" => $"Tell you: “{T("text")}”", "stop" => $"Stop: “{T("text")}”", _ => d
             });
             if (s["steps"] is JsonArray a) l.AddRange(Tell(a, deep + 1)); if (s["cases"] is JsonObject cs) foreach (var kv in cs) { l.Add(pad + "    " + kv.Key + ":"); if (kv.Value is JsonArray ca) l.AddRange(ca.Count == 0 ? new() { pad + "        Nothing" } : Tell(ca, deep + 2)); }
@@ -330,7 +336,7 @@ public sealed class Player
     }
     readonly HashSet<string> alike = new();
     /// <summary>A sign-in stands in the way: the user does that. True when they have.</summary>
-    bool SignIn(List<Thing> all) { if (!all.Any(t => t.Secret && !t.Off)) return false; if (w.Approve("", "Please sign in", "I never type passwords. When you are in, press Go on.", out _) != true) throw new Ends("Stopped, because nobody signed in."); return true; }
+    bool SignIn(List<Thing> all) { if (!all.Any(t => t.Secret && !t.Off)) return false; w.Forward(); if (w.Approve("", "Please sign in", "I never type passwords. When you are in, press Go on.", out _) != true) throw new Ends("Stopped, because nobody signed in."); return true; }
     Thing Need(JsonObject at, int seconds = 25)
     {
         List<Thing> l = new(); bool signed = false;
@@ -371,7 +377,7 @@ public sealed class Player
             {
                 var t = Need(At()); if (t.Secret) throw new Stuck("That is a password box.");
                 var risk = Rules.Risk(t.Name, t.Kind is "button" or "link" or "menu item", t.Kind is "check box" or "choice", w.App()); if (risk.Length == 0) risk = Rules.Claim(S(s, "risk"), t.Name);
-                Allowed(risk, t.Name.Length > 0 ? t.Name : Tell(At()), About()); w.Press(t, S(s, "how") is "double" or "right" ? S(s, "how") : "left"); wrote = ""; w.Settle(); break;
+                Allowed(risk, t.Name.Length > 0 ? t.Name : Tell(At()), About()); if (risk.Length > 0) w.Sure(); w.Press(t, S(s, "how") is "double" or "right" ? S(s, "how") : "left"); wrote = ""; w.Settle(); break;
             }
             case "type":
             {
@@ -429,6 +435,7 @@ public sealed class Player
             case "save": { var t = Fill(S(s, "rows")); var f = w.Save(Fill(S(s, "file")), tables.GetValueOrDefault(t) ?? new(), S(s, "add") == "true"); if (S(s, "as").Length > 0) vars[S(s, "as")] = f; Log.Write("routine: saved " + f); break; }
             case "file": { var f = w.Handle(S(s, "how"), Fill(S(s, "file")), Fill(S(s, "to"))); if (S(s, "as").Length > 0) vars[S(s, "as")] = f; break; }
             case "shop": { var l = w.Shop(Fill(S(s, "of")), Fill(S(s, "get")), (s["with"] as JsonObject)?.ToDictionary(x => x.Key, x => Fill(x.Value?.ToString() ?? "")) ?? new()); tables[S(s, "as")] = l; vars[S(s, "as")] = l.Count + ""; break; }
+            case "upload": { var t = Need(At()); var f = w.Handle("path", Fill(S(s, "file")), ""); if (f.Length == 0) throw new Stuck($"There is no file {Fill(S(s, "file"))}."); w.Upload(t, f); w.Settle(); break; }
             case "check": if (!True(S(s, "when"))) throw new Stuck(Fill(S(s, "text"))); break;
             case "pause": w.Wait(Math.Clamp(N(s, "seconds", 2), 0, 600) * 1000); break;
             case "wait":

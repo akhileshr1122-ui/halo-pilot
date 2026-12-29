@@ -70,7 +70,7 @@ public sealed class Paper : IWorld
     public string Ask(string t) { var a = ask(t); Do($"ask you “{t}”: {a}"); return a; } public void Tell(string t) => Do("say “" + t + "”"); public void Show(string t) { if (Regex.IsMatch(t, @"\d+ of \d+$")) Do("— " + t); }
     public List<Dictionary<string, string>> Rows(string f) { var l = rows(f); Do($"read {Path.GetFileName(f)}: {l.Count} rows"); return l; }
     public List<Dictionary<string, string>> Shop(string of, string get, Dictionary<string, string> with) { var l = shop(of, get, with); Do($"get {get} from {of}: {l.Count} rows"); return l; }
-    public string Save(string f, List<Dictionary<string, string>> l, bool add) { Do($"save {l.Count} rows as {f}"); return f; } public string Handle(string how, string f, string to) { Do(how switch { "wait" => "wait for the file " + f, "copy" => $"copy {f} to {to}", "move" => $"move {f} to {to}", _ => "find the file " + f }); return to.Length > 0 ? to : f; }
+    public void Upload(Thing t, string file) => Do($"give the file {file} to {Tell(t)}"); public string Save(string f, List<Dictionary<string, string>> l, bool add) { Do($"save {l.Count} rows as {f}"); return f; } public string Handle(string how, string f, string to) { Do(how switch { "wait" => "wait for the file " + f, "copy" => $"copy {f} to {to}", "move" => $"move {f} to {to}", _ => "find the file " + f }); return to.Length > 0 ? to : f; }
     public JsonArray? Repair(Routine r, JsonObject step, string why) => null;
 
     public sealed record Outcome(bool Good, string End, List<string> Lines, string Lost);

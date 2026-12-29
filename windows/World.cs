@@ -9,12 +9,12 @@ using System.Xml.Linq;
 namespace HaloPilot;
 
 /// <summary>The real computer, for routines: the front window with everything in it, also what is further down the page.</summary>
-public sealed class RealWorld : IWorld
+public class RealWorld : IWorld
 {
-    readonly Hub hub; readonly CancellationToken stop; bool opened; readonly Routine r; string trail = "";
+    protected readonly Hub hub; protected readonly CancellationToken stop; bool opened; protected readonly Routine r; protected string trail = "";
     public RealWorld(Hub hub, Routine r, CancellationToken stop) { this.hub = hub; this.r = r; this.stop = stop; }
-    public DateTime Now => DateTime.Now; public string App() => Win.App(Win.Front());
-    public string Place() => Eyes.Clean(Win.Title(Win.Front()), 80);
+    public DateTime Now => DateTime.Now; public virtual string App() => Win.App(Win.Front());
+    public virtual string Place() => Eyes.Clean(Win.Title(Win.Front()), 80);
     static bool Browser(string app) => app is "msedge" or "chrome" or "firefox" or "brave" or "opera" or "vivaldi";
 
     static readonly Dictionary<ControlType, string> Kinds = new()
@@ -47,7 +47,7 @@ public sealed class RealWorld : IWorld
         return new Thing { Name = name, Kind = k, Id = i.AutomationId, Value = v, X = b.X, Y = b.Y, W = b.Width, H = b.Height, Off = i.IsOffscreen, Enabled = i.IsEnabled, Secret = secret, Text = text, E = e };
     }
 
-    public List<Thing> See()
+    public virtual List<Thing> See()
     {
         stop.ThrowIfCancellationRequested(); var h = Win.Front(); if (Rules.Never(Win.App(h), Win.Title(h))) throw new Player.Ends($"{Eyes.Clean(Win.Title(h), 60)} is off limits for Halo. I stopped, and read nothing there.");
         return Things(h);
@@ -56,19 +56,19 @@ public sealed class RealWorld : IWorld
     /// <summary>The user is at the mouse or the keys: they come first.</summary>
     void Mine() { for (int i = 0; i < 600 && Win.Busy(700); i++) { if (i == 6) hub.Show(Mode.Working, "Waiting for you"); Wait(100); } var h = Win.Front(); if (Win.GetForegroundWindow() != h) Win.Raise(h); }
     static string Print(List<Thing> l) => l.Count + "|" + string.Join("|", l.Where(t => !t.Off).Take(120).Select(t => t.Name));
-    public void Settle()
+    public virtual void Settle()
     {
         Wait(300); string was = ""; for (int i = 0; i < 24; i++) { var now = Win.Title(Win.Front()) + Print(See()); if (now == was) return; was = now; Wait(260); }
     }
     static Eyes.Item Item(Thing t) { var e = (AutomationElement)t.E!; var b = e.Current.BoundingRectangle; return new Eyes.Item { E = e, Box = b, Kind = t.Kind, Label = t.Name, Text = t.Text }; }
     static void Into(Thing t) { try { if (((AutomationElement)t.E!).TryGetCurrentPattern(ScrollItemPattern.Pattern, out var p)) ((ScrollItemPattern)p).ScrollIntoView(); } catch (Exception e) when (e is InvalidOperationException or ElementNotAvailableException) { } }
-    public void Press(Thing t, string how)
+    public virtual void Press(Thing t, string how)
     {
         Mine(); trail = "clicked " + t.Name;
         try { if (t.Off) { Into(t); Wait(150); } var i = Item(t); if (!i.Box.IsEmpty) hub.Ring(i.Box, ""); if (!Eyes.Press(i, how)) throw new Player.Stuck($"Windows did not take the click on {t.Name}."); }
         catch (ElementNotAvailableException) { throw new Player.Stuck($"{t.Name} went away before I could click it."); }
     }
-    public bool Write(Thing t, string text, bool add)
+    public virtual bool Write(Thing t, string text, bool add)
     {
         Mine(); trail = "typed in " + t.Name;
         try
@@ -81,7 +81,7 @@ public sealed class RealWorld : IWorld
         }
         catch (Exception e) when (e is ElementNotAvailableException or InvalidOperationException) { return false; }
     }
-    public bool Choose(Thing t, string option)
+    public virtual bool Choose(Thing t, string option)
     {
         Mine(); trail = "chose in " + t.Name; var e = (AutomationElement)t.E!; string V() { try { return e.TryGetCurrentPattern(ValuePattern.Pattern, out var p) ? ((ValuePattern)p).Current.Value ?? "" : ""; } catch (Exception x) when (x is InvalidOperationException or ElementNotAvailableException) { return ""; } }
         bool Is() => V().Trim().Equals(option.Trim(), StringComparison.OrdinalIgnoreCase); if (Is()) return true;
@@ -98,9 +98,9 @@ public sealed class RealWorld : IWorld
         }
         catch (Exception y) when (y is InvalidOperationException or ElementNotAvailableException) { return false; }
     }
-    public void Keys(string k) { Mine(); if (Eyes.SecretFocus()) throw new Player.Stuck("The cursor stands in a password box."); trail = "pressed " + k; if (!Win.Press(k)) throw new Player.Stuck("Windows did not take the keys."); Wait(120); }
-    public void Open(string app) { Mine(); var no = Apps.Open(app); if (no.Length > 0) throw new Player.Stuck(no); Wait(900); opened = false; }
-    public void Web(string url)
+    public virtual void Keys(string k) { Mine(); if (Eyes.SecretFocus()) throw new Player.Stuck("The cursor stands in a password box."); trail = "pressed " + k; if (!Win.Press(k)) throw new Player.Stuck("Windows did not take the keys."); Wait(120); }
+    public virtual void Open(string app) { Mine(); var no = Apps.Open(app); if (no.Length > 0) throw new Player.Stuck(no); Wait(900); opened = false; }
+    public virtual void Web(string url)
     {
         Mine(); if (Regex.IsMatch(url, "^file:")) throw new Player.Stuck("That is no web address.");
         // The first page gets a tab of its own; after that it stays in there.
@@ -112,9 +112,9 @@ public sealed class RealWorld : IWorld
 
     // ---- Files
 
-    static string At(string f) { f = Environment.ExpandEnvironmentVariables(f.Replace("~", Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))); if (!Path.IsPathRooted(f)) f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Halo", f); return Path.GetFullPath(f); }
+    protected static string At(string f) { f = Environment.ExpandEnvironmentVariables(f.Replace("~", Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))); if (!Path.IsPathRooted(f)) f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Halo", f); return Path.GetFullPath(f); }
     /// <summary>"C:\Downloads\orders*.csv": the newest one that is finished.</summary>
-    static string Newest(string f) { if (!f.Contains('*')) return f; var d = Path.GetDirectoryName(f) ?? ""; return Directory.Exists(d) ? Directory.GetFiles(d, Path.GetFileName(f)).Where(x => !Path.GetFileName(x).StartsWith("~$") && !Regex.IsMatch(x, @"\.(?:crdownload|tmp|part)$")).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault() ?? f : f; }
+    protected static string Newest(string f) { if (!f.Contains('*')) return f; var d = Path.GetDirectoryName(f) ?? ""; return Directory.Exists(d) ? Directory.GetFiles(d, Path.GetFileName(f)).Where(x => !Path.GetFileName(x).StartsWith("~$") && !Regex.IsMatch(x, @"\.(?:crdownload|tmp|part)$")).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault() ?? f : f; }
     public List<Dictionary<string, string>> Rows(string file)
     {
         file = Newest(At(file)); if (!File.Exists(file)) throw new Player.Stuck($"There is no file {file}.");
@@ -132,21 +132,28 @@ public sealed class RealWorld : IWorld
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw new Player.Stuck($"I can't save {Path.GetFileName(file)}. Is it open in Excel?"); }
     }
     public List<Dictionary<string, string>> Shop(string of, string get, Dictionary<string, string> with) { hub.Show(Mode.Working, $"Asking {of} for {get}"); return (HaloPilot.Shop.Find(of) ?? throw new Player.Stuck($"“{of}” is not connected. Open Halo Pilot > Shops.")).Ask(get, with, stop); }
-    public string Handle(string how, string file, string to)
+    /// <summary>A web page or program opens Windows' own window for files; the name goes in there.</summary>
+    public virtual void Upload(Thing t, string file)
+    {
+        Mine(); var was = Win.Front(); Press(t, "left"); nint h = 0; for (int i = 0; i < 40; i++) { Wait(200); h = Win.GetForegroundWindow(); if (h != was && Win.Class(h) == "#32770") break; h = 0; } if (h == 0) throw new Player.Stuck("No window for choosing a file came up.");
+        var box = Things(h).Where(x => x.Text && Regex.IsMatch(x.Name, "(?i)file name|nom du fichier|dateiname")).FirstOrDefault() ?? Things(h).LastOrDefault(x => x.Text) ?? throw new Player.Stuck("I don't find the box for the file name."); if (!Eyes.Write(Item(box), file, false)) throw new Player.Stuck("Windows did not take the file name."); Win.Press("enter"); for (int i = 0; i < 40 && Win.IsWindow(h) && Win.IsWindowVisible(h); i++) Wait(200); if (Win.IsWindow(h) && Win.IsWindowVisible(h)) throw new Player.Stuck($"Windows did not take the file {Path.GetFileName(file)}."); trail = "gave the file " + file;
+    }
+    public virtual string Handle(string how, string file, string to)
     {
         file = At(file); if (how == "wait") { for (int i = 0; i < 240; i++) { var f = Newest(file); if (File.Exists(f) && File.GetLastWriteTime(f) > began.AddSeconds(-2)) { long a = new FileInfo(f).Length; Wait(500); if (new FileInfo(f).Length == a) return f; } Wait(500); } throw new Player.Stuck($"No new file {Path.GetFileName(file)} came."); }
         file = Newest(file); if (how == "find") return File.Exists(file) ? file : ""; if (!File.Exists(file)) throw new Player.Stuck($"There is no file {file}."); if (how == "path") return file;
         to = At(to); if (Directory.Exists(to) || to.EndsWith('\\')) to = Path.Combine(to, Path.GetFileName(file)); if (Path.GetExtension(to).Length == 0) to += Path.GetExtension(file); if (File.Exists(to)) throw new Player.Stuck($"{Path.GetFileName(to)} is there already. I never write over files.");
         try { Directory.CreateDirectory(Path.GetDirectoryName(to)!); if (how == "copy") File.Copy(file, to); else File.Move(file, to); return to; } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw new Player.Stuck($"I can't {how} {Path.GetFileName(file)}: {e.Message}"); }
     }
-    readonly DateTime began = DateTime.Now;
+    protected readonly DateTime began = DateTime.Now;
 
+    protected virtual bool Own => false;
     public JsonArray? Repair(Routine r, JsonObject step, string why)
     {
         if (Claude.Where() == null) return null; hub.Show(Mode.Thinking, "Something changed. Looking for another way");
         try
         {
-            using var c = Claude.New(Claude.Careful, "medium", "teach.txt"); var things = See(); if (things.Any(t => t.Secret && !t.Off)) return null; var pic = Eyes.Picture(Win.Front());
+            using var c = Claude.New(Claude.Careful, "medium", "teach.txt"); var things = See(); if (things.Any(t => t.Secret && !t.Off)) return null; var pic = Own ? null : Eyes.Picture(Win.Front());
             var text = $"REPAIR\nRoutine: {r.Name}. {r.Sum}\nAll its steps: {r.Steps.ToJsonString()}\nThis step no longer works: {step.ToJsonString()}\nWhy: {why}\nLast thing done: {trail}\n<screen>\nProgram: {App()}, window \"{Place()}\"\n{Lesson.Lines(things, 9000)}\n</screen>";
             JsonNode q = pic == null ? JsonValue.Create(text)! : new JsonArray(Eyes.Image(pic.Jpeg), new JsonObject { ["type"] = "text", ["text"] = text });
             var a = Lesson.Json(c.Ask(q, stop)); if (a?["steps"] is JsonArray s && s.Count > 0) { Log.Write("routine: repair " + s.ToJsonString()); return (JsonArray)s.DeepClone(); } Log.Write("routine: no repair: " + a?["say"]); return null;

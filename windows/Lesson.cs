@@ -31,6 +31,30 @@ public sealed class Lesson : IDisposable
     List<Thing> latest = new(); nint window; long seen, took, hot; HashSet<string> names = new(); string held = ""; string page = "", title = ""; int steps, pages; volatile Thing? typing; AutomationElement? combo; string comboWas = ""; bool never;
     public int Steps => steps;
 
+    /// <summary>In Halo's own browser the page itself tells what happens.</summary>
+    public Lesson(Action<int> counts, bool web) { this.counts = counts; mouse = OnMouse; keys = OnKey; worker = new Thread(() => { foreach (var a in told.GetConsumingEnumerable()) try { a(); } catch (Exception e) { Log.Write("lesson: " + e.GetType().Name + " " + e.Message); } }) { IsBackground = true, Name = "lesson" }; worker.Start(); Log.Write("lesson: begins in Halo's browser"); }
+    readonly BlockingCollection<Action> told = new();
+    public void Told(string what, int i, string text, string url, string title, List<Thing> page_) { if (!off && !told.IsAddingCompleted) told.Add(() => Web(what, i, text, url, title, page_)); }
+    void Web(string what, int i, string text, string url, string title, List<Thing> now)
+    {
+        if (Rules.Never("", title) || Rules.Never("", url.Split('/').Skip(2).FirstOrDefault("").Replace('.', ' '))) return; latest = now; var t = i >= 0 && i < now.Count ? now[i] : null;
+        bool Private(string v) => Rules.TooPrivate(v) && !Regex.IsMatch(v.Trim(), @"^\d{8,14}$");
+        switch (what)
+        {
+            case "page": NewPage("halo", title, url); break;
+            case "secret": Add("types a password (not kept)"); break;
+            case "click": case "right": if (t == null) break; if (t.Secret) { Add("click a password box"); break; } if (what == "click" && Copies.Pages.Count > 0) went = (Copies.Pages.Count - 1, t, Player.Row(t, latest)); if (t.Text) break; Add((what == "right" ? "right-click " : "click ") + Tell(t) + (t.Kind is "check box" or "choice" ? t.Value == "on" ? " (was on)" : " (was off)" : "")); break;
+            case "type": if (t != null) Add(t.Secret ? "types a password (not kept)" : Private(text) ? $"type in {Tell(t)} (what was typed is not known)" : $"type in {Tell(t)}; it now holds \"{Eyes.Clean(text, 400)}\""); break;
+            case "choose": if (t != null) Add($"choose \"{Eyes.Clean(text, 120)}\" in {Tell(t)}"); break; case "file": if (t != null) Add($"choose the file \"{Eyes.Clean(text, 200)}\" in {Tell(t)}"); break;
+            case "key": Add("press " + text); break; case "copy": if (!Private(text)) Add($"press ctrl+c; copied \"{Eyes.Clean(text, 300)}\""); break; case "download": Add($"a file is downloaded: \"{Eyes.Clean(text, 200)}\"", false); break;
+        }
+    }
+    void NewPage(string app, string t, string url)
+    {
+        pages++; if (Copies.Pages.Count < 30) { Copies.Pages.Add(new Copies.Page { App = app, Title = Eyes.Clean(t, 200), Url = url, Things = latest.Take(1500).Select(x => x with { E = null }).ToList() }); if (went is { } g) Copies.Moves.Add(new Copies.Move { From = g.Page, On = g.On with { E = null }, Row = g.Row, To = Copies.Pages.Count - 1 }); went = null; }
+        Add($"PAGE program {app}, window \"{Eyes.Clean(t, 140)}\"" + (url.Length > 0 ? ", address " + url : ""), false); if (pages <= 14) lock (gate) trace.Append("<screen>\n").Append(Lines(latest, pages <= 5 ? 6000 : 3000)).Append("\n</screen>\n");
+    }
+
     public Lesson(Action<int> counts)
     {
         this.counts = counts; mouse = OnMouse; keys = OnKey;
@@ -52,7 +76,7 @@ public sealed class Lesson : IDisposable
     /// <summary>What the user says meanwhile helps to understand it.</summary>
     public void Note(string said) { Add("THE USER SAYS: " + Eyes.Clean(said, 300), false); Log.Write("lesson: note"); }
     /// <summary>Everything, when the user is done.</summary>
-    public string End() { Thread.Sleep(250); off = true; raw.CompleteAdding(); worker.Join(9000); loop?.ExitThread(); Log.Write($"lesson: ends with {steps} steps and {pages} pages"); lock (gate) return trace.ToString(); }
+    public string End() { Thread.Sleep(250); told.CompleteAdding(); raw.CompleteAdding(); worker.Join(9000); off = true; loop?.ExitThread(); Log.Write($"lesson: ends with {steps} steps and {pages} pages"); lock (gate) return trace.ToString(); }
 
     void Work()
     {
@@ -78,9 +102,8 @@ public sealed class Lesson : IDisposable
         // A page can change without another title or address: signing in does that.
         var said_ = latest.Where(x => !x.Off && x.Name.Length > 0).Select(x => x.Name).ToHashSet(); bool same = said_.Count == 0 || names.Count == 0 || 2.0 * said_.Intersect(names).Count() / (said_.Count + names.Count) > .7; if (p == page && same) { window = h; title = t; return; }
         // Only when it has finished loading.
-        Thread.Sleep(350); if (Win.Front() == h) latest = RealWorld.Things(h); names = latest.Where(x => !x.Off && x.Name.Length > 0).Select(x => x.Name).ToHashSet(); t = Win.Title(h); url = Url(latest); window = h; title = t; page = Win.App(h) + "|" + t + "|" + url; pages++;
-        if (Copies.Pages.Count < 30) { Copies.Pages.Add(new Copies.Page { App = Win.App(h), Title = Eyes.Clean(t, 200), Url = url, Things = latest.Take(1500).Select(x => x with { E = null }).ToList() }); if (went is { } g) Copies.Moves.Add(new Copies.Move { From = g.Page, On = g.On with { E = null }, Row = g.Row, To = Copies.Pages.Count - 1 }); went = null; }
-        Add($"PAGE program {Win.App(h)}, window \"{Eyes.Clean(t, 140)}\"" + (url.Length > 0 ? ", address " + url : ""), false); if (pages <= 14) lock (gate) trace.Append("<screen>\n").Append(Lines(latest, pages <= 5 ? 6000 : 3000)).Append("\n</screen>\n");
+        Thread.Sleep(350); if (Win.Front() == h) latest = RealWorld.Things(h); names = latest.Where(x => !x.Off && x.Name.Length > 0).Select(x => x.Name).ToHashSet(); t = Win.Title(h); url = Url(latest); window = h; title = t; page = Win.App(h) + "|" + t + "|" + url;
+        NewPage(Win.App(h), t, url);
     }
     static string Url(List<Thing> l) => l.FirstOrDefault(t => t.Text && Regex.IsMatch(t.Name, @"^(?:address and search bar|address|search or enter address|search with .* or enter address)$", RegexOptions.IgnoreCase))?.Value ?? "";
 

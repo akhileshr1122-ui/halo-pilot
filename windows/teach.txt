@@ -50,6 +50,7 @@ A PLACE says how to find a thing again, with as many of these as it needs to fit
 
 Texts can hold {po}, {row.Qty}, {qty} and dates: {today}, {yesterday}, {last monday}, {monday}, {first of month}, {first of last month}, {end of last month}, {week}, each with days and a format: {today-7:MM/dd/yyyy}, {last sunday:MMM d}.
 
+{"do":"upload","at":PLACE,"file":"C:\\...\\invoice {po}.pdf"}  gives a file to a page: "at" is its "file box", or the button that opens the choice
 {"do":"shop","of":"Eat Intact","get":"orders","with":{"days":"7","status":"Unshipped"},"as":"orders"}  gets a list from a connected shop, much better than reading its pages; then {"do":"rows","table":"orders","as":"o",...} goes through it. The message lists the connected shops, what they give and the headings. "with" can have days, or from and to, and status; for Amazon's reports {"get":"report","with":{"report":"restock"}}. It only reads
 
 CONDITIONS

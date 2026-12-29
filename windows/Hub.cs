@@ -131,7 +131,7 @@ public sealed class Hub : Ear.ITo
 
     // ---- Routines: shown once, then done without Claude
 
-    volatile Lesson? lesson; volatile CancellationTokenSource? job; readonly Timer clock; string about = ""; volatile bool locked;
+    volatile Lesson? lesson; volatile CancellationTokenSource? job; readonly Timer clock; string about = ""; volatile bool locked, owned;
     public bool Teaching => lesson != null; public string Playing { get; private set; } = "";
     public void Locked(bool is_) => locked = is_;
     [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint f);
@@ -154,17 +154,21 @@ public sealed class Hub : Ear.ITo
     public bool Plan(Routine r, string when) { when = when.Trim().TrimEnd('.'); if (when.Length == 0) { r.When = ""; r.Due = default; } else { if (Times.Next(when, DateTime.Now) is not { } d) return false; r.When = when; r.Due = d; } r.Save(); Changed?.Invoke(); return true; }
 
     /// <summary>Begins to watch the user do it.</summary>
-    public void Teach(string what)
+    public void Teach(string what, bool own = false)
     {
         if (lesson != null) return; if (job != null || runner != null) { Finish(null, "Let me finish this first.", true, false); return; }
         if (Claude.Where() == null) { Finish(null, "To learn something new I need Claude Code once. Open Halo Pilot to set it up.", true, true); return; }
         about = what; EndLive("a lesson begins"); if (ear == null && !Program.Testing) ui.BeginInvoke(() => Listen(true));
-        ui.Invoke(() => { Program.Main_?.Aside(); orb.Teach(() => EndLesson(true), () => EndLesson(false)); }); var f = Win.Front(); if (f != 0) Win.Raise(f);
-        lesson = new Lesson(n => ui.BeginInvoke(() => orb.Steps(n))); Changed?.Invoke(); if (Store.D.Speak && Listening) Aloud("I'm watching. Do it once, from the beginning.", () => { });
+        ui.Invoke(() => { Program.Main_?.Aside(); orb.Teach(() => EndLesson(true), () => EndLesson(false)); }); if (own)
+        {
+            var b = HaloBrowser.Get(this); b.Forward(); var w = lesson = new Lesson(n => ui.BeginInvoke(() => orb.Steps(n)), true); b.Got = f => w.Told("download", -1, Path.GetFileName(f), b.At, b.Name_, new());
+            b.Teaching(o => w.Told(o["what"]?.ToString() ?? "", int.TryParse(o["i"]?.ToString(), out var i) ? i : -1, o["text"]?.ToString() ?? "", o["page"]?["url"]?.ToString() ?? "", o["page"]?["title"]?.ToString() ?? "", HaloBrowser.Things(o["page"])));
+        }
+        else { var f = Win.Front(); if (f != 0) Win.Raise(f); lesson = new Lesson(n => ui.BeginInvoke(() => orb.Steps(n))); } owned = own; Changed?.Invoke(); if (Store.D.Speak && Listening) Aloud("I'm watching. Do it once, from the beginning.", () => { });
     }
     void EndLesson(bool keep)
     {
-        var l = lesson; if (l == null) return; lesson = null; ui.BeginInvoke(orb.Asked);
+        var l = lesson; if (l == null) return; lesson = null; bool own = owned; if (own) { var b = HaloBrowser.Get(this); b.Teaching(null); b.Got = null; } ui.BeginInvoke(orb.Asked);
         if (!keep) { l.Dispose(); Changed?.Invoke(); Finish(null, "Okay, I forgot it.", false, false); return; }
         var stop = new CancellationTokenSource(); job = stop; Changed?.Invoke();
         new Thread(() =>
@@ -173,7 +177,7 @@ public sealed class Hub : Ear.ITo
             try
             {
                 Show(Mode.Thinking, "Working out the steps. This takes a minute or two"); var trace = l.End(); if (Program.Testing) File.WriteAllText(Path.Combine(Log.Home, "lesson.txt"), trace);
-                if (l.Steps == 0) say = "I saw nothing to learn. Say “Halo, learn this” and then do it."; else { r = Lesson.Learn(trace, l.Copies, about, this, stop.Token); r.Save(); l.Copies.Save(r.Name); Log.Write("routine: learned " + r.Name + ": " + r.Steps.ToJsonString()); say = $"I've learned it. Say “Halo, {(r.Says.FirstOrDefault() ?? "run " + r.Name)}” and I do it by myself."; bad = false; }
+                if (l.Steps == 0) say = "I saw nothing to learn. Say “Halo, learn this” and then do it."; else { r = Lesson.Learn(trace, l.Copies, about, this, stop.Token); r.Own = own; r.Save(); l.Copies.Save(r.Name); Log.Write("routine: learned " + r.Name + ": " + r.Steps.ToJsonString()); say = $"I've learned it. Say “Halo, {(r.Says.FirstOrDefault() ?? "run " + r.Name)}” and I do it by myself."; bad = false; }
             }
             catch (OperationCanceledException) { say = "Stopped"; } catch (Claude.Problem e) { say = e.Message; } catch (Exception e) { Log.Write("crash: " + e); say = "That did not work."; }
             finally { l.Dispose(); job = null; Changed?.Invoke(); }
@@ -188,7 +192,7 @@ public sealed class Hub : Ear.ITo
         var stop = new CancellationTokenSource(); job = stop; Playing = r.Name; Changed?.Invoke(); Show(Mode.Working, r.Name);
         new Thread(() =>
         {
-            string say; bool bad = true; var p = new Player(r, new RealWorld(this, r, stop.Token)); int fixes = r.Fixes; var began = DateTime.Now; Log.Write($"routine: {r.Name} begins"); SetThreadExecutionState(0x80000003); ui.Invoke(() => Program.Main_?.Aside());
+            string say; bool bad = true; var p = new Player(r, r.Own ? new BrowserWorld(this, r, stop.Token) : new RealWorld(this, r, stop.Token)); int fixes = r.Fixes; var began = DateTime.Now; Log.Write($"routine: {r.Name} begins"); SetThreadExecutionState(0x80000003); ui.Invoke(() => Program.Main_?.Aside());
             try { say = p.Run(); bad = false; r.Runs++; if (r.Fixes > fixes) say += " One step had changed. I found it, and now I know the new way."; }
             catch (Player.Stuck e) { say = $"{r.Name}: {e.Message}{(p.Did > 0 ? $" {p.Did} are done." : "")}{(p.Failed.Count > 0 ? $" {p.Failed.Count} did not work." : "")}"; Log.Write("routine: stuck for good: " + e.Message); }
             catch (OperationCanceledException) { say = p.Did > 0 ? $"Stopped. {p.Did} are done." : "Stopped"; bad = false; } catch (Exception e) { Log.Write("crash: " + e); say = "That did not work."; }
@@ -205,7 +209,7 @@ public sealed class Hub : Ear.ITo
     /// <summary>Whether a routine is due.</summary>
     void Tick()
     {
-        if (locked || job != null || runner != null || lesson != null || asked != null) return; var now = DateTime.Now; var r = Routine.All.FirstOrDefault(r => r.When.Length > 0 && r.Due != default && r.Due <= now); if (r == null) return;
+        if (job != null || runner != null || lesson != null || asked != null) return; var now = DateTime.Now; var r = Routine.All.FirstOrDefault(r => (!locked || r.Own) && r.When.Length > 0 && r.Due != default && r.Due <= now); if (r == null) return;
         var due = r.Due; r.Due = Times.Next(r.When, now) ?? default; r.Save(); Changed?.Invoke(); Log.Write($"routine: {r.Name} is due since {due:HH:mm}");
         if (now - due > TimeSpan.FromMinutes(15)) { if (Approve("", $"Do “{r.Name}” now?", $"It was due {due:dddd h:mm tt}, and the computer was off or busy.", CancellationToken.None) == true) Play(r, false); else Finish(null, "Okay, next time.", false, false); return; }
         var stop = new CancellationTokenSource(); job = stop; for (int i = 10; i > 0; i--) { Show(Mode.Working, $"{r.Name} starts in {i}. Click me to stop it"); if (stop.Token.WaitHandle.WaitOne(1000)) { job = null; Finish(null, "Okay, not now.", false, false); return; } } job = null; Play(r, false);
