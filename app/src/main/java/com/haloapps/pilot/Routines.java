@@ -39,7 +39,7 @@ public final class Routines extends BroadcastReceiver {
         synchronized void write() { try { File n = new File(file.getPath() + ".new"); Files.write(n.toPath(), Json.write(all).getBytes(StandardCharsets.UTF_8)); Files.move(n.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); } catch (IOException e) { Brain.log("routine: not saved: " + e.getMessage()); } }
     }
     private static File dir(Context c) { File d = new File(c.getFilesDir(), "routines"); d.mkdirs(); return d; }
-    static synchronized List<One> all(Context c) { List<One> l = new ArrayList<>(); File[] f = dir(c).listFiles((d, n) -> n.endsWith(".json")); if (f != null) { Arrays.sort(f); for (File x : f) try { l.add(new One(x, Json.map(Json.read(Files.readString(x.toPath()))))); } catch (IOException | RuntimeException e) { Brain.log("routine: " + x.getName() + " is unreadable"); } } return l; }
+    static synchronized List<One> all(Context c) { List<One> l = new ArrayList<>(); File[] f = dir(c).listFiles((d, n) -> n.endsWith(".json")); if (f != null) { Arrays.sort(f); for (File x : f) try { l.add(new One(x, Json.map(Json.read(new String(Files.readAllBytes(x.toPath()), StandardCharsets.UTF_8))))); } catch (IOException | RuntimeException e) { Brain.log("routine: " + x.getName() + " is unreadable"); } } return l; }
     static One find(Context c, String name) { for (One o : all(c)) if (o.name().equals(name)) return o; return null; }
     /** Takes a file from the laptop. Gives back what is wrong, or "". A newer one takes the place of the old one, but what is done stays done. */
     static String add(Context c, String text) {
