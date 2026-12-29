@@ -318,7 +318,7 @@ public final class MainActivity extends Activity {
         int bad = Store.troubles(this).length();
         l.addView(row("Problems", bad == 0 ? "What failed, why, and try again" : bad == 1 ? "1 thing that did not work" : bad + " things that did not work", this::troubles), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("What Halo heard", "Find out why it did or did not listen", this::heard), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
-        l.addView(toggle("Lower music when I speak", "Turns your music down as soon as someone talks, so Halo hears the rest.", store.dips(), on -> store.dips(on)), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
+        l.addView(toggle("Lower music when I speak", store.voice() == null ? "Works after you teach Halo your voice, above." : "Only for your own voice. Videos and other people never change the volume.", store.dips(), on -> store.dips(on)), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
         if (missing().length > 0) l.addView(row("Allow calls, texts, calendar and camera", "Needed to do those by voice", () -> { if (tried) details(); else { tried = true; requestPermissions(missing(), 4); } }), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         if (!android.os.Environment.isExternalStorageManager()) l.addView(row("Allow files", "So Halo can find and edit your documents", () -> { try { startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.fromParts("package", getPackageName(), null))); } catch (RuntimeException e) { startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)); } }), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("Choose blocked apps", "Halo never opens or reads these", this::apps), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));

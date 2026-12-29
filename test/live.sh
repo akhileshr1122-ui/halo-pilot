@@ -10,6 +10,12 @@ clear; press "Listen for “Halo”"; heard "ear: ready" "the ear starts" 60; sl
 echo "--- learns the voice"
 press "Safety and settings"; sleep 2; press "Teach Halo your voice"; heard "lesson: starts" "the voice lesson starts"; sleep 2; for i in 1 2 3 4 5 6; do speak l$i; sleep 7; done; heard "lesson: done" "learns the voice"; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1; adb shell input keyevent HOME; sleep 2
 cost() { adb shell top -b -n 1 -d 6 -H -p $(adb shell pidof $P | tr -d "\r") | sed 1,4d | head -7; }
+echo "--- videos and music keep their volume"
+music() { adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music $1 >/dev/null; }
+vol() { adb shell cmd media_session volume --stream 3 --get | grep -oE "volume is [0-9]+" | grep -oE "[0-9]+"; }
+paused() { logs | grep -cE "music paused|music from"; }
+adb shell cmd media_session volume --stream 3 --set 12 >/dev/null; V=$(vol); clear; music true; sleep 12; never "call mode on" "stays out of call mode while something plays"; speak other; sleep 7; speak otherdown; sleep 7; speak otherdown; sleep 7; [ "$(vol)" = "$V" ] && [ $(paused) = 0 ]; ok $? "voices in a video change nothing ($(vol) of $V, $(paused) pauses)"; adb shell dumpsys audio | grep -iE "mode owner|Audio mode" | head -2; music false; sleep 6
+adb shell run-as $P touch files/callhelps; clear; music true; heard "ear: call mode on" "with the call filter chosen: on" 15; heard "ear: call mode takes" "it helps" 25; clear; speak otherdown; sleep 6; [ "$(vol)" = "$V" ]; ok $? "someone else still changes nothing"; heard "a voice, not yours" "and it knows why" 3; clear; speak open; heard "ear: a voice, music from|music paused" "your own voice does"; heard "quick: open" "and the command is heard"; sleep 9; [ "$(vol)" = "$V" ]; ok $? "then it is as loud as before ($(vol))"; music false; heard "ear: call mode off" "leaves call mode" 20; adb shell run-as $P rm files/callhelps; sleep 3
 echo "--- side talk, without the live view"
 sleep 10; clear; N=$(count); speak open; heard "quick: open messages test: Opened" "opens an app"; sleep 4; clear; speak side1; heard "-> Not for me" "hears that a question is for someone else"; sleep 3; speak side2; sleep 7; [ "$(logs | grep -c -- "-> Not for me")" = 2 ]; ok $? "and a story too"; never "task:|quick:|device:" "side talk starts nothing"; sleep 1; shot 110-side; [ $(count) = $N ]; ok $? "and asks Claude nothing"
 speak down; heard "quick: down .*Scrolled" "a command right after it still works"

@@ -174,7 +174,13 @@ public final class WakeService extends Service implements Ear.To {
     private int low = -1, idle;
     private long idleFrom, restUntil;
     private final Runnable rise = this::rise;
-    @Override public void voice() { main.post(this::dip); }
+    /** Only the user's own voice turns anything down. People in a video, a song or the room never do. */
+    @Override public void voice(java.util.function.Function<float[], Float> mine) {
+        float[] me = store.voice();
+        if (!store.dips() || me == null || ducked) return;
+        float like = mine.apply(me);
+        if (like >= .42f) main.post(this::dip); else if (low < 0) Brain.log("ear: a voice, not yours, " + Math.round(like * 100));
+    }
     private void dip() {
         if (!store.dips() || ducked || ear == null || ear.speaking || pupil != null || !media && low < 0) return;
         long now = SystemClock.uptimeMillis();
@@ -217,7 +223,9 @@ public final class WakeService extends Service implements Ear.To {
     private final ArrayDeque<Object[]> lately = new ArrayDeque<>();
     private volatile long since, called = -60_000;
     private String lately() { StringBuilder b = new StringBuilder(); synchronized (lately) { lately.removeIf(x -> SystemClock.uptimeMillis() - (long) x[1] > 20_000); for (Object[] x : lately) if ((long) x[1] > since) b.append(x[0]).append(". "); } return b.toString(); }
-    @Override public void began() { since = SystemClock.uptimeMillis() - 700; over = ear.speaking ? saying : ""; inTime = session; inFresh = SystemClock.uptimeMillis() - talked < FRESH; }
+    private int tries;
+    private float mine;
+    @Override public void began() { tries = 0; mine = 0; since = SystemClock.uptimeMillis() - 700; over = ear.speaking ? saying : ""; inTime = session; inFresh = SystemClock.uptimeMillis() - talked < FRESH; }
 
     private String name(String text, boolean mine) { return Voice.wake(text, mine ? store.aliases() : java.util.Set.of()); }
 
@@ -225,6 +233,14 @@ public final class WakeService extends Service implements Ear.To {
         if (pupil != null || Voice.echo(text, saying)) return;
         String w = sound ? Voice.within(text) : name(text, false);
         boolean nearly = sound && media && w == null && Voice.nearly(text);
+        // "Hello" in a video is not the user. Nothing is paused for it.
+        if (media && (w != null || nearly) && !ducked) {
+            float[] me = store.voice();
+            if (me != null) {
+                if (++tries % 8 == 1) mine = ear.mine(me);
+                if (mine < (nearly ? .36f : .26f)) return;
+            }
+        }
         main.post(() -> {
             if (nearly) perhaps();
             PilotService p = PilotService.on;
