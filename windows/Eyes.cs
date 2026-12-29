@@ -26,9 +26,9 @@ public static class Eyes
         [ControlType.TabItem] = "tab", [ControlType.TreeItem] = "tree item", [ControlType.DataItem] = "row", [ControlType.Slider] = "slider", [ControlType.Text] = "text", [ControlType.Image] = "picture", [ControlType.HeaderItem] = "column", [ControlType.Spinner] = "number box",
     };
 
-    public static Screen Look()
+    public static Screen Look() => Look(Win.Front());
+    public static Screen Look(nint h)
     {
-        var h = Win.Front();
         var s = new Screen { Window = h, App = Win.App(h), Title = Win.Title(h) };
         if (h == 0 || Rules.Never(s.App, s.Title)) return s;
         // A program that hangs must not hang Halo.
@@ -101,23 +101,43 @@ public static class Eyes
         try { return t.Wait(9000) ? Regex.Replace(t.Result, @"(?:\r?\n\s*){2,}", "\n").Replace("</page", "< /page") : ""; } catch (AggregateException) { return ""; }
     }
 
-    public sealed record Shot(string Jpeg, int W, int H, int Left, int Top, double Scale);
-    /// <summary>A picture of the front window only: what else is open stays unseen.</summary>
+    /// <summary>Whether a password box, or one for a code or a card, is in the window. When that cannot be found out, it counts as one.</summary>
+    public static bool Secrets(nint h)
+    {
+        var t = Task.Run(() =>
+        {
+            var c = new CacheRequest { AutomationElementMode = AutomationElementMode.None, TreeScope = TreeScope.Element }; c.Add(AutomationElement.NameProperty); c.Add(AutomationElement.IsPasswordProperty);
+            var root = AutomationElement.FromHandle(h);
+            using (c.Activate())
+                foreach (AutomationElement e in root.FindAll(TreeScope.Descendants, new AndCondition(new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Edit), new PropertyCondition(AutomationElement.IsOffscreenProperty, false))))
+                    if (e.Cached.IsPassword || Rules.Secret(Clean(e.Cached.Name, 160))) return true;
+            return false;
+        });
+        try { if (t.Wait(3000)) return t.Result; Log.Write("eyes: could not check for a password box in time"); return true; } catch (AggregateException e) { Log.Write("eyes: could not check for a password box: " + e.InnerException?.Message); return true; }
+    }
+
+    public sealed record Shot(string Jpeg, int W, int H, int Left, int Top, double Scale, nint Window);
+    /// <summary>One window as it looks, also when another one lies over it. Nothing else that is open gets into the picture. Null when it gives none, such as a protected film.</summary>
+    public static Bitmap? Grab(nint h, out Win.Rect r)
+    {
+        if (!Win.GetWindowRect(h, out r) || r.W < 20 || r.H < 20 || Win.IsIconic(h) || Win.IsHungAppWindow(h)) return null;
+        var a = new Bitmap(r.W, r.H, PixelFormat.Format24bppRgb);
+        using (var g = Graphics.FromImage(a)) { var dc = g.GetHdc(); bool ok; try { ok = Win.PrintWindow(h, dc, 2); } finally { g.ReleaseHdc(dc); } if (ok && !Flat(a)) return a; }
+        // Some old programs do not draw themselves on request. Then what is on the screen there, unless something off limits lies over it.
+        if (Win.Front() == h && !Covered(h, r))
+            try { using var g = Graphics.FromImage(a); g.CopyFromScreen(r.L, r.T, 0, 0, new Size(r.W, r.H)); if (!Flat(a)) return a; } catch (System.ComponentModel.Win32Exception) { }
+        a.Dispose(); return null;
+    }
+    static bool Flat(Bitmap a) { var c = a.GetPixel(a.Width / 2, a.Height / 2); for (int y = 1; y < 24; y++) for (int x = 1; x < 24; x++) if (a.GetPixel(a.Width * x / 24, a.Height * y / 24) != c) return false; return true; }
+    static bool Covered(nint h, Win.Rect r) { for (var w = Win.GetWindow(h, 3); w != 0; w = Win.GetWindow(w, 3)) if (Win.IsWindowVisible(w) && Win.GetWindowRect(w, out var o) && o.L < r.R && o.R > r.L && o.T < r.B && o.B > r.T && Rules.Never(Win.App(w), Win.Title(w))) return true; return false; }
+    public static Bitmap Smaller(Bitmap a, double k) { var b = new Bitmap(Math.Max(1, (int)(a.Width * k)), Math.Max(1, (int)(a.Height * k)), PixelFormat.Format24bppRgb); using var g = Graphics.FromImage(b); g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.DrawImage(a, 0, 0, b.Width, b.Height); return b; }
+    public static string Jpeg(Bitmap b) { using var m = new MemoryStream(); using var q = new EncoderParameters(1); q.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, 78L); b.Save(m, ImageCodecInfo.GetImageEncoders().First(e => e.MimeType == "image/jpeg"), q); return Convert.ToBase64String(m.ToArray()); }
+    public static System.Text.Json.Nodes.JsonObject Image(string jpeg) => new() { ["type"] = "image", ["source"] = new System.Text.Json.Nodes.JsonObject { ["type"] = "base64", ["media_type"] = "image/jpeg", ["data"] = jpeg } };
     public static Shot? Picture(nint h)
     {
-        if (!Win.GetWindowRect(h, out var r)) return null;
-        var v = System.Windows.Forms.SystemInformation.VirtualScreen;
-        int l = Math.Max(r.L, v.Left), t = Math.Max(r.T, v.Top), w = Math.Min(r.R, v.Right) - l, hh = Math.Min(r.B, v.Bottom) - t;
-        if (w < 20 || hh < 20) return null;
-        using var a = new Bitmap(w, hh, PixelFormat.Format24bppRgb);
-        try { using var g = Graphics.FromImage(a); g.CopyFromScreen(l, t, 0, 0, new Size(w, hh)); } catch (System.ComponentModel.Win32Exception) { return null; }
-        double k = Math.Min(1, 1400.0 / Math.Max(w, hh));
-        using var b = new Bitmap(a, Math.Max(1, (int)(w * k)), Math.Max(1, (int)(hh * k)));
-        using (var g = Graphics.FromImage(b)) { g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.DrawImage(a, 0, 0, b.Width, b.Height); }
-        using var m = new MemoryStream();
-        using var q = new EncoderParameters(1); q.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, 78L);
-        b.Save(m, ImageCodecInfo.GetImageEncoders().First(e => e.MimeType == "image/jpeg"), q);
-        return new Shot(Convert.ToBase64String(m.ToArray()), b.Width, b.Height, l, t, k);
+        using var a = Grab(h, out var r); if (a == null) return null;
+        double k = Math.Min(1, 1400.0 / Math.Max(a.Width, a.Height)); using var b = Smaller(a, k);
+        return new Shot(Jpeg(b), b.Width, b.Height, r.L, r.T, k, h);
     }
 
     static string Low(string s) => Regex.Replace(s.ToLowerInvariant(), @"[\s’'‘]+", " ").Trim();

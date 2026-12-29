@@ -5,7 +5,7 @@ namespace HaloPilot;
 /// <summary>What Halo keeps, in one small file on this computer.</summary>
 public static class Store
 {
-    public sealed class Data { public bool Listen { get; set; } public bool Speak { get; set; } = true; public bool Dip { get; set; } = true; public bool Start { get; set; } public bool Seen { get; set; } public double X { get; set; } = -1; public double Y { get; set; } = -1; public List<string> Knows { get; set; } = new(); public List<string> Past { get; set; } = new(); }
+    public sealed class Data { public bool Listen { get; set; } public bool Speak { get; set; } = true; public bool Dip { get; set; } = true; public string? Mic { get; set; } public bool Start { get; set; } public bool Seen { get; set; } public double X { get; set; } = -1; public double Y { get; set; } = -1; public List<string> Knows { get; set; } = new(); public List<string> Past { get; set; } = new(); }
     static readonly string file = Path.Combine(Log.Home, "settings.json");
     static readonly object gate = new();
     public static readonly Data D = Load();

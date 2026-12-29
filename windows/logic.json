@@ -1,0 +1,1938 @@
+[
+ {
+  "name": "Orders to ship",
+  "about": "For every order: ship it, wait, hold it, or let you look. Works for Amazon, Walmart, Shopify and your own lists.",
+  "fields": [
+   {
+    "name": "status",
+    "about": "What the shop says",
+    "example": "Unshipped"
+   },
+   {
+    "name": "hold",
+    "about": "A hold, or the reason for one",
+    "example": ""
+   },
+   {
+    "name": "cancel requested",
+    "about": "Whether the buyer asked to cancel",
+    "example": "no"
+   },
+   {
+    "name": "paid",
+    "about": "Whether it is paid",
+    "example": "yes"
+   },
+   {
+    "name": "risk",
+    "about": "Fraud risk",
+    "example": "low"
+   },
+   {
+    "name": "address",
+    "about": "Where it goes",
+    "example": "12 Main St, Austin, TX 78701"
+   },
+   {
+    "name": "country",
+    "about": "Country of the buyer",
+    "example": "US"
+   },
+   {
+    "name": "total",
+    "about": "Order total",
+    "example": "54.20"
+   },
+   {
+    "name": "quantity",
+    "about": "Units ordered",
+    "example": "2"
+   },
+   {
+    "name": "in stock",
+    "about": "Units you have",
+    "example": "40"
+   },
+   {
+    "name": "ship by",
+    "about": "Latest day to hand it over",
+    "example": "{tomorrow}"
+   },
+   {
+    "name": "shipped before",
+    "about": "Whether you shipped this order already",
+    "example": "no"
+   },
+   {
+    "name": "tracking",
+    "about": "A tracking number that is there already",
+    "example": ""
+   }
+  ],
+  "settings": {
+   "high value": "250",
+   "home countries": "US, USA, United States"
+  },
+  "rules": [
+   {
+    "when": "{status} is one of (\"Shipped\", \"Delivered\", \"Complete\", \"Completed\", \"Fulfilled\", \"Closed\", \"Picked up\")",
+    "then": {
+     "action": "Leave"
+    },
+    "why": "It is shipped already"
+   },
+   {
+    "when": "{shipped before} is yes or {tracking} is not empty",
+    "then": {
+     "action": "Leave"
+    },
+    "why": "There is a shipment for it already"
+   },
+   {
+    "when": "{status} is one of (\"Cancelled\", \"Canceled\", \"Refunded\", \"Voided\", \"Archived\")",
+    "then": {
+     "action": "Leave"
+    },
+    "why": "It was cancelled"
+   },
+   {
+    "when": "{cancel requested} is yes or {status} contains \"cancel\"",
+    "then": {
+     "action": "Check"
+    },
+    "why": "The buyer wants to cancel"
+   },
+   {
+    "when": "{status} contains \"hold\" or {hold} is not empty and not {hold} is no",
+    "then": {
+     "action": "Hold"
+    },
+    "why": "It is on hold"
+   },
+   {
+    "when": "{status} contains \"pending\" or {status} contains \"unpaid\" or {status} is one of (\"Payment review\", \"Awaiting payment\", \"Authorized\")",
+    "then": {
+     "action": "Wait"
+    },
+    "why": "The payment is not through yet"
+   },
+   {
+    "when": "{paid} is no",
+    "then": {
+     "action": "Wait"
+    },
+    "why": "It is not paid"
+   },
+   {
+    "when": "{risk} is one of (\"high\", \"fraud\", \"medium-high\", \"cancel\")",
+    "then": {
+     "action": "Check"
+    },
+    "why": "The fraud risk is high"
+   },
+   {
+    "when": "{address} is empty",
+    "then": {
+     "action": "Check"
+    },
+    "why": "There is no address"
+   },
+   {
+    "when": "{in stock} <= 0",
+    "then": {
+     "action": "Backorder"
+    },
+    "why": "None in stock"
+   },
+   {
+    "when": "{in stock} < {quantity}",
+    "then": {
+     "action": "Check"
+    },
+    "why": "Only {in stock} of {quantity} are in stock"
+   },
+   {
+    "when": "{country} is not empty and {country} is not one of {home countries}",
+    "then": {
+     "action": "Check"
+    },
+    "why": "It goes to another country: customs papers are needed"
+   },
+   {
+    "when": "{total} >= {high value}",
+    "then": {
+     "signature": "yes"
+    },
+    "why": "High value: ask for a signature",
+    "more": true
+   },
+   {
+    "when": "{status} contains \"partial\"",
+    "then": {
+     "note": "Only what is left"
+    },
+    "why": "A part is shipped already",
+    "more": true
+   },
+   {
+    "when": "{ship by} is before today",
+    "then": {
+     "action": "Ship",
+     "priority": "1 Late"
+    },
+    "why": "The ship-by day has passed"
+   },
+   {
+    "when": "{ship by} is on or before today",
+    "then": {
+     "action": "Ship",
+     "priority": "2 Today"
+    },
+    "why": "It has to go today"
+   },
+   {
+    "when": "{ship by} is on or before today + 1 business day",
+    "then": {
+     "action": "Ship",
+     "priority": "3 Next"
+    },
+    "why": "It has to go by the next working day"
+   },
+   {
+    "when": "{status} contains \"unshipped\" or {status} contains \"partial\" or {status} is one of (\"New\", \"Open\", \"Unfulfilled\", \"Created\", \"Acknowledged\", \"Awaiting shipment\", \"Ready to ship\", \"Processing\", \"Paid\")",
+    "then": {
+     "action": "Ship",
+     "priority": "4 Normal"
+    },
+    "why": "Ready to ship"
+   },
+   {
+    "when": "always",
+    "then": {
+     "action": "Check"
+    },
+    "why": "I don't know the status “{status}”"
+   }
+  ],
+  "samples": [
+   {
+    "status": "Unshipped",
+    "ship by": "{today}",
+    "address": "12 Main St",
+    "total": "54.20",
+    "want": "Ship"
+   },
+   {
+    "status": "Unshipped",
+    "ship by": "{yesterday}",
+    "address": "12 Main St",
+    "total": "$310.00",
+    "want": "Ship"
+   },
+   {
+    "status": "Shipped",
+    "ship by": "{yesterday}",
+    "address": "12 Main St",
+    "total": "20",
+    "want": "Leave"
+   },
+   {
+    "status": "On hold",
+    "ship by": "{today}",
+    "address": "12 Main St",
+    "total": "20",
+    "want": "Hold"
+   },
+   {
+    "status": "Pending",
+    "ship by": "{today}",
+    "address": "",
+    "total": "20",
+    "want": "Wait"
+   },
+   {
+    "status": "Unshipped",
+    "ship by": "{today}",
+    "address": "",
+    "total": "20",
+    "want": "Check"
+   },
+   {
+    "status": "Unshipped",
+    "ship by": "{today}",
+    "address": "5 Elm Rd",
+    "total": "20",
+    "quantity": "3",
+    "in stock": "0",
+    "want": "Backorder"
+   },
+   {
+    "status": "Unshipped",
+    "ship by": "{today}",
+    "address": "5 Elm Rd",
+    "total": "20",
+    "quantity": "3",
+    "in stock": "1",
+    "want": "Check"
+   },
+   {
+    "status": "Unshipped",
+    "ship by": "{today}",
+    "address": "5 Elm Rd",
+    "total": "unknown",
+    "want": "Check"
+   },
+   {
+    "status": "Unshipped",
+    "ship by": "{today}",
+    "address": "Bondi, Sydney",
+    "country": "AU",
+    "total": "20",
+    "want": "Check"
+   },
+   {
+    "status": "Canceled",
+    "ship by": "{today}",
+    "address": "5 Elm Rd",
+    "total": "20",
+    "want": "Leave"
+   },
+   {
+    "status": "PartiallyShipped",
+    "ship by": "{today+9}",
+    "address": "5 Elm Rd",
+    "total": "20",
+    "want": "Ship"
+   },
+   {
+    "status": "Teleported",
+    "ship by": "{today+9}",
+    "address": "5 Elm Rd",
+    "total": "20",
+    "want": "Check"
+   }
+  ]
+ },
+ {
+  "name": "Purchase orders from customers",
+  "about": "For POs that a retailer sends you (Sam's Club, Costco, Target, Amazon Vendor): accept, ship, or look at it first.",
+  "fields": [
+   {
+    "name": "status",
+    "about": "What the portal says",
+    "example": "New"
+   },
+   {
+    "name": "po seen before",
+    "about": "Whether you worked on this PO number already",
+    "example": "no"
+   },
+   {
+    "name": "quantity",
+    "about": "Cases or units ordered",
+    "example": "48"
+   },
+   {
+    "name": "available",
+    "about": "What you can ship",
+    "example": "200"
+   },
+   {
+    "name": "minimum",
+    "about": "Least you accept",
+    "example": "1"
+   },
+   {
+    "name": "price",
+    "about": "Price on the PO",
+    "example": "24.50"
+   },
+   {
+    "name": "our price",
+    "about": "Your price for it",
+    "example": "24.50"
+   },
+   {
+    "name": "ship from",
+    "about": "First day it may leave",
+    "example": "{today}"
+   },
+   {
+    "name": "cancel after",
+    "about": "Last day, after that the PO is void",
+    "example": "{today+14}"
+   },
+   {
+    "name": "item known",
+    "about": "Whether you have this item",
+    "example": "yes"
+   }
+  ],
+  "settings": {
+   "price difference allowed": "0.01",
+   "days needed to pack": "2"
+  },
+  "rules": [
+   {
+    "when": "{status} is one of (\"Shipped\", \"Closed\", \"Complete\", \"Completed\", \"Invoiced\", \"Received\", \"Paid\")",
+    "then": {
+     "action": "Leave"
+    },
+    "why": "It is done already"
+   },
+   {
+    "when": "{status} is one of (\"Cancelled\", \"Canceled\", \"Void\", \"Rejected\")",
+    "then": {
+     "action": "Leave"
+    },
+    "why": "It was cancelled"
+   },
+   {
+    "when": "{status} contains \"hold\"",
+    "then": {
+     "action": "Hold"
+    },
+    "why": "It is on hold"
+   },
+   {
+    "when": "{po seen before} is yes",
+    "then": {
+     "action": "Check"
+    },
+    "why": "This PO number was worked on before"
+   },
+   {
+    "when": "{item known} is no",
+    "then": {
+     "action": "Check"
+    },
+    "why": "I don't know this item"
+   },
+   {
+    "when": "{cancel after} is before today",
+    "then": {
+     "action": "Check"
+    },
+    "why": "The cancel date has passed. Ask for a new one"
+   },
+   {
+    "when": "{cancel after} is before today + {days needed to pack} business days",
+    "then": {
+     "action": "Check"
+    },
+    "why": "Too little time before the cancel date"
+   },
+   {
+    "when": "abs({price} - {our price}) > {price difference allowed}",
+    "then": {
+     "action": "Check"
+    },
+    "why": "The price is {price}, yours is {our price}"
+   },
+   {
+    "when": "{quantity} < {minimum}",
+    "then": {
+     "action": "Check"
+    },
+    "why": "Below your minimum of {minimum}"
+   },
+   {
+    "when": "{available} <= 0",
+    "then": {
+     "action": "Backorder"
+    },
+    "why": "Nothing is available"
+   },
+   {
+    "when": "{available} < {quantity}",
+    "then": {
+     "action": "Check",
+     "ship quantity": "{available}"
+    },
+    "why": "Only {available} of {quantity} can go"
+   },
+   {
+    "when": "{quantity} > 0",
+    "then": {
+     "ship quantity": "{quantity}"
+    },
+    "why": "",
+    "more": true
+   },
+   {
+    "when": "{status} is one of (\"New\", \"Open\", \"Unacknowledged\", \"Received by vendor\", \"Unconfirmed\")",
+    "then": {
+     "action": "Accept"
+    },
+    "why": "New, and everything fits"
+   },
+   {
+    "when": "{ship from} is after today",
+    "then": {
+     "action": "Wait"
+    },
+    "why": "It may not leave before {ship from}"
+   },
+   {
+    "when": "{status} is one of (\"Acknowledged\", \"Accepted\", \"Confirmed\", \"Unshipped\", \"Partially shipped\", \"In progress\")",
+    "then": {
+     "action": "Ship"
+    },
+    "why": "Accepted, and ready to go"
+   },
+   {
+    "when": "always",
+    "then": {
+     "action": "Check"
+    },
+    "why": "I don't know the status “{status}”"
+   }
+  ],
+  "samples": [
+   {
+    "status": "New",
+    "quantity": "48",
+    "available": "200",
+    "price": "24.50",
+    "our price": "24.5",
+    "cancel after": "{today+14}",
+    "want": "Accept"
+   },
+   {
+    "status": "Acknowledged",
+    "quantity": "48",
+    "available": "200",
+    "price": "24.50",
+    "our price": "24.50",
+    "cancel after": "{today+14}",
+    "ship from": "{today}",
+    "want": "Ship"
+   },
+   {
+    "status": "Acknowledged",
+    "quantity": "48",
+    "available": "200",
+    "price": "24.50",
+    "our price": "24.50",
+    "cancel after": "{today+30}",
+    "ship from": "{today+5}",
+    "want": "Wait"
+   },
+   {
+    "status": "New",
+    "quantity": "48",
+    "available": "200",
+    "price": "22.00",
+    "our price": "24.50",
+    "cancel after": "{today+14}",
+    "want": "Check"
+   },
+   {
+    "status": "New",
+    "quantity": "48",
+    "available": "20",
+    "price": "24.50",
+    "our price": "24.50",
+    "cancel after": "{today+14}",
+    "want": "Check"
+   },
+   {
+    "status": "New",
+    "quantity": "48",
+    "available": "200",
+    "price": "24.50",
+    "our price": "24.50",
+    "cancel after": "{yesterday}",
+    "want": "Check"
+   },
+   {
+    "status": "Shipped",
+    "quantity": "48",
+    "available": "0",
+    "price": "1",
+    "our price": "24.50",
+    "cancel after": "{yesterday}",
+    "want": "Leave"
+   }
+  ]
+ },
+ {
+  "name": "Invoices and PO payments",
+  "about": "Paid, partly paid, unpaid, overdue or short paid: and what to do about it.",
+  "fields": [
+   {
+    "name": "status",
+    "about": "What the portal or book says",
+    "example": "Open"
+   },
+   {
+    "name": "total",
+    "about": "Invoice total",
+    "example": "1,200.00"
+   },
+   {
+    "name": "paid",
+    "about": "Paid so far",
+    "example": "0"
+   },
+   {
+    "name": "due",
+    "about": "Day it is due",
+    "example": "{today+10}"
+   },
+   {
+    "name": "deductions",
+    "about": "Deductions and chargebacks",
+    "example": "0"
+   },
+   {
+    "name": "disputed",
+    "about": "Whether it is disputed",
+    "example": "no"
+   },
+   {
+    "name": "reminded",
+    "about": "Day of the last reminder",
+    "example": ""
+   }
+  ],
+  "settings": {
+   "small difference": "1.00",
+   "days before a reminder": "3",
+   "days between reminders": "7",
+   "days until a phone call": "30"
+  },
+  "rules": [
+   {
+    "when": "{status} is one of (\"Void\", \"Cancelled\", \"Canceled\", \"Draft\")",
+    "then": {
+     "action": "Leave"
+    },
+    "why": "Not a real invoice"
+   },
+   {
+    "when": "{disputed} is yes or {status} contains \"dispute\"",
+    "then": {
+     "action": "Hold"
+    },
+    "why": "It is disputed"
+   },
+   {
+    "when": "{status} is one of (\"Paid\", \"Settled\", \"Closed\") and {paid} is empty",
+    "then": {
+     "action": "Paid"
+    },
+    "why": "Paid in full"
+   },
+   {
+    "when": "{paid} - {total} > {small difference}",
+    "then": {
+     "action": "Check"
+    },
+    "why": "Paid more than the invoice: {paid} of {total}"
+   },
+   {
+    "when": "{total} - {paid} <= {small difference}",
+    "then": {
+     "action": "Paid"
+    },
+    "why": "Paid in full"
+   },
+   {
+    "when": "{deductions} > 0 and {total} - {paid} - {deductions} <= {small difference}",
+    "then": {
+     "action": "Dispute"
+    },
+    "why": "Short by {deductions} for deductions"
+   },
+   {
+    "when": "{paid} > 0",
+    "then": {
+     "part": "yes"
+    },
+    "why": "Partly paid: {paid} of {total}",
+    "more": true
+   },
+   {
+    "when": "{due} is on or after today",
+    "then": {
+     "action": "Wait"
+    },
+    "why": "It is not due yet"
+   },
+   {
+    "when": "{due} + {days until a phone call} days is before today",
+    "then": {
+     "action": "Call"
+    },
+    "why": "More than {days until a phone call} days late"
+   },
+   {
+    "when": "{due} + {days before a reminder} days is on or after today",
+    "then": {
+     "action": "Wait"
+    },
+    "why": "Only just due"
+   },
+   {
+    "when": "{reminded} is not empty and {reminded} + {days between reminders} days is after today",
+    "then": {
+     "action": "Wait"
+    },
+    "why": "The last reminder was on {reminded}"
+   },
+   {
+    "when": "always",
+    "then": {
+     "action": "Remind"
+    },
+    "why": "It is overdue since {due}"
+   }
+  ],
+  "samples": [
+   {
+    "status": "Open",
+    "total": "1,200.00",
+    "paid": "0",
+    "due": "{today+10}",
+    "deductions": "0",
+    "want": "Wait"
+   },
+   {
+    "status": "Open",
+    "total": "1,200.00",
+    "paid": "$1,200.00",
+    "due": "{today-10}",
+    "deductions": "0",
+    "want": "Paid"
+   },
+   {
+    "status": "Open",
+    "total": "1,200.00",
+    "paid": "0",
+    "due": "{today-10}",
+    "deductions": "0",
+    "reminded": "",
+    "want": "Remind"
+   },
+   {
+    "status": "Open",
+    "total": "1,200.00",
+    "paid": "0",
+    "due": "{today-10}",
+    "deductions": "0",
+    "reminded": "{today-2}",
+    "want": "Wait"
+   },
+   {
+    "status": "Open",
+    "total": "1,200.00",
+    "paid": "0",
+    "due": "{today-45}",
+    "deductions": "0",
+    "want": "Call"
+   },
+   {
+    "status": "Open",
+    "total": "1,200.00",
+    "paid": "1,100",
+    "due": "{today-10}",
+    "deductions": "100",
+    "want": "Dispute"
+   },
+   {
+    "status": "Open",
+    "total": "1,200.00",
+    "paid": "600",
+    "due": "{today-10}",
+    "deductions": "0",
+    "want": "Remind"
+   },
+   {
+    "status": "Open",
+    "total": "1,200.00",
+    "paid": "1,300",
+    "due": "{today-10}",
+    "deductions": "0",
+    "want": "Check"
+   },
+   {
+    "status": "Disputed",
+    "total": "1,200.00",
+    "paid": "0",
+    "due": "{today-10}",
+    "deductions": "0",
+    "want": "Hold"
+   }
+  ]
+ },
+ {
+  "name": "Shipping labels",
+  "about": "Which carriers may be used for a parcel, before the cheapest one is picked: PO boxes, military mail, islands, weight, size, value and dangerous goods.",
+  "fields": [
+   {
+    "name": "address",
+    "about": "The whole address",
+    "example": "12 Main St, Austin, TX 78701"
+   },
+   {
+    "name": "country",
+    "about": "Country",
+    "example": "US"
+   },
+   {
+    "name": "weight",
+    "about": "Pounds",
+    "example": "3.2"
+   },
+   {
+    "name": "longest side",
+    "about": "Inches",
+    "example": "12"
+   },
+   {
+    "name": "girth",
+    "about": "Length plus twice width plus twice height, inches",
+    "example": "40"
+   },
+   {
+    "name": "value",
+    "about": "What it is worth",
+    "example": "54.20"
+   },
+   {
+    "name": "dangerous",
+    "about": "Batteries, sprays, flammable goods",
+    "example": "no"
+   },
+   {
+    "name": "deliver by",
+    "about": "Latest day it has to arrive",
+    "example": "{today+5}"
+   },
+   {
+    "name": "saturday",
+    "about": "Whether Saturday delivery was paid for",
+    "example": "no"
+   }
+  ],
+  "settings": {
+   "signature from": "250",
+   "heaviest parcel": "150",
+   "longest girth": "165",
+   "post heaviest": "70",
+   "home countries": "US, USA, United States"
+  },
+  "rules": [
+   {
+    "when": "{address} is empty",
+    "then": {
+     "action": "Check"
+    },
+    "why": "There is no address"
+   },
+   {
+    "when": "{weight} is empty or {weight} <= 0",
+    "then": {
+     "action": "Check"
+    },
+    "why": "The weight is missing"
+   },
+   {
+    "when": "{value} >= {signature from}",
+    "then": {
+     "signature": "yes"
+    },
+    "why": "Signature, because of the value",
+    "more": true
+   },
+   {
+    "when": "{dangerous} is yes",
+    "then": {
+     "ground only": "yes"
+    },
+    "why": "Dangerous goods go by ground",
+    "more": true
+   },
+   {
+    "when": "{saturday} is yes",
+    "then": {
+     "saturday": "yes"
+    },
+    "why": "Saturday delivery",
+    "more": true
+   },
+   {
+    "when": "{weight} > {heaviest parcel} or {girth} > {longest girth} or {longest side} > 108",
+    "then": {
+     "action": "Freight"
+    },
+    "why": "Too heavy or too large for a parcel"
+   },
+   {
+    "when": "{country} is not empty and {country} is not one of {home countries}",
+    "then": {
+     "action": "Label",
+     "carriers": "Any",
+     "customs": "yes"
+    },
+    "why": "Another country: customs papers are needed"
+   },
+   {
+    "when": "zip({address}) is empty",
+    "then": {
+     "action": "Check"
+    },
+    "why": "The address has no ZIP code"
+   },
+   {
+    "when": "{address} is a po box and {weight} > {post heaviest}",
+    "then": {
+     "action": "Check"
+    },
+    "why": "A PO box takes only post, and this is over {post heaviest} pounds"
+   },
+   {
+    "when": "{address} is a po box and {dangerous} is yes",
+    "then": {
+     "action": "Check"
+    },
+    "why": "Dangerous goods to a PO box: look at the post's rules first"
+   },
+   {
+    "when": "{address} is a po box",
+    "then": {
+     "action": "Label",
+     "carriers": "USPS"
+    },
+    "why": "A PO box or military address: UPS and FedEx do not go there"
+   },
+   {
+    "when": "state({address}) is one of (AK, HI, PR, GU, VI, AS, MP)",
+    "then": {
+     "action": "Label",
+     "carriers": "USPS, UPS air, FedEx air"
+    },
+    "why": "Alaska, Hawaii and the islands: ground takes too long"
+   },
+   {
+    "when": "always",
+    "then": {
+     "action": "Label",
+     "carriers": "Any"
+    },
+    "why": "Any carrier"
+   }
+  ],
+  "samples": [
+   {
+    "address": "12 Main St, Austin, TX 78701",
+    "weight": "3.2",
+    "value": "54",
+    "want": "Label"
+   },
+   {
+    "address": "P.O. Box 114, Austin, TX 78701",
+    "weight": "3.2",
+    "value": "54",
+    "want": "Label"
+   },
+   {
+    "address": "PO Box 114, Austin, TX 78701",
+    "weight": "80",
+    "value": "54",
+    "want": "Check"
+   },
+   {
+    "address": "PSC 3, Box 12, APO, AE 09021",
+    "weight": "2",
+    "value": "300",
+    "want": "Label"
+   },
+   {
+    "address": "9 Palm Ave, Honolulu, HI 96813",
+    "weight": "2",
+    "value": "30",
+    "want": "Label"
+   },
+   {
+    "address": "12 Main St, Austin",
+    "weight": "2",
+    "value": "30",
+    "want": "Check"
+   },
+   {
+    "address": "12 Main St, Austin, TX 78701",
+    "weight": "190",
+    "value": "54",
+    "want": "Freight"
+   },
+   {
+    "address": "12 Main St, Austin, TX 78701",
+    "weight": "",
+    "value": "54",
+    "want": "Check"
+   }
+  ]
+ },
+ {
+  "name": "Returns and refunds",
+  "about": "Refund, wait for the parcel, or look at it first.",
+  "fields": [
+   {
+    "name": "status",
+    "about": "What the shop says",
+    "example": "Requested"
+   },
+   {
+    "name": "delivered",
+    "about": "Day the buyer got it",
+    "example": "{today-5}"
+   },
+   {
+    "name": "reason",
+    "about": "Why it comes back",
+    "example": "Changed my mind"
+   },
+   {
+    "name": "amount",
+    "about": "What it cost",
+    "example": "32.00"
+   },
+   {
+    "name": "received",
+    "about": "Whether the return has arrived",
+    "example": "no"
+   },
+   {
+    "name": "condition",
+    "about": "Its condition",
+    "example": "New"
+   },
+   {
+    "name": "returns by buyer",
+    "about": "Returns by this buyer in the last months",
+    "example": "0"
+   },
+   {
+    "name": "final sale",
+    "about": "Food, opened or final-sale goods",
+    "example": "no"
+   }
+  ],
+  "settings": {
+   "days to return": "30",
+   "refund without return up to": "10",
+   "too many returns": "3",
+   "restocking percent": "0"
+  },
+  "rules": [
+   {
+    "when": "{status} is one of (\"Refunded\", \"Closed\", \"Completed\", \"Rejected\")",
+    "then": {
+     "action": "Leave"
+    },
+    "why": "It is done already"
+   },
+   {
+    "when": "{reason} contains \"damaged\" or {reason} contains \"defective\" or {reason} contains \"wrong item\" or {reason} contains \"not as described\" or {reason} contains \"expired\"",
+    "then": {
+     "ours": "yes"
+    },
+    "why": "Our mistake: no costs for the buyer",
+    "more": true
+   },
+   {
+    "when": "{returns by buyer} >= {too many returns}",
+    "then": {
+     "action": "Check"
+    },
+    "why": "This buyer returns often"
+   },
+   {
+    "when": "{delivered} + {days to return} days is before today",
+    "then": {
+     "action": "Check"
+    },
+    "why": "The {days to return} days are over"
+   },
+   {
+    "when": "{amount} <= {refund without return up to}",
+    "then": {
+     "action": "Refund",
+     "refund": "{amount}"
+    },
+    "why": "Too small to send back"
+   },
+   {
+    "when": "{final sale} is yes",
+    "then": {
+     "action": "Check"
+    },
+    "why": "Food or final sale"
+   },
+   {
+    "when": "{received} is no",
+    "then": {
+     "action": "Wait"
+    },
+    "why": "The parcel is not back yet"
+   },
+   {
+    "when": "{condition} is one of (\"Damaged\", \"Used\", \"Missing parts\", \"Opened\")",
+    "then": {
+     "action": "Check"
+    },
+    "why": "It came back {condition}"
+   },
+   {
+    "when": "{received} is yes",
+    "then": {
+     "action": "Refund",
+     "refund": "{amount}"
+    },
+    "why": "It is back, and fine"
+   },
+   {
+    "when": "always",
+    "then": {
+     "action": "Check"
+    },
+    "why": "I am not sure about this one"
+   }
+  ],
+  "samples": [
+   {
+    "status": "Requested",
+    "delivered": "{today-5}",
+    "reason": "Changed my mind",
+    "amount": "32",
+    "received": "no",
+    "want": "Wait"
+   },
+   {
+    "status": "Requested",
+    "delivered": "{today-5}",
+    "reason": "Changed my mind",
+    "amount": "32",
+    "received": "yes",
+    "condition": "New",
+    "want": "Refund"
+   },
+   {
+    "status": "Requested",
+    "delivered": "{today-5}",
+    "reason": "Arrived damaged",
+    "amount": "8.50",
+    "received": "no",
+    "want": "Refund"
+   },
+   {
+    "status": "Requested",
+    "delivered": "{today-50}",
+    "reason": "No longer needed",
+    "amount": "32",
+    "received": "no",
+    "want": "Check"
+   },
+   {
+    "status": "Refunded",
+    "delivered": "{today-50}",
+    "reason": "",
+    "amount": "32",
+    "received": "no",
+    "want": "Leave"
+   },
+   {
+    "status": "Requested",
+    "delivered": "{today-5}",
+    "reason": "Changed my mind",
+    "amount": "32",
+    "received": "yes",
+    "condition": "Used",
+    "want": "Check"
+   }
+  ]
+ },
+ {
+  "name": "Supplier bills",
+  "about": "Whether a bill fits the PO and what arrived, before you pay it.",
+  "fields": [
+   {
+    "name": "po number",
+    "about": "PO on the bill",
+    "example": "1182"
+   },
+   {
+    "name": "seen before",
+    "about": "Whether this bill number was there already",
+    "example": "no"
+   },
+   {
+    "name": "billed quantity",
+    "about": "Units on the bill",
+    "example": "100"
+   },
+   {
+    "name": "ordered quantity",
+    "about": "Units on your PO",
+    "example": "100"
+   },
+   {
+    "name": "received quantity",
+    "about": "Units that arrived",
+    "example": "100"
+   },
+   {
+    "name": "billed price",
+    "about": "Price on the bill",
+    "example": "4.10"
+   },
+   {
+    "name": "ordered price",
+    "about": "Price on your PO",
+    "example": "4.10"
+   },
+   {
+    "name": "due",
+    "about": "Day it is due",
+    "example": "{today+20}"
+   },
+   {
+    "name": "approved",
+    "about": "Whether someone approved it",
+    "example": "no"
+   }
+  ],
+  "settings": {
+   "price difference allowed": "0.02",
+   "pay days before due": "3"
+  },
+  "rules": [
+   {
+    "when": "{seen before} is yes",
+    "then": {
+     "action": "Check"
+    },
+    "why": "This bill was there before"
+   },
+   {
+    "when": "{po number} is empty",
+    "then": {
+     "action": "Check"
+    },
+    "why": "There is no PO number on it"
+   },
+   {
+    "when": "{billed quantity} > {received quantity}",
+    "then": {
+     "action": "Hold"
+    },
+    "why": "Billed {billed quantity}, but {received quantity} arrived"
+   },
+   {
+    "when": "{billed quantity} > {ordered quantity}",
+    "then": {
+     "action": "Check"
+    },
+    "why": "More than you ordered"
+   },
+   {
+    "when": "{billed price} - {ordered price} > {price difference allowed}",
+    "then": {
+     "action": "Check"
+    },
+    "why": "The price is {billed price} instead of {ordered price}"
+   },
+   {
+    "when": "{approved} is no",
+    "then": {
+     "action": "Approve"
+    },
+    "why": "Everything fits: it needs your approval"
+   },
+   {
+    "when": "{due} is on or before today + {pay days before due} business days",
+    "then": {
+     "action": "Pay"
+    },
+    "why": "Everything fits, and it is due {due}"
+   },
+   {
+    "when": "always",
+    "then": {
+     "action": "Wait"
+    },
+    "why": "Everything fits. Due {due}"
+   }
+  ],
+  "samples": [
+   {
+    "po number": "1182",
+    "billed quantity": "100",
+    "ordered quantity": "100",
+    "received quantity": "100",
+    "billed price": "4.10",
+    "ordered price": "4.10",
+    "due": "{today+20}",
+    "approved": "yes",
+    "want": "Wait"
+   },
+   {
+    "po number": "1182",
+    "billed quantity": "100",
+    "ordered quantity": "100",
+    "received quantity": "90",
+    "billed price": "4.10",
+    "ordered price": "4.10",
+    "due": "{today+20}",
+    "approved": "yes",
+    "want": "Hold"
+   },
+   {
+    "po number": "1182",
+    "billed quantity": "100",
+    "ordered quantity": "100",
+    "received quantity": "100",
+    "billed price": "4.60",
+    "ordered price": "4.10",
+    "due": "{today+20}",
+    "approved": "yes",
+    "want": "Check"
+   },
+   {
+    "po number": "1182",
+    "billed quantity": "100",
+    "ordered quantity": "100",
+    "received quantity": "100",
+    "billed price": "4.10",
+    "ordered price": "4.10",
+    "due": "{today}",
+    "approved": "yes",
+    "want": "Pay"
+   },
+   {
+    "po number": "",
+    "billed quantity": "100",
+    "ordered quantity": "100",
+    "received quantity": "100",
+    "billed price": "4.10",
+    "ordered price": "4.10",
+    "due": "{today}",
+    "want": "Check"
+   }
+  ]
+ },
+ {
+  "name": "Stock and FBA inventory",
+  "about": "What to reorder, send in, or clear out.",
+  "fields": [
+   {
+    "name": "available",
+    "about": "Units you can sell now",
+    "example": "120"
+   },
+   {
+    "name": "inbound",
+    "about": "Units on the way",
+    "example": "0"
+   },
+   {
+    "name": "reserved",
+    "about": "Units held for orders",
+    "example": "0"
+   },
+   {
+    "name": "sold in 30 days",
+    "about": "Units sold in the last 30 days",
+    "example": "90"
+   },
+   {
+    "name": "lead time",
+    "about": "Days until new stock is there",
+    "example": "21"
+   },
+   {
+    "name": "stranded",
+    "about": "Units without a listing",
+    "example": "0"
+   },
+   {
+    "name": "unsellable",
+    "about": "Units that cannot be sold",
+    "example": "0"
+   },
+   {
+    "name": "age",
+    "about": "Days the oldest units lie there",
+    "example": "40"
+   },
+   {
+    "name": "discontinued",
+    "about": "Whether you stop selling it",
+    "example": "no"
+   }
+  ],
+  "settings": {
+   "safety days": "14",
+   "cover days": "60",
+   "old after days": "180",
+   "too much is days": "180"
+  },
+  "rules": [
+   {
+    "when": "{stranded} > 0",
+    "then": {
+     "action": "Fix listing"
+    },
+    "why": "{stranded} units have no listing"
+   },
+   {
+    "when": "{unsellable} > 0",
+    "then": {
+     "remove": "{unsellable}"
+    },
+    "why": "{unsellable} units cannot be sold",
+    "more": true
+   },
+   {
+    "when": "{discontinued} is yes",
+    "then": {
+     "action": "Leave"
+    },
+    "why": "You stop selling it"
+   },
+   {
+    "when": "{sold in 30 days} <= 0 and {age} > {old after days}",
+    "then": {
+     "action": "Clear"
+    },
+    "why": "No sales, and in stock for {age} days"
+   },
+   {
+    "when": "{sold in 30 days} <= 0",
+    "then": {
+     "action": "Leave"
+    },
+    "why": "No sales in 30 days"
+   },
+   {
+    "when": "{available} + {inbound} <= 0",
+    "then": {
+     "action": "Reorder",
+     "urgent": "yes",
+     "units": "{sold in 30 days}"
+    },
+    "why": "Sold out, and nothing on the way"
+   },
+   {
+    "when": "({available} + {inbound}) / ({sold in 30 days} / 30) < {lead time}",
+    "then": {
+     "action": "Reorder",
+     "urgent": "yes"
+    },
+    "why": "It runs out before new stock can be there"
+   },
+   {
+    "when": "({available} + {inbound}) / ({sold in 30 days} / 30) < {lead time} + {safety days}",
+    "then": {
+     "action": "Reorder",
+     "urgent": "no"
+    },
+    "why": "Time to order"
+   },
+   {
+    "when": "{available} / ({sold in 30 days} / 30) > {too much is days}",
+    "then": {
+     "action": "Clear"
+    },
+    "why": "More than {too much is days} days of stock"
+   },
+   {
+    "when": "always",
+    "then": {
+     "action": "Fine"
+    },
+    "why": "Enough in stock"
+   }
+  ],
+  "samples": [
+   {
+    "available": "120",
+    "inbound": "0",
+    "sold in 30 days": "90",
+    "lead time": "21",
+    "age": "40",
+    "want": "Fine"
+   },
+   {
+    "available": "40",
+    "inbound": "0",
+    "sold in 30 days": "90",
+    "lead time": "21",
+    "age": "40",
+    "want": "Reorder"
+   },
+   {
+    "available": "0",
+    "inbound": "0",
+    "sold in 30 days": "90",
+    "lead time": "21",
+    "age": "40",
+    "want": "Reorder"
+   },
+   {
+    "available": "40",
+    "inbound": "200",
+    "sold in 30 days": "90",
+    "lead time": "21",
+    "age": "40",
+    "want": "Fine"
+   },
+   {
+    "available": "50",
+    "inbound": "0",
+    "sold in 30 days": "0",
+    "lead time": "21",
+    "age": "200",
+    "want": "Clear"
+   },
+   {
+    "available": "50",
+    "inbound": "0",
+    "sold in 30 days": "0",
+    "lead time": "21",
+    "age": "200",
+    "stranded": "5",
+    "want": "Fix listing"
+   }
+  ]
+ },
+ {
+  "name": "Prices",
+  "about": "Whether a price may be changed, and to what.",
+  "fields": [
+   {
+    "name": "price",
+    "about": "Your price now",
+    "example": "24.99"
+   },
+   {
+    "name": "cost",
+    "about": "What a unit costs you",
+    "example": "11.00"
+   },
+   {
+    "name": "fees",
+    "about": "Shop and shipping fees per unit",
+    "example": "6.10"
+   },
+   {
+    "name": "lowest offer",
+    "about": "Lowest price of the others",
+    "example": "23.50"
+   },
+   {
+    "name": "least price",
+    "about": "Never below",
+    "example": "21.00"
+   },
+   {
+    "name": "most price",
+    "about": "Never above",
+    "example": "29.99"
+   },
+   {
+    "name": "buy box",
+    "about": "Whether you have the buy box",
+    "example": "no"
+   }
+  ],
+  "settings": {
+   "least margin percent": "10",
+   "step": "0.01",
+   "largest change percent": "15"
+  },
+  "rules": [
+   {
+    "when": "{cost} is empty",
+    "then": {
+     "action": "Check"
+    },
+    "why": "I don't know what it costs you"
+   },
+   {
+    "when": "{price} - {cost} - {fees} < 0",
+    "then": {
+     "action": "Check"
+    },
+    "why": "You lose money on it at {price}"
+   },
+   {
+    "when": "{buy box} is yes",
+    "then": {
+     "action": "Leave"
+    },
+    "why": "You have the buy box"
+   },
+   {
+    "when": "{lowest offer} is empty",
+    "then": {
+     "action": "Leave"
+    },
+    "why": "Nobody else sells it"
+   },
+   {
+    "when": "max({lowest offer} - {step}, {least price}) - {cost} - {fees} < {price} * {least margin percent} / 100",
+    "then": {
+     "action": "Leave"
+    },
+    "why": "Any lower and the margin is too small"
+   },
+   {
+    "when": "abs({price} - ({lowest offer} - {step})) > {price} * {largest change percent} / 100",
+    "then": {
+     "action": "Check"
+    },
+    "why": "That would be a change of more than {largest change percent}%"
+   },
+   {
+    "when": "{price} <= {lowest offer}",
+    "then": {
+     "action": "Leave"
+    },
+    "why": "You are the lowest already"
+   },
+   {
+    "when": "always",
+    "then": {
+     "action": "Change",
+     "follow": "{lowest offer}"
+    },
+    "why": "Go just below {lowest offer}, but not under {least price}"
+   }
+  ],
+  "samples": [
+   {
+    "price": "24.99",
+    "cost": "11",
+    "fees": "6.10",
+    "lowest offer": "23.50",
+    "least price": "21",
+    "buy box": "no",
+    "want": "Change"
+   },
+   {
+    "price": "24.99",
+    "cost": "11",
+    "fees": "6.10",
+    "lowest offer": "23.50",
+    "least price": "21",
+    "buy box": "yes",
+    "want": "Leave"
+   },
+   {
+    "price": "24.99",
+    "cost": "15",
+    "fees": "6.10",
+    "lowest offer": "22",
+    "least price": "21",
+    "buy box": "no",
+    "want": "Leave"
+   },
+   {
+    "price": "24.99",
+    "cost": "20",
+    "fees": "6.10",
+    "lowest offer": "22",
+    "least price": "21",
+    "buy box": "no",
+    "want": "Check"
+   }
+  ]
+ },
+ {
+  "name": "Buyer messages",
+  "about": "Which messages to answer first, and which only you should answer.",
+  "fields": [
+   {
+    "name": "text",
+    "about": "What they wrote",
+    "example": "Where is my order?"
+   },
+   {
+    "name": "received",
+    "about": "When it came",
+    "example": "{now:yyyy-MM-dd HH:mm}"
+   },
+   {
+    "name": "answered",
+    "about": "Whether it was answered",
+    "example": "no"
+   },
+   {
+    "name": "order status",
+    "about": "Status of the order",
+    "example": "Shipped"
+   }
+  ],
+  "settings": {
+   "hours to answer": "24"
+  },
+  "rules": [
+   {
+    "when": "{answered} is yes",
+    "then": {
+     "action": "Leave"
+    },
+    "why": "Answered already"
+   },
+   {
+    "when": "{text} matches \"lawyer|legal|sue|attorney|injur|allerg|sick|ill\\b|hospital|police|safety\"",
+    "then": {
+     "action": "Check",
+     "priority": "1"
+    },
+    "why": "Health, safety or law: answer it yourself"
+   },
+   {
+    "when": "{text} matches \"chargeback|a-to-z|a to z|bbb|scam|fraud|report you\"",
+    "then": {
+     "action": "Check",
+     "priority": "1"
+    },
+    "why": "A complaint that can cost you"
+   },
+   {
+    "when": "{received} + {hours to answer} hours is before now",
+    "then": {
+     "priority": "1 Late"
+    },
+    "why": "Older than {hours to answer} hours",
+    "more": true
+   },
+   {
+    "when": "{text} matches \"cancel\"",
+    "then": {
+     "action": "Cancel request"
+    },
+    "why": "They want to cancel"
+   },
+   {
+    "when": "{text} matches \"refund|return|money back|broken|damaged|wrong item|missing\"",
+    "then": {
+     "action": "Return"
+    },
+    "why": "About a return or a problem"
+   },
+   {
+    "when": "{text} matches \"where|track|deliver|arriv|shipped|status|late\"",
+    "then": {
+     "action": "Send tracking"
+    },
+    "why": "They ask where it is"
+   },
+   {
+    "when": "{text} matches \"invoice|receipt|tax|gst|vat\"",
+    "then": {
+     "action": "Send invoice"
+    },
+    "why": "They want an invoice"
+   },
+   {
+    "when": "always",
+    "then": {
+     "action": "Check"
+    },
+    "why": "Something else"
+   }
+  ],
+  "samples": [
+   {
+    "text": "Where is my order?",
+    "received": "{today}",
+    "answered": "no",
+    "want": "Send tracking"
+   },
+   {
+    "text": "My son got sick from it",
+    "received": "{today}",
+    "answered": "no",
+    "want": "Check"
+   },
+   {
+    "text": "Please cancel it",
+    "received": "{today}",
+    "answered": "no",
+    "want": "Cancel request"
+   },
+   {
+    "text": "It came broken, I want a refund",
+    "received": "{today}",
+    "answered": "no",
+    "want": "Return"
+   },
+   {
+    "text": "thanks",
+    "received": "{today}",
+    "answered": "yes",
+    "want": "Leave"
+   }
+  ]
+ },
+ {
+  "name": "Deductions and chargebacks",
+  "about": "Which deductions from retailers to accept and which to dispute in time.",
+  "fields": [
+   {
+    "name": "status",
+    "about": "What the portal says",
+    "example": "Open"
+   },
+   {
+    "name": "amount",
+    "about": "What was taken",
+    "example": "85.00"
+   },
+   {
+    "name": "reason",
+    "about": "Why",
+    "example": "Shortage"
+   },
+   {
+    "name": "dispute by",
+    "about": "Last day to dispute",
+    "example": "{today+12}"
+   },
+   {
+    "name": "proof of delivery",
+    "about": "Whether you have the signed papers",
+    "example": "yes"
+   },
+   {
+    "name": "shipped quantity",
+    "about": "Units you shipped",
+    "example": "48"
+   },
+   {
+    "name": "their quantity",
+    "about": "Units they counted",
+    "example": "46"
+   }
+  ],
+  "settings": {
+   "not worth it under": "10"
+  },
+  "rules": [
+   {
+    "when": "{status} is one of (\"Won\", \"Lost\", \"Closed\", \"Accepted\", \"Disputed\")",
+    "then": {
+     "action": "Leave"
+    },
+    "why": "It is decided or in dispute"
+   },
+   {
+    "when": "{dispute by} is before today",
+    "then": {
+     "action": "Accept"
+    },
+    "why": "The time for a dispute is over"
+   },
+   {
+    "when": "{amount} < {not worth it under}",
+    "then": {
+     "action": "Accept"
+    },
+    "why": "Too small to dispute"
+   },
+   {
+    "when": "{dispute by} is on or before today + 3 business days",
+    "then": {
+     "priority": "1"
+    },
+    "why": "Only until {dispute by}",
+    "more": true
+   },
+   {
+    "when": "{reason} contains \"short\" and {shipped quantity} <= {their quantity}",
+    "then": {
+     "action": "Accept"
+    },
+    "why": "They counted what you shipped"
+   },
+   {
+    "when": "{reason} contains \"short\" and {proof of delivery} is yes",
+    "then": {
+     "action": "Dispute"
+    },
+    "why": "You have proof for {shipped quantity} units"
+   },
+   {
+    "when": "{proof of delivery} is no",
+    "then": {
+     "action": "Find proof"
+    },
+    "why": "Look for the signed papers first"
+   },
+   {
+    "when": "always",
+    "then": {
+     "action": "Check"
+    },
+    "why": "Reason: {reason}"
+   }
+  ],
+  "samples": [
+   {
+    "status": "Open",
+    "amount": "85",
+    "reason": "Shortage",
+    "dispute by": "{today+12}",
+    "proof of delivery": "yes",
+    "shipped quantity": "48",
+    "their quantity": "46",
+    "want": "Dispute"
+   },
+   {
+    "status": "Open",
+    "amount": "85",
+    "reason": "Shortage",
+    "dispute by": "{today+12}",
+    "proof of delivery": "no",
+    "shipped quantity": "48",
+    "their quantity": "46",
+    "want": "Find proof"
+   },
+   {
+    "status": "Open",
+    "amount": "4",
+    "reason": "Shortage",
+    "dispute by": "{today+12}",
+    "proof of delivery": "no",
+    "shipped quantity": "48",
+    "their quantity": "46",
+    "want": "Accept"
+   },
+   {
+    "status": "Open",
+    "amount": "85",
+    "reason": "Late shipment",
+    "dispute by": "{yesterday}",
+    "proof of delivery": "yes",
+    "shipped quantity": "48",
+    "their quantity": "46",
+    "want": "Accept"
+   },
+   {
+    "status": "Open",
+    "amount": "85",
+    "reason": "Late shipment",
+    "dispute by": "{today+12}",
+    "proof of delivery": "yes",
+    "shipped quantity": "48",
+    "their quantity": "46",
+    "want": "Check"
+   }
+  ]
+ }
+]

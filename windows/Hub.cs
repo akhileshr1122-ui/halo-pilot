@@ -15,7 +15,7 @@ public sealed class Hub : Ear.ITo
     readonly Dispatcher ui; readonly OrbWindow orb; public readonly Speech Voices = new(); readonly Ducker ducker = new();
     Ear? ear; Runner? runner; readonly System.Collections.Concurrent.BlockingCollection<Action> work = new();
     volatile string saying = ""; long session, called, fresh, wasSaying; string wasSaid = "";
-    volatile Action<string>? asked; volatile bool onlyClick;
+    volatile Action<string>? asked; volatile bool onlyClick, wide;
     public event Action? Changed; public event Action<string, string>? Heard_;
     public string Last { get; private set; } = "";
 
@@ -26,9 +26,36 @@ public sealed class Hub : Ear.ITo
         Task.Run(() => Apps.All());
         Claude.Warm(Claude.Fast);
         if (Store.D.Listen) Listen(true);
+        clock = new Timer(_ => { try { Tick(); } catch (Exception e) { Log.Write("crash: " + e); } }, null, 20_000, 20_000);
     }
     public OrbWindow Orb => orb;
     static long Now => Environment.TickCount64;
+
+    // ---- The live view
+
+    volatile Live? live; volatile Watcher? watcher;
+    public Live? Live => live; public bool Busy => runner != null || job != null; public bool Sees => live != null || watcher != null;
+    public void GoLive()
+    {
+        if (live is { } l) { l.Touch(); return; }
+        if (Claude.Where() == null) throw new Device.No("The live view needs Claude Code on this computer. Open Halo Pilot to set it up.");
+        Log.Write("live: on"); live = new Live(this); Looks();
+        if (ear == null && !Program.Testing) ui.BeginInvoke(() => Listen(true));
+    }
+    public void EndLive(string why)
+    {
+        if (!Sees) return;
+        var l = live; live = null; var w = watcher; watcher = null; l?.Close(runner != null); w?.Dispose(); Log.Write("live: off, " + why); Looks();
+    }
+    public void Watch(Watcher.Order o) { var w = watcher; watcher = new Watcher(this, o); w?.Dispose(); Looks(); }
+    /// <summary>What it watched for has happened, or it gives up.</summary>
+    public void Seen(Watcher w, string say, string then, bool again)
+    {
+        if (watcher != w) return;
+        if (!again) { watcher = null; Looks(); }
+        Finish(null, say, false, true); if (then.Length > 0) Do(then, true);
+    }
+    void Looks() => ui.BeginInvoke(() => { orb.Eye(Sees); Changed?.Invoke(); });
 
     // ---- The ear
 
@@ -42,68 +69,171 @@ public sealed class Hub : Ear.ITo
     }
     public void Broken(string why) { ui.BeginInvoke(() => { var e = ear; ear = null; if (e != null) Task.Run(e.Dispose); Store.D.Listen = false; Store.Save(); Changed?.Invoke(); }); Finish(null, why, true, false); }
     public void Level(float v) { if (asked != null || Now - called < 8000 || Now < session) orb.Voice(v); }
-    public void Voice() { if (Store.D.Dip && Now > quietUntil) { if (!ducker.Is) { if (Now - dipsFrom > 60_000) { dipsFrom = Now; dips = 0; } if (++dips > 5) { quietUntil = Now + 45_000; dips = 0; return; } } ducker.Down(2200); } }
-    long quietUntil, dipsFrom; int dips;
+    /// <summary>Whether the large model should hear it once more. Not for talk and videos that have nothing to do with Halo: that only costs time.</summary>
+    public bool Wants(string small, bool music, float seconds) => asked != null || Now < session + 3000 || Now - called < 12_000 || live != null || HaloPilot.Voice.Perhaps(small) || !music && seconds < 5;
 
     public void Partly(string text, bool music, float loud)
     {
         if (saying.Length > 0) { if (HaloPilot.Voice.Echo(text, saying)) return; if (HaloPilot.Voice.Wake(text, music) != null || HaloPilot.Voice.Stop(text)) Quiet(); }
         var w = HaloPilot.Voice.Wake(text, music);
-        if (w != null) { ducker.Down(7000); dips = 0; }
+        // Only the name turns other sound down. Voices in a video never do.
+        if (w != null && Store.D.Dip) ducker.Down(7000);
         if (asked != null || runner != null && w == null) return;
-        if (w == null && (music || Now > session)) return;
+        if (w == null && (music || Now > session && live == null || HaloPilot.Voice.Meant(text, Known) != HaloPilot.Voice.For.Me)) return;
         Show(Mode.Listening, w == "" ? "Listening" : w ?? text);
     }
 
+    bool Known(string x) => Skills.Understand(x).Count > 0 || Skills.Sum(x) != null || Routine.Wants(x).W != Routine.Wish.None || lesson != null && Routine.Over(x) != null;
+    const string Aside = "Not for me, you were talking to someone";
+
     public void Heard(string text, string small, bool music)
     {
+        bool unsure = false;
         var own = saying.Length > 0 ? saying : Now - wasSaying < 1500 ? wasSaid : "";
         string Judge(string t, out string? order)
         {
-            order = null;
+            order = null; unsure = false;
             if (asked == null && HaloPilot.Voice.Echo(t, own) || asked != null && saying.Length > 0 && HaloPilot.Voice.Shares(t, saying)) return "Halo's own voice";
             var w = HaloPilot.Voice.Wake(t, music);
+            if (w == null && asked == null) w = HaloPilot.Voice.Amid(t, Known);
+            if (w == null && asked == null && !music) w = HaloPilot.Voice.Loose(t, Known);
+            if (w is { Length: > 0 }) w = HaloPilot.Voice.Order(w, Known);
+            // The live view: a correction counts without the name.
+            if (w == null && live != null && runner != null && asked == null && !music && HaloPilot.Voice.Steers(t)) { order = HaloPilot.Voice.Tidy(t); return "Doing it"; }
+            var to = w == null ? HaloPilot.Voice.Meant(t, Known) : HaloPilot.Voice.For.Me;
+            if (to == HaloPilot.Voice.For.Others && (asked == null ? live != null || Now < session || Now - called < 9000 : HaloPilot.Voice.Answer(t) == null && !(wide && (t.Split(' ').Length < 5 || System.Text.RegularExpressions.Regex.IsMatch(t, "^(?:yes|no|yeah|nope|always|never|only|it's|use|the|all)\\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase))))) return Aside;
             // Halfway into a song the name is easily lost: the order right after it was turned down counts too.
             if (asked != null) { order = w is { Length: > 0 } ? w : HaloPilot.Voice.Tidy(t); return "Answer"; }
             if (w != null) { order = w; return w.Length == 0 ? "Listening" : "Doing it"; }
-            bool clear = HaloPilot.Voice.Command(t) || HaloPilot.Voice.Stop(t) || Skills.Understand(t).Count > 0 || Skills.Sum(t) != null;
-            if (Now - called < 9000 && (clear || HaloPilot.Voice.Question(t) || t.Contains(' '))) { order = HaloPilot.Voice.Tidy(t); return "Doing it"; }
-            if (runner != null) return "Busy: say “Halo” first";
-            if (Now < session && clear && !music) { order = HaloPilot.Voice.Tidy(t); return "Doing it"; }
+            bool clear = to == HaloPilot.Voice.For.Me; t = HaloPilot.Voice.Order(t, Known);
+            if (Now - called < 9000 && (clear || t.Contains(' '))) { order = HaloPilot.Voice.Tidy(t); return "Doing it"; }
+            if (Busy && live == null || lesson != null) return "Busy: say “Halo” first";
+            if (live != null && Now < session && !clear && !music && t.Contains(' ')) { order = HaloPilot.Voice.Tidy(t); unsure = true; return "Doing it"; }
+            if ((Now < session || live != null) && clear && !music) { order = HaloPilot.Voice.Tidy(t); return "Doing it"; }
             return "No “Halo”";
         }
         var how = Judge(text, out var o);
-        if (o == null && how != "Halo's own voice" && small != text) { var h2 = Judge(small, out var o2); if (o2 != null) { how = h2; o = o2; } }
+        if (o == null && how != "Halo's own voice" && how != Aside && small != text) { var h2 = Judge(small, out var o2); if (o2 != null) { how = h2; o = o2; } }
         Log.Write($"ear: \"{text}\"{(small != text ? $" (\"{small}\")" : "")} -> {how}"); Heard_?.Invoke(text, how);
         if (o == null) { if (runner == null && asked == null) ui.BeginInvoke(orb.Rest); return; }
         if (asked is { } a) { a(o); return; }
         if (o.Length == 0) { called = Now; Show(Mode.Listening, "Listening"); return; }
-        called = 0; ducker.Up(); Do(o, true);
+        called = 0; ducker.Up(); live?.Touch(); Do(o, true, unsure);
     }
 
     /// <summary>A click on the ring: the next words count without the name.</summary>
     public void Call()
     {
-        if (runner != null) { Stop(); return; }
+        if (Busy) { Stop(); return; }
         if (ear == null) { Listen(true); }
         called = Now + 1500; Quiet(); Show(Mode.Listening, "Listening");
+    }
+
+    // ---- Routines: shown once, then done without Claude
+
+    volatile Lesson? lesson; volatile CancellationTokenSource? job; readonly Timer clock; string about = ""; volatile bool locked, owned;
+    public bool Teaching => lesson != null; public string Playing { get; private set; } = "";
+    public void Locked(bool is_) => locked = is_;
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint f);
+
+    /// <summary>What was said about routines. False when it was something else.</summary>
+    bool Routines(string text, bool spoken)
+    {
+        var (w, r, x) = Routine.Wants(text); if (w == Routine.Wish.None) return false;
+        // The computer's own commands keep their meaning, unless a routine is called just that.
+        if (w == Routine.Wish.Run && Skills.Understand(text).Count > 0 && !r!.Called(text)) return false;
+        switch (w)
+        {
+            case Routine.Wish.Learn: Teach(x); break;
+            case Routine.Wish.List: ui.BeginInvoke(() => Program.Routines(null)); Finish(null, Routine.All.Count == 0 ? "I know no routines yet. Say “Halo, learn this” and show me one." : "Here is what I have learned", false, spoken); break;
+            case Routine.Wish.When: Plan(r!, x); Finish(null, $"{r!.Name}, {x}. Next time {r.Due:dddd h:mm tt}.", false, spoken); break;
+            default: Play(r!, spoken); break;
+        }
+        return true;
+    }
+    public bool Plan(Routine r, string when) { when = when.Trim().TrimEnd('.'); if (when.Length == 0) { r.When = ""; r.Due = default; } else { if (Times.Next(when, DateTime.Now) is not { } d) return false; r.When = when; r.Due = d; } r.Save(); Changed?.Invoke(); return true; }
+
+    /// <summary>Begins to watch the user do it.</summary>
+    public void Teach(string what, bool own = false)
+    {
+        if (lesson != null) return; if (job != null || runner != null) { Finish(null, "Let me finish this first.", true, false); return; }
+        if (Claude.Where() == null) { Finish(null, "To learn something new I need Claude Code once. Open Halo Pilot to set it up.", true, true); return; }
+        about = what; EndLive("a lesson begins"); if (ear == null && !Program.Testing) ui.BeginInvoke(() => Listen(true));
+        ui.Invoke(() => { Program.Main_?.Aside(); orb.Teach(() => EndLesson(true), () => EndLesson(false)); }); if (own)
+        {
+            var b = HaloBrowser.Get(this); b.Forward(); var w = lesson = new Lesson(n => ui.BeginInvoke(() => orb.Steps(n)), true); b.Got = f => w.Told("download", -1, Path.GetFileName(f), b.At, b.Name_, new());
+            b.Teaching(o => w.Told(o["what"]?.ToString() ?? "", int.TryParse(o["i"]?.ToString(), out var i) ? i : -1, o["text"]?.ToString() ?? "", o["page"]?["url"]?.ToString() ?? "", o["page"]?["title"]?.ToString() ?? "", HaloBrowser.Things(o["page"])));
+        }
+        else { var f = Win.Front(); if (f != 0) Win.Raise(f); lesson = new Lesson(n => ui.BeginInvoke(() => orb.Steps(n))); } owned = own; Changed?.Invoke(); if (Store.D.Speak && Listening) Aloud("I'm watching. Do it once, from the beginning.", () => { });
+    }
+    void EndLesson(bool keep)
+    {
+        var l = lesson; if (l == null) return; lesson = null; bool own = owned; if (own) { var b = HaloBrowser.Get(this); b.Teaching(null); b.Got = null; } ui.BeginInvoke(orb.Asked);
+        if (!keep) { l.Dispose(); Changed?.Invoke(); Finish(null, "Okay, I forgot it.", false, false); return; }
+        var stop = new CancellationTokenSource(); job = stop; Changed?.Invoke();
+        new Thread(() =>
+        {
+            string say; bool bad = true; Routine? r = null;
+            try
+            {
+                Show(Mode.Thinking, "Working out the steps. This takes a minute or two"); var trace = l.End(); if (Program.Testing) File.WriteAllText(Path.Combine(Log.Home, "lesson.txt"), trace);
+                if (l.Steps == 0) say = "I saw nothing to learn. Say “Halo, learn this” and then do it."; else { r = Lesson.Learn(trace, l.Copies, about, this, stop.Token); r.Own = own; r.Save(); l.Copies.Save(r.Name); Log.Write("routine: learned " + r.Name + ": " + r.Steps.ToJsonString()); say = $"I've learned it. Say “Halo, {(r.Says.FirstOrDefault() ?? "run " + r.Name)}” and I do it by myself."; bad = false; }
+            }
+            catch (OperationCanceledException) { say = "Stopped"; } catch (Claude.Problem e) { say = e.Message; } catch (Exception e) { Log.Write("crash: " + e); say = "That did not work."; }
+            finally { l.Dispose(); job = null; Changed?.Invoke(); }
+            Finish(null, say, bad, true); if (r != null) ui.BeginInvoke(() => Program.Routines(r));
+        }) { IsBackground = true, Name = "lesson end" }.Start();
+    }
+
+    /// <summary>Does a routine, on its own.</summary>
+    public void Play(Routine r, bool spoken)
+    {
+        if (job != null || runner != null || lesson != null) { Finish(null, "Let me finish this first.", true, false); return; }
+        var stop = new CancellationTokenSource(); job = stop; Playing = r.Name; Changed?.Invoke(); Show(Mode.Working, r.Name);
+        new Thread(() =>
+        {
+            string say; bool bad = true; var p = new Player(r, r.Own ? new BrowserWorld(this, r, stop.Token) : new RealWorld(this, r, stop.Token)); int fixes = r.Fixes; var began = DateTime.Now; Log.Write($"routine: {r.Name} begins"); SetThreadExecutionState(0x80000003); ui.Invoke(() => Program.Main_?.Aside());
+            try { say = p.Run(); bad = false; r.Runs++; if (r.Fixes > fixes) say += " One step had changed. I found it, and now I know the new way."; }
+            catch (Player.Stuck e) { say = $"{r.Name}: {e.Message}{(p.Did > 0 ? $" {p.Did} are done." : "")}{(p.Failed.Count > 0 ? $" {p.Failed.Count} did not work." : "")}"; Log.Write("routine: stuck for good: " + e.Message); }
+            catch (OperationCanceledException) { say = p.Did > 0 ? $"Stopped. {p.Did} are done." : "Stopped"; bad = false; } catch (Exception e) { Log.Write("crash: " + e); say = "That did not work."; }
+            finally { SetThreadExecutionState(0x80000000); job = null; Playing = ""; }
+            r.Ran = DateTime.Now; r.Last = Eyes.Clean(say, 200); r.Notes = p.Look.Concat(p.Failed.Select(f => "Did not work: " + f)).Take(200).ToList(); r.Save(); Log.Write($"routine: {r.Name} ends after {(DateTime.Now - began).TotalSeconds:0} s, {p.Did} done"); Finish(null, say, bad, true); Changed?.Invoke();
+        }) { IsBackground = true, Name = "routine" }.Start();
+    }
+    /// <summary>Something that Claude works out, with the user watching the ring: a pasted flow, a change, a rule.</summary>
+    public void Work(string what, Func<CancellationToken, string> does)
+    {
+        if (job != null || runner != null || lesson != null) { Finish(null, "Let me finish this first.", true, false); return; } var stop = new CancellationTokenSource(); job = stop; Changed?.Invoke(); Show(Mode.Thinking, what);
+        new Thread(() => { string say; bool bad = true; try { say = does(stop.Token); bad = false; } catch (OperationCanceledException) { say = "Stopped"; } catch (Claude.Problem e) { say = e.Message; } catch (Exception e) { Log.Write("crash: " + e); say = "That did not work."; } finally { job = null; } Finish(null, say, bad, false); Changed?.Invoke(); }) { IsBackground = true, Name = "work out" }.Start();
+    }
+    /// <summary>Whether a routine is due.</summary>
+    void Tick()
+    {
+        if (job != null || runner != null || lesson != null || asked != null) return; var now = DateTime.Now; var r = Routine.All.FirstOrDefault(r => (!locked || r.Own) && r.When.Length > 0 && r.Due != default && r.Due <= now); if (r == null) return;
+        var due = r.Due; r.Due = Times.Next(r.When, now) ?? default; r.Save(); Changed?.Invoke(); Log.Write($"routine: {r.Name} is due since {due:HH:mm}");
+        if (now - due > TimeSpan.FromMinutes(15)) { if (Approve("", $"Do “{r.Name}” now?", $"It was due {due:dddd h:mm tt}, and the computer was off or busy.", CancellationToken.None) == true) Play(r, false); else Finish(null, "Okay, next time.", false, false); return; }
+        var stop = new CancellationTokenSource(); job = stop; for (int i = 10; i > 0; i--) { Show(Mode.Working, $"{r.Name} starts in {i}. Click me to stop it"); if (stop.Token.WaitHandle.WaitOne(1000)) { job = null; Finish(null, "Okay, not now.", false, false); return; } } job = null; Play(r, false);
     }
 
     // ---- What to do
 
     /// <summary>What was said or typed.</summary>
-    public void Do(string text, bool spoken)
+    public void Do(string text, bool spoken, bool unsure = false)
     {
         Last = text; Log.Write((spoken ? "said: " : "typed: ") + text);
         Quiet();
+        if (lesson is { } w) { if (Routine.Over(text) is { } keep) EndLesson(keep); else { w.Note(text); ui.BeginInvoke(() => orb.Note("Noted: " + text)); } return; }
         if (HaloPilot.Voice.Stop(text)) { Stop(); return; }
-        if (runner is { } r) { r.Say(text); Show(Mode.Thinking, text); return; }
+        if (job != null) { Show(Mode.Working, "Say “Halo, stop” first. I'm at your routine"); return; }
+        // What the PC does by itself is done at once, beside the task.
+        if (!Known(text) && runner is { } r && r.Say(text)) { if (!unsure) Show(Mode.Thinking, text); return; }
         work.Add(() =>
         {
+            if (Routines(text, spoken)) return;
             if (Skills.Teach(text) is { } how) { Finish(null, how, false, spoken); return; }
             if (Skills.Sum(text) is { } sum) { Finish(null, "That's " + sum + ".", false, spoken); return; }
             var l = Skills.Understand(text);
-            if (l.Count == 0) { Think(text, spoken); return; }
+            if (l.Count == 0) { Think(text, spoken, unsure); return; }
             string say = ""; bool aloud = false;
             foreach (var (o, i) in l.Select((o, i) => (o, i)))
             {
@@ -123,10 +253,11 @@ public sealed class Hub : Ear.ITo
         });
     }
 
-    void Think(string text, bool spoken)
+    void Think(string text, bool spoken, bool unsure = false)
     {
         if (Claude.Where() == null) { Finish(null, "That needs Claude Code on this computer. Open Halo Pilot to set it up.", true, spoken); return; }
-        var r = new Runner(this, text, spoken); runner = r; Changed?.Invoke(); r.Start();
+        if (runner is { } old && old.Say(text)) return;
+        var r = new Runner(this, text, spoken, unsure); runner = r; Changed?.Invoke(); r.Start();
     }
 
     static readonly Dictionary<string, string> Sites = new() { ["youtube"] = "www.youtube.com", ["gmail"] = "mail.google.com", ["google"] = "www.google.com", ["google maps"] = "maps.google.com", ["maps"] = "maps.google.com", ["facebook"] = "www.facebook.com", ["instagram"] = "www.instagram.com", ["amazon"] = "www.amazon.ca", ["netflix"] = "www.netflix.com", ["linkedin"] = "www.linkedin.com", ["twitter"] = "x.com", ["reddit"] = "www.reddit.com", ["github"] = "github.com", ["wikipedia"] = "www.wikipedia.org", ["google drive"] = "drive.google.com", ["google docs"] = "docs.google.com", ["google calendar"] = "calendar.google.com", ["chatgpt"] = "chatgpt.com", ["claude"] = "claude.ai", ["whatsapp"] = "web.whatsapp.com", ["prime video"] = "www.primevideo.com", ["ebay"] = "www.ebay.ca" };
@@ -201,6 +332,8 @@ public sealed class Hub : Ear.ITo
                 switch (rest)
                 {
                     case "stop": Stop(); return "no";
+                    case "live": { bool was = live != null; GoLive(); tell = true; return was ? "I still see your screen" : "I see your screen. Just talk to me."; }
+                    case "unlive": { bool was = Sees; EndLive("by voice"); tell = true; return was ? "I stopped looking" : "I'm not looking at your screen"; }
                     case "off": ui.BeginInvoke(() => Listen(false)); return "Hands-free is off. Click the ring to talk to me.";
                     case "learn": ui.BeginInvoke(() => Program.Open(true)); return "Here is all you can say";
                     default: ui.BeginInvoke(() => Program.Open(false)); return "";
@@ -209,7 +342,7 @@ public sealed class Hub : Ear.ITo
         return null;
     }
 
-    public void Stop() { var r = runner; Quiet(); ducker.Up(); if (r != null) r.Stop(); else Finish(null, "", false, false); }
+    public void Stop() { var r = runner; Quiet(); ducker.Up(); if (job is { } j) { Log.Write("routine: stopped by the user"); j.Cancel(); } else if (r != null) r.Stop(); else Finish(null, "", false, false); }
 
     // ---- What the user sees and hears
 
@@ -219,6 +352,7 @@ public sealed class Hub : Ear.ITo
 
     public void Finish(Runner? r, string text, bool trouble, bool aloud)
     {
+        if (r != null && r.Left() is { Length: > 0 } left) work.Add(() => Do(left, aloud));
         if (r != null && r == runner) { runner = null; ui.BeginInvoke(() => Changed?.Invoke()); }
         session = Now + 12_000;
         ui.BeginInvoke(() => { if (text.Length == 0) orb.Rest(); else orb.End(text, trouble); });
@@ -234,24 +368,26 @@ public sealed class Hub : Ear.ITo
     void Quiet() { if (saying.Length > 0) { Voices.Hush(); Said(); } }
 
     /// <summary>Waits for the user's yes: true, false, or null without an answer. Money, deleting and settings need a click; a message can also be allowed by voice.</summary>
-    public bool? Approve(string risk, string ask, string detail, CancellationToken stop)
+    public bool? Approve(string risk, string ask, string detail, CancellationToken stop) => Approve(risk, ask, detail, stop, out _, false);
+    /// <summary>`routine`: with a button that allows it for good in this routine. A risk of "" is only a question, such as whether to go on.</summary>
+    public bool? Approve(string risk, string ask, string detail, CancellationToken stop, out bool always, bool routine)
     {
-        using var got = new ManualResetEventSlim(); bool? yes = null; onlyClick = risk != Rules.Send;
+        using var got = new ManualResetEventSlim(); bool? yes = null; bool good = false; onlyClick = risk.Length > 0 && risk != Rules.Send;
         void Answer(bool v) { yes = v; got.Set(); }
         Log.Write($"asks: {ask} | {detail.Replace("\n", " | ")}");
         asked = t => { var a = HaloPilot.Voice.Answer(t); if (a == true && onlyClick) { ui.BeginInvoke(() => orb.Note("Please click it, so that I am sure")); return; } if (a != null) Answer(a.Value); };
-        ui.BeginInvoke(() => orb.Ask(risk, ask, detail, Answer));
+        ui.BeginInvoke(() => orb.Ask(risk, ask, detail, Answer, routine && risk is Rules.Send or Rules.Settings && routine ? () => { good = true; Answer(true); } : null));
         if (Listening && Store.D.Speak) Aloud(ask, () => { });
-        try { got.Wait(90_000, stop); } finally { asked = null; ui.BeginInvoke(orb.Asked); }
-        Log.Write("answer: " + (yes?.ToString() ?? "none")); return yes;
+        try { got.Wait(risk.Length == 0 || routine ? 900_000 : 90_000, stop); } finally { asked = null; ui.BeginInvoke(orb.Asked); }
+        Log.Write("answer: " + (yes?.ToString() ?? "none") + (good ? ", always here" : "")); always = good; return yes;
     }
     public string Question(string text, CancellationToken stop)
     {
         using var got = new ManualResetEventSlim(); var x = "";
         void Answer(string v) { x = v; got.Set(); }
-        Log.Write("question: " + text); asked = Answer; ui.BeginInvoke(() => orb.Question(text, Answer));
+        Log.Write("question: " + text); wide = true; asked = Answer; ui.BeginInvoke(() => orb.Question(text, Answer));
         if (Store.D.Speak) Aloud(text, () => { });
-        try { got.Wait(180_000, stop); } finally { asked = null; ui.BeginInvoke(orb.Asked); }
+        try { got.Wait(180_000, stop); } finally { asked = null; wide = false; ui.BeginInvoke(orb.Asked); }
         return x;
     }
 }

@@ -21,7 +21,10 @@ public static class Win
     [DllImport("user32.dll")] public static extern bool ShowWindow(nint h, int how);
     [DllImport("user32.dll")] public static extern bool IsIconic(nint h);
     [DllImport("user32.dll")] public static extern bool IsWindow(nint h);
-    [DllImport("user32.dll")] static extern bool IsWindowVisible(nint h);
+    [DllImport("user32.dll")] public static extern bool IsHungAppWindow(nint h);
+    [DllImport("user32.dll")] public static extern bool PrintWindow(nint h, nint dc, uint f);
+    [DllImport("user32.dll")] public static extern nint GetWindow(nint h, uint what);
+    [DllImport("user32.dll")] public static extern bool IsWindowVisible(nint h);
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(nint h, out uint pid);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(nint h, StringBuilder s, int n);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(nint h, StringBuilder s, int n);
@@ -66,7 +69,7 @@ public static class Win
 
     static Input K(ushort vk, bool up) => new() { type = 1, u = new Both { ki = new Key { vk = vk, flags = (up ? Up : 0) | (Extended.Contains(vk) ? Ext : 0), extra = Mine } } };
     /// <summary>Marks what comes from Halo.</summary>
-    static readonly nint Mine = 0x48414C4F;
+    public static readonly nint Mine = 0x48414C4F;
     /// <summary>When Halo last did something itself, so that it is not taken for the user.</summary>
     static long acted;
     static bool Send(List<Input> l) { acted = Environment.TickCount64; return SendInput((uint)l.Count, l.ToArray(), Marshal.SizeOf<Input>()) == l.Count; }
