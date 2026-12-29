@@ -107,7 +107,7 @@ public final class RunService extends Service implements Player.World {
         web.setDownloadListener((u, agent, how, type, length) -> { String cookie = CookieManager.getInstance().getCookie(u), ref = url; new Thread(() -> fetch(u, agent, how, type, cookie, ref), "download").start(); }); away();
     }
     /** Nobody looks: it still needs a size, or the page would have none. */
-    void away() { if (web == null) return; if (web.getParent() instanceof android.view.ViewGroup g) g.removeView(web); wrap.setBaseContext(this); web.measure(View.MeasureSpec.makeMeasureSpec(1280, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1800, View.MeasureSpec.EXACTLY)); web.layout(0, 0, 1280, 1800); web.onResume(); web.resumeTimers(); }
+    void away() { if (web == null) return; if (web.getParent() instanceof android.view.ViewGroup g) g.removeView(web); wrap.setBaseContext(this); web.measure(View.MeasureSpec.makeMeasureSpec(1280, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1800, View.MeasureSpec.EXACTLY)); web.layout(0, 0, 1280, 1800); web.setVisibility(android.view.View.VISIBLE); web.onResume(); web.resumeTimers(); }
     WebView here(Context c) { if (web.getParent() instanceof android.view.ViewGroup g) g.removeView(web); wrap.setBaseContext(c); return web; }
     private static final File BOX = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "Halo"), LOADS = new File(BOX, "Downloads");
     private void fetch(String u, String agent, String how, String type, String cookie, String ref) {
