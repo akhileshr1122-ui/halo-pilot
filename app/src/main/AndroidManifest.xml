@@ -53,6 +53,11 @@
         </service>
         <service android:name=".WakeService" android:exported="false" android:foregroundServiceType="microphone" />
         <service android:name=".LoadService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <service android:name=".RunService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <activity android:name=".RunActivity" android:exported="false" android:launchMode="singleTask" android:taskAffinity="com.haloapps.pilot.run" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode" />
+        <receiver android:name=".Routines" android:exported="false">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.TIME_SET" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
+        </receiver>
         <receiver android:name=".Later" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.TIME_SET" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
         </receiver>

@@ -36,7 +36,7 @@ import org.json.JSONObject;
 
 /** Setup, the start screen, and what is off limits. */
 public final class MainActivity extends Activity {
-    private enum Page { NONE, SETUP, HOME, SAFETY, APPS, VOICES, LESSON, LATER, HEARD, KNOWS, CHECK, FILMS, TROUBLES, PHRASE }
+    private enum Page { NONE, SETUP, HOME, SAFETY, ROUTINES, APPS, VOICES, LESSON, LATER, HEARD, KNOWS, CHECK, FILMS, TROUBLES, PHRASE }
 
     private Ui ui;
     private Store store;
@@ -307,6 +307,7 @@ public final class MainActivity extends Activity {
         List<String> tvs = Tv.names(this);
         l.addView(row("Your TV", tvs.isEmpty() ? "Find it once, then say “turn off the TV”" : String.join(", ", tvs), () -> { status2("Looking for TVs, about ten seconds"); new Thread(() -> { Tv.Said r = Tv.send(this, "find", 1, "", x -> { }); runOnUiThread(() -> { if (!isDestroyed()) { status2(r.text); if (page == Page.SAFETY) safety(); } }); }).start(); }), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("Halo TV", Films.signedIn(this) ? "Signed in to " + Films.service(this) : "Sign in once, then say “play the movie …”", this::films), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        l.addView(row("Routines", Routines.all(this).isEmpty() ? "Work you taught on the laptop, done here too" : Routines.all(this).size() + " from your laptop", this::routines), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("Browser and downloads", "No ads, download buttons, repairs itself", () -> startActivity(new Intent(this, BrowserActivity.class))), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("Alarms and reminders", "See and cancel them", this::later), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         if (Sharp.fits(this)) {
@@ -512,6 +513,30 @@ public final class MainActivity extends Activity {
     }
     private void quiet() { if (player != null) { player.shutdown(); player = null; } }
     private void fresh() { if (WakeService.on != null) WakeService.on.newVoice(); }
+
+    // ---- Routines from the laptop
+
+    private String sure = "", timing = "", open = "";
+    private void routines() {
+        LinearLayout l = page(Page.ROUTINES, true); head(l, "Routines", this::safety); List<Routines.One> all = Routines.all(this); RunService works = RunService.on;
+        l.addView(ui.text(all.isEmpty() ? "Teach a routine once on the laptop. There, press “For the phone”, send that file to this phone, and add it here. Then it also runs while the laptop is off, in a browser of its own." : "They run in a browser of their own, also with the screen off.", 16, 23, 400, Ui.SOFT));
+        l.addView(ui.button("Add from a file", Ui.INK, Ui.WHITE, 26, () -> startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 9)), ui.at(Ui.FILL, 52, 0, 16, 0, 6));
+        for (Routines.One o : all) {
+            LinearLayout c = ui.stack(true, Gravity.NO_GRAVITY); c.setBackground(ui.box(Ui.FIELD, 22)); c.setPadding(ui.dp(18), ui.dp(16), ui.dp(18), ui.dp(12)); boolean now = works != null && works.name.equals(o.name());
+            c.addView(ui.text(o.name(), 19, 26, 600, Ui.INK)); if (!o.sum().isEmpty()) c.addView(ui.text(o.sum(), 15, 21, 400, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, 2, 0, 0)); String last = now ? works.state : o.last(); if (!last.isEmpty()) c.addView(ui.text(last, 15, 21, 500, now ? Ui.GREEN : Ui.INK), ui.at(Ui.FILL, Ui.WRAP, 0, 8, 0, 0));
+            if (!now) for (String n : o.texts("Notes")) c.addView(ui.text(n, 14, 20, 400, Ui.RED), ui.at(Ui.FILL, Ui.WRAP, 0, 4, 0, 0)); if (!o.when().isEmpty()) { java.time.LocalDateTime t = Later.time(o.due()); c.addView(ui.text("By itself " + o.when() + ". Next: " + Parse.day(t.toLocalDate(), java.time.LocalDate.now()) + ", " + Parse.clock(t.toLocalTime()), 14, 20, 500, Ui.BLUE), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 0)); } List<String> says = o.texts("Says"); if (!says.isEmpty()) c.addView(ui.text("“" + store.calls() + ", " + says.get(0) + "”", 14, 20, 500, Ui.BLUE), ui.at(Ui.FILL, Ui.WRAP, 0, 4, 0, 0));
+            LinearLayout r = ui.stack(false, Gravity.CENTER_VERTICAL); r.addView(now ? ui.button("Open its page", Ui.INK, Ui.WHITE, 24, () -> startActivity(new Intent(this, RunActivity.class))) : ui.button("Run", Ui.BLUE, Ui.WHITE, 24, () -> { RunService.start(this, o.name()); root.postDelayed(() -> { if (page == Page.ROUTINES) routines(); }, 900); }), ui.rest(48)); LinearLayout.LayoutParams g = ui.rest(48); g.leftMargin = ui.dp(8); r.addView(ui.button(o.when().isEmpty() ? "Schedule" : "Change time", Ui.WHITE, Ui.INK, 24, () -> { timing = timing.equals(o.name()) ? "" : o.name(); routines(); }), g); c.addView(r, ui.at(Ui.FILL, Ui.WRAP, 0, 12, 0, 0));
+            if (timing.equals(o.name())) { EditText e = box("every weekday at 9 am", 0); e.setBackground(ui.box(Ui.WHITE, 22)); e.setText(o.when()); c.addView(e, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 8)); TextView no = ui.text("Leave it empty for never.", 14, 20, 400, Ui.SOFT); c.addView(ui.button("Save the time", Ui.INK, Ui.WHITE, 24, () -> { if (Routines.plan(this, o, e.getText().toString())) { timing = ""; routines(); } else { no.setText("I don't understand that. Try: every weekday at 9:30 am"); no.setTextColor(Ui.RED); } }), ui.at(Ui.FILL, 48, 0, 0, 0, 6)); c.addView(no); }
+            LinearLayout z = ui.stack(false, Gravity.CENTER_VERTICAL); if (!o.texts("Allow").isEmpty()) z.addView(ui.button("Ask me again", Ui.CLEAR, Ui.SOFT, 24, () -> { o.open(); o.allow.clear(); o.keep(); routines(); }), ui.rest(48)); if (!now) z.addView(ui.button(sure.equals(o.name()) ? "Really delete it" : "Delete", Ui.CLEAR, Ui.RED, 24, () -> { if (sure.equals(o.name())) { Routines.delete(this, o); sure = ""; } else sure = o.name(); routines(); }), ui.rest(48)); c.addView(z); l.addView(c, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        }
+        if (works != null) root.postDelayed(() -> { if (page == Page.ROUTINES && timing.isEmpty()) { RunService w = RunService.on; String is = w == null ? "" : w.state; if (!is.equals(open)) { open = is; routines(); } else if (w != null) later1(); } }, 1200);
+    }
+    private void later1() { root.postDelayed(() -> { if (page != Page.ROUTINES || !timing.isEmpty()) return; RunService w = RunService.on; String is = w == null ? "" : w.state; if (!is.equals(open)) { open = is; routines(); } else if (w != null) later1(); }, 1200); }
+    private void take(byte[] b) { String no = Routines.add(this, new String(b, java.nio.charset.StandardCharsets.UTF_8)); routines(); if (!no.isEmpty()) android.widget.Toast.makeText(this, no, android.widget.Toast.LENGTH_LONG).show(); }
+    @Override protected void onActivityResult(int code, int result, Intent i) {
+        super.onActivityResult(code, result, i); if (code != 9 || result != RESULT_OK || i == null || i.getData() == null) return; android.net.Uri u = i.getData();
+        new Thread(() -> { byte[] b; try (java.io.InputStream in = getContentResolver().openInputStream(u)) { b = in == null ? new byte[0] : in.readNBytes(5_000_000); } catch (IOException | SecurityException e) { b = new byte[0]; } byte[] x = b; runOnUiThread(() -> { if (!isDestroyed()) take(x); }); }).start();
+    }
 
     // ---- Alarms and reminders; what was heard
 
