@@ -1,0 +1,222 @@
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+test.msg/test.fake.Ears
+PASS the release build has all its parts
+Performing Streamed Install
+Success
+PASS the test build installs
+Starting: Intent { cmp=com.haloapps.pilot/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.haloapps.pilot/.MainActivity
+TotalTime: 1627
+WaitTime: 1631
+Complete
+PASS the app makes its own key
+Starting the helper...
+Asking Claude a test question...
+
+Claude: I am ready.
+
+READY (0.2 s). Go back to Halo Pilot.
+PASS the helper is ready
+8378
+PASS phone control turns on
+PASS setup is over and the start screen shows
+PASS the halo's light works
+-rw-r--r-- 1 runner runner 1837115 Dec 29 15:28 /tmp/film.mp4
+--- downloads that repair themselves
+PASS hears: get the test files
+press Do it at 758 2100
+PASS opens its own browser and reads the page
+PASS finds the files
+PASS looks for a way past a refusal
+PASS finds the new link
+PASS goes on from a page to the file
+PASS goes on where it broke off
+PASS all five are there
+/sdcard/Download/Downloader/10.0.2.2/photo-set.zip
+/sdcard/Download/Downloader/10.0.2.2/report.pdf
+/sdcard/Download/Downloader/10.0.2.2/music.mp3
+/sdcard/Download/Downloader/10.0.2.2/notes.txt
+/sdcard/Download/Downloader/10.0.2.2/big.bin
+PASS five files are in Downloads
+/sdcard/Download/Downloader/10.0.2.2/big.bin: 1 file pulled, 0 skipped. 24.4 MB/s (3000000 bytes in 0.117s)
+PASS the broken one is whole again
+press Close at 990 215
+--- a search that is turned away
+PASS hears: search the web for rain
+press Do it at 758 2100
+PASS one search engine says no, so it asks another
+PASS and goes on
+press Close at 990 215
+--- a form on the web
+PASS hears: fill in the web form
+press Do it at 758 2100
+PASS leaves the password box alone
+PASS asks before it sends a form
+PASS nothing is sent before the yes
+press Send at 540 1911
+PASS sends it
+PASS with what was filled in
+press Close at 990 215
+--- does not give up at once
+PASS hears: do the hopeless thing
+press Do it at 758 2100
+PASS thinks again before it gives up
+PASS and finds a way
+press Close at 990 215
+PASS hears: this comes right the second time
+press Do it at 758 2100
+PASS looks into why it got stuck
+PASS and the second try works
+press Close at 990 215
+PASS hears: something impossible
+press Do it at 758 2100
+PASS ends when the second try fails too
+press Close at 540 2236
+--- the page with problems, and Halo TV
+press Safety and settings at 959 236
+press Problems at 540 2467
+press Halo TV at 540 1297
+press Server address at 
+
+Exception occurred while executing 'tap':
+java.lang.IllegalArgumentException: Argument expected after "tap"
+	at com.android.modules.utils.BasicShellCommandHandler.getNextArgRequired(BasicShellCommandHandler.java:295)
+	at com.android.server.input.InputShellCommand.runTap(InputShellCommand.java:480)
+	at com.android.server.input.InputShellCommand.onCommand(InputShellCommand.java:291)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.input.InputManagerService.onShellCommand(InputManagerService.java:3193)
+	at android.os.Binder.shellCommand(Binder.java:1230)
+	at android.os.Binder.onTransact(Binder.java:1043)
+	at android.hardware.input.IInputManager$Stub.onTransact(IInputManager.java:1306)
+	at android.os.Binder.execTransactInternal(Binder.java:1505)
+	at android.os.Binder.execTransact(Binder.java:1444)
+press Username at 
+
+Exception occurred while executing 'tap':
+java.lang.IllegalArgumentException: Argument expected after "tap"
+	at com.android.modules.utils.BasicShellCommandHandler.getNextArgRequired(BasicShellCommandHandler.java:295)
+	at com.android.server.input.InputShellCommand.runTap(InputShellCommand.java:480)
+	at com.android.server.input.InputShellCommand.onCommand(InputShellCommand.java:291)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.input.InputManagerService.onShellCommand(InputManagerService.java:3193)
+	at android.os.Binder.shellCommand(Binder.java:1230)
+	at android.os.Binder.onTransact(Binder.java:1043)
+	at android.hardware.input.IInputManager$Stub.onTransact(IInputManager.java:1306)
+	at android.os.Binder.execTransactInternal(Binder.java:1505)
+	at android.os.Binder.execTransact(Binder.java:1444)
+press Password at 
+
+Exception occurred while executing 'tap':
+java.lang.IllegalArgumentException: Argument expected after "tap"
+	at com.android.modules.utils.BasicShellCommandHandler.getNextArgRequired(BasicShellCommandHandler.java:295)
+	at com.android.server.input.InputShellCommand.runTap(InputShellCommand.java:480)
+	at com.android.server.input.InputShellCommand.onCommand(InputShellCommand.java:291)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.input.InputManagerService.onShellCommand(InputManagerService.java:3193)
+	at android.os.Binder.shellCommand(Binder.java:1230)
+	at android.os.Binder.onTransact(Binder.java:1043)
+	at android.hardware.input.IInputManager$Stub.onTransact(IInputManager.java:1306)
+	at android.os.Binder.execTransactInternal(Binder.java:1505)
+	at android.os.Binder.execTransact(Binder.java:1444)
+press Sign in at 
+
+Exception occurred while executing 'tap':
+java.lang.IllegalArgumentException: Argument expected after "tap"
+	at com.android.modules.utils.BasicShellCommandHandler.getNextArgRequired(BasicShellCommandHandler.java:295)
+	at com.android.server.input.InputShellCommand.runTap(InputShellCommand.java:480)
+	at com.android.server.input.InputShellCommand.onCommand(InputShellCommand.java:291)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.input.InputManagerService.onShellCommand(InputManagerService.java:3193)
+	at android.os.Binder.shellCommand(Binder.java:1230)
+	at android.os.Binder.onTransact(Binder.java:1043)
+	at android.hardware.input.IInputManager$Stub.onTransact(IInputManager.java:1306)
+	at android.os.Binder.execTransactInternal(Binder.java:1505)
+	at android.os.Binder.execTransact(Binder.java:1444)
+FAIL signs in to the TV service
+12-29 15:31:34.827 I/halo    ( 2347): at Browser and downloads @ 540 1687
+12-29 15:31:34.827 I/halo    ( 2347): at Alarms and reminders @ 540 1882
+12-29 15:31:34.827 I/halo    ( 2347): at Better hearing @ 540 2077
+12-29 15:31:34.827 I/halo    ( 2347): at Test hearing with music @ 540 2272
+12-29 15:31:34.827 I/halo    ( 2347): at Problems @ 540 2467
+12-29 15:31:34.827 I/halo    ( 2347): at What Halo heard @ 540 2662
+12-29 15:31:34.827 I/halo    ( 2347): at Lower music when I speak @ 540 2814
+12-29 15:31:34.827 I/halo    ( 2347): at Allow calls, texts, calendar and camera @ 540 3021
+12-29 15:31:34.827 I/halo    ( 2347): at Allow files @ 540 3245
+12-29 15:31:34.827 I/halo    ( 2347): at Choose blocked apps @ 540 3440
+12-29 15:31:40.425 I/halo    ( 2347): at Safety and settings @ 959 236
+12-29 15:31:40.425 I/halo    ( 2347): at Start talking @ 540 847
+12-29 15:31:40.425 I/halo    ( 2347): at Listen for “Halo” @ 540 1681
+12-29 15:31:40.425 I/halo    ( 2347): at Live view @ 540 1874
+12-29 15:31:40.425 I/halo    ( 2347): at Send task @ 943 2064
+cat: shared_prefs/films.xml: No such file or directory
+PASS the password is not readable in the app's files
+PASS hears: show me halo heist
+press Do it at 758 2100
+FAIL finds the film
+12-29 15:33:46.997 I/halo    ( 2347): at Safety and settings @ 959 236
+12-29 15:33:46.997 I/halo    ( 2347): at Start talking @ 540 847
+12-29 15:33:46.997 I/halo    ( 2347): at Listen for “Halo” @ 540 1681
+12-29 15:33:46.997 I/halo    ( 2347): at Live view @ 540 1874
+12-29 15:33:46.997 I/halo    ( 2347): at Send task @ 943 2064
+12-29 15:33:52.246 I/halo    ( 2347): at Cancel @ 320 2100
+12-29 15:33:52.246 I/halo    ( 2347): at Do it @ 758 2100
+12-29 15:33:55.270 I/halo    ( 2347): heard: show me halo heist
+12-29 15:33:57.718 I/halo    ( 2347): task: show me halo heist
+12-29 15:33:59.385 I/halo    ( 2347): step 1 after 164 ms: {"do": "film", "say": "Looking in Halo TV", "title": "Halo Heist"}
+12-29 15:33:59.681 I/halo    ( 2347): step 2 after 225 ms: {"do": "done", "say": "It plays"}
+12-29 15:33:59.682 I/halo    ( 2347): done: It plays
+12-29 15:33:59.686 I/halo    ( 2347): tells
+FAIL it plays on the phone
+12-29 15:33:46.997 I/halo    ( 2347): at Safety and settings @ 959 236
+12-29 15:33:46.997 I/halo    ( 2347): at Start talking @ 540 847
+12-29 15:33:46.997 I/halo    ( 2347): at Listen for “Halo” @ 540 1681
+12-29 15:33:46.997 I/halo    ( 2347): at Live view @ 540 1874
+12-29 15:33:46.997 I/halo    ( 2347): at Send task @ 943 2064
+12-29 15:33:52.246 I/halo    ( 2347): at Cancel @ 320 2100
+12-29 15:33:52.246 I/halo    ( 2347): at Do it @ 758 2100
+12-29 15:33:55.270 I/halo    ( 2347): heard: show me halo heist
+12-29 15:33:57.718 I/halo    ( 2347): task: show me halo heist
+12-29 15:33:59.385 I/halo    ( 2347): step 1 after 164 ms: {"do": "film", "say": "Looking in Halo TV", "title": "Halo Heist"}
+12-29 15:33:59.681 I/halo    ( 2347): step 2 after 225 ms: {"do": "done", "say": "It plays"}
+12-29 15:33:59.682 I/halo    ( 2347): done: It plays
+12-29 15:33:59.686 I/halo    ( 2347): tells
+PASS and is done
+cat: shared_prefs/films.xml: No such file or directory
+FAIL remembers where it stopped
+--- routines from the laptop
+/tmp/ship.halo: 1 file pushed, 0 skipped. 62.2 MB/s (6704 bytes in 0.000s)
+/tmp/invoices.halo: 1 file pushed, 0 skipped. 35.1 MB/s (6165 bytes in 0.000s)
+/tmp/desk.halo: 1 file pushed, 0 skipped. 63.0 MB/s (5561 bytes in 0.000s)
+PASS turns down one that needs the laptop
+PASS takes a routine from the laptop
+press Run Ship orders at 319 1137
+PASS waits for the sign-in
+press Open its page at 319 1205
+press Go on at 540 2163
+PASS asks before the first one is sent
+PASS nothing was sent before
+press Open its page at 319 1205
+dark points: 0
+FAIL shows the page it asks about
+press Always here at 540 2005
+PASS ships them by the rules
+4502:19:UPS Ground:1 4530:243:UPS Ground:1 files=0:FalsePASS each once with its own number, held and shipped ones left alone
+PASS takes the second one
+press Run Invoices at 319 1137
+PASS gets a file from the page
+PASS reads it, and hands over the right invoice
+PASS a standing yes covers the page's own question
+PASS the invoice arrived whole
+PASS none of it went to Claude
+PASS remembers what it has done
+PASS the sign-in never went to Claude
+PASS no crash
