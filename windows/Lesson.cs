@@ -22,10 +22,12 @@ public sealed class Lesson : IDisposable
     [DllImport("user32.dll")] static extern nint CallNextHookEx(nint h, int code, nint w, nint l);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern nint GetModuleHandle(string? n);
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vk);
-    sealed record Raw(char What, int X, int Y, int Vk, bool Ctrl, bool Alt, bool Shift, bool Win, Task<Thing?>? On = null, Task<string>? Held = null);
+    sealed record Raw(char What, int X, int Y, int Vk, bool Ctrl, bool Alt, bool Shift, bool Win, Task<Hit>? On = null, Task<string>? Held = null, nint Front = 0);
+    /// <summary>What lay under the mouse, and how many milliseconds after the click that was known.</summary>
+    sealed record Hit(bool Mine, Thing? T, long Ms);
 
     readonly BlockingCollection<Raw> raw = new(); readonly StringBuilder trace = new(); readonly object gate = new(); readonly Action<int> counts; readonly Hook mouse, keys; volatile bool off; System.Windows.Forms.ApplicationContext? loop; readonly Thread worker; readonly DateTime began = DateTime.Now;
-    List<Thing> latest = new(); nint window; long seen, took; string held = ""; string page = "", title = ""; int steps, pages; volatile Thing? typing; AutomationElement? combo; string comboWas = ""; bool never;
+    List<Thing> latest = new(); nint window; long seen, took, hot; HashSet<string> names = new(); string held = ""; string page = "", title = ""; int steps, pages; volatile Thing? typing; AutomationElement? combo; string comboWas = ""; bool never;
     public int Steps => steps;
 
     public Lesson(Action<int> counts)
@@ -42,7 +44,7 @@ public sealed class Lesson : IDisposable
 
     // These two only note what happened. Anything slow here would make the mouse slow. What is clicked, and what stands in a box, is looked up at once, beside it: a moment later the page may be gone.
     static Task<string>? Now(Thing? t) => t == null || t.Secret ? null : Task.Run(() => Value(t));
-    nint OnMouse(int c, nint w, nint l) { if (c >= 0 && !off && (int)w is 0x201 or 0x204 && c >= 0) { var m = Marshal.PtrToStructure<MouseAt>(l); if (m.Extra != Win.Mine || Program.Testing) raw.Add(new((int)w == 0x201 ? 'c' : 'r', m.X, m.Y, 0, false, false, false, false, Task.Run(() => At(m.X, m.Y)), Now(typing))); } return CallNextHookEx(0, c, w, l); }
+    nint OnMouse(int c, nint w, nint l) { if (c >= 0 && !off && (int)w is 0x201 or 0x204 && c >= 0) { var m = Marshal.PtrToStructure<MouseAt>(l); var now = Environment.TickCount64; if (m.Extra != Win.Mine || Program.Testing) raw.Add(new((int)w == 0x201 ? 'c' : 'r', m.X, m.Y, 0, false, false, false, false, Task.Run(() => At(m.X, m.Y, now)), Now(typing), Win.GetForegroundWindow())); } return CallNextHookEx(0, c, w, l); }
     nint OnKey(int c, nint w, nint l) { if (c >= 0 && !off && (int)w is 0x100 or 0x104 && c >= 0) { var k = Marshal.PtrToStructure<KeyAt>(l); if (k.Extra != Win.Mine || Program.Testing) { bool D(int v) => GetAsyncKeyState(v) < 0; raw.Add(new('k', 0, 0, (int)k.Vk, D(0x11), D(0x12), D(0x10), D(0x5B) || D(0x5C), null, k.Vk is 0x0D or 0x09 ? Now(typing) : null)); } } return CallNextHookEx(0, c, w, l); }
 
     void Add(string s, bool step = true) { lock (gate) { if (trace.Length < 120_000) trace.Append((DateTime.Now - began).TotalSeconds.ToString("0", System.Globalization.CultureInfo.InvariantCulture)).Append("s ").Append(s).Append('\n'); } if (step) { steps++; counts(steps); } }
@@ -69,11 +71,13 @@ public sealed class Lesson : IDisposable
     void Look(bool now)
     {
         var h = Win.Front(); var t = Win.Title(h); if (h == 0) return; bool other = h != window || t != title;
-        if (!now && !other && Environment.TickCount64 - seen < 1500 + took * 4) return;
+        if (!now && !other && Environment.TickCount64 - seen < (Environment.TickCount64 < hot ? took * 2 : 1500 + took * 4)) return;
         if (Rules.Never(Win.App(h), t)) { if (!never) { never = true; Add("(a window that is off limits for Halo; nothing of it is kept)", false); } latest = new(); window = h; title = t; return; }
-        never = false; var t0 = Environment.TickCount64; latest = RealWorld.Things(h); seen = Environment.TickCount64; took = seen - t0; Chosen(); var url = Url(latest); var p = Win.App(h) + "|" + t + "|" + url; if (p == page) { window = h; title = t; return; }
+        never = false; var t0 = Environment.TickCount64; latest = RealWorld.Things(h); seen = Environment.TickCount64; took = seen - t0; Chosen(); var url = Url(latest); var p = Win.App(h) + "|" + t + "|" + url; 
+        // A page can change without another title or address: signing in does that.
+        var said_ = latest.Where(x => !x.Off && x.Name.Length > 0).Select(x => x.Name).ToHashSet(); bool same = said_.Count == 0 || names.Count == 0 || 2.0 * said_.Intersect(names).Count() / (said_.Count + names.Count) > .7; if (p == page && same) { window = h; title = t; return; }
         // Only when it has finished loading.
-        Thread.Sleep(350); if (Win.Front() == h) latest = RealWorld.Things(h); t = Win.Title(h); url = Url(latest); window = h; title = t; page = Win.App(h) + "|" + t + "|" + url; pages++;
+        Thread.Sleep(350); if (Win.Front() == h) latest = RealWorld.Things(h); names = latest.Where(x => !x.Off && x.Name.Length > 0).Select(x => x.Name).ToHashSet(); t = Win.Title(h); url = Url(latest); window = h; title = t; page = Win.App(h) + "|" + t + "|" + url; pages++;
         Add($"PAGE program {Win.App(h)}, window \"{Eyes.Clean(t, 140)}\"" + (url.Length > 0 ? ", address " + url : ""), false); if (pages <= 14) lock (gate) trace.Append("<screen>\n").Append(Lines(latest, pages <= 5 ? 6000 : 3000)).Append("\n</screen>\n");
     }
     static string Url(List<Thing> l) => l.FirstOrDefault(t => t.Text && Regex.IsMatch(t.Name, @"^(?:address and search bar|address|search or enter address|search with .* or enter address)$", RegexOptions.IgnoreCase))?.Value ?? "";
@@ -104,23 +108,31 @@ public sealed class Lesson : IDisposable
     /// <summary>Asks a window something that may take long, or go away meanwhile.</summary>
     static T? Soon<T>(int ms, Func<T?> f) { try { var t = Task.Run(f); return t.Wait(ms) ? t.Result : default; } catch (AggregateException e) { Log.Write("lesson: " + e.InnerException?.GetType().Name); return default; } }
     /// <summary>What was meant by a click: the button, not the words on it.</summary>
-    static Thing? At(int x, int y)
+    static Hit At(int x, int y, long from)
     {
-        return Soon<Thing>(2500, () =>
+        bool mine = false; var t = Soon<Thing>(2500, () =>
         {
-            var e = AutomationElement.FromPoint(new System.Windows.Point(x, y)); if (e == null || e.Current.ProcessId == Environment.ProcessId) return null; Thing? first = null;
+            var e = AutomationElement.FromPoint(new System.Windows.Point(x, y)); if (e == null) return null; if (e.Current.ProcessId == Environment.ProcessId) { mine = true; return null; } Thing? first = null;
             for (int i = 0; i < 6 && e != null; i++) { var q = RealWorld.Of(e, false); first ??= q; if (q != null && Real.Contains(q.Kind)) return q; if (e.Current.ControlType == ControlType.Window || e.Current.ControlType == ControlType.Document) break; e = TreeWalker.ControlViewWalker.GetParent(e); }
             return first;
         });
+        return new Hit(mine, t, Environment.TickCount64 - from);
+    }
+    /// <summary>A click often takes the page away before anyone can ask what was clicked. Then the last look at the page tells.</summary>
+    Thing? Clicked(Raw r)
+    {
+        var a = r.On!.Result; if (a.Mine) return null; if (a.T is { Secret: true } || a.Ms <= 50 && a.T != null && Real.Contains(a.T.Kind) || r.Front != window) return a.T;
+        var was = latest.Where(t => !t.Off && Real.Contains(t.Kind) && r.X >= t.X && r.X <= t.X + t.W && r.Y >= t.Y && r.Y <= t.Y + t.H).OrderBy(t => t.W * t.H).FirstOrDefault();
+        return was ?? a.T;
     }
 
     void One(Raw r)
     {
         if (r.What is 'c' or 'r')
         {
-            var t = r.On!.Result; Typed(r.Held); if (t == null) return; if (Rules.Never(Win.App(Win.Front()), Win.Title(Win.Front()))) return; Chosen(); if (t.Secret) { Add("click a password box"); return; }
+            var t = Clicked(r); hot = Environment.TickCount64 + 3000; Typed(r.Held); if (t == null) return; if (Rules.Never(Win.App(Win.Front()), Win.Title(Win.Front()))) return; Chosen(); if (t.Secret) { Add("click a password box"); return; }
             if (t.Kind == "drop-down") { combo = t.E as AutomationElement; comboWas = t.Value; } else if (t.Kind == "list item" && combo != null) { Thread.Sleep(200); Chosen(); return; }
-            Add((r.What == 'r' ? "right-click " : "click ") + Tell(t) + (t.Kind is "check box" or "choice" ? t.Value == "on" ? " (was on)" : " (was off)" : "")); return;
+            Add((r.What == 'r' ? "right-click " : "click ") + Tell(t) + (t.Kind is "check box" or "choice" && latest.FirstOrDefault(o => o.Kind == t.Kind && o.Name == t.Name) is { } o1 ? o1.Value == "on" ? " (was on)" : " (was off)" : "")); return;
         }
         if (Rules.Never(Win.App(Win.Front()), Win.Title(Win.Front()))) return; var name = Name(r.Vk); if (name == null) return; bool writes = name.Length == 1 || name == "space" || name is "backspace" or "delete";
         if ((r.Ctrl || r.Alt || r.Win) && !(r.Ctrl && r.Alt))
@@ -139,7 +151,7 @@ public sealed class Lesson : IDisposable
     /// <summary>The user is done with a box: what does it hold now?</summary>
     void Typed(Task<string>? now = null)
     {
-        var t = typing; typing = null; if (t == null) return; if (t.Secret) { Add("types a password (not kept)"); return; }
+        var t = typing; typing = null; if (t == null || combo != null && t.Kind is "list item" or "drop-down" && t.Kind.Length > 0) return; if (t.Secret) { Add("types a password (not kept)"); return; }
         var v = now is { } n && n.Wait(1500) ? n.Result : Value(t); if (v.Length == 0) v = held; held = "";
         if (Regex.IsMatch(t.Name, "^address and search bar$", RegexOptions.IgnoreCase)) { Add($"type the address \"{Eyes.Clean(v, 300)}\""); return; }
         Add(v.Length > 0 && !(Rules.TooPrivate(v) && !Regex.IsMatch(v.Trim(), @"^\d{8,14}$")) ? $"type in {Tell(t)}; it now holds \"{Eyes.Clean(v, 400)}\"" : $"type in {Tell(t)} (what was typed is not known)");
