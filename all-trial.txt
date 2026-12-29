@@ -1,0 +1,62 @@
+--------- beginning of main
+12-29 15:17:27.910 I/halo    ( 2263): at Allow @ 293 673
+12-29 15:17:36.555 I/halo    ( 2364): at Open Accessibility @ 426 1469
+12-29 15:17:36.555 I/halo    ( 2364): at Open App info @ 382 1648
+12-29 15:17:40.386 I/halo    ( 2364): ready
+12-29 15:17:40.774 I/halo    ( 2364): at Safety and settings @ 959 236
+12-29 15:17:40.775 I/halo    ( 2364): at Start talking @ 540 847
+12-29 15:17:40.775 I/halo    ( 2364): at Listen for “Halo” @ 540 1681
+12-29 15:17:40.775 I/halo    ( 2364): at Live view @ 540 1874
+12-29 15:17:40.775 I/halo    ( 2364): at Send task @ 943 2064
+12-29 15:17:52.502 I/halo    ( 2364): at Back @ 121 236
+12-29 15:17:52.505 I/halo    ( 2364): at Add from a file @ 540 841
+12-29 15:17:55.172 I/halo    ( 2364): routine: has Ship orders
+12-29 15:17:55.191 I/halo    ( 2364): at Back @ 121 236
+12-29 15:17:55.191 I/halo    ( 2364): at Add from a file @ 540 721
+12-29 15:17:55.191 I/halo    ( 2364): at Run Ship orders @ 319 1137
+12-29 15:17:55.191 I/halo    ( 2364): at Schedule @ 760 1137
+12-29 15:17:55.191 I/halo    ( 2364): at Delete @ 540 1263
+12-29 15:18:00.106 I/halo    ( 2364): routine: Ship orders begins
+12-29 15:18:00.310 I/halo    ( 2364): at Back @ 121 236
+12-29 15:18:00.310 I/halo    ( 2364): at Add from a file @ 540 721
+12-29 15:18:00.310 I/halo    ( 2364): at Open its page @ 319 1205
+12-29 15:18:00.310 I/halo    ( 2364): at Schedule @ 760 1205
+12-29 15:18:01.378 I/halo    ( 2364): at Back @ 121 236
+12-29 15:18:01.378 I/halo    ( 2364): at Add from a file @ 540 721
+12-29 15:18:01.378 I/halo    ( 2364): at Open its page @ 319 1205
+12-29 15:18:01.378 I/halo    ( 2364): at Schedule @ 760 1205
+12-29 15:18:06.451 I/halo    ( 2364): routine: asks Please sign in | Ship orders: I never type passwords. Open this, sign in, then press Go on.
+12-29 15:18:10.839 I/halo    ( 2364): at Stop @ 817 220
+12-29 15:18:10.842 I/halo    ( 2364): at Close @ 990 220
+12-29 15:18:10.842 I/halo    ( 2364): at Go on @ 540 2163
+12-29 15:18:11.494 I/halo    ( 2364): routine: page drawn, 1080 by 1545, holds 1402, at 0 0
+12-29 15:18:15.388 I/halo    ( 2364): try 0
+12-29 15:18:15.396 I/halo    ( 2364): at Go on @ 540 1493
+12-29 15:18:18.561 I/halo    ( 2364): at Go on @ 540 2163
+12-29 15:18:19.619 I/halo    ( 2364): try 1
+12-29 15:18:22.758 I/halo    ( 2364): routine: answer yes
+12-29 15:18:23.815 I/halo    ( 2364): routine: 24 to do
+12-29 15:18:23.951 I/halo    ( 2364): routine: 1 of 24: 4501
+12-29 15:18:23.959 I/halo    ( 2364): routine: 4501: Leave, rule 1: It is shipped already
+12-29 15:18:24.324 I/halo    ( 2364): at Back @ 121 236
+12-29 15:18:24.324 I/halo    ( 2364): at Add from a file @ 540 721
+12-29 15:18:24.324 I/halo    ( 2364): at Open its page @ 319 1205
+12-29 15:18:24.324 I/halo    ( 2364): at Schedule @ 760 1205
+12-29 15:18:24.701 I/halo    ( 2364): routine: 2 of 24: 4502
+12-29 15:18:24.715 I/halo    ( 2364): routine: 4502: Ship, rule 15: The ship-by day has passed
+12-29 15:18:25.523 I/halo    ( 2364): at Back @ 121 236
+12-29 15:18:25.523 I/halo    ( 2364): at Add from a file @ 540 721
+12-29 15:18:25.523 I/halo    ( 2364): at Open its page @ 319 1205
+12-29 15:18:25.523 I/halo    ( 2364): at Schedule @ 760 1205
+12-29 15:18:26.311 I/halo    ( 2364): routine: asks Submit shipment? | Ship orders: 4502
+12-29 15:18:31.673 I/halo    ( 2364): at Stop @ 817 220
+12-29 15:18:31.673 I/halo    ( 2364): at Close @ 990 220
+12-29 15:18:31.673 I/halo    ( 2364): at Send @ 540 1847
+12-29 15:18:31.673 I/halo    ( 2364): at Always here @ 540 2005
+12-29 15:18:31.673 I/halo    ( 2364): at No @ 540 2163
+12-29 15:18:33.455 I/halo    ( 2364): routine: page drawn, 1080 by 1284, holds 1166, at 0 0
+12-29 15:18:36.085 I/halo    ( 2364): try 0
+12-29 15:18:40.585 I/halo    ( 2364): try 1
+12-29 15:18:45.085 I/halo    ( 2364): try 2
+12-29 15:18:49.586 I/halo    ( 2364): try 3
+12-29 15:18:54.085 I/halo    ( 2364): try 4
