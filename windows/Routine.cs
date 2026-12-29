@@ -74,6 +74,15 @@ public sealed class Routine
             var t = file + ".new"; File.WriteAllText(t, JsonSerializer.Serialize(this, O)); File.Move(t, file, true); if (!all!.Contains(this)) all.Add(this);
         }
     }
+    /// <summary>Everything the phone needs for it, in one text: the steps, its rule lists and its tables. No keys of shops and no copies of pages.</summary>
+    public string Pack()
+    {
+        var logic = new List<Logic>(); var tables = new List<Tables>();
+        void Look(JsonNode? n) { if (n is JsonArray a) foreach (var x in a) Look(x); else if (n is JsonObject o) { if (S(o, "do") == "decide" && Logic.Named(S(o, "logic")) is { } l && !logic.Contains(l)) logic.Add(l); if (S(o, "do") == "map" && Tables.Find(S(o, "table")) is { } t && !tables.Contains(t)) tables.Add(t); foreach (var x in o) Look(x.Value); } }
+        Look(Steps); if (Tables.Find("Holidays") is { } h) tables.Add(h); return JsonSerializer.Serialize(new { halo = 1, routine = new { Name, Sum, Says, Steps, Allow, Done, When }, logic, tables }, O);
+    }
+    /// <summary>What only works on the computer, or "".</summary>
+    public string Bound() { var t = Steps.ToJsonString(); return t.Contains("\"do\":\"open\"") ? "It opens programs on this computer." : t.Contains("\"do\":\"shop\"") ? "It asks a connected shop, and the phone has no shops yet." : Regex.IsMatch(t, @"""file"":""(?:[A-Za-z]:|~|%)") ? "It uses files on this computer." : ""; }
     public void Delete() { lock (gate) { _ = All; all!.Remove(this); if (file != null) File.Delete(file); Copies.Delete(Name); } }
 
     static string Plain(string s) => Regex.Replace(Regex.Replace(s.ToLowerInvariant(), @"[^\p{L}\p{N}]+", " "), @"^ | $|(?<= )(?:the|my|a) |^(?:please |can you |could you )?(?:(?:the|my|a) )?", "").Trim();

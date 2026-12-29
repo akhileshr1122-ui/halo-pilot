@@ -27,7 +27,7 @@ public sealed class HaloBrowser : Window
 
     HaloBrowser(Hub hub)
     {
-        this.hub = hub; Title = "Halo browser"; Width = 1180; Height = 820; Background = Look.White; FontFamily = Look.Font; Icon = Look.Image("halo.ico"); WindowStartupLocation = WindowStartupLocation.CenterScreen; UseLayoutRounding = true;
+        this.hub = hub; Title = "Halo browser"; Width = Math.Min(1180, SystemParameters.WorkArea.Width - 40); Height = Math.Min(820, SystemParameters.WorkArea.Height - 30); Background = Look.White; FontFamily = Look.Font; Icon = Look.Image("halo.ico"); WindowStartupLocation = WindowStartupLocation.CenterScreen; UseLayoutRounding = true;
         var d = new DockPanel(); Content = d; var top = new DockPanel { Margin = new Thickness(10, 8, 10, 8) }; DockPanel.SetDock(top, Dock.Top); d.Children.Add(top); tabs = new(); DockPanel.SetDock(tabs, Dock.Top); d.Children.Add(tabs);
         Button B(string s, string n, Action a) { var b = Look.Button(Look.Text(s, 15, Look.Ink, true, false), Look.Field, Look.Ink, 14, a, n); b.Padding = new Thickness(11, 5, 11, 5); b.Margin = new Thickness(0, 0, 6, 0); return b; }
         foreach (var (s, n, a) in new (string, string, Action)[] { ("←", "Back", () => Now?.CoreWebView2?.GoBack()), ("→", "Forward", () => Now?.CoreWebView2?.GoForward()), ("↻", "Load again", () => Now?.CoreWebView2?.Reload()) }) { var b = B(s, n, a); DockPanel.SetDock(b, Dock.Left); top.Children.Add(b); }
