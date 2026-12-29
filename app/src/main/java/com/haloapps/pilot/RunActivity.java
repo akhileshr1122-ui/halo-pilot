@@ -21,7 +21,9 @@ public final class RunActivity extends Activity {
     @Override protected void onStart() { super.onStart(); visible = true; RunService s = RunService.on; if (s == null || s.web == null) { finish(); return; } s.changed = this::fresh; WebView w = s.here(this); room.addView(w, new FrameLayout.LayoutParams(Ui.FILL, Ui.FILL)); wake(w); fresh(); }
     /** A page that worked out of sight only draws again once it has been hidden and shown in its new window. */
     private void wake(WebView w) {
-        w.setVisibility(android.view.View.INVISIBLE); w.onPause(); w.post(() -> { if (!visible || w.getParent() != room) return; w.onResume(); w.setVisibility(android.view.View.VISIBLE); w.requestLayout(); w.invalidate(); w.requestFocus();
+        w.setVisibility(android.view.View.INVISIBLE); w.onPause(); w.post(() -> { if (!visible || w.getParent() != room) return; w.onResume(); w.setVisibility(android.view.View.VISIBLE); w.requestFocus();
+            // The same page in a new window counts as unchanged, and stays white until something moves: its size does, by one point and back.
+            for (int k = 0; k < 6; k++) { int gap = (k + 1) % 2; w.postDelayed(() -> { if (!visible || w.getParent() != room) return; FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(Ui.FILL, Ui.FILL); p.bottomMargin = gap * ui.dp(2); w.setLayoutParams(p); w.scrollBy(0, gap == 1 ? 1 : -1); w.postInvalidateOnAnimation(); }, 80 + k * 220L); }
             w.postVisualStateCallback(1, new WebView.VisualStateCallback() { @Override public void onComplete(long id) { w.invalidate(); Brain.log("routine: page drawn, " + w.getWidth() + " by " + w.getHeight() + ", holds " + w.getContentHeight() + ", at " + w.getScrollX() + " " + w.getScrollY()); } }); });
     }
     @Override protected void onStop() { super.onStop(); visible = false; RunService s = RunService.on; if (s != null) { s.changed = () -> { }; s.away(); } }
