@@ -50,6 +50,8 @@ A PLACE says how to find a thing again, with as many of these as it needs to fit
 
 Texts can hold {po}, {row.Qty}, {qty} and dates: {today}, {yesterday}, {last monday}, {monday}, {first of month}, {first of last month}, {end of last month}, {week}, each with days and a format: {today-7:MM/dd/yyyy}, {last sunday:MMM d}.
 
+{"do":"shop","of":"Eat Intact","get":"orders","with":{"days":"7","status":"Unshipped"},"as":"orders"}  gets a list from a connected shop, much better than reading its pages; then {"do":"rows","table":"orders","as":"o",...} goes through it. The message lists the connected shops, what they give and the headings. "with" can have days, or from and to, and status; for Amazon's reports {"get":"report","with":{"report":"restock"}}. It only reads
+
 CONDITIONS
 {total} > 250 and not {status} is one of ("Shipped", "Cancelled"). Values stand in braces, words in quotes. is, is not, is one of (…), contains, starts with, ends with, matches "…", is empty, is before, is after, is on or before, is on or after, <, <=, >, >=, is a PO box, is a weekend, and, or, not, (…), always. Sums: + - * /, today + 2 business days, and max(a, b), min, round(x, 2), days(from, to), weekday(d), replace(t, a, b), part(t, "/", 2), find(t, "regular expression"), text(d, "MM/dd/yyyy"), state(address), zip(address), if(condition, a, b), fits(service, "USPS, UPS Ground"), first(a, b).
 

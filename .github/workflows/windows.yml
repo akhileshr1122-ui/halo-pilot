@@ -21,8 +21,8 @@ jobs:
         run: |
           pip install -q pillow; npm i -g @anthropic-ai/claude-code 2>&1 | tail -1; claude --version | tee -a out/build.txt
           reg add 'HKLM\SOFTWARE\Policies\Microsoft\Edge' //v HideFirstRunExperience //t REG_DWORD //d 1 //f; reg add 'HKLM\SOFTWARE\Policies\Microsoft\Edge' //v PasswordManagerEnabled //t REG_DWORD //d 0 //f
-          export HALO_OUT="$(cygpath -w $PWD/out)" HALO_BIG=1 ANTHROPIC_BASE_URL=http://127.0.0.1:8080 ANTHROPIC_API_KEY=test CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
-          python windows/test/claude_win.py out/requests.jsonl > out/server.txt 2>&1 & sleep 3
+          export HALO_OUT="$(cygpath -w $PWD/out)" HALO_BIG=1 HALO_SHOPS=http://127.0.0.1:8098 ANTHROPIC_BASE_URL=http://127.0.0.1:8080 ANTHROPIC_API_KEY=test CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+          python windows/test/claude_win.py out/requests.jsonl > out/server.txt 2>&1 & python windows/test/shops_win.py > out/shops.txt 2>&1 & sleep 3
           timeout 2400 pub/HaloPilot.exe --test > out/console.txt 2>&1; echo "exit $?" | tee -a out/test.txt; cp "$LOCALAPPDATA/HaloPilot/log.txt" out/log.txt || true; grep -E "FAIL|CRASH|windows:|logic" out/test.txt || true
       - name: Installer
         if: always()

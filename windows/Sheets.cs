@@ -10,8 +10,17 @@ public static class Sheets
 {
     public static List<Dictionary<string, string>> Read(string name, Stream s) => Table(Regex.IsMatch(name, "(?i)\\.xls[xm]$") ? Excel(s) : Csv(new StreamReader(s).ReadToEnd()));
     public static List<Dictionary<string, string>> Table(List<List<string>> l) { l = l.Where(x => x.Any(c => c.Trim().Length > 0)).ToList(); if (l.Count < 2) return new(); var h = l[0].Select(c => c.Trim()).ToList(); return l.Skip(1).Select(x => { var d = new Dictionary<string, string>(); for (int i = 0; i < h.Count; i++) if (h[i].Length > 0) d.TryAdd(h[i], i < x.Count ? x[i].Trim() : ""); return d; }).ToList(); }
+    /// <summary>Data in layers, such as a report by day and product: the largest list in it, with a column for each value.</summary>
+    public static List<Dictionary<string, string>> Flat(System.Text.Json.Nodes.JsonNode n)
+    {
+        System.Text.Json.Nodes.JsonArray? best = null; void Look(System.Text.Json.Nodes.JsonNode? x) { if (x is System.Text.Json.Nodes.JsonArray a) { if (a.Count > 0 && a[0] is System.Text.Json.Nodes.JsonObject && a.Count >= (best?.Count ?? 1)) best = a; } else if (x is System.Text.Json.Nodes.JsonObject o) foreach (var kv in o) Look(kv.Value); } Look(n);
+        void Put(System.Text.Json.Nodes.JsonObject o, string pre, Dictionary<string, string> d) { foreach (var kv in o) if (kv.Value is System.Text.Json.Nodes.JsonObject i) Put(i, pre + kv.Key + ".", d); else d[pre + kv.Key] = kv.Value?.ToString() ?? ""; }
+        return best?.OfType<System.Text.Json.Nodes.JsonObject>().Select(o => { var d = new Dictionary<string, string>(); Put(o, "", d); return d; }).ToList() ?? new();
+    }
     public static List<List<string>> Csv(string t)
     {
+        // With tabs in between, quotes are just quotes: that is how Amazon writes its reports.
+        var top = t.Split('\n')[0]; if (top.Count(c => c == '\t') > top.Count(c => c == ',') && !top.TrimStart('\uFEFF').StartsWith('"')) return t.TrimStart('\uFEFF').Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Length > 0).Select(l => l.Split('\t').ToList()).ToList();
         var l = new List<List<string>>(); var row = new List<string>(); var b = new StringBuilder(); bool q = false; var first = t.Split('\n')[0]; char sep = first.Count(c => c == ';') > first.Count(c => c == ',') ? ';' : first.Contains('\t') ? '\t' : ',';
         for (int i = 0; i < t.Length; i++) { var c = t[i]; if (q) { if (c == '"') { if (i + 1 < t.Length && t[i + 1] == '"') { b.Append('"'); i++; } else q = false; } else b.Append(c); } else if (c == '"') q = true; else if (c == sep) { row.Add(b.ToString()); b.Clear(); } else if (c == '\n') { row.Add(b.ToString()); b.Clear(); l.Add(row); row = new(); } else if (c != '\r' && c != '\uFEFF') b.Append(c); }
         if (b.Length > 0 || row.Count > 0) { row.Add(b.ToString()); l.Add(row); } return l;

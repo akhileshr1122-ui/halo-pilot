@@ -91,7 +91,7 @@ public sealed class MainWindow : Window
         var log = Look.Button("Copy the log", Brushes.Transparent, Look.Soft, 14, () => { try { Clipboard.SetText(Log.Text); status.Text = "Copied. Paste it to Claude"; } catch (System.Runtime.InteropServices.COMException) { } }); log.HorizontalAlignment = HorizontalAlignment.Center; log.Margin = new Thickness(0, 4, 0, 0); left.Children.Add(log);
         g.Children.Add(new ScrollViewer { Content = left, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false });
         var right = new DockPanel { Background = Look.Field }; Grid.SetColumn(right, 1); g.Children.Add(right);
-        var tabs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(22, 24, 28, 0) }; DockPanel.SetDock(tabs, Dock.Top); say = Look.Button("What you can say", Brushes.Transparent, Look.Ink, 18, () => Tab(false)); mine = Look.Button("My routines", Brushes.Transparent, Look.Ink, 18, () => Tab(true)); rules = Look.Button("Rules", Brushes.Transparent, Look.Ink, 18, () => Rules()); tabs.Children.Add(say); tabs.Children.Add(mine); tabs.Children.Add(rules); logic = new LogicPanel(hub, list); right.Children.Add(tabs);
+        var tabs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(22, 24, 28, 0) }; DockPanel.SetDock(tabs, Dock.Top); say = Look.Button("What you can say", Brushes.Transparent, Look.Ink, 18, () => Tab(false)); mine = Look.Button("My routines", Brushes.Transparent, Look.Ink, 18, () => Tab(true)); rules = Look.Button("Rules", Brushes.Transparent, Look.Ink, 18, () => Rules()); tabs.Children.Add(say); tabs.Children.Add(mine); tabs.Children.Add(rules); shops = Look.Button("Shops", Brushes.Transparent, Look.Ink, 18, Shops); tabs.Children.Add(shops); foreach (var t in new[] { say, mine, rules, shops }) t.Padding = new Thickness(13, 8, 13, 8); logic = new LogicPanel(hub, list); shop = new ShopPanel(hub, list); right.Children.Add(tabs);
         var top = new StackPanel { Margin = new Thickness(28, 6, 28, 8) }; DockPanel.SetDock(top, Dock.Top); head = top; find = Look.Box(Look.Ink, Look.Ink, "Search commands"); find.TextChanged += (_, _) => Fill();
         top.Children.Add(new Border { Background = Look.White, CornerRadius = new CornerRadius(20), Padding = new Thickness(16, 8, 16, 8), Margin = new Thickness(0, 10, 0, 0), Child = Look.Hint(find, $"Search {hub.Skills.All.Count} commands, such as brightness", Look.Soft) }); right.Children.Add(top);
         right.Children.Add(scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(28, 0, 28, 20), Focusable = false }); Tab(false); Now_();
@@ -106,16 +106,18 @@ public sealed class MainWindow : Window
         quiet = true; listen.IsChecked = hub.Listening; view.IsChecked = hub.Sees; quiet = false; var c = Claude.Where() != null; dot.Background = c ? Look.Green : Look.Red; status.Text = c ? "Claude Code is ready" : "Claude Code is not set up"; setup.Visibility = c ? Visibility.Collapsed : Visibility.Visible;
         better.Text = Sharp.There ? "On. A large speech model hears names better" : Sharp.State.Length > 0 ? Sharp.State : "A large speech model, 488 MB, once"; getIt.Visibility = Sharp.There || Sharp.Loading ? Visibility.Collapsed : Visibility.Visible;
     }
-    readonly Button say, mine, rules; readonly LogicPanel logic; bool pasting; Routine? changing, tried; List<string> trial = new();
+    readonly Button say, mine, rules, shops; readonly LogicPanel logic; readonly ShopPanel shop; /// <summary>Amazon, Walmart and Shopify.</summary>
+    public void Shops() { routines = false; editing = false; Light(shops); head.Visibility = Visibility.Collapsed; shop.Fill(); scroll.ScrollToTop(); }
+    bool pasting; Routine? changing, tried; List<string> trial = new();
     /// <summary>The rule lists.</summary>
     public void Rules(string? name = null) { routines = false; editing = false; if (name != null) logic.Open(name); Light(rules); head.Visibility = Visibility.Collapsed; logic.Fill(); scroll.ScrollToTop(); }
     public void Down(double by) => scroll.ScrollToVerticalOffset(by);
-    void Light(Button b) { foreach (var x in new[] { say, mine, rules }) { x.Background = x == b ? Look.White : Brushes.Transparent; ((TextBlock)x.Content).Foreground = x == b ? Look.Ink : Look.Soft; } }
+    void Light(Button b) { foreach (var x in new[] { say, mine, rules, shops }) { x.Background = x == b ? Look.White : Brushes.Transparent; ((TextBlock)x.Content).Foreground = x == b ? Look.Ink : Look.Soft; } }
     /// <summary>What would happen, on the copies of the pages.</summary>
     public void Try(Routine r)
     {
-        tried = r; open = null; trial = new(); if (Copies.Load(r.Name) is not { Pages.Count: > 0 } c) { trial.Add("I have no copies of the pages. They are made while you teach."); Mine(); return; }
-        hub.Work("Trying it without doing anything", _ => { var o = Paper.Try(r, c, DateTime.Now, q => hub.Question(q, CancellationToken.None), f => new RealWorld(hub, r, CancellationToken.None).Rows(f)); Dispatcher.Invoke(() => { trial = o.Lines.Append((o.Good ? "It ends: " : "It got stuck: ") + o.End).ToList(); Mine(); }); return o.Good ? "It would work. Nothing was really done." : "It got stuck in the trial. Look at the last line."; });
+        tried = r; open = null; trial = new(); var c = Copies.Load(r.Name) ?? new Copies(); if (c.Pages.Count == 0 && r.Steps.ToJsonString().Contains("\"at\"")) { trial.Add("I have no copies of the pages. They are made while you teach."); Mine(); return; }
+        hub.Work("Trying it without doing anything", stop => { var o = Paper.Try(r, c, DateTime.Now, q => hub.Question(q, CancellationToken.None), f => new RealWorld(hub, r, stop).Rows(f), (of, get, with) => new RealWorld(hub, r, stop).Shop(of, get, with)); Dispatcher.Invoke(() => { trial = o.Lines.Append((o.Good ? "It ends: " : "It got stuck: ") + o.End).ToList(); Mine(); }); return o.Good ? "It would work. Nothing was really done." : "It got stuck in the trial. Look at the last line."; });
     } readonly StackPanel head; readonly ScrollViewer scroll; bool routines, editing; Routine? open; Routine? sure;
     /// <summary>Out of the way, so that the work can be seen.</summary>
     public void Aside() { if (IsVisible) WindowState = WindowState.Minimized; }

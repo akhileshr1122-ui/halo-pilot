@@ -93,3 +93,41 @@ public sealed class LogicPanel
         if (Tables.Find(t.Name) == t) ((WrapPanel)at.Children[^1]).Children.Add(B("Delete", () => { t.Delete(); table = null; Fill(); }, false, Look.Red)); at.Children.Add(name); at.Children.Add(T("For “Paste from Excel”, copy two columns there first.", 13)); Draw(); at.Children.Add(g);
     }
 }
+
+/// <summary>The shops that are connected. Their keys are typed in here and stay on this computer.</summary>
+public sealed class ShopPanel
+{
+    readonly Hub hub; readonly StackPanel at; string adding = ""; Shop? sure; string said = "";
+    public ShopPanel(Hub hub, StackPanel at) { this.hub = hub; this.at = at; }
+    static TextBlock T(string s, double size = 13.5, Brush? c = null, bool bold = false, double top = 0) { var t = Look.Text(s, size, c ?? Look.Soft, bold); t.Margin = new Thickness(0, top, 0, 0); return t; }
+    static Button B(string s, Action a, Brush? back = null, Brush? ink = null, string? name = null) { var b = Look.Button(s, back ?? Look.Field, ink ?? Look.Ink, 16, a, name ?? s); b.Margin = new Thickness(0, 0, 8, 6); b.Padding = new Thickness(14, 6, 14, 6); return b; }
+    static Border Card(UIElement x) => new() { Background = Look.White, CornerRadius = new CornerRadius(16), Padding = new Thickness(18, 14, 18, 12), Margin = new Thickness(0, 8, 0, 4), Child = x };
+    static Border Field(Control c) { c.Background = Brushes.Transparent; c.BorderThickness = new Thickness(0); c.FontSize = 14; return new Border { Background = Look.Field, CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 7, 10, 7), Margin = new Thickness(0, 3, 0, 0), Child = c }; }
+
+    public void Fill()
+    {
+        at.Children.Clear(); at.Children.Add(T("Connected shops give Halo their orders, stock and reports directly, without opening a page. Halo only reads; it changes nothing there.", 14, null, false, 12)); var all = Shop.All; if (said.Length > 0) at.Children.Add(T(said, 13.5, Look.Green, true, 8));
+        foreach (var x in all)
+        {
+            var s = new StackPanel(); var kind = Shop.Kinds.First(k => k.Kind == x.Kind); s.Children.Add(T(x.Name, 16, Look.Ink, true)); s.Children.Add(T(kind.Title + (x.Kind == "amazon" ? " " + x.Where : ""))); var row = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
+            void Table(string title, string get, Dictionary<string, string> with) => row.Children.Add(B(title, () => hub.Work($"Asking {x.Name}", stop => { var l = x.Ask(get, with, stop); if (l.Count == 0) return $"{x.Name}: nothing there."; var f = new RealWorld(hub, new Routine { Name = "table" }, stop).Save($"{x.Name} {get} {DateTime.Now:yyyy-MM-dd HHmm}.xlsx", l, false); if (!Program.Testing) Hub.Shell(f); return $"{l.Count} rows of {get}, saved in Documents, Halo."; }), Look.Blue, Look.White, $"{title} {x.Name}"));
+            Table("Orders of 7 days", "orders", new() { ["days"] = "7" }); Table("Stock", "inventory", new()); if (x.Kind == "amazon") Table("Restock report", "report", new() { ["report"] = "restock" });
+            row.Children.Add(B(sure?.Name == x.Name ? "Really remove it" : "Remove", () => { if (sure?.Name == x.Name) { x.Delete(); sure = null; said = ""; } else sure = x; Fill(); }, sure?.Name == x.Name ? Look.Red : null, sure?.Name == x.Name ? Look.White : Look.Red, "Remove " + x.Name)); s.Children.Add(row); at.Children.Add(Card(s));
+        }
+        at.Children.Add(T("Connect", 14, Look.Soft, true, 18)); var add = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) }; foreach (var k in Shop.Kinds) add.Children.Add(B(k.Title, () => { adding = adding == k.Kind ? "" : k.Kind; said = ""; Fill(); }, adding == k.Kind ? Look.Ink : Look.White, adding == k.Kind ? Look.White : Look.Ink)); at.Children.Add(add);
+        if (adding.Length > 0) Form(Shop.Kinds.First(k => k.Kind == adding)); at.Children.Add(T("In routines, a step such as “Get orders from Eat Intact” uses this. Ask for it in your own words with Change, or while you teach.", 13, null, false, 14));
+    }
+    void Form((string Kind, string Title, (string Key, string Label, bool Secret)[] Asks, string How) k)
+    {
+        var s = new StackPanel(); s.Children.Add(T(k.How, 13)); var name = new TextBox(); System.Windows.Automation.AutomationProperties.SetName(name, "Name for this shop"); s.Children.Add(T("Name for this shop, such as Eat Intact", 13, Look.Ink, true, 10)); s.Children.Add(Field(name));
+        ComboBox? where = null; if (k.Kind == "amazon") { where = new ComboBox { ItemsSource = Shop.Markets.Keys.ToList(), SelectedItem = "US" }; System.Windows.Automation.AutomationProperties.SetName(where, "Marketplace"); s.Children.Add(T("Marketplace", 13, Look.Ink, true, 8)); s.Children.Add(Field(where)); }
+        var got = new Dictionary<string, Func<string>>(); foreach (var (key, label, secret) in k.Asks) { s.Children.Add(T(label, 13, Look.Ink, true, 8)); if (secret) { var p = new PasswordBox(); System.Windows.Automation.AutomationProperties.SetName(p, label); s.Children.Add(Field(p)); got[key] = () => p.Password.Trim(); } else { var t = new TextBox(); System.Windows.Automation.AutomationProperties.SetName(t, label); s.Children.Add(Field(t)); got[key] = () => t.Text.Trim(); } }
+        var no = T("", 13, Look.Red, true, 6); var go = B("Connect", () =>
+        {
+            var n = name.Text.Trim(); if (n.Length == 0 || got.Any(g => g.Value().Length == 0)) { no.Text = "Please fill in everything."; return; } if (Shop.All.Any(x => x.Name.Equals(n, StringComparison.OrdinalIgnoreCase))) { no.Text = "There is a shop with this name already."; return; }
+            var x = new Shop { Name = n, Kind = k.Kind, Where = where?.SelectedItem as string ?? "US" }; x.Lock(got.ToDictionary(g => g.Key, g => g.Value())); no.Text = "";
+            // Kept only when it works.
+            hub.Work($"Connecting {n}", stop => { try { var l = x.Ask("orders", new() { ["days"] = "2" }, stop); x.Save(); at.Dispatcher.BeginInvoke(() => { adding = ""; said = $"{n} is connected."; Fill(); }); return $"{n} is connected. {l.Count} orders in the last 2 days."; } catch (Player.Stuck e) { at.Dispatcher.BeginInvoke(() => no.Text = e.Message); throw new Claude.Problem(e.Message); } });
+        }, Look.Ink, Look.White, "Connect " + k.Title); go.HorizontalAlignment = HorizontalAlignment.Left; go.Margin = new Thickness(0, 12, 0, 0); s.Children.Add(go); s.Children.Add(no); s.Children.Add(T("The keys are locked with your Windows account and stay on this computer. They never go to Claude.", 12.5, null, false, 6)); at.Children.Add(Card(s));
+    }
+}

@@ -24,10 +24,10 @@ public sealed class Copies
 /// </summary>
 public sealed class Paper : IWorld
 {
-    readonly Copies c; int at; readonly Dictionary<string, string> boxes = new(); (string Was, string Now, int From)? other; readonly Func<string, string> ask; readonly Func<string, List<Dictionary<string, string>>> rows; int clock; string lost = "";
+    readonly Copies c; int at; readonly Dictionary<string, string> boxes = new(); (string Was, string Now, int From)? other; readonly Func<string, string> ask; readonly Func<string, List<Dictionary<string, string>>> rows; readonly Func<string, string, Dictionary<string, string>, List<Dictionary<string, string>>> shop; int clock; string lost = "";
     /// <summary>What it would have done, one line each.</summary>
     public List<string> Said { get; } = new();
-    public Paper(Copies c, DateTime now, Func<string, string>? ask = null, Func<string, List<Dictionary<string, string>>>? rows = null) { this.c = c; Now = now; this.ask = ask ?? (_ => "example"); this.rows = rows ?? (f => throw new Player.Stuck($"I can't read {f} in a dry run.")); if (c.Pages.Count == 0) throw new Player.Stuck("I have no copies of the pages. Teach it once more, then I can try it out."); }
+    public Paper(Copies c, DateTime now, Func<string, string>? ask = null, Func<string, List<Dictionary<string, string>>>? rows = null, Func<string, string, Dictionary<string, string>, List<Dictionary<string, string>>>? shop = null) { this.shop = shop ?? ((o, g, _) => throw new Player.Stuck($"I can't ask {o} in a dry run.")); this.c = c; Now = now; this.ask = ask ?? (_ => "example"); this.rows = rows ?? (f => throw new Player.Stuck($"I can't read {f} in a dry run.")); if (c.Pages.Count == 0) c.Pages.Add(new Copies.Page { Title = "Nothing" }); }
     public DateTime Now { get; } public bool Dry => true; public string App() => c.Pages[at].App; public string Place() => Put(c.Pages[at].Title);
     static string Shape(string s) => Regex.Replace(s.Trim().ToLowerInvariant(), @"\d+", "#"); static string Digits(string s) => Regex.Match(s, @"\d{2,}").Value;
     /// <summary>The list looked a little different each time the user came back to it, but it is the same page.</summary>
@@ -69,14 +69,15 @@ public sealed class Paper : IWorld
     public bool? Approve(string risk, string ask, string detail, out bool always) { Do("   (here I would ask you: " + ask + ")"); always = false; return true; }
     public string Ask(string t) { var a = ask(t); Do($"ask you “{t}”: {a}"); return a; } public void Tell(string t) => Do("say “" + t + "”"); public void Show(string t) { if (Regex.IsMatch(t, @"\d+ of \d+$")) Do("— " + t); }
     public List<Dictionary<string, string>> Rows(string f) { var l = rows(f); Do($"read {Path.GetFileName(f)}: {l.Count} rows"); return l; }
+    public List<Dictionary<string, string>> Shop(string of, string get, Dictionary<string, string> with) { var l = shop(of, get, with); Do($"get {get} from {of}: {l.Count} rows"); return l; }
     public string Save(string f, List<Dictionary<string, string>> l, bool add) { Do($"save {l.Count} rows as {f}"); return f; } public string Handle(string how, string f, string to) { Do(how switch { "wait" => "wait for the file " + f, "copy" => $"copy {f} to {to}", "move" => $"move {f} to {to}", _ => "find the file " + f }); return to.Length > 0 ? to : f; }
     public JsonArray? Repair(Routine r, JsonObject step, string why) => null;
 
     public sealed record Outcome(bool Good, string End, List<string> Lines, string Lost);
     /// <summary>The whole routine on the copies.</summary>
-    public static Outcome Try(Routine r, Copies c, DateTime now, Func<string, string>? ask = null, Func<string, List<Dictionary<string, string>>>? rows = null)
+    public static Outcome Try(Routine r, Copies c, DateTime now, Func<string, string>? ask = null, Func<string, List<Dictionary<string, string>>>? rows = null, Func<string, string, Dictionary<string, string>, List<Dictionary<string, string>>>? shop = null)
     {
-        Paper? p = null; try { p = new Paper(c, now, ask, rows); var a = new Player(new Routine { Name = r.Name, Steps = (JsonArray)r.Steps.DeepClone() }, p); var end = a.Run(); return new Outcome(a.Failed.Count == 0, end, p.Said.Concat(a.Look.Select(x => "you look at " + x)).Concat(a.Failed.Select(x => "did not work: " + x)).ToList(), p.Lost); }
+        Paper? p = null; try { p = new Paper(c, now, ask, rows, shop); var a = new Player(new Routine { Name = r.Name, Steps = (JsonArray)r.Steps.DeepClone() }, p); var end = a.Run(); return new Outcome(a.Failed.Count == 0, end, p.Said.Concat(a.Look.Select(x => "you look at " + x)).Concat(a.Failed.Select(x => "did not work: " + x)).ToList(), p.Lost); }
         catch (Player.Stuck e) { return new Outcome(false, e.Message, p?.Said ?? new(), p?.Lost ?? ""); }
     }
 }

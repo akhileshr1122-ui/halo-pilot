@@ -131,6 +131,7 @@ public sealed class RealWorld : IWorld
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw new Player.Stuck($"I can't save {Path.GetFileName(file)}. Is it open in Excel?"); }
     }
+    public List<Dictionary<string, string>> Shop(string of, string get, Dictionary<string, string> with) { hub.Show(Mode.Working, $"Asking {of} for {get}"); return (HaloPilot.Shop.Find(of) ?? throw new Player.Stuck($"“{of}” is not connected. Open Halo Pilot > Shops.")).Ask(get, with, stop); }
     public string Handle(string how, string file, string to)
     {
         file = At(file); if (how == "wait") { for (int i = 0; i < 240; i++) { var f = Newest(file); if (File.Exists(f) && File.GetLastWriteTime(f) > began.AddSeconds(-2)) { long a = new FileInfo(f).Length; Wait(500); if (new FileInfo(f).Length == a) return f; } Wait(500); } throw new Player.Stuck($"No new file {Path.GetFileName(file)} came."); }
