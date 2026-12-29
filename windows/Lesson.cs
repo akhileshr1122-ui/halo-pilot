@@ -26,7 +26,8 @@ public sealed class Lesson : IDisposable
     /// <summary>What lay under the mouse, and how many milliseconds after the click that was known.</summary>
     sealed record Hit(bool Mine, Thing? T, long Ms);
 
-    readonly BlockingCollection<Raw> raw = new(); readonly StringBuilder trace = new(); readonly object gate = new(); readonly Action<int> counts; readonly Hook mouse, keys; volatile bool off; System.Windows.Forms.ApplicationContext? loop; readonly Thread worker; readonly DateTime began = DateTime.Now;
+    readonly BlockingCollection<Raw> raw = new(); readonly StringBuilder trace = new(); /// <summary>The pages as they were, for the dry run.</summary>
+    public Copies Copies { get; } = new(); (int Page, Thing On, string Row)? went; readonly object gate = new(); readonly Action<int> counts; readonly Hook mouse, keys; volatile bool off; System.Windows.Forms.ApplicationContext? loop; readonly Thread worker; readonly DateTime began = DateTime.Now;
     List<Thing> latest = new(); nint window; long seen, took, hot; HashSet<string> names = new(); string held = ""; string page = "", title = ""; int steps, pages; volatile Thing? typing; AutomationElement? combo; string comboWas = ""; bool never;
     public int Steps => steps;
 
@@ -78,6 +79,7 @@ public sealed class Lesson : IDisposable
         var said_ = latest.Where(x => !x.Off && x.Name.Length > 0).Select(x => x.Name).ToHashSet(); bool same = said_.Count == 0 || names.Count == 0 || 2.0 * said_.Intersect(names).Count() / (said_.Count + names.Count) > .7; if (p == page && same) { window = h; title = t; return; }
         // Only when it has finished loading.
         Thread.Sleep(350); if (Win.Front() == h) latest = RealWorld.Things(h); names = latest.Where(x => !x.Off && x.Name.Length > 0).Select(x => x.Name).ToHashSet(); t = Win.Title(h); url = Url(latest); window = h; title = t; page = Win.App(h) + "|" + t + "|" + url; pages++;
+        if (Copies.Pages.Count < 30) { Copies.Pages.Add(new Copies.Page { App = Win.App(h), Title = Eyes.Clean(t, 200), Url = url, Things = latest.Take(1500).Select(x => x with { E = null }).ToList() }); if (went is { } g) Copies.Moves.Add(new Copies.Move { From = g.Page, On = g.On with { E = null }, Row = g.Row, To = Copies.Pages.Count - 1 }); went = null; }
         Add($"PAGE program {Win.App(h)}, window \"{Eyes.Clean(t, 140)}\"" + (url.Length > 0 ? ", address " + url : ""), false); if (pages <= 14) lock (gate) trace.Append("<screen>\n").Append(Lines(latest, pages <= 5 ? 6000 : 3000)).Append("\n</screen>\n");
     }
     static string Url(List<Thing> l) => l.FirstOrDefault(t => t.Text && Regex.IsMatch(t.Name, @"^(?:address and search bar|address|search or enter address|search with .* or enter address)$", RegexOptions.IgnoreCase))?.Value ?? "";
@@ -132,6 +134,7 @@ public sealed class Lesson : IDisposable
         {
             var t = Clicked(r); hot = Environment.TickCount64 + 3000; Typed(r.Held); if (t == null) return; if (Rules.Never(Win.App(Win.Front()), Win.Title(Win.Front()))) return; Chosen(); if (t.Secret) { Add("click a password box"); return; }
             if (t.Kind == "drop-down") { combo = t.E as AutomationElement; comboWas = t.Value; } else if (t.Kind == "list item" && combo != null) { Thread.Sleep(200); Chosen(); return; }
+            if (r.What == 'c' && Copies.Pages.Count > 0) { var on = latest.FirstOrDefault(o => o.Kind == t.Kind && o.Name == t.Name && Math.Abs(o.X - t.X) < 6 && Math.Abs(o.Y - t.Y) < 6) ?? t; went = (Copies.Pages.Count - 1, on, Player.Row(on, latest)); }
             Add((r.What == 'r' ? "right-click " : "click ") + Tell(t) + (t.Kind is "check box" or "choice" && latest.FirstOrDefault(o => o.Kind == t.Kind && o.Name == t.Name) is { } o1 ? o1.Value == "on" ? " (was on)" : " (was off)" : "")); return;
         }
         if (Rules.Never(Win.App(Win.Front()), Win.Title(Win.Front()))) return; var name = Name(r.Vk); if (name == null) return; bool writes = name.Length == 1 || name == "space" || name is "backspace" or "delete";
@@ -161,21 +164,64 @@ public sealed class Lesson : IDisposable
     // ---- What Claude makes of it
 
     public static JsonObject? Json(string t) { int a = t.IndexOf('{'), b = t.LastIndexOf('}'); return a < 0 || b < a ? null : JsonNode.Parse(t[a..(b + 1)]) as JsonObject; }
-    /// <summary>The routine for what was shown. Asks the user what only they know.</summary>
-    public static Routine Learn(string trace, string about, Hub hub, CancellationToken stop)
+    /// <summary>The rule lists there are, for Claude.</summary>
+    static string Lists()
     {
-        using var c = Claude.New(Claude.Careful, "medium", "teach.txt"); string say = $"LESSON\nIt is {DateTime.Now:dddd yyyy-MM-dd HH:mm}." + (about.Length > 0 ? "\nWhat the user calls it: " + about : "") + "\nThe user has other routines already: " + (Routine.All.Count == 0 ? "none" : string.Join(", ", Routine.All.Select(r => r.Name))) + "\n<trace>\n" + trace + "\n</trace>"; int asked = 0;
-        for (int i = 0; i < 9; i++)
+        var own = Logic.All; var all = own.Concat(Logic.Ready(Logic.Source!).Where(r => !own.Any(o => o.Name.Equals(r.Name, StringComparison.OrdinalIgnoreCase))));
+        return string.Join("\n", all.Select(l => $"- \"{l.Name}\": {l.About} Fields: {string.Join(", ", l.Fields.Select(f => f.Name))}. Actions: {string.Join(", ", l.Rules.Select(r => r.Then.GetValueOrDefault("action", "")).Where(a => a.Length > 0).Distinct())}."));
+    }
+    static string Head => $"It is {DateTime.Now:dddd yyyy-MM-dd HH:mm}.\nThe user's routines: {(Routine.All.Count == 0 ? "none" : string.Join(", ", Routine.All.Select(r => r.Name)))}\nThe rule lists there are:\n{Lists()}\nThe tables there are: {(Tables.All.Count == 0 ? "none" : string.Join(", ", Tables.All.Select(t => t.Name)))}\n";
+    /// <summary>The routine for what was shown. Asks the user what only they know.</summary>
+    public static Routine Learn(string trace, Copies copies, string about, Hub hub, CancellationToken stop) => Make("LESSON\n" + Head + (about.Length > 0 ? "What the user calls it: " + about + "\n" : "") + "<trace>\n" + trace + "\n</trace>", copies, null, hub, stop);
+    /// <summary>A flow that was copied in Power Automate. When everything in it is known, no Claude is needed.</summary>
+    public static Routine Paste(string text, string name, Hub hub, CancellationToken stop)
+    {
+        var m = PowerAutomate.Read(text); if (m.Lines == 0 || m.Steps.Count == 0) throw new Claude.Problem("I find no steps in that. In Power Automate, open the flow, press Ctrl+A and Ctrl+C, then paste it here."); Log.Write($"power automate: {m.Lines} lines, {m.Open.Count} open: {string.Join(" | ", m.Open)}");
+        var plain = new Routine { Name = name, Sum = "From Power Automate.", Says = new(), Steps = m.Steps }; bool whole = m.Open.Count == 0 && Routine.Check(m.Steps, Win.Knows).Count == 0; if (whole) return plain;
+        if (Claude.Where() == null) { if (Routine.Check(m.Steps, Win.Knows).Count > 0) throw new Claude.Problem("Some of these steps I don't know, and Claude Code is not set up to help."); plain.Sum += " Steps marked TO DO are missing."; return plain; }
+        // Passwords and the long list of selectors stay here.
+        var flow = Regex.Split(text, @"(?m)^# ?\[ControlRepository\]")[0]; flow = string.Join("\n", flow.Split('\n').Select(l => Regex.IsMatch(l, "(?i)password|SecureText|@SENSITIVE") ? Regex.Replace(l, @"(?s)(Text\w*|Password): .*$", "$1: (left out)") : l)); if (flow.Length > 60_000) flow = flow[..60_000];
+        return Make($"POWER AUTOMATE\n{Head}Name of the flow: {name}\nLines that Halo does not know:\n- {string.Join("\n- ", m.Open.DefaultIfEmpty("none"))}\nHalo's steps so far: {m.Steps.ToJsonString()}\n<flow>\n{flow}\n</flow>", null, null, hub, stop);
+    }
+    /// <summary>The user wants something different in a routine.</summary>
+    public static Routine Change(Routine r, string wish, Hub hub, CancellationToken stop) => Make($"CHANGE\n{Head}THE USER WANTS: {wish}\nThe routine: {new JsonObject { ["name"] = r.Name, ["sum"] = r.Sum, ["says"] = new JsonArray(r.Says.Select(x => (JsonNode)x).ToArray()), ["steps"] = r.Steps.DeepClone() }.ToJsonString()}" + (Copies.Load(r.Name) is { Pages.Count: > 0 } c ? "\nThe pages it works on:\n" + string.Join("\n", c.Pages.Take(8).Select(p => $"<screen> {p.Title} {p.Url}\n{Lines(p.Things, 3000)}\n</screen>")) : ""), Copies.Load(r.Name), r, hub, stop);
+
+    static Routine Make(string first, Copies? copies, Routine? was, Hub hub, CancellationToken stop)
+    {
+        using var c = Claude.New(Claude.Careful, "medium", "teach.txt"); string say = first, before = ""; int asked = 0, dry = 0;
+        for (int i = 0; i < 12; i++)
         {
             var text = c.Ask(JsonValue.Create(say)!, stop); JsonObject? a; try { a = Json(text); } catch (JsonException e) { a = null; Log.Write("lesson: " + e.Message); }
             if (a == null) { say = "That was not JSON. Answer with one JSON object only."; continue; }
             if (a["question"] is { } q && asked++ < 4) { var x = hub.Question(Eyes.Clean(q.ToString(), 300), stop); say = x.Length > 0 ? "USER: " + x : "The user gave no answer. Take what is most sensible, or use an ask step."; continue; }
             if (a["stop"] is { } no) throw new Claude.Problem(Eyes.Clean(no.ToString(), 300));
-            var bad = Routine.Check(a["steps"], Win.Knows); if (Routine.S(a, "name").Length == 0) bad.Add("\"name\" is missing.");
+            // Its own rule lists come first: the steps name them.
+            var bad = new List<string>(); var lists = new List<Logic>(); foreach (var l in a["logic"] as JsonArray ?? new()) try { if (l.Deserialize<Logic>(Shelf.O) is { } g) { g = g.Copy(); var b = g.Check().Concat(g.Wrong(DateTime.Now)).ToList(); bad.AddRange(b.Select(x => $"Rule list \"{g.Name}\": {x}")); if (b.Count == 0) lists.Add(g); } } catch (JsonException e) { bad.Add("A rule list is wrong: " + e.Message); }
+            using var _ = Logic.With(lists); bad.AddRange(Routine.Check(a["steps"], Win.Knows)); if (Routine.S(a, "name").Length == 0) bad.Add("\"name\" is missing.");
             if (bad.Count > 0) { Log.Write("lesson: " + string.Join("; ", bad)); say = "These things are wrong. Give the whole answer again, corrected:\n- " + string.Join("\n- ", bad.Take(20)); continue; }
-            var name = Eyes.Clean(Routine.S(a, "name"), 60); var did = (a["did"] as JsonArray)?.Select(x => name + "/" + Eyes.Clean(x?.ToString(), 120)).ToHashSet() ?? new();
-            return new Routine { Done = did, Name = name, Sum = Eyes.Clean(Routine.S(a, "sum"), 300), Says = (a["says"] as JsonArray)?.Select(x => Eyes.Clean(x?.ToString(), 80)).Where(x => x.Length > 3).Take(6).ToList() ?? new(), Steps = (JsonArray)a["steps"]!.DeepClone() };
+            var name = Eyes.Clean(Routine.S(a, "name"), 60); var did = (a["did"] as JsonArray)?.Select(x => name + "/" + Eyes.Clean(x?.ToString(), 120)).ToHashSet() ?? new(); var steps = (JsonArray)a["steps"]!.DeepClone();
+            var r = was ?? new Routine(); if (was == null) { r.Name = name; r.Done = did; }
+            if (copies is { Pages.Count: > 0 } && dry < 2 && steps.ToJsonString() != before)
+            {
+                hub.Show(Mode.Thinking, "Trying it on copies of the pages"); before = steps.ToJsonString(); var o = Paper.Try(new Routine { Name = name, Steps = steps }, copies, DateTime.Now); Log.Write($"lesson: dry run {(o.Good ? "good" : "stuck")}: {o.End}");
+                if (!o.Good) { dry++; say = $"Tried on the copies of the pages, it got stuck: {o.End}{(o.Lost.Length > 0 ? $" The page after {o.Lost} was never shown." : "")}\nWhat it did:\n{string.Join("\n", o.Lines.TakeLast(25))}\nCorrect it, or give the same answer again when only a page is missing."; continue; }
+            }
+            foreach (var l in lists) l.Save(); r.Sum = Eyes.Clean(Routine.S(a, "sum"), 300); r.Says = (a["says"] as JsonArray)?.Select(x => Eyes.Clean(x?.ToString(), 80)).Where(x => x.Length > 3).Take(6).ToList() ?? r.Says; r.Steps = steps; return r;
         }
-        throw new Claude.Problem("I could not make sense of what you showed me. Please show it once more, a little slower.");
+        throw new Claude.Problem(was != null ? "I could not make that change." : "I could not make sense of that. Please show it once more, a little slower.");
+    }
+
+    /// <summary>A rule list, new or changed, from what the user said. Every one of its cases has to come out right.</summary>
+    public static Logic Rules(Logic? now, string wish, Hub hub, CancellationToken stop)
+    {
+        using var c = Claude.New(Claude.Careful, "medium", "logic.txt"); string say = $"It is {DateTime.Now:dddd yyyy-MM-dd}.\nTHE USER SAYS: {wish}\nThe list now: {(now == null ? "none" : JsonSerializer.Serialize(now, Shelf.O))}"; int asked = 0;
+        for (int i = 0; i < 8; i++)
+        {
+            JsonObject? a; try { a = Json(c.Ask(JsonValue.Create(say)!, stop)); } catch (JsonException) { a = null; } if (a == null) { say = "That was not JSON. Answer with one JSON object only."; continue; }
+            if (a["question"] is { } q && asked++ < 3) { var x = hub.Question(Eyes.Clean(q.ToString(), 300), stop); say = x.Length > 0 ? "USER: " + x : "The user gave no answer. Leave that part as it is."; continue; }
+            Logic l; try { l = a.Deserialize<Logic>(Shelf.O)!.Copy(); } catch (JsonException e) { say = "That is wrong: " + e.Message; continue; }
+            var bad = l.Check().Concat(l.Wrong(DateTime.Now)).ToList(); if (bad.Count == 0) return l; Log.Write("logic: " + string.Join("; ", bad)); say = "These things are wrong. Give the whole list again, corrected:\n- " + string.Join("\n- ", bad.Take(20));
+        }
+        throw new Claude.Problem("I could not turn that into rules. Try it in other words.");
     }
 }

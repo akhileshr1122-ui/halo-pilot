@@ -58,7 +58,10 @@ public static class LogicTest
         var song = new float[16000 * 14]; float lp = 0; for (int i = 0; i < song.Length; i++) { lp = lp * .6f + (float)(rng.NextDouble() - .5) * .4f; song[i] = lp * (float)(.6 + .4 * Math.Sin(i / 2600.0)); }
         for (int o = 0; o + 512 <= song.Length; o += 512) { var x = new float[512]; for (int i = 0; i < 512; i++) { float v = 0; for (int k = 900; k < room.Length && k <= o + i; k++) v += song[o + i - k] * room[k]; x[i] = v; } echo.song(song[o..(o + 512)], 512); var y = echo.clean(x); if (o > 16000 * 10) for (int i = 0; i < 512; i++) { was += x[i] * x[i]; left += y[i] * y[i]; } }
         double db = 10 * Math.Log10(was / Math.Max(left, 1e-12)); Ok($"takes the song out: {db:0} dB", db > 15);
+        var rules = Path.Combine(Path.GetDirectoryName(file)!, "logic.json"); Logic.Source ??= () => File.ReadAllText(rules);
         RoutineTest.Run((what, is_) => Ok(what, is_));
+        RulesTest.Run(Path.Combine(Path.GetDirectoryName(file)!, "logic.json"), (what, is_) => Ok(what, is_));
+        PowerTest.Run((what, is_) => Ok(what, is_));
         Console.WriteLine($"takes {db:0} dB of the song away"); Console.WriteLine($"logic: {n - bad} of {n} right, {s.All.Count} commands, {s.All.Sum(k => k.Say.Length)} ways of saying them");
         return bad;
     }

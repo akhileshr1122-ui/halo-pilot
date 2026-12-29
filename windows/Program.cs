@@ -27,7 +27,7 @@ public static class Program
         app.DispatcherUnhandledException += (_, e) => { Log.Write("crash: " + e.Exception); e.Handled = !Testing; };
         app.Startup += (_, _) =>
         {
-            Log.Write("Halo Pilot " + Version + ", " + Environment.OSVersion.VersionString);
+            Logic.Source = () => Read("logic.json"); Log.Write("Halo Pilot " + Version + ", " + Environment.OSVersion.VersionString);
             var hub = new Hub(app.Dispatcher); hub.Orb.Rest(); Keys(hub);
             tray = new System.Windows.Forms.NotifyIcon { Text = "Halo Pilot", Visible = true, Icon = new System.Drawing.Icon(Application.GetResourceStream(new Uri("pack://application:,,,/assets/halo.ico")).Stream) };
             tray.MouseClick += (_, e) => { if (e.Button == System.Windows.Forms.MouseButtons.Left) Open(false); };
@@ -91,7 +91,7 @@ public sealed class MainWindow : Window
         var log = Look.Button("Copy the log", Brushes.Transparent, Look.Soft, 14, () => { try { Clipboard.SetText(Log.Text); status.Text = "Copied. Paste it to Claude"; } catch (System.Runtime.InteropServices.COMException) { } }); log.HorizontalAlignment = HorizontalAlignment.Center; log.Margin = new Thickness(0, 4, 0, 0); left.Children.Add(log);
         g.Children.Add(new ScrollViewer { Content = left, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false });
         var right = new DockPanel { Background = Look.Field }; Grid.SetColumn(right, 1); g.Children.Add(right);
-        var tabs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(22, 24, 28, 0) }; DockPanel.SetDock(tabs, Dock.Top); say = Look.Button("What you can say", Brushes.Transparent, Look.Ink, 18, () => Tab(false)); mine = Look.Button("My routines", Brushes.Transparent, Look.Ink, 18, () => Tab(true)); tabs.Children.Add(say); tabs.Children.Add(mine); right.Children.Add(tabs);
+        var tabs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(22, 24, 28, 0) }; DockPanel.SetDock(tabs, Dock.Top); say = Look.Button("What you can say", Brushes.Transparent, Look.Ink, 18, () => Tab(false)); mine = Look.Button("My routines", Brushes.Transparent, Look.Ink, 18, () => Tab(true)); rules = Look.Button("Rules", Brushes.Transparent, Look.Ink, 18, () => Rules()); tabs.Children.Add(say); tabs.Children.Add(mine); tabs.Children.Add(rules); logic = new LogicPanel(hub, list); right.Children.Add(tabs);
         var top = new StackPanel { Margin = new Thickness(28, 6, 28, 8) }; DockPanel.SetDock(top, Dock.Top); head = top; find = Look.Box(Look.Ink, Look.Ink, "Search commands"); find.TextChanged += (_, _) => Fill();
         top.Children.Add(new Border { Background = Look.White, CornerRadius = new CornerRadius(20), Padding = new Thickness(16, 8, 16, 8), Margin = new Thickness(0, 10, 0, 0), Child = Look.Hint(find, $"Search {hub.Skills.All.Count} commands, such as brightness", Look.Soft) }); right.Children.Add(top);
         right.Children.Add(scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(28, 0, 28, 20), Focusable = false }); Tab(false); Now_();
@@ -106,19 +106,29 @@ public sealed class MainWindow : Window
         quiet = true; listen.IsChecked = hub.Listening; view.IsChecked = hub.Sees; quiet = false; var c = Claude.Where() != null; dot.Background = c ? Look.Green : Look.Red; status.Text = c ? "Claude Code is ready" : "Claude Code is not set up"; setup.Visibility = c ? Visibility.Collapsed : Visibility.Visible;
         better.Text = Sharp.There ? "On. A large speech model hears names better" : Sharp.State.Length > 0 ? Sharp.State : "A large speech model, 488 MB, once"; getIt.Visibility = Sharp.There || Sharp.Loading ? Visibility.Collapsed : Visibility.Visible;
     }
-    readonly Button say, mine; readonly StackPanel head; readonly ScrollViewer scroll; bool routines, editing; Routine? open; Routine? sure;
+    readonly Button say, mine, rules; readonly LogicPanel logic; bool pasting; Routine? changing, tried; List<string> trial = new();
+    /// <summary>The rule lists.</summary>
+    public void Rules(string? name = null) { routines = false; editing = false; if (name != null) logic.Open(name); Light(rules); head.Visibility = Visibility.Collapsed; logic.Fill(); scroll.ScrollToTop(); }
+    public void Down(double by) => scroll.ScrollToVerticalOffset(by);
+    void Light(Button b) { foreach (var x in new[] { say, mine, rules }) { x.Background = x == b ? Look.White : Brushes.Transparent; ((TextBlock)x.Content).Foreground = x == b ? Look.Ink : Look.Soft; } }
+    /// <summary>What would happen, on the copies of the pages.</summary>
+    public void Try(Routine r)
+    {
+        tried = r; open = null; trial = new(); if (Copies.Load(r.Name) is not { Pages.Count: > 0 } c) { trial.Add("I have no copies of the pages. They are made while you teach."); Mine(); return; }
+        hub.Work("Trying it without doing anything", _ => { var o = Paper.Try(r, c, DateTime.Now, q => hub.Question(q, CancellationToken.None), f => new RealWorld(hub, r, CancellationToken.None).Rows(f)); Dispatcher.Invoke(() => { trial = o.Lines.Append((o.Good ? "It ends: " : "It got stuck: ") + o.End).ToList(); Mine(); }); return o.Good ? "It would work. Nothing was really done." : "It got stuck in the trial. Look at the last line."; });
+    } readonly StackPanel head; readonly ScrollViewer scroll; bool routines, editing; Routine? open; Routine? sure;
     /// <summary>Out of the way, so that the work can be seen.</summary>
     public void Aside() { if (IsVisible) WindowState = WindowState.Minimized; }
     public void Tab(bool r, Routine? show = null)
     {
-        routines = r; editing = false; sure = null; if (show != null) open = show; foreach (var (b, on) in new[] { (say, !r), (mine, r) }) { b.Background = on ? Look.White : Brushes.Transparent; ((TextBlock)b.Content).Foreground = on ? Look.Ink : Look.Soft; }
+        routines = r; editing = false; sure = null; if (show != null) open = show; pasting = false; changing = null; Light(r ? mine : say);
         head.Visibility = r ? Visibility.Collapsed : Visibility.Visible; if (r) Mine(); else Fill(); scroll.ScrollToTop();
     }
     /// <summary>What Halo has learned.</summary>
     void Mine()
     {
-        list.Children.Clear(); var teach = Look.Button("Teach a new routine", Look.Ink, Look.White, 20, () => hub.Teach("")); teach.HorizontalAlignment = HorizontalAlignment.Left; teach.Margin = new Thickness(0, 14, 0, 6); teach.IsEnabled = !hub.Busy;
-        var how = Look.Text("Show me a piece of work once. Claude works out the steps, that one time. From then on I do it by myself, on this computer, without Claude.", 14, Look.Soft); how.Margin = new Thickness(2, 12, 0, 0); list.Children.Add(how); list.Children.Add(teach); var all = Routine.All.OrderBy(r => r.Name).ToList();
+        list.Children.Clear(); var teach = Look.Button("Teach a new routine", Look.Ink, Look.White, 20, () => hub.Teach("")); teach.HorizontalAlignment = HorizontalAlignment.Left; teach.Margin = new Thickness(0, 14, 0, 6); teach.IsEnabled = !hub.Busy; var top_ = new WrapPanel(); top_.Children.Add(teach); var pa = Look.Button("Paste from Power Automate", Look.White, Look.Ink, 20, () => { pasting = !pasting; editing = pasting; Mine(); }); pa.Margin = new Thickness(8, 14, 0, 6); top_.Children.Add(pa);
+        var how = Look.Text("Show me a piece of work once. Claude works out the steps, that one time. From then on I do it by myself, on this computer, without Claude.", 14, Look.Soft); how.Margin = new Thickness(2, 12, 0, 0); list.Children.Add(how); list.Children.Add(top_); if (pasting) Paste(); var all = Routine.All.OrderBy(r => r == open ? 0 : 1).ThenBy(r => r.Name).ToList();
         if (all.Count == 0) { var e = Look.Text("Good ones to start with: a list of orders that you open one by one, a weekly report you send, a sheet you copy into a form.", 14, Look.Soft); e.Margin = new Thickness(2, 14, 0, 0); list.Children.Add(e); }
         foreach (var r in all)
         {
@@ -128,12 +138,23 @@ public sealed class MainWindow : Window
             if (r.Allow.Count > 0) s.Children.Add(Look.Text("Does without asking: " + string.Join(", ", r.Allow.Select(a => a[(a.IndexOf(':') + 1)..])), 13, Look.Soft));
             var row = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) }; void Add(string t, Brush b, Brush f, Action a) { var x = Look.Button(t, b, f, 16, a, t + " " + r.Name); x.Margin = new Thickness(0, 0, 8, 4); row.Children.Add(x); }
             if (now) Add("Stop", Look.Red, Look.White, hub.Stop); else Add("Run", Look.Blue, Look.White, () => hub.Play(r, false)); Add(open == r ? "Hide steps" : "Steps", Look.Field, Look.Ink, () => { open = open == r ? null : r; Mine(); });
+            Add("Try without doing", Look.Field, Look.Ink, () => { if (tried == r) { tried = null; Mine(); } else Try(r); }); Add("Change", Look.Field, Look.Ink, () => { changing = changing == r ? null : r; editing = changing != null; Mine(); });
             Add(r.When.Length > 0 ? "Change time" : "Schedule", Look.Field, Look.Ink, () => Time(r, s)); if (r.Allow.Count > 0) Add("Ask me again", Look.Field, Look.Ink, () => { r.Allow.Clear(); r.Save(); Mine(); });
             if (!now) Add(sure == r ? "Really delete it" : "Delete", sure == r ? Look.Red : Look.Field, sure == r ? Look.White : Look.Red, () => { if (sure == r) { r.Delete(); sure = null; } else sure = r; Mine(); }); s.Children.Add(row);
+            if (changing == r) { var w = Look.Box(Look.Ink, Look.Ink, "What should be different"); void Go() { var x = w.Text.Trim(); if (x.Length < 4) return; if (Claude.Where() == null) { hub.Finish(null, "For that I need Claude Code once.", true, false); return; } changing = null; editing = false; hub.Work("Changing it", stop => { Lesson.Change(r, x, hub, stop).Save(); Dispatcher.BeginInvoke(() => { open = r; Mine(); }); return "Changed. Look at its steps."; }); } w.KeyDown += (_, e) => { if (e.Key == Key.Enter) Go(); }; var b = Look.Button("Change it", Look.Ink, Look.White, 16, Go); var d = new DockPanel { Margin = new Thickness(0, 8, 0, 2) }; DockPanel.SetDock(b, Dock.Right); d.Children.Add(b); d.Children.Add(new Border { Background = Look.Field, CornerRadius = new CornerRadius(16), Padding = new Thickness(12, 7, 12, 7), Margin = new Thickness(0, 0, 8, 0), Child = Look.Hint(w, "Skip orders under 5 units", Look.Soft) }); s.Children.Add(d); }
+            if (r.Notes.Count > 0) { s.Children.Add(Look.Text("For you to look at, from the last run:", 13, Look.Red, true)); foreach (var x in r.Notes.Take(12)) s.Children.Add(Look.Text(x, 13, Look.Ink)); if (r.Notes.Count > 12) s.Children.Add(Look.Text($"and {r.Notes.Count - 12} more", 13, Look.Soft)); }
+            if (tried == r && trial.Count > 0) { var tb = new StackPanel(); tb.Children.Add(Look.Text("Tried on copies. Nothing was really done:", 13, Look.Green, true)); foreach (var x in trial.Take(150)) tb.Children.Add(Look.Text(x, 13, Look.Ink)); s.Children.Add(new Border { Background = Look.Field, CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 8, 0, 0), Child = tb }); }
             if (open == r) { int n = 0; foreach (var t in Routine.Tell(r.Steps)) { int deep = (t.Length - t.TrimStart().Length) / 4; var x = Look.Text((++n) + ".  " + t.TrimStart(), 13.5, Look.Ink); x.Margin = new Thickness(deep * 22, n == 1 ? 8 : 3, 0, 0); s.Children.Add(x); } }
             list.Children.Add(new Border { Background = Look.White, CornerRadius = new CornerRadius(16), Padding = new Thickness(18, 14, 18, 12), Margin = new Thickness(0, 8, 0, 4), Child = s });
         }
     }
+    void Paste()
+    {
+        var s = new StackPanel(); s.Children.Add(Look.Text("1. Open the flow in Power Automate for desktop.  2. Click a step, press Ctrl+A, then Ctrl+C.  3. Press “Paste and convert” here.", 13.5, Look.Soft)); var name = Look.Box(Look.Ink, Look.Ink, "Name of the routine"); s.Children.Add(new Border { Background = Look.Field, CornerRadius = new CornerRadius(16), Padding = new Thickness(12, 7, 12, 7), Margin = new Thickness(0, 10, 0, 8), Child = Look.Hint(name, "Name, such as Sam's Club POs", Look.Soft) }); var no = Look.Text("", 13, Look.Red);
+        var b = Look.Button("Paste and convert", Look.Ink, Look.White, 16, () => { string t = ""; try { t = Clipboard.GetText(); } catch (System.Runtime.InteropServices.COMException) { } if (!PowerAutomate.Is(t)) { no.Text = "I find no Power Automate steps in what was copied."; return; } var n = name.Text.Trim(); if (n.Length == 0) { no.Text = "Give it a name first."; return; } pasting = false; editing = false; From(t, n); }); b.HorizontalAlignment = HorizontalAlignment.Left; s.Children.Add(b); s.Children.Add(no);
+        list.Children.Add(new Border { Background = Look.White, CornerRadius = new CornerRadius(16), Padding = new Thickness(18, 14, 18, 14), Margin = new Thickness(0, 8, 0, 4), Child = s });
+    }
+    public void From(string text, string name) => hub.Work("Reading your flow", stop => { var r = Lesson.Paste(text, name, hub, stop); if (Routine.All.Any(x => x.Name == r.Name)) r.Name += " 2"; r.Save(); Dispatcher.BeginInvoke(() => { open = r; Mine(); }); return $"Your flow is here now, with {Routine.Tell(r.Steps).Count} steps. Read them, then run it once while you watch."; });
     void Time(Routine r, StackPanel s)
     {
         if (editing) return; editing = true; var t = Look.Box(Look.Ink, Look.Ink, "When"); t.Text = r.When; var no = Look.Text("Leave it empty for never. The computer has to be on and unlocked.", 12.5, Look.Soft);

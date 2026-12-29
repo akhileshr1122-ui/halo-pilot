@@ -173,7 +173,7 @@ public sealed class Hub : Ear.ITo
             try
             {
                 Show(Mode.Thinking, "Working out the steps. This takes a minute or two"); var trace = l.End(); if (Program.Testing) File.WriteAllText(Path.Combine(Log.Home, "lesson.txt"), trace);
-                if (l.Steps == 0) say = "I saw nothing to learn. Say “Halo, learn this” and then do it."; else { r = Lesson.Learn(trace, about, this, stop.Token); r.Save(); Log.Write("routine: learned " + r.Name + ": " + r.Steps.ToJsonString()); say = $"I've learned it. Say “Halo, {(r.Says.FirstOrDefault() ?? "run " + r.Name)}” and I do it by myself."; bad = false; }
+                if (l.Steps == 0) say = "I saw nothing to learn. Say “Halo, learn this” and then do it."; else { r = Lesson.Learn(trace, l.Copies, about, this, stop.Token); r.Save(); l.Copies.Save(r.Name); Log.Write("routine: learned " + r.Name + ": " + r.Steps.ToJsonString()); say = $"I've learned it. Say “Halo, {(r.Says.FirstOrDefault() ?? "run " + r.Name)}” and I do it by myself."; bad = false; }
             }
             catch (OperationCanceledException) { say = "Stopped"; } catch (Claude.Problem e) { say = e.Message; } catch (Exception e) { Log.Write("crash: " + e); say = "That did not work."; }
             finally { l.Dispose(); job = null; Changed?.Invoke(); }
@@ -190,11 +190,17 @@ public sealed class Hub : Ear.ITo
         {
             string say; bool bad = true; var p = new Player(r, new RealWorld(this, r, stop.Token)); int fixes = r.Fixes; var began = DateTime.Now; Log.Write($"routine: {r.Name} begins"); SetThreadExecutionState(0x80000003); ui.Invoke(() => Program.Main_?.Aside());
             try { say = p.Run(); bad = false; r.Runs++; if (r.Fixes > fixes) say += " One step had changed. I found it, and now I know the new way."; }
-            catch (Player.Stuck e) { say = $"{r.Name}: {e.Message}{(p.Did > 0 ? $" {p.Did} are done." : "")}"; Log.Write("routine: stuck for good: " + e.Message); }
+            catch (Player.Stuck e) { say = $"{r.Name}: {e.Message}{(p.Did > 0 ? $" {p.Did} are done." : "")}{(p.Failed.Count > 0 ? $" {p.Failed.Count} did not work." : "")}"; Log.Write("routine: stuck for good: " + e.Message); }
             catch (OperationCanceledException) { say = p.Did > 0 ? $"Stopped. {p.Did} are done." : "Stopped"; bad = false; } catch (Exception e) { Log.Write("crash: " + e); say = "That did not work."; }
             finally { SetThreadExecutionState(0x80000000); job = null; Playing = ""; }
-            r.Ran = DateTime.Now; r.Last = Eyes.Clean(say, 200); r.Save(); Log.Write($"routine: {r.Name} ends after {(DateTime.Now - began).TotalSeconds:0} s, {p.Did} done"); Finish(null, say, bad, true); Changed?.Invoke();
+            r.Ran = DateTime.Now; r.Last = Eyes.Clean(say, 200); r.Notes = p.Look.Concat(p.Failed.Select(f => "Did not work: " + f)).Take(200).ToList(); r.Save(); Log.Write($"routine: {r.Name} ends after {(DateTime.Now - began).TotalSeconds:0} s, {p.Did} done"); Finish(null, say, bad, true); Changed?.Invoke();
         }) { IsBackground = true, Name = "routine" }.Start();
+    }
+    /// <summary>Something that Claude works out, with the user watching the ring: a pasted flow, a change, a rule.</summary>
+    public void Work(string what, Func<CancellationToken, string> does)
+    {
+        if (job != null || runner != null || lesson != null) { Finish(null, "Let me finish this first.", true, false); return; } var stop = new CancellationTokenSource(); job = stop; Changed?.Invoke(); Show(Mode.Thinking, what);
+        new Thread(() => { string say; bool bad = true; try { say = does(stop.Token); bad = false; } catch (OperationCanceledException) { say = "Stopped"; } catch (Claude.Problem e) { say = e.Message; } catch (Exception e) { Log.Write("crash: " + e); say = "That did not work."; } finally { job = null; } Finish(null, say, bad, false); Changed?.Invoke(); }) { IsBackground = true, Name = "work out" }.Start();
     }
     /// <summary>Whether a routine is due.</summary>
     void Tick()

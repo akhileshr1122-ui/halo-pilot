@@ -110,37 +110,35 @@ public sealed class RealWorld : IWorld
     public bool? Approve(string risk, string ask, string detail, out bool always) => hub.Approve(risk, ask, detail, stop, out always, true);
     public string Ask(string text) => hub.Question(text, stop); public void Tell(string text) { } public void Show(string text) => hub.Show(Mode.Working, text);
 
-    // ---- Sheets
+    // ---- Files
 
+    static string At(string f) { f = Environment.ExpandEnvironmentVariables(f.Replace("~", Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))); if (!Path.IsPathRooted(f)) f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Halo", f); return Path.GetFullPath(f); }
+    /// <summary>"C:\Downloads\orders*.csv": the newest one that is finished.</summary>
+    static string Newest(string f) { if (!f.Contains('*')) return f; var d = Path.GetDirectoryName(f) ?? ""; return Directory.Exists(d) ? Directory.GetFiles(d, Path.GetFileName(f)).Where(x => !Path.GetFileName(x).StartsWith("~$") && !Regex.IsMatch(x, @"\.(?:crdownload|tmp|part)$")).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault() ?? f : f; }
     public List<Dictionary<string, string>> Rows(string file)
     {
-        file = Environment.ExpandEnvironmentVariables(file.Replace("~", Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)));
-        // "C:\Downloads\orders*.csv": the newest one.
-        if (file.Contains('*')) { var d = Path.GetDirectoryName(file) ?? ""; file = Directory.Exists(d) ? Directory.GetFiles(d, Path.GetFileName(file)).Where(f => !Path.GetFileName(f).StartsWith("~$")).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault() ?? file : file; }
-        if (!File.Exists(file)) throw new Player.Stuck($"There is no file {file}.");
-        try { using var s = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite); return Table(file.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase) || file.EndsWith(".xlsm", StringComparison.OrdinalIgnoreCase) ? Excel(s) : Csv(new StreamReader(s).ReadToEnd())); }
+        file = Newest(At(file)); if (!File.Exists(file)) throw new Player.Stuck($"There is no file {file}.");
+        try { using var s = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite); return Sheets.Read(file, s); }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or System.Xml.XmlException) { throw new Player.Stuck($"I can't read {Path.GetFileName(file)}: {e.Message}"); }
     }
-    static List<Dictionary<string, string>> Table(List<List<string>> l) { l = l.Where(x => x.Any(c => c.Trim().Length > 0)).ToList(); if (l.Count < 2) return new(); var h = l[0].Select(c => c.Trim()).ToList(); return l.Skip(1).Select(x => { var d = new Dictionary<string, string>(); for (int i = 0; i < h.Count; i++) if (h[i].Length > 0) d.TryAdd(h[i], i < x.Count ? x[i].Trim() : ""); return d; }).ToList(); }
-    public static List<List<string>> Csv(string t)
+    public string Save(string file, List<Dictionary<string, string>> rows, bool add)
     {
-        var l = new List<List<string>>(); var row = new List<string>(); var b = new StringBuilder(); bool q = false; var first = t.Split('\n')[0]; char sep = first.Count(c => c == ';') > first.Count(c => c == ',') ? ';' : first.Contains('\t') ? '\t' : ',';
-        for (int i = 0; i < t.Length; i++) { var c = t[i]; if (q) { if (c == '"') { if (i + 1 < t.Length && t[i + 1] == '"') { b.Append('"'); i++; } else q = false; } else b.Append(c); } else if (c == '"') q = true; else if (c == sep) { row.Add(b.ToString()); b.Clear(); } else if (c == '\n') { row.Add(b.ToString()); b.Clear(); l.Add(row); row = new(); } else if (c != '\r' && c != '\uFEFF') b.Append(c); }
-        if (b.Length > 0 || row.Count > 0) { row.Add(b.ToString()); l.Add(row); } return l;
-    }
-    public static List<List<string>> Excel(Stream s)
-    {
-        using var z = new ZipArchive(s, ZipArchiveMode.Read); XDocument? X(string n) { var e = z.GetEntry(n); if (e == null) return null; using var i = e.Open(); return XDocument.Load(i); }
-        var shared = X("xl/sharedStrings.xml")?.Root?.Elements().Select(e => string.Concat(e.Descendants().Where(d => d.Name.LocalName == "t").Select(d => d.Value))).ToList() ?? new();
-        var sheet = X("xl/worksheets/sheet1.xml") ?? X(z.Entries.First(e => e.FullName.StartsWith("xl/worksheets/")).FullName)!; var l = new List<List<string>>();
-        foreach (var r in sheet.Descendants().Where(e => e.Name.LocalName == "row"))
+        file = At(file); if (Path.GetExtension(file).ToLowerInvariant() is not (".csv" or ".xlsx")) file += ".csv"; trail = "saved " + file;
+        try
         {
-            var row = new List<string>();
-            foreach (var c in r.Elements().Where(e => e.Name.LocalName == "c")) { int col = 0; foreach (var ch in ((string?)c.Attribute("r") ?? "").TakeWhile(char.IsLetter)) col = col * 26 + ch - 64; while (row.Count < col - 1) row.Add(""); var v = c.Elements().FirstOrDefault(e => e.Name.LocalName == "v")?.Value ?? string.Concat(c.Descendants().Where(e => e.Name.LocalName == "t").Select(e => e.Value)); row.Add((string?)c.Attribute("t") == "s" && int.TryParse(v, out var n) && n < shared.Count ? shared[n] : v); }
-            l.Add(row);
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!); if (File.Exists(file)) { if (add) { using var s = File.OpenRead(file); rows = Sheets.Read(file, s).Concat(rows).ToList(); } else { var b = file[..^Path.GetExtension(file).Length]; for (int i = 2; File.Exists(file); i++) file = $"{b} {i}{Path.GetExtension(file)}"; } }
+            File.WriteAllBytes(file + ".new", Sheets.Write(file, rows)); File.Move(file + ".new", file, true); return file;
         }
-        return l;
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw new Player.Stuck($"I can't save {Path.GetFileName(file)}. Is it open in Excel?"); }
     }
+    public string Handle(string how, string file, string to)
+    {
+        file = At(file); if (how == "wait") { for (int i = 0; i < 240; i++) { var f = Newest(file); if (File.Exists(f) && File.GetLastWriteTime(f) > began.AddSeconds(-2)) { long a = new FileInfo(f).Length; Wait(500); if (new FileInfo(f).Length == a) return f; } Wait(500); } throw new Player.Stuck($"No new file {Path.GetFileName(file)} came."); }
+        file = Newest(file); if (how == "find") return File.Exists(file) ? file : ""; if (!File.Exists(file)) throw new Player.Stuck($"There is no file {file}."); if (how == "path") return file;
+        to = At(to); if (Directory.Exists(to) || to.EndsWith('\\')) to = Path.Combine(to, Path.GetFileName(file)); if (Path.GetExtension(to).Length == 0) to += Path.GetExtension(file); if (File.Exists(to)) throw new Player.Stuck($"{Path.GetFileName(to)} is there already. I never write over files.");
+        try { Directory.CreateDirectory(Path.GetDirectoryName(to)!); if (how == "copy") File.Copy(file, to); else File.Move(file, to); return to; } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw new Player.Stuck($"I can't {how} {Path.GetFileName(file)}: {e.Message}"); }
+    }
+    readonly DateTime began = DateTime.Now;
 
     public JsonArray? Repair(Routine r, JsonObject step, string why)
     {

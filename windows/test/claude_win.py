@@ -17,6 +17,21 @@ def live(users):
     if "think hard" in task: time.sleep(12); return {"do": "done", "say": "Thought about it"}
     return {"do": "ignore", "say": ""} if "Said without your name" in start else None
 
+ORDER = [{"do": "click", "at": {"item": "po"}}, {"do": "wait", "at": {"name": "Purchase order {po}"}}, {"do": "read", "at": {"like": "^\\d+ units$"}, "as": "qty", "match": "(\\d+)"}]
+SEND = [{"do": "type", "at": {"kind": "text box", "near": "Quantity shipped"}, "text": "{qty}"}, {"do": "choose", "at": {"kind": "drop-down", "name": "Carrier"}, "option": "UPS Ground"}, {"do": "tick", "at": {"kind": "check box", "name": "Label printed"}, "on": True},
+        {"do": "click", "at": {"kind": "button", "name": "Transmit ASN"}, "risk": "send"}, {"do": "wait", "at": {"name": "Shipment sent for {po}"}}]
+def change(users):
+    first = users[0][0]
+    if "Leave orders under 10 units for me" not in first or "Purchase order" not in first or '- "Orders to ship"' not in first: return {"stop": "Something is missing in the message"}
+    steps = [{"do": "web", "url": "http://127.0.0.1:8099/orders"}, {"do": "each", "of": {"kind": "link", "like": "^PO (\\d+)$"}, "as": "po", "there": {"name": "Open purchase orders"}, "fields": {"status": "Status"}, "when": "{po.status} is New", "once": True, "steps": ORDER + [
+        {"do": "decide", "logic": "Small orders", "with": {"units": "{qty}"}, "as": "todo"}, {"do": "case", "of": "{todo}", "cases": {"Ship": SEND, "Check": []}}, {"do": "click", "at": {"kind": "link", "name": "All orders"}}]}, {"do": "say", "text": "Shipped."}]
+    lists = [{"name": "Small orders", "about": "Small orders are for you.", "fields": [{"name": "units", "about": "Units", "example": "12"}], "settings": {"least": "10"}, "rules": [{"when": "{units} < {least}", "then": {"action": "Check"}, "why": "Only {units} units"}, {"when": "{units} >= {least}", "then": {"action": "Ship"}, "why": "Enough"}, {"when": "always", "then": {"action": "Check"}, "why": "?"}], "samples": [{"units": "9", "want": "Check"}, {"units": "10", "want": "Ship"}]}]
+    return {"name": "Ship orders", "says": ["ship my orders"], "sum": "Ships new orders of 10 units or more.", "steps": steps, "logic": lists}
+def rules(users):
+    ok = len(users) > 1; return {"name": "New rules", "about": "Big orders wait for you.", "fields": [{"name": "total", "about": "Order total", "example": "80"}], "settings": {"limit": "500"}, "rules": [{"when": "{total} > {limit}", "then": {"action": "Hold" if ok else "Ship"}, "why": "Over {limit}"}, {"when": "{total} is a number", "then": {"action": "Ship"}, "why": "Fine"}, {"when": "always", "then": {"action": "Check"}, "why": "No total"}], "samples": [{"total": "501", "want": "Hold"}, {"total": "500", "want": "Ship"}, {"total": "", "want": "Check"}]}
+def power(users):
+    f = users[0][0]; return {"stop": "The flow holds a password"} if "hunter2" in f else {"name": "Weekly file", "says": ["get the weekly file"], "sum": "Gets the file.", "steps": [{"do": "web", "url": "http://127.0.0.1:8099/orders"}, {"do": "stop", "text": "Halo runs no scripts."}]}
+
 def lesson(users):
     first, last = users[0][0], users[-1][0]
     if last.startswith("REPAIR") or first.startswith("REPAIR"):
@@ -35,6 +50,9 @@ def lesson(users):
 
 def play(users):
     if users[0][0].startswith(("LESSON", "REPAIR")): return lesson(users)
+    if users[0][0].startswith("CHANGE"): return change(users)
+    if users[0][0].startswith("POWER AUTOMATE"): return power(users)
+    if "THE USER SAYS: " in users[0][0]: return rules(users)
     if "WATCHING FOR" in users[-1][0] or any("The live view is on" in u for u, _ in users): return live(users) or {"do": "stop", "say": "I do not know this one."}
     task = re.search(r"TASK[^:\n]*: (.*)", next(u for u, _ in users if "TASK" in u))[1].lower()
     last, pic = users[-1]; note = last.split("<screen>")[0]; every = "\n".join(u for u, _ in users)
