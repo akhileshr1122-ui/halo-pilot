@@ -212,7 +212,7 @@ public sealed class Lesson : IDisposable
     }
 
     /// <summary>A rule list, new or changed, from what the user said. Every one of its cases has to come out right.</summary>
-    public static Logic Rules(Logic? now, string wish, Hub hub, CancellationToken stop)
+    public static Logic Written(Logic? now, string wish, Hub hub, CancellationToken stop)
     {
         using var c = Claude.New(Claude.Careful, "medium", "logic.txt"); string say = $"It is {DateTime.Now:dddd yyyy-MM-dd}.\nTHE USER SAYS: {wish}\nThe list now: {(now == null ? "none" : JsonSerializer.Serialize(now, Shelf.O))}"; int asked = 0;
         for (int i = 0; i < 8; i++)
