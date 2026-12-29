@@ -15,7 +15,7 @@ public sealed class Hub : Ear.ITo
     readonly Dispatcher ui; readonly OrbWindow orb; public readonly Speech Voices = new(); readonly Ducker ducker = new();
     Ear? ear; Runner? runner; readonly System.Collections.Concurrent.BlockingCollection<Action> work = new();
     volatile string saying = ""; long session, called, fresh, wasSaying; string wasSaid = "";
-    volatile Action<string>? asked; volatile bool onlyClick;
+    volatile Action<string>? asked; volatile bool onlyClick, wide;
     public event Action? Changed; public event Action<string, string>? Heard_;
     public string Last { get; private set; } = "";
 
@@ -101,7 +101,7 @@ public sealed class Hub : Ear.ITo
             // The live view: a correction counts without the name.
             if (w == null && live != null && runner != null && asked == null && !music && HaloPilot.Voice.Steers(t)) { order = HaloPilot.Voice.Tidy(t); return "Doing it"; }
             var to = w == null ? HaloPilot.Voice.Meant(t, Known) : HaloPilot.Voice.For.Me;
-            if (to == HaloPilot.Voice.For.Others && (asked == null ? live != null || Now < session || Now - called < 9000 : HaloPilot.Voice.Answer(t) == null)) return Aside;
+            if (to == HaloPilot.Voice.For.Others && (asked == null ? live != null || Now < session || Now - called < 9000 : HaloPilot.Voice.Answer(t) == null && !(wide && (t.Split(' ').Length < 5 || System.Text.RegularExpressions.Regex.IsMatch(t, "^(?:yes|no|yeah|nope|always|never|only|it's|use|the|all)\\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase))))) return Aside;
             // Halfway into a song the name is easily lost: the order right after it was turned down counts too.
             if (asked != null) { order = w is { Length: > 0 } ? w : HaloPilot.Voice.Tidy(t); return "Answer"; }
             if (w != null) { order = w; return w.Length == 0 ? "Listening" : "Doing it"; }
@@ -375,9 +375,9 @@ public sealed class Hub : Ear.ITo
     {
         using var got = new ManualResetEventSlim(); var x = "";
         void Answer(string v) { x = v; got.Set(); }
-        Log.Write("question: " + text); asked = Answer; ui.BeginInvoke(() => orb.Question(text, Answer));
+        Log.Write("question: " + text); wide = true; asked = Answer; ui.BeginInvoke(() => orb.Question(text, Answer));
         if (Store.D.Speak) Aloud(text, () => { });
-        try { got.Wait(180_000, stop); } finally { asked = null; ui.BeginInvoke(orb.Asked); }
+        try { got.Wait(180_000, stop); } finally { asked = null; wide = false; ui.BeginInvoke(orb.Asked); }
         return x;
     }
 }
