@@ -7,8 +7,16 @@ import android.view.*;
 import android.widget.*;
 public final class Main extends Activity {
     private String at = "";
-    @Override protected void onCreate(Bundle b) { super.onCreate(b); list(); }
-    @Override protected void onNewIntent(android.content.Intent i) { super.onNewIntent(i); list(); }
+    @Override protected void onCreate(Bundle b) { super.onCreate(b); open(getIntent()); }
+    @Override protected void onNewIntent(android.content.Intent i) { super.onNewIntent(i); open(i); }
+    private void open(android.content.Intent i) { String p = i.getStringExtra("page"); if ("flash".equals(p)) flash(); else if ("load".equals(p)) load(); else if ("sign".equals(p)) sign(); else if ("sam".equals(p)) chat("Sam"); else list(); }
+    /** Something that is only there for a moment. */
+    private void flash() { LinearLayout l = page("flash"); l.setBackgroundColor(0xFFFFFFFF); l.postDelayed(() -> { l.setBackgroundColor(0xFFE00000); Log.i("fake", "FLASH"); }, 4000); l.postDelayed(() -> { l.setBackgroundColor(0xFFFFFFFF); Log.i("fake", "FLASH OVER"); }, 5600); }
+    /** A download that goes on by itself. */
+    private void load() {
+        LinearLayout l = page("load"); TextView t = text("Download 0%", 28); l.addView(t); ProgressBar b = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal); l.addView(b);
+        int[] n = {0}; Runnable[] r = {null}; r[0] = () -> { n[0] += 4; t.setText("Download " + n[0] + "%"); b.setProgress(n[0]); if (n[0] < 100) l.postDelayed(r[0], 1500); else Log.i("fake", "LOADED"); }; l.postDelayed(r[0], 1500);
+    }
     @Override public void onBackPressed() { if (at.isEmpty()) super.onBackPressed(); else list(); }
     private LinearLayout page(String name) { at = name; LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setPadding(40, 260, 40, 160); setContentView(l); return l; }
     private TextView text(String s, int size) { TextView t = new TextView(this); t.setText(s); t.setTextSize(size); t.setPadding(0, 14, 0, 14); return t; }

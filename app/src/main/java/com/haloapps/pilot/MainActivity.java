@@ -36,7 +36,7 @@ import org.json.JSONObject;
 
 /** Setup, the start screen, and what is off limits. */
 public final class MainActivity extends Activity {
-    private enum Page { NONE, SETUP, HOME, SAFETY, APPS, VOICES, LESSON, LATER, HEARD, KNOWS, CHECK, FILMS, TROUBLES, PHRASE }
+    private enum Page { NONE, SETUP, HOME, SAFETY, ROUTINES, APPS, VOICES, LESSON, LATER, HEARD, KNOWS, CHECK, FILMS, TROUBLES, PHRASE }
 
     private Ui ui;
     private Store store;
@@ -56,6 +56,16 @@ public final class MainActivity extends Activity {
         root.setBackgroundColor(Ui.WHITE);
         root.setOnApplyWindowInsetsListener((v, i) -> { android.graphics.Insets in = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime() | WindowInsets.Type.displayCutout()); v.setPadding(in.left, in.top, in.right, in.bottom); return WindowInsets.CONSUMED; });
         setContentView(root);
+        wants(getIntent());
+    }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); wants(i); }
+    /** A notice about a routine leads to the routines. */
+    private void wants(Intent i) {
+        if (i == null) return;
+        if (i.getBooleanExtra("routines", false)) root.postDelayed(this::routines, 300);
+        // Test build only: a file that was put there by the test.
+        String f = BuildConfig.DEBUG ? i.getStringExtra("routinefile") : null;
+        if (f != null) root.postDelayed(() -> { try { take(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(f))); } catch (IOException e) { Brain.log("routine: " + e); } }, 600);
     }
 
     @Override protected void onResume() {
@@ -110,6 +120,10 @@ public final class MainActivity extends Activity {
 
     // ---- Start screen
 
+    /** Tells the start screen that the live view went on or off. */
+    static Runnable seen;
+    private static boolean sees() { PilotService s = PilotService.on; return s != null && s.live() != null; }
+
     private void home() {
         if (page == Page.HOME) return;
         LinearLayout l = page(Page.HOME, false);
@@ -140,6 +154,17 @@ public final class MainActivity extends Activity {
         hey.setPadding(ui.dp(20), ui.dp(12), ui.dp(16), ui.dp(12));
         this.hey = hey;
         l.addView(hey, ui.at(Ui.FILL, Ui.WRAP, 0, 12, 0, 0));
+        Switch sees = toggle("Live view", "I see your screen while we talk.", sees(), on -> {
+            PilotService s = PilotService.on;
+            if (s == null || on == sees()) return;
+            if (!on) { s.endLive("by a tap"); return; }
+            if (!store.handsFree()) handsFree();
+            s.goLive(false);
+        });
+        sees.setBackground(ui.box(Ui.FIELD, 22));
+        sees.setPadding(ui.dp(20), ui.dp(12), ui.dp(16), ui.dp(12));
+        l.addView(sees, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        seen = () -> { if (sees.isChecked() != sees()) sees.setChecked(sees()); };
         LinearLayout box = ui.stack(false, Gravity.CENTER_VERTICAL);
         box.setBackground(ui.box(Ui.FIELD, 28));
         box.setPadding(ui.dp(20), ui.dp(6), ui.dp(6), ui.dp(6));
@@ -292,6 +317,7 @@ public final class MainActivity extends Activity {
         List<String> tvs = Tv.names(this);
         l.addView(row("Your TV", tvs.isEmpty() ? "Find it once, then say “turn off the TV”" : String.join(", ", tvs), () -> { status2("Looking for TVs, about ten seconds"); new Thread(() -> { Tv.Said r = Tv.send(this, "find", 1, "", x -> { }); runOnUiThread(() -> { if (!isDestroyed()) { status2(r.text); if (page == Page.SAFETY) safety(); } }); }).start(); }), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("Halo TV", Films.signedIn(this) ? "Signed in to " + Films.service(this) : "Sign in once, then say “play the movie …”", this::films), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        l.addView(row("Routines", Routines.all(this).isEmpty() ? "Work you taught on the laptop, done here too" : Routines.all(this).size() + " from your laptop", this::routines), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("Browser and downloads", "No ads, download buttons, repairs itself", () -> startActivity(new Intent(this, BrowserActivity.class))), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("Alarms and reminders", "See and cancel them", this::later), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         if (Sharp.fits(this)) {
@@ -303,7 +329,7 @@ public final class MainActivity extends Activity {
         int bad = Store.troubles(this).length();
         l.addView(row("Problems", bad == 0 ? "What failed, why, and try again" : bad == 1 ? "1 thing that did not work" : bad + " things that did not work", this::troubles), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("What Halo heard", "Find out why it did or did not listen", this::heard), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
-        l.addView(toggle("Lower music when I speak", "Turns your music down as soon as someone talks, so Halo hears the rest.", store.dips(), on -> store.dips(on)), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
+        l.addView(toggle("Lower music when I speak", store.voice() == null ? "Works after you teach Halo your voice, above." : "Only for your own voice. Videos and other people never change the volume.", store.dips(), on -> store.dips(on)), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 6));
         if (missing().length > 0) l.addView(row("Allow calls, texts, calendar and camera", "Needed to do those by voice", () -> { if (tried) details(); else { tried = true; requestPermissions(missing(), 4); } }), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         if (!android.os.Environment.isExternalStorageManager()) l.addView(row("Allow files", "So Halo can find and edit your documents", () -> { try { startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.fromParts("package", getPackageName(), null))); } catch (RuntimeException e) { startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)); } }), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
         l.addView(row("Choose blocked apps", "Halo never opens or reads these", this::apps), ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
@@ -400,7 +426,7 @@ public final class MainActivity extends Activity {
         for (TextView t : new TextView[] {say, note}) t.setGravity(Gravity.CENTER);
         mid.addView(say, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 10)); mid.addView(note, ui.at(Ui.FILL, Ui.WRAP, 0, 0, 0, 0));
         l.addView(mid, new LinearLayout.LayoutParams(Ui.FILL, 0, 1));
-        Ear.Way[] ways = {Ear.Way.CALL, Ear.Way.HALO, Ear.Way.PHONE};
+        Ear.Way[] ways = {Ear.Way.HALO, Ear.Way.PHONE, Ear.Way.CALL};
         String[] tells = {"", "", ""};
         int[] hits = {0, 0, 0}, at = {-1, 0};
         float[] takes = {0, 0, 0};
@@ -424,12 +450,13 @@ public final class MainActivity extends Activity {
         private void done(WakeService w) {
             w.teach(null);
             int best = 0;
-            for (int i = 1; i < 3; i++) if (hits[i] > hits[best] || hits[i] == hits[best] && takes[i] > takes[best] + 3) best = i;
+            // As in a call Android lowers all other sound, so that is only used when it is the one way that hears more.
+            for (int i = 1; i < 3; i++) if (hits[i] > hits[best] || i < 2 && hits[i] == hits[best] && takes[i] > takes[best] + 3) best = i;
             boolean none = hits[0] + hits[1] + hits[2] == 0;
             store.way(none ? Ear.Way.AUTO : ways[best]); w.way(store.way());
             halo.mode(none ? HaloView.Mode.IDLE : HaloView.Mode.DONE);
             say.setText(none ? "I could not hear you over it" : "Done, I use the better one");
-            note.setText("As in a call, like Duet: heard you " + Math.min(2, hits[0]) + " of 2 times, " + tells[0] + ".\n\nHalo's own way: " + Math.min(2, hits[1]) + " of 2, " + tells[1] + ".\n\nThe phone's filter: " + Math.min(2, hits[2]) + " of 2, " + tells[2] + "."
+            note.setText("Halo's own way: heard you " + Math.min(2, hits[0]) + " of 2 times, " + tells[0] + ".\n\nThe phone's filter: " + Math.min(2, hits[1]) + " of 2, " + tells[1] + ".\n\nAs in a call, like Duet: " + Math.min(2, hits[2]) + " of 2, " + tells[2] + "." + (!none && best == 2 ? "\n\nThis one makes your videos and music quieter while Halo listens. Android does that in calls." : "")
                 + (hits[best] < 2 ? "\n\nWhat helps most: turn the music down a little, and in the phone's Settings turn on Accessibility, Hearing enhancements, Mono audio. Then both speakers play the same, and I can take it out better." : ""));
             Brain.log("check: done " + hits[0] + " " + hits[1] + " " + hits[2] + " " + store.way());
         } }, 500);
@@ -496,6 +523,30 @@ public final class MainActivity extends Activity {
     }
     private void quiet() { if (player != null) { player.shutdown(); player = null; } }
     private void fresh() { if (WakeService.on != null) WakeService.on.newVoice(); }
+
+    // ---- Routines from the laptop
+
+    private String sure = "", timing = "", open = "";
+    private void routines() {
+        LinearLayout l = page(Page.ROUTINES, true); head(l, "Routines", this::safety); List<Routines.One> all = Routines.all(this); RunService works = RunService.on;
+        l.addView(ui.text(all.isEmpty() ? "Teach a routine once on the laptop. There, press “For the phone”, send that file to this phone, and add it here. Then it also runs while the laptop is off, in a browser of its own." : "They run in a browser of their own, also with the screen off.", 16, 23, 400, Ui.SOFT));
+        l.addView(ui.button("Add from a file", Ui.INK, Ui.WHITE, 26, () -> startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 9)), ui.at(Ui.FILL, 52, 0, 16, 0, 6));
+        for (Routines.One o : all) {
+            LinearLayout c = ui.stack(true, Gravity.NO_GRAVITY); c.setBackground(ui.box(Ui.FIELD, 22)); c.setPadding(ui.dp(18), ui.dp(16), ui.dp(18), ui.dp(12)); boolean now = works != null && works.name.equals(o.name());
+            c.addView(ui.text(o.name(), 19, 26, 600, Ui.INK)); if (!o.sum().isEmpty()) c.addView(ui.text(o.sum(), 15, 21, 400, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, 2, 0, 0)); String last = now ? works.state : o.last(); if (!last.isEmpty()) c.addView(ui.text(last, 15, 21, 500, now ? Ui.GREEN : Ui.INK), ui.at(Ui.FILL, Ui.WRAP, 0, 8, 0, 0));
+            if (!now) { List<String> notes = o.texts("Notes"); for (int k = 0; k < Math.min(6, notes.size()); k++) c.addView(ui.text(k == 5 && notes.size() > 6 ? "and " + (notes.size() - 5) + " more" : notes.get(k), 14, 20, 400, Ui.RED), ui.at(Ui.FILL, Ui.WRAP, 0, 4, 0, 0)); } if (!o.when().isEmpty()) { java.time.LocalDateTime t = Later.time(o.due()); c.addView(ui.text("By itself " + o.when() + ". Next: " + Parse.day(t.toLocalDate(), java.time.LocalDate.now()) + ", " + Parse.clock(t.toLocalTime()), 14, 20, 500, Ui.BLUE), ui.at(Ui.FILL, Ui.WRAP, 0, 6, 0, 0)); } List<String> says = o.texts("Says"); if (!says.isEmpty()) c.addView(ui.text("“" + store.calls() + ", " + says.get(0) + "”", 14, 20, 500, Ui.BLUE), ui.at(Ui.FILL, Ui.WRAP, 0, 4, 0, 0));
+            LinearLayout r = ui.stack(false, Gravity.CENTER_VERTICAL); android.widget.Button go = now ? ui.button("Open its page", Ui.INK, Ui.WHITE, 24, () -> startActivity(new Intent(this, RunActivity.class))) : ui.button("Run", Ui.BLUE, Ui.WHITE, 24, () -> { RunService.start(this, o.name()); root.postDelayed(() -> { if (page == Page.ROUTINES) routines(); }, 900); }); if (!now) go.setContentDescription("Run " + o.name()); r.addView(go, ui.rest(48)); LinearLayout.LayoutParams g = ui.rest(48); g.leftMargin = ui.dp(8); r.addView(ui.button(o.when().isEmpty() ? "Schedule" : "Change time", Ui.WHITE, Ui.INK, 24, () -> { timing = timing.equals(o.name()) ? "" : o.name(); routines(); }), g); c.addView(r, ui.at(Ui.FILL, Ui.WRAP, 0, 12, 0, 0));
+            if (timing.equals(o.name())) { EditText e = box("every weekday at 9 am", 0); e.setBackground(ui.box(Ui.WHITE, 22)); e.setText(o.when()); c.addView(e, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 8)); TextView no = ui.text("Leave it empty for never.", 14, 20, 400, Ui.SOFT); c.addView(ui.button("Save the time", Ui.INK, Ui.WHITE, 24, () -> { if (Routines.plan(this, o, e.getText().toString())) { timing = ""; routines(); } else { no.setText("I don't understand that. Try: every weekday at 9:30 am"); no.setTextColor(Ui.RED); } }), ui.at(Ui.FILL, 48, 0, 0, 0, 6)); c.addView(no); }
+            LinearLayout z = ui.stack(false, Gravity.CENTER_VERTICAL); if (!o.texts("Allow").isEmpty()) z.addView(ui.button("Ask me again", Ui.CLEAR, Ui.SOFT, 24, () -> { o.open(); o.allow.clear(); o.keep(); routines(); }), ui.rest(48)); if (!now) z.addView(ui.button(sure.equals(o.name()) ? "Really delete it" : "Delete", Ui.CLEAR, Ui.RED, 24, () -> { if (sure.equals(o.name())) { Routines.delete(this, o); sure = ""; } else sure = o.name(); routines(); }), ui.rest(48)); c.addView(z); l.addView(c, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
+        }
+        if (works != null) root.postDelayed(() -> { if (page == Page.ROUTINES && timing.isEmpty()) { RunService w = RunService.on; String is = w == null ? "" : w.state; if (!is.equals(open)) { open = is; routines(); } else if (w != null) later1(); } }, 1200);
+    }
+    private void later1() { root.postDelayed(() -> { if (page != Page.ROUTINES || !timing.isEmpty()) return; RunService w = RunService.on; String is = w == null ? "" : w.state; if (!is.equals(open)) { open = is; routines(); } else if (w != null) later1(); }, 1200); }
+    private void take(byte[] b) { String no = Routines.add(this, new String(b, java.nio.charset.StandardCharsets.UTF_8)); routines(); if (!no.isEmpty()) android.widget.Toast.makeText(this, no, android.widget.Toast.LENGTH_LONG).show(); }
+    @Override protected void onActivityResult(int code, int result, Intent i) {
+        super.onActivityResult(code, result, i); if (code != 9 || result != RESULT_OK || i == null || i.getData() == null) return; android.net.Uri u = i.getData();
+        new Thread(() -> { byte[] b; try (java.io.InputStream in = getContentResolver().openInputStream(u)) { b = in == null ? new byte[0] : in.readNBytes(5_000_000); } catch (IOException | SecurityException e) { b = new byte[0]; } byte[] x = b; runOnUiThread(() -> { if (!isDestroyed()) take(x); }); }).start();
+    }
 
     // ---- Alarms and reminders; what was heard
 

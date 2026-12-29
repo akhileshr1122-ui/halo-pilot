@@ -26,13 +26,14 @@ final class HaloView extends View {
     private float[] now;
     private float phase = 1.3f, flow = 4, since = 9, voice, heard;
     private long last;
+    boolean slow;
 
     HaloView(Context c) { super(c); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
 
     void mode(Mode m) { if (m != mode) { mode = m; since = 0; invalidate(); } }
 
     /** How loud the user is, 0 to 1. */
-    void voice(float v) { heard = Math.max(0, Math.min(1, v)); }
+    void voice(float v) { heard = Math.max(0, Math.min(1, v)); if (slow && heard > .05f) invalidate(); }
 
     private RuntimeShader light() {
         if (light == null && !broken) try {
@@ -45,7 +46,7 @@ final class HaloView extends View {
     @Override protected void onDraw(Canvas canvas) {
         boolean moves = ValueAnimator.areAnimatorsEnabled();
         long t = SystemClock.uptimeMillis();
-        float dt = moves ? Math.min(.05f, (t - last) / 1000f) : 0;
+        float dt = moves ? Math.min(slow ? .12f : .05f, (t - last) / 1000f) : 0;
         last = t;
         if (now == null || !moves) now = mode.to.clone();
         since = moves ? since + dt : 9;
@@ -69,7 +70,8 @@ final class HaloView extends View {
         s.setFloatUniform("voice", voice); s.setFloatUniform("since", since);
         paint.setStyle(Paint.Style.FILL); paint.setColor(0xFF000000); paint.setShader(s);
         canvas.drawRect(0, 0, w, w, paint);
-        if (moves && isShown()) postInvalidateOnAnimation();
+        // The small one stays for a long time: a few pictures a second are enough for it, and spare the battery.
+        if (moves && isShown()) { if (slow && since > 1.5f && heard < .05f) postInvalidateDelayed(110); else postInvalidateOnAnimation(); }
     }
 
     @Override protected void onVisibilityChanged(View v, int is) { super.onVisibilityChanged(v, is); if (is == VISIBLE) invalidate(); }

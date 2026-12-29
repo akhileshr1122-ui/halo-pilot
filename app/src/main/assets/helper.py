@@ -10,7 +10,7 @@ PORT = 8378
 HOME = os.path.dirname(os.path.abspath(__file__))
 TOKEN = open(os.path.join(HOME, "token")).read().strip()
 MODELS = ("claude-sonnet-5-6", "claude-haiku-5-5", "claude-opus-5-6")
-VERSION = 4
+VERSION = 5
 WORK = os.path.join(HOME, "..", "halo-work"); WORK = os.path.abspath(WORK)
 PROOF = os.path.join(HOME, "answered")  # Claude has answered on this phone at least once.
 SPARE_S, TASK_S, LIFE_S, SILENCE_S, MOST = 600, 900, 3600, 60, 8_000_000
@@ -56,6 +56,7 @@ class Problem(Exception): pass
 class Claude:
     def __init__(self, model, system, effort="low"):
         self.key, self.born, self.used, self.err, self.turn, self.soft = (model, system, effort), time.time(), time.time(), [], threading.Lock(), ""
+        self.aside = self.cutting = False
         data = system.encode()
         self.p = subprocess.Popen(["proot-distro", "login", "ubuntu", "--", "bash", "-c", RUN, "halopilot", model, str(len(data)), hashlib.sha256(data).hexdigest()[:12], effort],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
@@ -74,7 +75,7 @@ class Claude:
     def ask(self, content, silence=SILENCE_S):
         """One step: what the phone shows goes in, Claude's text comes out."""
         with self.turn:
-            self.used = time.time(); self.soft = ""
+            self.used = time.time(); self.soft = ""; self.cutting = False
             try: self.p.stdin.write(json.dumps({"type": "user", "message": {"role": "user", "content": content}}).encode() + b"\n"); self.p.stdin.flush()
             except OSError: pass
             while True:
@@ -89,8 +90,17 @@ class Claude:
                     continue
                 if e.get("type") == "result":
                     self.used = time.time()
+                    # The user said something else meanwhile. What was there so far is of no use any more.
+                    if self.cutting and (e.get("is_error") or e.get("subtype") != "success"): return ""
                     if e.get("is_error"): raise Problem(explain(str(e.get("result") or e.get("errors") or "")))
                     return e.get("result") or ""
+
+    def cut(self):
+        """Ends the answer it is working on, but not the conversation."""
+        if not self.turn.locked(): return
+        self.cutting = True
+        try: self.p.stdin.write(json.dumps({"type": "control_request", "request_id": secrets.token_hex(6), "request": {"subtype": "interrupt"}}).encode() + b"\n"); self.p.stdin.flush()
+        except OSError: pass
 
     def stop(self):
         try: os.killpg(self.p.pid, signal.SIGKILL)
@@ -124,15 +134,15 @@ def ready(model, system, effort):
     for o in old: o.stop()
 
 
-def begin(model, system, effort):
-    """A new task. The one before is over: only one thing may steer the phone."""
+def begin(model, system, effort, aside=False):
+    """A new task. The one before is over: only one thing may steer the phone. `aside`: one that only looks or answers, beside it."""
     with lock:
         k = (model, system, effort); c = spares.pop(k, None)
-        old = list(tasks.values()); tasks.clear()
+        gone = [n for n, x in tasks.items() if x.aside == aside]; old = [tasks.pop(n) for n in gone]
         if not (c and c.alive()):
             if c: old.append(c)
             c = Claude(*k)
-        name = secrets.token_hex(8); tasks[name] = c
+        c.aside = aside; name = secrets.token_hex(8); tasks[name] = c
     for o in old: o.stop()
     return name
 
@@ -235,7 +245,7 @@ class Web(BaseHTTPRequestHandler):
                 if q["model"] not in MODELS: self.say(400, {"error": "model"}); return
                 k = (q["model"], q["system"], "medium" if q.get("effort") == "medium" else "low")
                 if self.path == "/ready": ready(*k); self.say(200, {})
-                else: self.say(200, {"task": begin(*k)})
+                else: self.say(200, {"task": begin(*k, aside=bool(q.get("aside")))})
             elif self.path == "/work":
                 if q["model"] not in MODELS: self.say(400, {"error": "model"}); return
                 if job and not job.end: self.say(502, {"say": f"I am still working on {job.project}. Ask me to stop that first."}); return
@@ -256,6 +266,10 @@ class Web(BaseHTTPRequestHandler):
             elif self.path == "/sofar":
                 with lock: c = tasks.get(q["task"])
                 self.say(200, {"text": c.soft if c else ""})
+            elif self.path == "/cut":
+                with lock: c = tasks.get(q["task"])
+                if c: c.cut()
+                self.say(200, {"on": bool(c)})
             elif self.path == "/end":
                 with lock: c = tasks.pop(q["task"], None)
                 if c: c.stop()

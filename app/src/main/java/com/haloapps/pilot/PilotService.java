@@ -18,7 +18,7 @@ public final class PilotService extends AccessibilityService {
     volatile long changed, scrolled;
     private Pill pill;
     private volatile Brain brain;
-    private final BroadcastReceiver dark = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { Brain b = brain; if (b == null || !b.blind()) stop(); } };
+    private final BroadcastReceiver dark = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { Brain b = brain; endLive("the screen went dark"); if (b == null || !b.blind()) stop(); } };
 
     @Override protected void onServiceConnected() {
         pill = new Pill(this);
@@ -33,6 +33,7 @@ public final class PilotService extends AccessibilityService {
     private void close() {
         if (on != this) return;
         on = null;
+        endLive("off");
         stop();
         unregisterReceiver(dark);
     }
@@ -42,7 +43,7 @@ public final class PilotService extends AccessibilityService {
     @Override public void onAccessibilityEvent(AccessibilityEvent e) {
         // Our own moving panel is not a change of the screen.
         if (watching && e.getEventType() == AccessibilityEvent.TYPE_VIEW_SCROLLED && !getPackageName().contentEquals(e.getPackageName() == null ? "" : e.getPackageName())) scrolled = SystemClock.uptimeMillis();
-        if ((brain != null || watching) && !getPackageName().contentEquals(e.getPackageName() == null ? "" : e.getPackageName())) changed = SystemClock.uptimeMillis();
+        if ((brain != null || watching || live != null) && !getPackageName().contentEquals(e.getPackageName() == null ? "" : e.getPackageName())) changed = SystemClock.uptimeMillis();
     }
 
     /** On the main thread. */
@@ -52,15 +53,59 @@ public final class PilotService extends AccessibilityService {
     void start(String task, boolean free) { start(task, free, false); }
 
     /** `blind`: Claude first gets only the words, not the screen. For questions, and while the phone is locked. */
-    void start(String task, boolean free, boolean blind) {
+    void start(String task, boolean free, boolean blind) { start(task, free, blind, false); }
+
+    /** `unsure`: said without the name, maybe to someone else. Then nothing shows until Claude has found it is meant for Halo. */
+    void start(String task, boolean free, boolean blind, boolean unsure) {
         Brain old = brain;
         if (old != null) old.stop();
         changed = SystemClock.uptimeMillis();
         Brain.log("task: " + task);
-        brain = new Brain(this, new Store(this), task, free, blind);
+        brain = new Brain(this, new Store(this), task, free, blind, unsure);
+        if (live != null) live.touch();
         pill.calm = free;
         brain.start();
     }
+
+    // ---- Live view
+
+    private volatile Live live;
+    Live live() { Live l = live; return l != null && l.on() ? l : null; }
+
+    /** On the main thread. */
+    void goLive(boolean brief) {
+        if (live() != null) { live.touch(); return; }
+        Brain.log("live: on");
+        changed = SystemClock.uptimeMillis();
+        live = new Live(this, brief);
+        WakeService w = WakeService.on;
+        if (w != null) w.stay();
+        if (!busy()) pill.orb();
+        if (MainActivity.seen != null) MainActivity.seen.run();
+    }
+
+    void endLive(String why) {
+        Live l = live;
+        if (l == null) return;
+        live = null;
+        l.end();
+        Brain.log("live: off, " + why);
+        main.post(() -> { if (live != null) return; WakeService w = WakeService.on; if (w != null) { w.named(); if (!busy()) w.end(); } pill.unlive(); if (MainActivity.seen != null) MainActivity.seen.run(); });
+    }
+
+    void watch(Live.Watch w) { if (live() == null) goLive(true); live.watch(w); pill.awake(); }
+
+    /** What it watched for has happened. */
+    void seen(String say, String then) {
+        WakeService w = WakeService.on;
+        if (!then.isEmpty() && !busy()) { start(then, true, false); return; }
+        pill.calm = true;
+        if (!busy()) pill.done(say);
+        if (w != null) w.say(say, w::more);
+    }
+
+    /** The user says something while Halo works. */
+    void steer(String words) { Brain b = brain; if (b == null || !b.steer(words)) start(words, true, false); }
 
     void stop() {
         Brain b = brain;
@@ -168,6 +213,8 @@ public final class PilotService extends AccessibilityService {
         Brain b = brain;
         if (b != null && b.running()) { b.touched(device); return; }
         if (Hands.ours(device)) return;
+        // With the live view on the user goes on using the phone, and Halo stays.
+        if (live() != null) { pill.outside(); return; }
         WakeService w = WakeService.on;
         if (w != null) w.end();
         pill.outside();
@@ -180,7 +227,7 @@ public final class PilotService extends AccessibilityService {
     boolean busy() { Brain b = brain; return b != null && b.running(); }
 
     /** Changes the panel, from any thread. A task that was stopped no longer may. */
-    void pill(Consumer<Pill> does) { Brain by = brain; main.post(() -> { if (by != null && by == brain) does.accept(pill); }); }
+    void pill(Consumer<Pill> does) { Brain by = brain; main.post(() -> { if (by != null && by == brain && !by.hushed()) does.accept(pill); }); }
 
     /** Lets our own touches pass through the panel. */
     void through(boolean is) { main.post(() -> pill.through(is)); }

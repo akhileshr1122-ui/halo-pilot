@@ -67,8 +67,8 @@ final class Store {
     void volume(int v) { p.edit().putInt("volume", v).apply(); }
     boolean dips() { return p.getBoolean("dips", true); }
     void dips(boolean is) { p.edit().putBoolean("dips", is).apply(); }
-    Ear.Way way() { try { return Ear.Way.valueOf(p.getString("way2", "AUTO")); } catch (IllegalArgumentException e) { return Ear.Way.AUTO; } }
-    void way(Ear.Way w) { p.edit().putString("way2", w.name()).apply(); }
+    Ear.Way way() { try { return Ear.Way.valueOf(p.getString("way3", "AUTO")); } catch (IllegalArgumentException e) { return Ear.Way.AUTO; } }
+    void way(Ear.Way w) { p.edit().putString("way3", w.name()).apply(); }
 
     /** Something failed: kept with what led to it, for the page "Problems". The last five. */
     static void trouble(Context c, String task, String why) {

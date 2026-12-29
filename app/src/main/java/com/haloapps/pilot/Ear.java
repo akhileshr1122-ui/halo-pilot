@@ -41,7 +41,7 @@ final class Ear extends Thread {
         void partly(String text, float loud, boolean mixed);
         /** `last`: they have been silent for longer, so nothing more comes. True when it was enough. */ boolean said(Heard h, boolean last);
         void note(String what);
-        /** Someone talks over the music. Comes again and again while they do. */ void voice();
+        /** Someone talks over the music. Comes again and again while they do. `mine`: how much they sound like the user; the voices in a video do not. */ void voice(java.util.function.Function<float[], Float> mine);
         void broken(String why);
     }
 
@@ -171,12 +171,13 @@ final class Ear extends Thread {
         OnlineStream s = null;
         short[] b = new short[STEP];
         ArrayDeque<float[]> before = new ArrayDeque<>();
-        float[] all = new float[RATE * 15];
+        float[] all = said = new float[RATE * 15];
+        voice = who;
         int length = 0, speech = 0, still = 0, tick = 0, failed = 0, long_ = 0, dead = 0;
         float level = 0, usual = 0, was = 0, peak = 0;
         int from = 0, quiet = 0;
         boolean call = false, checked = false, mixed = false, clean = false, own = false;
-        int plays = 0, tried = 0, talk = 0;
+        int plays = 0, tried = 0, talk = 0, asked = 0;
         // Loudness of the song in the plain microphone and in call mode, and what is left of it between the words.
         float plain = 0, filtered = 0, rest = 0, share = 1;
         Store store = new Store(c);
@@ -209,7 +210,7 @@ final class Ear extends Thread {
             // Songs get louder and softer by themselves, so the microphone is measured against the song.
             if (plays > 0 && plays % 8 == 0) { float song = echo.loudness(); share = song < .004f ? 0 : usual / song; }
             if (plays > 16 && !ours && tried == 0 && share > 0) plain = plain == 0 ? share : plain * .95f + share * .05f;
-            boolean calling = !broke && (way == Way.CALL || way == Way.AUTO && helps) && (ours ? quiet < 150 : music && plays > 48 && s == null && loudspeaker(audio));
+            boolean calling = !broke && (way == Way.CALL || sham && helps) && (ours ? quiet < 150 : music && plays > 48 && s == null && loudspeaker(audio));
             if (calling != ours && (s == null || !calling)) { callMode(audio, calling); tried = calling ? 1 : tried; if (calling && !ours) { helps = false; broke = true; } }
             if (ours && music && ++tried > 90) {
                 if (share > 0) filtered = filtered == 0 ? share : filtered * .97f + share * .03f;
@@ -264,7 +265,7 @@ final class Ear extends Thread {
             if (music && ours && (takes >= 4 || sham) && tried > 90 || music && own && takes >= 8) {
                 if (p < .2f) rest = rest == 0 ? e : rest * .98f + e * .02f;
                 talk = p > .6f && e > Math.max(.004f, rest * 1.8f) ? talk + 1 : Math.max(0, talk - 1);
-                if (talk >= 4) { talk = Math.min(talk, 8); to.voice(); }
+                if (talk >= 4) { talk = Math.min(talk, 8); if (s != null && ++asked % 10 == 0) to.voice(this::mine); }
             } else talk = 0;
             if (s == null) {
                 before.add(x);
@@ -280,7 +281,7 @@ final class Ear extends Thread {
                 s.acceptWaveform(new float[4800], RATE);
                 length = 0;
                 for (float[] q : before) { lift(q, level); s.acceptWaveform(q, RATE); length = add(all, length, q); }
-                still = 0; long_ = 0; checked = false;
+                still = 0; long_ = 0; checked = false; until = length;
             } else {
                 before.add(x.clone());
                 if (before.size() > BEFORE) before.poll();
@@ -288,7 +289,7 @@ final class Ear extends Thread {
                 lift(x, level);
                 s.acceptWaveform(x, RATE);
                 if (length + STEP > all.length) from = Math.max(0, from - STEP);
-                length = add(all, length, x);
+                length = add(all, length, x); until = length;
                 still = speaks ? 0 : still + 1;
                 if (speaks) checked = false;
             }
@@ -323,6 +324,13 @@ final class Ear extends Thread {
         Sharp z = sharp; sharp = null; if (z != null) z.close();
         Brain.log("ear: off");
     }
+
+    // Only used on the ear's own thread.
+    private float[] said;
+    private int until;
+    private SpeakerEmbeddingExtractor voice;
+    /** How much the one who is speaking right now sounds like `me`: 0 when it is too early to tell. For use while the ear is calling. */
+    float mine(float[] me) { return until < RATE * 7 / 10 ? 0 : like(me, sound(voice, said, Math.max(0, until - RATE * 2), until)); }
 
     private volatile Sharp sharp;
     /** As soon as the large model is on the phone, in the background. */

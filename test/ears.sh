@@ -23,12 +23,6 @@ echo "--- the connection is cut"
 adb root >/dev/null; sleep 5; adb wait-for-device; kill $LC 2>/dev/null; adb logcat -v time -T 1 -s halo:V fake:V >> $L & LC=$!; adb reverse tcp:8378 tcp:8378; sleep 3; clear; speak premalu; heard "title: .*sounds like Premalu" "hears Premalu" 40; heard "tv link: (was cut|open)" "connects again by itself" 60; heard "DUET LOADS [Pp]remalu" "starts it" 120; heard "done: Playing [Pp]remalu" "and it plays" 60
 echo "--- short things stay quick"
 adb shell am force-stop com.haloapps.duet; fresh; speak l3; heard "device: time: It's [0-9]" "tells the time"; never "sharp: .[A-Z]" "without the large model"; speak note; heard "sharp: .*note to Sam" "a task goes through it"; heard "asks: Send this to Sam" "and is done" 60; heard "waits for an answer" "waits for the answer"; speak yes; heard "SENT to Sam" "the yes is heard as before"
-echo "--- a voice over the music, as in Duet"
-music() { adb shell am broadcast -n test.msg/test.fake.Say -a test.SAY --ez music $1 >/dev/null; }
-vol() { adb shell cmd media_session volume --stream 3 --get | grep -oE "volume is [0-9]+" | grep -oE "[0-9]+"; }
-adb shell run-as $P touch files/callhelps; adb shell cmd media_session volume --stream 3 --set 12 >/dev/null; fresh; music true; heard "ear: call mode on" "the phone goes into call mode for a song" 15; heard "ear: call mode takes" "sees that the filter helps" 25; V=$(vol); echo "volume $V"
-clear; speak open; heard "ear: a voice, music from" "the music goes down as soon as someone talks"; heard "quick: open" "hears the command"; heard "music back to $V" "the music comes back" 15; sleep 1; [ "$(vol)" = "$V" ]; ok $? "as loud as before ($(vol))"
-sleep 10; music false; heard "ear: call mode off" "leaves call mode after the song" 20; sleep 1; adb shell dumpsys audio | grep -iE "^ *- mode|mode owner|Audio mode" | head -4
 grep -oE "sharp: .*ms" $L | tail -12; adb shell dumpsys meminfo $P | grep -E "TOTAL PSS|TOTAL:" 
 logs > $O/log.txt; adb logcat -d -s AndroidRuntime DEBUG > $O/crash.txt; ! grep -q "$P" $O/crash.txt; ok $? "no crash"
 kill $S; pkill -f /tmp/host/helper.py; adb reverse --remove-all

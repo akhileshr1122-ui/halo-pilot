@@ -5,8 +5,33 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 def words(c): return c if isinstance(c, str) else "\n".join(b.get("text", "") for b in c if b.get("type") == "text")
 def picture(c): return not isinstance(c, str) and any(b.get("type") == "image" for b in c)
 
+pictures = []
+def colours():
+    """For each picture that came last: its size, and how much of it is red."""
+    import base64, io
+    from PIL import Image
+    out = []
+    for p in pictures:
+        i = Image.open(io.BytesIO(base64.b64decode(p))).convert("RGB"); s = i.resize((64, 64), Image.BILINEAR); d = list(s.getdata())
+        out.append((i.width, i.height, sum(r > 170 and g < 80 and b < 80 for r, g, b in d) / len(d)))
+    return out
+
+def live(users):
+    last, pic = users[-1]
+    if "WATCHING FOR" in last: return {"seen": True, "say": "The download is done"} if "Download 100%" in last else {"seen": False}
+    if "USER (said while you were working" in last: return {"do": "done", "say": "You said " + last.split("go on as before): ")[1].split("\n")[0], "tell": True}
+    task = re.findall(r"TASK[^:\n]*: (.*)", next(u for u, _ in reversed(users) if "TASK" in u))[-1].lower()
+    if "what was that" in task:
+        c = colours(); return {"do": "done", "say": "Something red came and went" if len(c) == 2 and c[0][2] > .1 and c[1][2] < .02 else f"I saw nothing: {c}", "tell": True}
+    if "this mean" in task: return {"do": "done", "say": "Sam asks when you come" if pic and "What time are you coming" in last else "I see no picture", "tell": True}
+    if "download" in task: return {"do": "watch", "for": "Download reaches 100%", "every": 3, "say": "I'll tell you when it's done"}
+    if "where" in task: return {"steps": [{"do": "show", "find": "Send", "say": "Here"}, {"do": "done", "if": "Sam", "say": "Press the arrow at the bottom right", "tell": True}]}
+    if "Said without your name" in last: return {"do": "ignore", "say": ""}
+
 def play(users):
     """users: what the phone sent, oldest first."""
+    a = live(users) if any(w in users[-1][0] for w in ("WATCHING FOR", "TASK", "USER (said while")) else None
+    if a: return a
     if "TITLE HEARD" in users[-1][0]: return {"title": re.search(r'channel: "(.*)"', users[-1][0])[1]}
     if "PICTURE TO PAINT" in users[0][0]:
         import os
@@ -24,7 +49,7 @@ def play(users):
         if "night" in wish: return {"name": "Night over the field", "say": "The sun is the only warm thing here", **more}
         return {"name": "Late sun", "say": "The sun is the only warm thing here", **more, "palette": ["#4B3B47", "#B5542F", "#E08E45", "#F6D8A8", "#6B7FA3"], "brush": "short", "extra": [{"color": "#FFE9A8", "width": .006, "line": [.1, .1, .2, .12, .3, .1]}, {"color": "#FFE9A8", "width": .006, "line": [.7, .1, .8, .12, .9, .1]}]}
     if "ready" in users[-1][0].lower() and "TASK" not in users[-1][0]: return "I am ready."
-    task = re.search(r"TASK[^:\n]*: (.*)", next(u for u, _ in users if "TASK" in u))[1].lower()
+    task = re.search(r"TASK[^:\n]*: (.*)", next(u for u, _ in reversed(users) if "TASK" in u))[1].lower()
     last, pic = users[-1]; note, screen = (last.split("<screen>") + [""])[:2]
     front = (re.search(r"App in front: (.*)", screen) or [0, ""])[1]
     def find(label): m = re.search(r'\[(\d+)\] [^\n"]*"' + re.escape(label), screen, re.I); return int(m[1]) if m else None
@@ -143,13 +168,14 @@ class H(BaseHTTPRequestHandler):
     def do_HEAD(self): self.give(b"")
     def do_GET(self): self.give(b'{"data":[]}')
     def do_POST(self):
-        global everything_said
+        global everything_said, pictures
         q = json.loads(self.rfile.read(int(self.headers["content-length"])) or b"{}")
         if not self.path.startswith("/v1/messages") or "count_tokens" in self.path: self.give(b"{}"); return
         if q.get("tools") and "JOB" in json.dumps(q["messages"][0]): self.job(q); return
         users = [(words(m["content"]), picture(m["content"])) for m in q["messages"] if m["role"] == "user"]
         everything_said = "\n".join(words(m["content"]) for m in q["messages"] if m["role"] == "assistant")
-        with open(sys.argv[1], "a") as f: f.write(json.dumps({"at": time.time(), "picture": users[-1][1], "last": users[-1][0]}) + "\n")
+        c = [m for m in q["messages"] if m["role"] == "user"][-1]["content"]; pictures = [] if isinstance(c, str) else [b["source"]["data"] for b in c if b.get("type") == "image"]
+        with open(sys.argv[1], "a") as f: f.write(json.dumps({"at": time.time(), "n": len(users), "pictures": len(pictures), "model": q["model"], "picture": users[-1][1], "last": users[-1][0]}) + "\n")
         try: a = play(users)
         except Exception as e: a = {"do": "stop", "say": f"The test script broke: {e!r}"}
         a = a if isinstance(a, str) else json.dumps(a)
