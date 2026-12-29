@@ -1,0 +1,702 @@
+--------- beginning of main
+12-29 15:27:35.060 I/halo    ( 2236): at Allow @ 293 673
+12-29 15:27:43.630 I/halo    ( 2350): at Open Accessibility @ 426 1469
+12-29 15:27:43.630 I/halo    ( 2350): at Open App info @ 382 1648
+12-29 15:27:47.880 I/halo    ( 2350): ready
+12-29 15:27:48.281 I/halo    ( 2350): at Safety and settings @ 959 236
+12-29 15:27:48.282 I/halo    ( 2350): at Start talking @ 540 847
+12-29 15:27:48.282 I/halo    ( 2350): at Listen for “Halo” @ 540 1681
+12-29 15:27:48.282 I/halo    ( 2350): at Live view @ 540 1874
+12-29 15:27:48.282 I/halo    ( 2350): at Send task @ 943 2064
+12-29 15:28:34.991 I/halo    ( 2350): at Cancel @ 320 2100
+12-29 15:28:34.991 I/halo    ( 2350): at Do it @ 758 2100
+12-29 15:28:38.685 I/halo    ( 2350): heard: get the test files
+12-29 15:28:41.292 I/halo    ( 2350): task: get the test files
+12-29 15:28:42.916 I/halo    ( 2350): step 1 after 77 ms: {"do": "web", "say": "Opening the page", "op": "open", "url": "http://10.0.2.2:8090/"}
+12-29 15:28:44.943 I/halo    ( 2350): at Stop @ 773 2089
+12-29 15:28:45.106 I/halo    ( 2350): at Close @ 990 215
+12-29 15:28:45.106 I/halo    ( 2350): at Back @ 280 2190
+12-29 15:28:45.107 I/halo    ( 2350): at Files on this page @ 799 2190
+12-29 15:28:45.368 I/halo    ( 2350): at Stop @ 860 2089
+12-29 15:28:46.098 I/halo    ( 2350): at Stop @ 847 2089
+12-29 15:28:47.065 I/halo    ( 2350): web open: Done. <page>
+12-29 15:28:47.065 I/halo    ( 2350): Title: Test files
+12-29 15:28:47.065 I/halo    ( 2350): Address: http://10.0.2.2:8090/
+12-29 15:28:47.065 I/halo    ( 2350): Seen down to 100%
+12-29 15:28:47.065 I/halo    ( 2350): [1] link "The report"
+12-29 15:28:47.065 I/halo    ( 2350): [2] link "Photo set"
+12-29 15:28:47.065 I/halo    ( 2350): [3] link "Music"
+12-29 15:28:47.065 I/halo    ( 2350): [4] link "Notes"
+12-29 15:28:47.065 I/halo    ( 2350): [5] link "Big one"
+12-29 15:28:47.065 I/halo    ( 2350): Text:
+12-29 15:28:47.065 I/halo    ( 2350): Files
+12-29 15:28:47.065 I/halo    ( 2350): The report⬇ Photo set⬇ Music⬇ Notes⬇ Big one
+12-29 15:28:47.065 I/halo    ( 2350): </page>
+12-29 15:28:47.415 I/halo    ( 2350): step 2 after 64 ms: {"do": "web", "say": "Looking for files", "op": "files"}
+12-29 15:28:48.060 I/halo    ( 2350): web files: Done. Files on this page:
+12-29 15:28:48.060 I/halo    ( 2350): <page>
+12-29 15:28:48.060 I/halo    ( 2350): [1] Documents: report.pdf — The report
+12-29 15:28:48.060 I/halo    ( 2350): [2] Archives: photo-set.zip — Photo set
+12-29 15:28:48.060 I/halo    ( 2350): [3] Audio: music.mp3 — Music
+12-29 15:28:48.060 I/halo    ( 2350): [4] Documents: notes.txt — Notes
+12-29 15:28:48.060 I/halo    ( 2350): [5] Apps: big.bin — Big one
+12-29 15:28:48.060 I/halo    ( 2350): </page>
+12-29 15:28:48.186 I/halo    ( 2350): step 3 after 36 ms: {"do": "web", "say": "Downloading", "op": "get", "n": "all"}
+12-29 15:28:48.840 I/halo    ( 2350): fetch: refused (403): asking again as a computer
+12-29 15:28:48.879 I/halo    ( 2350): fetch: that worked
+12-29 15:28:49.090 I/halo    ( 2350): fetch: saved, 124 B
+12-29 15:28:49.328 I/halo    ( 2350): fetch: the link was out of date: the page has a new one
+12-29 15:28:49.386 I/halo    ( 2350): fetch: that worked
+12-29 15:28:49.485 I/halo    ( 2350): fetch: saved, 114 B
+12-29 15:28:49.525 I/halo    ( 2350): fetch: a web page came instead of the file: going on with music.mp3 on it
+12-29 15:28:49.607 I/halo    ( 2350): fetch: that worked
+12-29 15:28:49.675 I/halo    ( 2350): fetch: saved, 4.9 KB
+12-29 15:28:49.756 I/halo    ( 2350): fetch: the server is busy (503): trying again in 3 seconds
+12-29 15:28:52.774 I/halo    ( 2350): fetch: that worked
+12-29 15:28:52.815 I/halo    ( 2350): fetch: saved, 5 B
+12-29 15:28:53.276 I/halo    ( 2350): fetch: unexpected end of stream: going on from 977 KB
+12-29 15:28:56.018 I/halo    ( 2350): fetch: that worked
+12-29 15:28:56.143 I/halo    ( 2350): fetch: saved, 2.9 MB
+12-29 15:28:56.147 I/halo    ( 2350): web get: Done. 5 files are downloaded. They are in Downloads, in the folder Downloader.
+12-29 15:28:56.295 I/halo    ( 2350): step 4 after 69 ms: {"do": "done", "say": "All there", "tell": true}
+12-29 15:28:56.295 I/halo    ( 2350): done: All there
+12-29 15:28:56.301 I/halo    ( 2350): tells
+12-29 15:29:00.991 I/halo    ( 2350): touch 4 device -1
+12-29 15:29:09.187 I/halo    ( 2350): at Cancel @ 320 2100
+12-29 15:29:09.187 I/halo    ( 2350): at Do it @ 758 2100
+12-29 15:29:12.195 I/halo    ( 2350): heard: search the web for rain
+12-29 15:29:15.280 I/halo    ( 2350): task: search the web for rain
+12-29 15:29:16.781 I/halo    ( 2350): step 1 after 221 ms: {"do": "web", "say": "Searching", "op": "open", "url": "http://10.0.2.2:8090/turnedaway?q=rain"}
+12-29 15:29:17.258 I/halo    ( 2350): at Close @ 990 215
+12-29 15:29:17.267 I/halo    ( 2350): at Back @ 280 2190
+12-29 15:29:17.267 I/halo    ( 2350): at Files on this page @ 799 2190
+12-29 15:29:19.574 I/halo    ( 2350): web: turned away, tries duckduckgo.com
+12-29 15:29:25.443 I/halo    ( 2350): web: script: Uncaught TypeError: Cannot read properties of undefined (reading 'minute')
+12-29 15:29:28.289 I/halo    ( 2350): web open: Done. <page>
+12-29 15:29:28.289 I/halo    ( 2350): Title: rain at DuckDuckGo
+12-29 15:29:28.289 I/halo    ( 2350): Address: https://duckduckgo.com/?q=rain&ia=web
+12-29 15:29:28.289 I/halo    ( 2350): Seen down to 18%
+12-29 15:29:28.289 I/halo    ( 2350): [1] link "DuckDuckGo home"
+12-29 15:29:28.289 I/halo    ( 2350): [2] button "All Results"
+12-29 15:29:28.289 I/halo    ( 2350): [3] text box "Search privately" contains "rain"
+12-29 15:29:28.289 I/halo    ( 2350): [4] button "Clear"
+12-29 15:29:28.289 I/halo    ( 2350): [5] button "Search"
+12-29 15:29:28.289 I/halo    ( 2350): [6] link "Ask Duck.ai"
+12-29 15:29:28.289 I/halo    ( 2350): [7] button "Open menu"
+12-29 15:29:28.289 I/halo    ( 2350): [8] link "All"
+12-29 15:29:28.289 I/halo    ( 2350): [9] link "Images"
+12-29 15:29:28.289 I/halo    ( 2350): [10] link "Videos"
+12-29 15:29:28.289 I/halo    ( 2350): [11] link "News"
+12-29 15:29:28.289 I/halo    ( 2350): [12] link "Maps"
+12-29 15:29:28.289 I/halo    ( 2350): [13] link "Shopping"
+12-29 15:29:28.289 I/halo    ( 2350): [14] link "About"
+12-29 15:29:28.289 I/halo    ( 2350): [15] link "Search Assist"
+12-29 15:29:28.289 I/halo    ( 2350): [16] button "Search Settings"
+12-29 15:29:28.289 I/halo    ( 2350): [17] button "Private"
+12-29 15:29:28.289 I/halo    ( 2350): [18] butt
+12-29 15:29:28.903 I/halo    ( 2350): step 2 after 237 ms: {"do": "done", "say": "Searched"}
+12-29 15:29:28.905 I/halo    ( 2350): done: Searched
+12-29 15:29:28.953 I/halo    ( 2350): tells
+12-29 15:29:30.896 I/halo    ( 2350): touch 4 device -1
+12-29 15:29:38.604 I/halo    ( 2350): at Cancel @ 320 2100
+12-29 15:29:38.604 I/halo    ( 2350): at Do it @ 758 2100
+12-29 15:29:41.991 I/halo    ( 2350): heard: fill in the web form
+12-29 15:29:44.939 I/halo    ( 2350): task: fill in the web form
+12-29 15:29:46.102 I/halo    ( 2350): step 1 after 124 ms: {"do": "web", "say": "Opening the form", "op": "open", "url": "http://10.0.2.2:8090/form"}
+12-29 15:29:46.534 I/halo    ( 2350): at Close @ 990 215
+12-29 15:29:46.534 I/halo    ( 2350): at Back @ 280 2190
+12-29 15:29:46.534 I/halo    ( 2350): at Files on this page @ 799 2190
+12-29 15:29:49.415 I/halo    ( 2350): web open: Done. <page>
+12-29 15:29:49.415 I/halo    ( 2350): Title: Form
+12-29 15:29:49.415 I/halo    ( 2350): Address: http://10.0.2.2:8090/form
+12-29 15:29:49.415 I/halo    ( 2350): Seen down to 100%
+12-29 15:29:49.415 I/halo    ( 2350): [1] text box "Your name" (needed)
+12-29 15:29:49.415 I/halo    ( 2350): [2] secret box, only for the user "Password"
+12-29 15:29:49.415 I/halo    ( 2350): [3] button "Apply now"
+12-29 15:29:49.415 I/halo    ( 2350): Text:
+12-29 15:29:49.415 I/halo    ( 2350): Your name 
+12-29 15:29:49.415 I/halo    ( 2350): Password 
+12-29 15:29:49.415 I/halo    ( 2350): Apply now
+12-29 15:29:49.415 I/halo    ( 2350): </page>
+12-29 15:29:49.665 I/halo    ( 2350): step 2 after 150 ms: {"steps": [{"do": "web", "say": "Name", "op": "type", "n": 1, "text": "Asha"}, {"do": "web", "say": "Password", "op": "type", "n": 2, "text": "x"}, {"do": "web", "say": "Sending", "op": "tap", "n": 3}]}
+12-29 15:29:49.789 I/halo    ( 2350): web type: Done.
+12-29 15:29:49.924 I/halo    ( 2350): web type: Not done. Passwords, codes and card numbers are only for the user. Ask them with question to fill it in here and to say when it is done.
+12-29 15:29:50.085 I/halo    ( 2350): step 4 after 52 ms: {"do": "web", "say": "Sending", "op": "tap", "n": 3}
+12-29 15:29:50.089 I/halo    ( 2350): asks: Send this? | In Halo Pilot, by pressing “Apply now” | 
+12-29 15:29:50.238 I/halo    ( 2350): at Send @ 540 1911
+12-29 15:29:50.238 I/halo    ( 2350): at Change it @ 540 2084
+12-29 15:29:50.238 I/halo    ( 2350): at Don't send @ 540 2247
+12-29 15:29:52.896 I/halo    ( 2350): approved: send
+12-29 15:29:53.555 I/halo    ( 2350): web tap: Done. <page>
+12-29 15:29:53.555 I/halo    ( 2350): Title: Sent
+12-29 15:29:53.555 I/halo    ( 2350): Address: http://10.0.2.2:8090/form
+12-29 15:29:53.555 I/halo    ( 2350): Seen down to 100%
+12-29 15:29:53.555 I/halo    ( 2350): Text:
+12-29 15:29:53.555 I/halo    ( 2350): Thank you Asha
+12-29 15:29:53.555 I/halo    ( 2350): </page>
+12-29 15:29:53.574 I/halo    ( 2350): step 5 after 15 ms: {"do": "done", "say": "The web form is sent", "tell": true}
+12-29 15:29:53.574 I/halo    ( 2350): done: The web form is sent
+12-29 15:29:53.574 I/halo    ( 2350): tells
+12-29 15:29:54.894 I/halo    ( 2350): touch 4 device -1
+12-29 15:30:02.851 I/halo    ( 2350): at Cancel @ 320 2100
+12-29 15:30:02.851 I/halo    ( 2350): at Do it @ 758 2100
+12-29 15:30:06.166 I/halo    ( 2350): heard: do the hopeless thing
+12-29 15:30:09.745 I/halo    ( 2350): task: do the hopeless thing
+12-29 15:30:11.175 I/halo    ( 2350): step 1 after 99 ms: {"do": "stop", "say": "I see no way"}
+12-29 15:30:11.180 I/halo    ( 2350): wants to give up: I see no way
+12-29 15:30:11.295 I/halo    ( 2350): step 2 after 92 ms: {"do": "done", "say": "Found another way"}
+12-29 15:30:11.295 I/halo    ( 2350): done: Found another way
+12-29 15:30:11.296 I/halo    ( 2350): stays quiet
+12-29 15:30:13.289 I/halo    ( 2350): touch 4 device -1
+12-29 15:30:21.523 I/halo    ( 2350): at Cancel @ 320 2100
+12-29 15:30:21.540 I/halo    ( 2350): at Do it @ 758 2100
+12-29 15:30:24.627 I/halo    ( 2350): heard: this comes right the second time
+12-29 15:30:26.882 I/halo    ( 2350): task: this comes right the second time
+12-29 15:30:28.273 I/halo    ( 2350): step 1 after 129 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:28.280 I/halo    ( 2350): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:28.718 I/halo    ( 2350): step 2 after 48 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:28.731 I/halo    ( 2350): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:29.392 I/halo    ( 2350): step 3 after 158 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:29.397 I/halo    ( 2350): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:29.723 I/halo    ( 2350): step 4 after 74 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:29.729 I/halo    ( 2350): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:30.138 I/halo    ( 2350): step 5 after 152 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:30.164 I/halo    ( 2350): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:30.538 I/halo    ( 2350): step 6 after 52 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:30.615 I/halo    ( 2350): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:30.615 I/halo    ( 2350): looks into it: I got stuck on this screen, so I stopped.
+12-29 15:30:31.040 I/halo    ( 2350): step 1 after 64 ms: {"do": "done", "say": "The second try worked"}
+12-29 15:30:31.041 I/halo    ( 2350): done: The second try worked
+12-29 15:30:31.043 I/halo    ( 2350): stays quiet
+12-29 15:30:32.360 I/halo    ( 2350): touch 4 device -1
+12-29 15:30:40.432 I/halo    ( 2350): at Cancel @ 320 2100
+12-29 15:30:40.432 I/halo    ( 2350): at Do it @ 758 2100
+12-29 15:30:43.629 I/halo    ( 2350): heard: something impossible
+12-29 15:30:45.847 I/halo    ( 2350): task: something impossible
+12-29 15:30:47.207 I/halo    ( 2350): step 1 after 166 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:47.229 I/halo    ( 2350): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:47.572 I/halo    ( 2350): step 2 after 55 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:47.719 I/halo    ( 2350): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:48.206 I/halo    ( 2350): step 3 after 189 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:48.216 I/halo    ( 2350): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:48.588 I/halo    ( 2350): step 4 after 52 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:48.629 I/halo    ( 2350): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:49.045 I/halo    ( 2350): step 5 after 122 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:49.052 I/halo    ( 2350): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:49.522 I/halo    ( 2350): step 6 after 130 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:49.590 I/halo    ( 2350): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:49.590 I/halo    ( 2350): looks into it: I got stuck on this screen, so I stopped.
+12-29 15:30:49.977 I/halo    ( 2350): step 1 after 221 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:49.987 I/halo    ( 2350): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:50.418 I/halo    ( 2350): step 2 after 151 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:50.423 I/halo    ( 2350): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:50.793 I/halo    ( 2350): step 3 after 116 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:50.801 I/halo    ( 2350): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:51.157 I/halo    ( 2350): step 4 after 52 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:51.164 I/halo    ( 2350): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:51.605 I/halo    ( 2350): step 5 after 118 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:51.635 I/halo    ( 2350): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:52.080 I/halo    ( 2350): step 6 after 105 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:52.091 I/halo    ( 2350): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:52.091 I/halo    ( 2350): ended: I got stuck on this screen, so I stopped.
+12-29 15:30:52.286 I/halo    ( 2350): at Close @ 540 2236
+12-29 15:30:59.131 I/halo    ( 2350): sharp row: 480 MB, once. Tap to download it
+12-29 15:30:59.156 I/halo    ( 2350): at Back @ 121 236
+12-29 15:30:59.156 I/halo    ( 2350): at Fast mode @ 540 682
+12-29 15:30:59.157 I/halo    ( 2350): at Speak answers @ 540 895
+12-29 15:30:59.157 I/halo    ( 2350): at Listen when locked @ 540 1082
+12-29 15:30:59.157 I/halo    ( 2350): at Teach Halo your voice @ 540 1286
+12-29 15:30:59.157 I/halo    ( 2350): at Wake-up phrase @ 540 1481
+12-29 15:30:59.158 I/halo    ( 2350): at Halo's voice @ 540 1676
+12-29 15:30:59.158 I/halo    ( 2350): at What Halo knows @ 540 1871
+12-29 15:30:59.158 I/halo    ( 2350): at Your TV @ 540 2066
+12-29 15:30:59.158 I/halo    ( 2350): at Halo TV @ 540 2261
+12-29 15:30:59.158 I/halo    ( 2350): at Routines @ 540 2456
+12-29 15:30:59.158 I/halo    ( 2350): at Browser and downloads @ 540 2651
+12-29 15:30:59.158 I/halo    ( 2350): at Alarms and reminders @ 540 2846
+12-29 15:30:59.158 I/halo    ( 2350): at Better hearing @ 540 3041
+12-29 15:30:59.158 I/halo    ( 2350): at Test hearing with music @ 540 3236
+12-29 15:30:59.158 I/halo    ( 2350): at Problems @ 540 3431
+12-29 15:30:59.159 I/halo    ( 2350): at What Halo heard @ 540 3626
+12-29 15:30:59.159 I/halo    ( 2350): at Lower music when I speak @ 540 3778
+12-29 15:30:59.159 I/halo    ( 2350): at Allow calls, texts, calendar and camera @ 540 3985
+12-29 15:30:59.159 I/halo    ( 2350): at Allow files @ 540 4209
+12-29 15:30:59.159 I/halo    ( 2350): at Choose blocked apps @ 540 4404
+12-29 15:30:59.993 I/halo    ( 2350): at Back @ 121 168
+12-29 15:30:59.993 I/halo    ( 2350): at Fast mode @ 540 614
+12-29 15:30:59.993 I/halo    ( 2350): at Speak answers @ 540 827
+12-29 15:30:59.993 I/halo    ( 2350): at Listen when locked @ 540 1014
+12-29 15:30:59.993 I/halo    ( 2350): at Teach Halo your voice @ 540 1218
+12-29 15:30:59.993 I/halo    ( 2350): at Wake-up phrase @ 540 1413
+12-29 15:30:59.993 I/halo    ( 2350): at Halo's voice @ 540 1608
+12-29 15:30:59.993 I/halo    ( 2350): at What Halo knows @ 540 1803
+12-29 15:30:59.993 I/halo    ( 2350): at Your TV @ 540 1998
+12-29 15:30:59.993 I/halo    ( 2350): at Halo TV @ 540 2193
+12-29 15:30:59.993 I/halo    ( 2350): at Routines @ 540 2388
+12-29 15:30:59.993 I/halo    ( 2350): at Browser and downloads @ 540 2583
+12-29 15:30:59.993 I/halo    ( 2350): at Alarms and reminders @ 540 2778
+12-29 15:30:59.993 I/halo    ( 2350): at Better hearing @ 540 2973
+12-29 15:30:59.993 I/halo    ( 2350): at Test hearing with music @ 540 3168
+12-29 15:30:59.993 I/halo    ( 2350): at Problems @ 540 3363
+12-29 15:30:59.993 I/halo    ( 2350): at What Halo heard @ 540 3558
+12-29 15:30:59.993 I/halo    ( 2350): at Lower music when I speak @ 540 3710
+12-29 15:30:59.993 I/halo    ( 2350): at Allow calls, texts, calendar and camera @ 540 3917
+12-29 15:30:59.993 I/halo    ( 2350): at Allow files @ 540 4141
+12-29 15:30:59.993 I/halo    ( 2350): at Choose blocked apps @ 540 4336
+12-29 15:31:00.012 I/halo    ( 2350): at Back @ 121 100
+12-29 15:31:00.012 I/halo    ( 2350): at Fast mode @ 540 546
+12-29 15:31:00.012 I/halo    ( 2350): at Speak answers @ 540 759
+12-29 15:31:00.012 I/halo    ( 2350): at Listen when locked @ 540 946
+12-29 15:31:00.012 I/halo    ( 2350): at Teach Halo your voice @ 540 1150
+12-29 15:31:00.012 I/halo    ( 2350): at Wake-up phrase @ 540 1345
+12-29 15:31:00.012 I/halo    ( 2350): at Halo's voice @ 540 1540
+12-29 15:31:00.012 I/halo    ( 2350): at What Halo knows @ 540 1735
+12-29 15:31:00.013 I/halo    ( 2350): at Your TV @ 540 1930
+12-29 15:31:00.013 I/halo    ( 2350): at Halo TV @ 540 2125
+12-29 15:31:00.013 I/halo    ( 2350): at Routines @ 540 2320
+12-29 15:31:00.013 I/halo    ( 2350): at Browser and downloads @ 540 2515
+12-29 15:31:00.013 I/halo    ( 2350): at Alarms and reminders @ 540 2710
+12-29 15:31:00.013 I/halo    ( 2350): at Better hearing @ 540 2905
+12-29 15:31:00.013 I/halo    ( 2350): at Test hearing with music @ 540 3100
+12-29 15:31:00.013 I/halo    ( 2350): at Problems @ 540 3295
+12-29 15:31:00.013 I/halo    ( 2350): at What Halo heard @ 540 3490
+12-29 15:31:00.013 I/halo    ( 2350): at Lower music when I speak @ 540 3642
+12-29 15:31:00.013 I/halo    ( 2350): at Allow calls, texts, calendar and camera @ 540 3849
+12-29 15:31:00.013 I/halo    ( 2350): at Allow files @ 540 4073
+12-29 15:31:00.013 I/halo    ( 2350): at Choose blocked apps @ 540 4268
+12-29 15:31:00.026 I/halo    ( 2350): at Back @ 121 40
+12-29 15:31:00.026 I/halo    ( 2350): at Fast mode @ 540 486
+12-29 15:31:00.026 I/halo    ( 2350): at Speak answers @ 540 699
+12-29 15:31:00.027 I/halo    ( 2350): at Listen when locked @ 540 886
+12-29 15:31:00.027 I/halo    ( 2350): at Teach Halo your voice @ 540 1090
+12-29 15:31:00.027 I/halo    ( 2350): at Wake-up phrase @ 540 1285
+12-29 15:31:00.033 I/halo    ( 2350): at Halo's voice @ 540 1480
+12-29 15:31:00.033 I/halo    ( 2350): at What Halo knows @ 540 1675
+12-29 15:31:00.033 I/halo    ( 2350): at Your TV @ 540 1870
+12-29 15:31:00.033 I/halo    ( 2350): at Halo TV @ 540 2065
+12-29 15:31:00.033 I/halo    ( 2350): at Routines @ 540 2260
+12-29 15:31:00.033 I/halo    ( 2350): at Browser and downloads @ 540 2455
+12-29 15:31:00.033 I/halo    ( 2350): at Alarms and reminders @ 540 2650
+12-29 15:31:00.033 I/halo    ( 2350): at Better hearing @ 540 2845
+12-29 15:31:00.033 I/halo    ( 2350): at Test hearing with music @ 540 3040
+12-29 15:31:00.033 I/halo    ( 2350): at Problems @ 540 3235
+12-29 15:31:00.033 I/halo    ( 2350): at What Halo heard @ 540 3430
+12-29 15:31:00.033 I/halo    ( 2350): at Lower music when I speak @ 540 3582
+12-29 15:31:00.033 I/halo    ( 2350): at Allow calls, texts, calendar and camera @ 540 3789
+12-29 15:31:00.033 I/halo    ( 2350): at Allow files @ 540 4013
+12-29 15:31:00.033 I/halo    ( 2350): at Choose blocked apps @ 540 4208
+12-29 15:31:00.055 I/halo    ( 2350): at Back @ 121 -26
+12-29 15:31:00.055 I/halo    ( 2350): at Fast mode @ 540 420
+12-29 15:31:00.055 I/halo    ( 2350): at Speak answers @ 540 633
+12-29 15:31:00.055 I/halo    ( 2350): at Listen when locked @ 540 820
+12-29 15:31:00.055 I/halo    ( 2350): at Teach Halo your voice @ 540 1024
+12-29 15:31:00.056 I/halo    ( 2350): at Wake-up phrase @ 540 1219
+12-29 15:31:00.056 I/halo    ( 2350): at Halo's voice @ 540 1414
+12-29 15:31:00.056 I/halo    ( 2350): at What Halo knows @ 540 1609
+12-29 15:31:00.056 I/halo    ( 2350): at Your TV @ 540 1804
+12-29 15:31:00.056 I/halo    ( 2350): at Halo TV @ 540 1999
+12-29 15:31:00.056 I/halo    ( 2350): at Routines @ 540 2194
+12-29 15:31:00.056 I/halo    ( 2350): at Browser and downloads @ 540 2389
+12-29 15:31:00.056 I/halo    ( 2350): at Alarms and reminders @ 540 2584
+12-29 15:31:00.056 I/halo    ( 2350): at Better hearing @ 540 2779
+12-29 15:31:00.056 I/halo    ( 2350): at Test hearing with music @ 540 2974
+12-29 15:31:00.056 I/halo    ( 2350): at Problems @ 540 3169
+12-29 15:31:00.056 I/halo    ( 2350): at What Halo heard @ 540 3364
+12-29 15:31:00.056 I/halo    ( 2350): at Lower music when I speak @ 540 3516
+12-29 15:31:00.056 I/halo    ( 2350): at Allow calls, texts, calendar and camera @ 540 3723
+12-29 15:31:00.056 I/halo    ( 2350): at Allow files @ 540 3947
+12-29 15:31:00.056 I/halo    ( 2350): at Choose blocked apps @ 540 4142
+12-29 15:31:00.087 I/halo    ( 2350): at Back @ 121 -116
+12-29 15:31:00.087 I/halo    ( 2350): at Fast mode @ 540 330
+12-29 15:31:00.087 I/halo    ( 2350): at Speak answers @ 540 543
+12-29 15:31:00.087 I/halo    ( 2350): at Listen when locked @ 540 730
+12-29 15:31:00.087 I/halo    ( 2350): at Teach Halo your voice @ 540 934
+12-29 15:31:00.087 I/halo    ( 2350): at Wake-up phrase @ 540 1129
+12-29 15:31:00.087 I/halo    ( 2350): at Halo's voice @ 540 1324
+12-29 15:31:00.087 I/halo    ( 2350): at What Halo knows @ 540 1519
+12-29 15:31:00.087 I/halo    ( 2350): at Your TV @ 540 1714
+12-29 15:31:00.087 I/halo    ( 2350): at Halo TV @ 540 1909
+12-29 15:31:00.087 I/halo    ( 2350): at Routines @ 540 2104
+12-29 15:31:00.087 I/halo    ( 2350): at Browser and downloads @ 540 2299
+12-29 15:31:00.087 I/halo    ( 2350): at Alarms and reminders @ 540 2494
+12-29 15:31:00.087 I/halo    ( 2350): at Better hearing @ 540 2689
+12-29 15:31:00.087 I/halo    ( 2350): at Test hearing with music @ 540 2884
+12-29 15:31:00.087 I/halo    ( 2350): at Problems @ 540 3079
+12-29 15:31:00.087 I/halo    ( 2350): at What Halo heard @ 540 3274
+12-29 15:31:00.087 I/halo    ( 2350): at Lower music when I speak @ 540 3426
+12-29 15:31:00.087 I/halo    ( 2350): at Allow calls, texts, calendar and camera @ 540 3633
+12-29 15:31:00.087 I/halo    ( 2350): at Allow files @ 540 3857
+12-29 15:31:00.087 I/halo    ( 2350): at Choose blocked apps @ 540 4052
+12-29 15:31:00.154 I/halo    ( 2350): at Back @ 121 -248
+12-29 15:31:00.154 I/halo    ( 2350): at Fast mode @ 540 198
+12-29 15:31:00.154 I/halo    ( 2350): at Speak answers @ 540 411
+12-29 15:31:00.154 I/halo    ( 2350): at Listen when locked @ 540 598
+12-29 15:31:00.154 I/halo    ( 2350): at Teach Halo your voice @ 540 802
+12-29 15:31:00.154 I/halo    ( 2350): at Wake-up phrase @ 540 997
+12-29 15:31:00.154 I/halo    ( 2350): at Halo's voice @ 540 1192
+12-29 15:31:00.154 I/halo    ( 2350): at What Halo knows @ 540 1387
+12-29 15:31:00.154 I/halo    ( 2350): at Your TV @ 540 1582
+12-29 15:31:00.154 I/halo    ( 2350): at Halo TV @ 540 1777
+12-29 15:31:00.154 I/halo    ( 2350): at Routines @ 540 1972
+12-29 15:31:00.154 I/halo    ( 2350): at Browser and downloads @ 540 2167
+12-29 15:31:00.154 I/halo    ( 2350): at Alarms and reminders @ 540 2362
+12-29 15:31:00.154 I/halo    ( 2350): at Better hearing @ 540 2557
+12-29 15:31:00.154 I/halo    ( 2350): at Test hearing with music @ 540 2752
+12-29 15:31:00.154 I/halo    ( 2350): at Problems @ 540 2947
+12-29 15:31:00.154 I/halo    ( 2350): at What Halo heard @ 540 3142
+12-29 15:31:00.154 I/halo    ( 2350): at Lower music when I speak @ 540 3294
+12-29 15:31:00.154 I/halo    ( 2350): at Allow calls, texts, calendar and camera @ 540 3501
+12-29 15:31:00.154 I/halo    ( 2350): at Allow files @ 540 3725
+12-29 15:31:00.154 I/halo    ( 2350): at Choose blocked apps @ 540 3920
+12-29 15:31:00.176 I/halo    ( 2350): at Back @ 121 -520
+12-29 15:31:00.176 I/halo    ( 2350): at Fast mode @ 540 -74
+12-29 15:31:00.176 I/halo    ( 2350): at Speak answers @ 540 139
+12-29 15:31:00.176 I/halo    ( 2350): at Listen when locked @ 540 326
+12-29 15:31:00.176 I/halo    ( 2350): at Teach Halo your voice @ 540 530
+12-29 15:31:00.176 I/halo    ( 2350): at Wake-up phrase @ 540 725
+12-29 15:31:00.176 I/halo    ( 2350): at Halo's voice @ 540 920
+12-29 15:31:00.176 I/halo    ( 2350): at What Halo knows @ 540 1115
+12-29 15:31:00.176 I/halo    ( 2350): at Your TV @ 540 1310
+12-29 15:31:00.176 I/halo    ( 2350): at Halo TV @ 540 1505
+12-29 15:31:00.176 I/halo    ( 2350): at Routines @ 540 1700
+12-29 15:31:00.176 I/halo    ( 2350): at Browser and downloads @ 540 1895
+12-29 15:31:00.176 I/halo    ( 2350): at Alarms and reminders @ 540 2090
+12-29 15:31:00.176 I/halo    ( 2350): at Better hearing @ 540 2285
+12-29 15:31:00.176 I/halo    ( 2350): at Test hearing with music @ 540 2480
+12-29 15:31:00.176 I/halo    ( 2350): at Problems @ 540 2675
+12-29 15:31:00.176 I/halo    ( 2350): at What Halo heard @ 540 2870
+12-29 15:31:00.176 I/halo    ( 2350): at Lower music when I speak @ 540 3022
+12-29 15:31:00.176 I/halo    ( 2350): at Allow calls, texts, calendar and camera @ 540 3229
+12-29 15:31:00.176 I/halo    ( 2350): at Allow files @ 540 3453
+12-29 15:31:00.176 I/halo    ( 2350): at Choose blocked apps @ 540 3648
+12-29 15:31:00.220 I/halo    ( 2350): at Back @ 121 -604
+12-29 15:31:00.221 I/halo    ( 2350): at Fast mode @ 540 -158
+12-29 15:31:00.221 I/halo    ( 2350): at Speak answers @ 540 55
+12-29 15:31:00.221 I/halo    ( 2350): at Listen when locked @ 540 242
+12-29 15:31:00.221 I/halo    ( 2350): at Teach Halo your voice @ 540 446
+12-29 15:31:00.221 I/halo    ( 2350): at Wake-up phrase @ 540 641
+12-29 15:31:00.221 I/halo    ( 2350): at Halo's voice @ 540 836
+12-29 15:31:00.221 I/halo    ( 2350): at What Halo knows @ 540 1031
+12-29 15:31:00.221 I/halo    ( 2350): at Your TV @ 540 1226
+12-29 15:31:00.221 I/halo    ( 2350): at Halo TV @ 540 1421
+12-29 15:31:00.221 I/halo    ( 2350): at Routines @ 540 1616
+12-29 15:31:00.222 I/halo    ( 2350): at Browser and downloads @ 540 1811
+12-29 15:31:00.222 I/halo    ( 2350): at Alarms and reminders @ 540 2006
+12-29 15:31:00.222 I/halo    ( 2350): at Better hearing @ 540 2201
+12-29 15:31:00.222 I/halo    ( 2350): at Test hearing with music @ 540 2396
+12-29 15:31:00.222 I/halo    ( 2350): at Problems @ 540 2591
+12-29 15:31:00.222 I/halo    ( 2350): at What Halo heard @ 540 2786
+12-29 15:31:00.222 I/halo    ( 2350): at Lower music when I speak @ 540 2938
+12-29 15:31:00.222 I/halo    ( 2350): at Allow calls, texts, calendar and camera @ 540 3145
+12-29 15:31:00.222 I/halo    ( 2350): at Allow files @ 540 3369
+12-29 15:31:00.222 I/halo    ( 2350): at Choose blocked apps @ 540 3564
+12-29 15:31:00.267 I/halo    ( 2350): at Back @ 121 -820
+12-29 15:31:00.267 I/halo    ( 2350): at Fast mode @ 540 -374
+12-29 15:31:00.267 I/halo    ( 2350): at Speak answers @ 540 -161
+12-29 15:31:00.268 I/halo    ( 2350): at Listen when locked @ 540 26
+12-29 15:31:00.268 I/halo    ( 2350): at Teach Halo your voice @ 540 230
+12-29 15:31:00.268 I/halo    ( 2350): at Wake-up phrase @ 540 425
+12-29 15:31:00.268 I/halo    ( 2350): at Halo's voice @ 540 620
+12-29 15:31:00.268 I/halo    ( 2350): at What Halo knows @ 540 815
+12-29 15:31:00.268 I/halo    ( 2350): at Your TV @ 540 1010
+12-29 15:31:00.268 I/halo    ( 2350): at Halo TV @ 540 1205
+12-29 15:31:00.268 I/halo    ( 2350): at Routines @ 540 1400
+12-29 15:31:00.268 I/halo    ( 2350): at Browser and downloads @ 540 1595
+12-29 15:31:00.268 I/halo    ( 2350): at Alarms and reminders @ 540 1790
+12-29 15:31:00.268 I/halo    ( 2350): at Better hearing @ 540 1985
+12-29 15:31:00.268 I/halo    ( 2350): at Test hearing with music @ 540 2180
+12-29 15:31:00.268 I/halo    ( 2350): at Problems @ 540 2375
+12-29 15:31:00.268 I/halo    ( 2350): at What Halo heard @ 540 2570
+12-29 15:31:00.268 I/halo    ( 2350): at Lower music when I speak @ 540 2722
+12-29 15:31:00.268 I/halo    ( 2350): at Allow calls, texts, calendar and camera @ 540 2929
+12-29 15:31:00.268 I/halo    ( 2350): at Allow files @ 540 3153
+12-29 15:31:00.268 I/halo    ( 2350): at Choose blocked apps @ 540 3348
+12-29 15:32:50.609 I/halo    ( 2350): sharp row: 480 MB, once. Tap to download it
+12-29 15:32:50.664 I/halo    ( 2350): at Back @ 121 236
+12-29 15:32:50.665 I/halo    ( 2350): at Fast mode @ 540 682
+12-29 15:32:50.665 I/halo    ( 2350): at Speak answers @ 540 895
+12-29 15:32:50.665 I/halo    ( 2350): at Listen when locked @ 540 1082
+12-29 15:32:50.665 I/halo    ( 2350): at Teach Halo your voice @ 540 1286
+12-29 15:32:50.665 I/halo    ( 2350): at Wake-up phrase @ 540 1481
+12-29 15:32:50.665 I/halo    ( 2350): at Halo's voice @ 540 1676
+12-29 15:32:50.665 I/halo    ( 2350): at What Halo knows @ 540 1871
+12-29 15:32:50.665 I/halo    ( 2350): at Your TV @ 540 2066
+12-29 15:32:50.665 I/halo    ( 2350): at Halo TV @ 540 2261
+12-29 15:32:50.665 I/halo    ( 2350): at Routines @ 540 2456
+12-29 15:32:50.665 I/halo    ( 2350): at Browser and downloads @ 540 2651
+12-29 15:32:50.665 I/halo    ( 2350): at Alarms and reminders @ 540 2846
+12-29 15:32:50.665 I/halo    ( 2350): at Better hearing @ 540 3041
+12-29 15:32:50.665 I/halo    ( 2350): at Test hearing with music @ 540 3236
+12-29 15:32:50.665 I/halo    ( 2350): at Problems @ 540 3431
+12-29 15:32:50.665 I/halo    ( 2350): at What Halo heard @ 540 3626
+12-29 15:32:50.665 I/halo    ( 2350): at Lower music when I speak @ 540 3778
+12-29 15:32:50.665 I/halo    ( 2350): at Allow calls, texts, calendar and camera @ 540 3985
+12-29 15:32:50.665 I/halo    ( 2350): at Allow files @ 540 4209
+12-29 15:32:50.665 I/halo    ( 2350): at Choose blocked apps @ 540 4404
+12-29 15:33:34.959 I/halo    ( 2350): tv: found Fire TV (Fire TV), Fire TV (Fire TV)
+12-29 15:33:34.981 I/halo    ( 2350): sharp row: 480 MB, once. Tap to download it
+12-29 15:33:34.994 I/halo    ( 2350): at Back @ 121 236
+12-29 15:33:34.994 I/halo    ( 2350): at Fast mode @ 540 682
+12-29 15:33:34.994 I/halo    ( 2350): at Speak answers @ 540 895
+12-29 15:33:34.994 I/halo    ( 2350): at Listen when locked @ 540 1082
+12-29 15:33:34.994 I/halo    ( 2350): at Teach Halo your voice @ 540 1286
+12-29 15:33:34.994 I/halo    ( 2350): at Wake-up phrase @ 540 1481
+12-29 15:33:34.994 I/halo    ( 2350): at Halo's voice @ 540 1676
+12-29 15:33:34.994 I/halo    ( 2350): at What Halo knows @ 540 1871
+12-29 15:33:34.994 I/halo    ( 2350): at Your TV @ 540 2066
+12-29 15:33:34.994 I/halo    ( 2350): at Halo TV @ 540 2261
+12-29 15:33:34.994 I/halo    ( 2350): at Routines @ 540 2456
+12-29 15:33:34.994 I/halo    ( 2350): at Browser and downloads @ 540 2651
+12-29 15:33:34.994 I/halo    ( 2350): at Alarms and reminders @ 540 2846
+12-29 15:33:34.994 I/halo    ( 2350): at Better hearing @ 540 3041
+12-29 15:33:34.994 I/halo    ( 2350): at Test hearing with music @ 540 3236
+12-29 15:33:34.994 I/halo    ( 2350): at Problems @ 540 3431
+12-29 15:33:34.994 I/halo    ( 2350): at What Halo heard @ 540 3626
+12-29 15:33:34.994 I/halo    ( 2350): at Lower music when I speak @ 540 3778
+12-29 15:33:34.994 I/halo    ( 2350): at Allow calls, texts, calendar and camera @ 540 3985
+12-29 15:33:34.994 I/halo    ( 2350): at Allow files @ 540 4209
+12-29 15:33:34.994 I/halo    ( 2350): at Choose blocked apps @ 540 4404
+12-29 15:35:30.994 I/halo    ( 2350): sharp row: 480 MB, once. Tap to download it
+12-29 15:35:31.020 I/halo    ( 2350): at Back @ 121 236
+12-29 15:35:31.020 I/halo    ( 2350): at Fast mode @ 540 682
+12-29 15:35:31.020 I/halo    ( 2350): at Speak answers @ 540 895
+12-29 15:35:31.020 I/halo    ( 2350): at Listen when locked @ 540 1082
+12-29 15:35:31.020 I/halo    ( 2350): at Teach Halo your voice @ 540 1286
+12-29 15:35:31.020 I/halo    ( 2350): at Wake-up phrase @ 540 1481
+12-29 15:35:31.020 I/halo    ( 2350): at Halo's voice @ 540 1676
+12-29 15:35:31.020 I/halo    ( 2350): at What Halo knows @ 540 1871
+12-29 15:35:31.020 I/halo    ( 2350): at Your TV @ 540 2066
+12-29 15:35:31.020 I/halo    ( 2350): at Halo TV @ 540 2261
+12-29 15:35:31.020 I/halo    ( 2350): at Routines @ 540 2456
+12-29 15:35:31.020 I/halo    ( 2350): at Browser and downloads @ 540 2651
+12-29 15:35:31.020 I/halo    ( 2350): at Alarms and reminders @ 540 2846
+12-29 15:35:31.020 I/halo    ( 2350): at Better hearing @ 540 3041
+12-29 15:35:31.020 I/halo    ( 2350): at Test hearing with music @ 540 3236
+12-29 15:35:31.020 I/halo    ( 2350): at Problems @ 540 3431
+12-29 15:35:31.020 I/halo    ( 2350): at What Halo heard @ 540 3626
+12-29 15:35:31.020 I/halo    ( 2350): at Lower music when I speak @ 540 3778
+12-29 15:35:31.020 I/halo    ( 2350): at Allow calls, texts, calendar and camera @ 540 3985
+12-29 15:35:31.020 I/halo    ( 2350): at Choose blocked apps @ 540 4209
+12-29 15:35:31.842 I/halo    ( 2350): at Back @ 121 236
+12-29 15:35:31.842 I/halo    ( 2350): at Add from a file @ 540 841
+12-29 15:35:35.033 I/halo    ( 2350): routine: has Ship orders
+12-29 15:35:35.044 I/halo    ( 2350): at Back @ 121 236
+12-29 15:35:35.044 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:35:35.044 I/halo    ( 2350): at Run Ship orders @ 319 1137
+12-29 15:35:35.045 I/halo    ( 2350): at Schedule @ 760 1137
+12-29 15:35:35.045 I/halo    ( 2350): at Delete @ 540 1263
+12-29 15:35:38.871 I/halo    ( 2350): routine: Ship orders begins
+12-29 15:35:39.664 I/halo    ( 2350): at Back @ 121 236
+12-29 15:35:39.664 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:35:39.664 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:35:39.665 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:35:40.859 I/halo    ( 2350): at Back @ 121 236
+12-29 15:35:40.860 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:35:40.860 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:35:40.860 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:35:45.673 I/halo    ( 2350): routine: asks Please sign in | Ship orders: I never type passwords. Open this, sign in, then press Go on.
+12-29 15:35:49.470 I/halo    ( 2350): at Stop @ 817 220
+12-29 15:35:49.471 I/halo    ( 2350): at Close @ 990 220
+12-29 15:35:49.471 I/halo    ( 2350): at Go on @ 540 2163
+12-29 15:35:50.839 I/halo    ( 2350): routine: page drawn, 1080 by 1545, holds 1402, at 0 0
+12-29 15:35:53.471 I/halo    ( 2350): at Go on @ 540 1493
+12-29 15:35:56.633 I/halo    ( 2350): at Go on @ 540 2163
+12-29 15:36:00.811 I/halo    ( 2350): routine: answer yes
+12-29 15:36:01.663 I/halo    ( 2350): routine: 24 to do
+12-29 15:36:01.919 I/halo    ( 2350): routine: 1 of 24: 4501
+12-29 15:36:01.929 I/halo    ( 2350): routine: 4501: Leave, rule 1: It is shipped already
+12-29 15:36:02.060 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:02.060 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:02.060 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:02.060 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:02.733 I/halo    ( 2350): routine: 2 of 24: 4502
+12-29 15:36:02.744 I/halo    ( 2350): routine: 4502: Ship, rule 15: The ship-by day has passed
+12-29 15:36:03.264 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:03.264 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:03.264 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:03.264 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:04.238 I/halo    ( 2350): routine: asks Submit shipment? | Ship orders: 4502
+12-29 15:36:09.527 I/halo    ( 2350): at Stop @ 817 220
+12-29 15:36:09.528 I/halo    ( 2350): at Close @ 990 220
+12-29 15:36:09.528 I/halo    ( 2350): at Send @ 540 1847
+12-29 15:36:09.528 I/halo    ( 2350): at Always here @ 540 2005
+12-29 15:36:09.528 I/halo    ( 2350): at No @ 540 2163
+12-29 15:36:11.343 I/halo    ( 2350): routine: page drawn, 1080 by 1284, holds 1166, at 0 0
+12-29 15:36:20.367 I/halo    ( 2350): routine: answer always
+12-29 15:36:23.602 I/halo    ( 2350): routine: 3 of 24: 4503
+12-29 15:36:23.609 I/halo    ( 2350): routine: 4503: Hold, rule 5: It is on hold
+12-29 15:36:24.325 I/halo    ( 2350): routine: 4 of 24: 4504
+12-29 15:36:24.328 I/halo    ( 2350): routine: 4504: Leave, rule 1: It is shipped already
+12-29 15:36:24.560 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:24.560 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:24.560 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:24.560 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:24.560 I/halo    ( 2350): at Ask me again @ 540 1331
+12-29 15:36:25.187 I/halo    ( 2350): routine: 5 of 24: 4505
+12-29 15:36:25.190 I/halo    ( 2350): routine: 4505: Leave, rule 1: It is shipped already
+12-29 15:36:25.762 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:25.762 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:25.762 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:25.762 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:25.762 I/halo    ( 2350): at Ask me again @ 540 1331
+12-29 15:36:26.058 I/halo    ( 2350): routine: 6 of 24: 4506
+12-29 15:36:26.063 I/halo    ( 2350): routine: 4506: Leave, rule 1: It is shipped already
+12-29 15:36:26.781 I/halo    ( 2350): routine: 7 of 24: 4507
+12-29 15:36:26.786 I/halo    ( 2350): routine: 4507: Leave, rule 1: It is shipped already
+12-29 15:36:26.976 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:26.976 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:26.977 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:26.977 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:26.977 I/halo    ( 2350): at Ask me again @ 540 1331
+12-29 15:36:27.652 I/halo    ( 2350): routine: 8 of 24: 4508
+12-29 15:36:27.655 I/halo    ( 2350): routine: 4508: Leave, rule 1: It is shipped already
+12-29 15:36:28.177 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:28.177 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:28.177 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:28.177 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:28.177 I/halo    ( 2350): at Ask me again @ 540 1331
+12-29 15:36:28.527 I/halo    ( 2350): routine: 9 of 24: 4509
+12-29 15:36:28.530 I/halo    ( 2350): routine: 4509: Leave, rule 1: It is shipped already
+12-29 15:36:29.248 I/halo    ( 2350): routine: 10 of 24: 4510
+12-29 15:36:29.253 I/halo    ( 2350): routine: 4510: Leave, rule 1: It is shipped already
+12-29 15:36:29.377 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:29.377 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:29.377 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:29.377 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:29.377 I/halo    ( 2350): at Ask me again @ 540 1331
+12-29 15:36:30.001 I/halo    ( 2350): routine: 11 of 24: 4511
+12-29 15:36:30.004 I/halo    ( 2350): routine: 4511: Leave, rule 1: It is shipped already
+12-29 15:36:30.582 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:30.583 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:30.583 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:30.583 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:30.583 I/halo    ( 2350): at Ask me again @ 540 1331
+12-29 15:36:30.877 I/halo    ( 2350): routine: 12 of 24: 4512
+12-29 15:36:30.881 I/halo    ( 2350): routine: 4512: Leave, rule 1: It is shipped already
+12-29 15:36:31.595 I/halo    ( 2350): routine: 13 of 24: 4513
+12-29 15:36:31.598 I/halo    ( 2350): routine: 4513: Leave, rule 1: It is shipped already
+12-29 15:36:31.793 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:31.793 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:31.793 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:31.794 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:31.794 I/halo    ( 2350): at Ask me again @ 540 1331
+12-29 15:36:32.429 I/halo    ( 2350): routine: 14 of 24: 4514
+12-29 15:36:32.432 I/halo    ( 2350): routine: 4514: Leave, rule 1: It is shipped already
+12-29 15:36:32.993 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:32.993 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:32.993 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:32.993 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:32.993 I/halo    ( 2350): at Ask me again @ 540 1331
+12-29 15:36:33.313 I/halo    ( 2350): routine: 15 of 24: 4515
+12-29 15:36:33.317 I/halo    ( 2350): routine: 4515: Leave, rule 1: It is shipped already
+12-29 15:36:34.029 I/halo    ( 2350): routine: 16 of 24: 4516
+12-29 15:36:34.034 I/halo    ( 2350): routine: 4516: Leave, rule 1: It is shipped already
+12-29 15:36:34.196 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:34.196 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:34.196 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:34.196 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:34.196 I/halo    ( 2350): at Ask me again @ 540 1331
+12-29 15:36:34.842 I/halo    ( 2350): routine: 17 of 24: 4517
+12-29 15:36:34.844 I/halo    ( 2350): routine: 4517: Leave, rule 1: It is shipped already
+12-29 15:36:35.410 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:35.410 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:35.410 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:35.410 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:35.410 I/halo    ( 2350): at Ask me again @ 540 1331
+12-29 15:36:35.699 I/halo    ( 2350): routine: 18 of 24: 4518
+12-29 15:36:35.701 I/halo    ( 2350): routine: 4518: Leave, rule 1: It is shipped already
+12-29 15:36:36.419 I/halo    ( 2350): routine: 19 of 24: 4519
+12-29 15:36:36.424 I/halo    ( 2350): routine: 4519: Leave, rule 1: It is shipped already
+12-29 15:36:36.610 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:36.610 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:36.610 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:36.610 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:36.610 I/halo    ( 2350): at Ask me again @ 540 1331
+12-29 15:36:37.304 I/halo    ( 2350): routine: 20 of 24: 4520
+12-29 15:36:37.307 I/halo    ( 2350): routine: 4520: Leave, rule 1: It is shipped already
+12-29 15:36:37.810 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:37.810 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:37.810 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:37.810 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:37.810 I/halo    ( 2350): at Ask me again @ 540 1331
+12-29 15:36:38.164 I/halo    ( 2350): routine: 21 of 24: 4521
+12-29 15:36:38.170 I/halo    ( 2350): routine: 4521: Leave, rule 1: It is shipped already
+12-29 15:36:38.889 I/halo    ( 2350): routine: 22 of 24: 4522
+12-29 15:36:38.892 I/halo    ( 2350): routine: 4522: Leave, rule 1: It is shipped already
+12-29 15:36:39.027 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:39.027 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:39.027 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:39.027 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:39.027 I/halo    ( 2350): at Ask me again @ 540 1331
+12-29 15:36:39.659 I/halo    ( 2350): routine: 23 of 24: 4523
+12-29 15:36:39.663 I/halo    ( 2350): routine: 4523: Leave, rule 1: It is shipped already
+12-29 15:36:40.227 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:40.227 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:40.227 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:40.227 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:40.227 I/halo    ( 2350): at Ask me again @ 540 1331
+12-29 15:36:40.531 I/halo    ( 2350): routine: 24 of 24: 4530
+12-29 15:36:40.546 I/halo    ( 2350): routine: 4530: Ship, rule 18: Ready to ship
+12-29 15:36:41.426 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:41.427 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:41.427 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:41.427 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:41.427 I/halo    ( 2350): at Ask me again @ 540 1331
+12-29 15:36:45.805 I/halo    ( 2350): routine: Ship orders ends: All new orders are shipped.
+12-29 15:36:46.230 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:46.230 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:46.231 I/halo    ( 2350): at Run Ship orders @ 319 1205
+12-29 15:36:46.231 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:46.231 I/halo    ( 2350): at Ask me again @ 325 1331
+12-29 15:36:46.232 I/halo    ( 2350): at Delete @ 755 1331
+12-29 15:36:49.802 I/halo    ( 2350): routine: has Invoices
+12-29 15:36:49.811 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:49.811 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:49.811 I/halo    ( 2350): at Run Invoices @ 319 1137
+12-29 15:36:49.811 I/halo    ( 2350): at Schedule @ 760 1137
+12-29 15:36:49.811 I/halo    ( 2350): at Ask me again @ 325 1263
+12-29 15:36:49.811 I/halo    ( 2350): at Delete @ 755 1263
+12-29 15:36:49.811 I/halo    ( 2350): at Run Ship orders @ 319 1757
+12-29 15:36:49.811 I/halo    ( 2350): at Schedule @ 760 1757
+12-29 15:36:49.811 I/halo    ( 2350): at Ask me again @ 325 1883
+12-29 15:36:49.811 I/halo    ( 2350): at Delete @ 755 1883
+12-29 15:36:53.344 I/halo    ( 2350): routine: Invoices begins
+12-29 15:36:54.201 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:54.202 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:54.202 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:54.202 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:54.202 I/halo    ( 2350): at Ask me again @ 540 1331
+12-29 15:36:54.202 I/halo    ( 2350): at Run Ship orders @ 319 1825
+12-29 15:36:54.202 I/halo    ( 2350): at Schedule @ 760 1825
+12-29 15:36:54.202 I/halo    ( 2350): at Ask me again @ 325 1951
+12-29 15:36:54.202 I/halo    ( 2350): at Delete @ 755 1951
+12-29 15:36:55.410 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:55.410 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:55.410 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:55.410 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:55.410 I/halo    ( 2350): at Ask me again @ 540 1331
+12-29 15:36:55.410 I/halo    ( 2350): at Run Ship orders @ 319 1825
+12-29 15:36:55.410 I/halo    ( 2350): at Schedule @ 760 1825
+12-29 15:36:55.410 I/halo    ( 2350): at Ask me again @ 325 1951
+12-29 15:36:55.410 I/halo    ( 2350): at Delete @ 755 1951
+12-29 15:36:55.787 I/halo    ( 2350): routine: has orders.csv
+12-29 15:36:56.610 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:56.610 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:56.610 I/halo    ( 2350): at Open its page @ 319 1205
+12-29 15:36:56.610 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:56.610 I/halo    ( 2350): at Ask me again @ 540 1331
+12-29 15:36:56.611 I/halo    ( 2350): at Run Ship orders @ 319 1825
+12-29 15:36:56.611 I/halo    ( 2350): at Schedule @ 760 1825
+12-29 15:36:56.611 I/halo    ( 2350): at Ask me again @ 325 1951
+12-29 15:36:56.611 I/halo    ( 2350): at Delete @ 755 1951
+12-29 15:36:58.361 I/halo    ( 2350): routine: Invoices ends: Invoices are sent.
+12-29 15:36:59.021 I/halo    ( 2350): at Back @ 121 236
+12-29 15:36:59.021 I/halo    ( 2350): at Add from a file @ 540 721
+12-29 15:36:59.021 I/halo    ( 2350): at Run Invoices @ 319 1205
+12-29 15:36:59.021 I/halo    ( 2350): at Schedule @ 760 1205
+12-29 15:36:59.021 I/halo    ( 2350): at Ask me again @ 325 1331
+12-29 15:36:59.021 I/halo    ( 2350): at Delete @ 755 1331
+12-29 15:36:59.021 I/halo    ( 2350): at Run Ship orders @ 319 1825
+12-29 15:36:59.021 I/halo    ( 2350): at Schedule @ 760 1825
+12-29 15:36:59.021 I/halo    ( 2350): at Ask me again @ 325 1951
+12-29 15:36:59.021 I/halo    ( 2350): at Delete @ 755 1951
