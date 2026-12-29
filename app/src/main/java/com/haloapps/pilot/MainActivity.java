@@ -415,7 +415,7 @@ public final class MainActivity extends Activity {
         for (TextView t : new TextView[] {say, note}) t.setGravity(Gravity.CENTER);
         mid.addView(say, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 10)); mid.addView(note, ui.at(Ui.FILL, Ui.WRAP, 0, 0, 0, 0));
         l.addView(mid, new LinearLayout.LayoutParams(Ui.FILL, 0, 1));
-        Ear.Way[] ways = {Ear.Way.CALL, Ear.Way.HALO, Ear.Way.PHONE};
+        Ear.Way[] ways = {Ear.Way.HALO, Ear.Way.PHONE, Ear.Way.CALL};
         String[] tells = {"", "", ""};
         int[] hits = {0, 0, 0}, at = {-1, 0};
         float[] takes = {0, 0, 0};
@@ -439,12 +439,13 @@ public final class MainActivity extends Activity {
         private void done(WakeService w) {
             w.teach(null);
             int best = 0;
-            for (int i = 1; i < 3; i++) if (hits[i] > hits[best] || hits[i] == hits[best] && takes[i] > takes[best] + 3) best = i;
+            // As in a call Android lowers all other sound, so that is only used when it is the one way that hears more.
+            for (int i = 1; i < 3; i++) if (hits[i] > hits[best] || i < 2 && hits[i] == hits[best] && takes[i] > takes[best] + 3) best = i;
             boolean none = hits[0] + hits[1] + hits[2] == 0;
             store.way(none ? Ear.Way.AUTO : ways[best]); w.way(store.way());
             halo.mode(none ? HaloView.Mode.IDLE : HaloView.Mode.DONE);
             say.setText(none ? "I could not hear you over it" : "Done, I use the better one");
-            note.setText("As in a call, like Duet: heard you " + Math.min(2, hits[0]) + " of 2 times, " + tells[0] + ".\n\nHalo's own way: " + Math.min(2, hits[1]) + " of 2, " + tells[1] + ".\n\nThe phone's filter: " + Math.min(2, hits[2]) + " of 2, " + tells[2] + "."
+            note.setText("Halo's own way: heard you " + Math.min(2, hits[0]) + " of 2 times, " + tells[0] + ".\n\nThe phone's filter: " + Math.min(2, hits[1]) + " of 2, " + tells[1] + ".\n\nAs in a call, like Duet: " + Math.min(2, hits[2]) + " of 2, " + tells[2] + "." + (!none && best == 2 ? "\n\nThis one makes your videos and music quieter while Halo listens. Android does that in calls." : "")
                 + (hits[best] < 2 ? "\n\nWhat helps most: turn the music down a little, and in the phone's Settings turn on Accessibility, Hearing enhancements, Mono audio. Then both speakers play the same, and I can take it out better." : ""));
             Brain.log("check: done " + hits[0] + " " + hits[1] + " " + hits[2] + " " + store.way());
         } }, 500);
