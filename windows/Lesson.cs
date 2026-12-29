@@ -103,7 +103,7 @@ public sealed class Lesson : IDisposable
     /// <summary>What was meant by a click: the button, not the words on it.</summary>
     static Thing? At(int x, int y)
     {
-        var t = Task.Run(() =>
+        var t = Task.Run<(bool Mine, Thing? T)>(() =>
         {
             var e = AutomationElement.FromPoint(new System.Windows.Point(x, y)); if (e == null || e.Current.ProcessId == Environment.ProcessId) return (Mine: true, T: (Thing?)null); Thing? first = null;
             for (int i = 0; i < 6 && e != null; i++) { var q = RealWorld.Of(e, false); first ??= q; if (q != null && Real.Contains(q.Kind)) return (false, q); if (e.Current.ControlType == ControlType.Window || e.Current.ControlType == ControlType.Document) break; e = TreeWalker.ControlViewWalker.GetParent(e); }
