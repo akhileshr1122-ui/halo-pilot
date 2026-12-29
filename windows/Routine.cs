@@ -19,7 +19,7 @@ public interface IWorld
     /// <summary>Only a trial: nothing may be kept from it.</summary>
     bool Dry => false;
     void Press(Thing t, string how); /// <summary>The user has allowed the next click.</summary>
-    void Sure() { } bool Write(Thing t, string text, bool add); bool Choose(Thing t, string option); void Keys(string keys); void Open(string app); void Web(string url);
+    void Sure(string why) { } bool Write(Thing t, string text, bool add); bool Choose(Thing t, string option); void Keys(string keys); void Open(string app); void Web(string url);
     /// <summary>Waits; throws OperationCanceledException when the user has stopped it.</summary>
     void Wait(int ms); void Settle();
     /// <summary>true, false, or null without an answer. `always`: the user allows it for this routine from now on.</summary>
@@ -386,7 +386,7 @@ public sealed class Player
             {
                 var t = Need(At()); if (t.Secret) throw new Stuck("That is a password box.");
                 var risk = Rules.Risk(t.Name, t.Kind is "button" or "link" or "menu item", t.Kind is "check box" or "choice", w.App()); if (risk.Length == 0) risk = Rules.Claim(S(s, "risk"), t.Name);
-                Allowed(risk, t.Name.Length > 0 ? t.Name : Tell(At()), About()); if (risk.Length > 0) w.Sure(); w.Press(t, S(s, "how") is "double" or "right" ? S(s, "how") : "left"); wrote = ""; w.Settle(); break;
+                Allowed(risk, t.Name.Length > 0 ? t.Name : Tell(At()), About()); if (risk.Length > 0) w.Sure(risk); w.Press(t, S(s, "how") is "double" or "right" ? S(s, "how") : "left"); wrote = ""; w.Settle(); break;
             }
             case "type":
             {

@@ -16,6 +16,10 @@ public static class Rules
     static readonly Regex Spends = new("(?is).*\\b(?:check ?out|payments?|pay|paying|order (?:total|summary|now)|place (?:your |my )?order|sub ?total|total(?: due| amount)?:?|billing|card (?:number|ending)|credit card|debit card|visa|mastercard|paypal|google pay|apple pay|interac|e-?transfer|upi|wallet|purchase|subscri(?:be|ption)|free trial|donate|tip|bid|paiement|payer|commande|caisse|carte de cr[ée]dit|pago|pagar|tarjeta)\\b.*", O);
     static readonly Regex OnlyPrice = new("^(?:(?:continue|get|try|from)?[ ·:,-]*)?(?:[a-z]{0,3}\\s?[$€£₹]|(?:cad|usd|inr|rs)\\.?)\\s?[\\d.,]+(?:\\s?/ ?\\w+)?$", O);
 
+    /// <summary>What a page's own question is about: money, deleting, or just sending.</summary>
+    public static string Said(string text) => Regex.IsMatch(text, "\\b(?:pay|pays|payment|charge|charged|purchase|buy|debit|debited)\\b", RegexOptions.IgnoreCase) ? Pay : Regex.IsMatch(text, "\\b(?:delete|deleted|remove|removed|erase|erased|permanently|undone|discard|cancel (?:this|the|your|all|order|po))\\b", RegexOptions.IgnoreCase) ? Delete : Send;
+    /// <summary>The user's yes to a click covers the page's own question, unless that turns out to be about money or deleting.</summary>
+    public static bool Same(string text, string risk) => Said(text) is var s && (s == Send || s == risk);
     /// <summary>Why pressing this needs the user's yes, or None. `label`: what a person sees on it.</summary>
     public static string Risk(string label, bool button, bool onOff, string app)
     {
