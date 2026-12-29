@@ -1,0 +1,123 @@
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+test.msg/test.fake.Ears
+PASS the release build has all its parts
+Performing Streamed Install
+Success
+PASS the test build installs
+Starting: Intent { cmp=com.haloapps.pilot/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.haloapps.pilot/.MainActivity
+TotalTime: 1884
+WaitTime: 1900
+Complete
+PASS the app makes its own key
+Starting the helper...
+Asking Claude a test question...
+
+Claude: I am ready.
+
+READY (0.1 s). Go back to Halo Pilot.
+PASS the helper is ready
+8378
+PASS phone control turns on
+PASS setup is over and the start screen shows
+PASS the halo's light works
+-rw-r--r-- 1 runner runner 1837115 Dec 29 15:27 /tmp/film.mp4
+--- downloads that repair themselves
+PASS hears: get the test files
+press Do it at 758 2100
+PASS opens its own browser and reads the page
+PASS finds the files
+PASS looks for a way past a refusal
+PASS finds the new link
+PASS goes on from a page to the file
+PASS goes on where it broke off
+PASS all five are there
+/sdcard/Download/Downloader/10.0.2.2/photo-set.zip
+/sdcard/Download/Downloader/10.0.2.2/report.pdf
+/sdcard/Download/Downloader/10.0.2.2/music.mp3
+/sdcard/Download/Downloader/10.0.2.2/notes.txt
+/sdcard/Download/Downloader/10.0.2.2/big.bin
+PASS five files are in Downloads
+/sdcard/Download/Downloader/10.0.2.2/big.bin: 1 file pulled, 0 skipped. 78.1 MB/s (3000000 bytes in 0.037s)
+PASS the broken one is whole again
+press Close at 990 215
+--- a search that is turned away
+PASS hears: search the web for rain
+press Do it at 758 2100
+PASS one search engine says no, so it asks another
+PASS and goes on
+press Close at 990 215
+--- a form on the web
+PASS hears: fill in the web form
+press Do it at 758 2100
+PASS leaves the password box alone
+PASS asks before it sends a form
+PASS nothing is sent before the yes
+press Send at 540 1911
+PASS sends it
+PASS with what was filled in
+press Close at 990 215
+--- does not give up at once
+PASS hears: do the hopeless thing
+press Do it at 758 2100
+PASS thinks again before it gives up
+PASS and finds a way
+press Close at 990 215
+PASS hears: this comes right the second time
+press Do it at 758 2100
+PASS looks into why it got stuck
+PASS and the second try works
+press Close at 990 215
+PASS hears: something impossible
+press Do it at 758 2100
+PASS ends when the second try fails too
+press Close at 540 2236
+--- the page with problems, and Halo TV
+press Safety and settings at 959 236
+press Problems at 540 1314
+press Halo TV at 540 1566
+press Server address at 540 748
+press Username at 540 902
+press Password at 540 1055
+press Sign in at 540 1223
+PASS signs in to the TV service
+PASS the password is not readable in the app's files
+PASS hears: show me halo heist
+press Do it at 758 2100
+PASS finds the film
+PASS it plays on the phone
+PASS and is done
+PASS remembers where it stopped
+--- routines from the laptop
+/tmp/ship.halo: 1 file pushed, 0 skipped. 60.3 MB/s (6704 bytes in 0.000s)
+/tmp/invoices.halo: 1 file pushed, 0 skipped. 102.6 MB/s (6165 bytes in 0.000s)
+/tmp/desk.halo: 1 file pushed, 0 skipped. 77.5 MB/s (5561 bytes in 0.000s)
+PASS turns down one that needs the laptop
+PASS takes a routine from the laptop
+press Run Ship orders at 319 1137
+PASS waits for the sign-in
+press Open its page at 319 1205
+press Go on at 540 2163
+PASS asks before the first one is sent
+PASS nothing was sent before
+press Open its page at 319 1205
+dark points: 5054
+PASS shows the page it asks about
+press Always here at 540 2005
+PASS ships them by the rules
+4502:19:UPS Ground:1 4530:243:UPS Ground:1 files=0:FalsePASS each once with its own number, held and shipped ones left alone
+PASS takes the second one
+press Run Invoices at 319 1137
+PASS gets a file from the page
+PASS reads it, and hands over the right invoice
+PASS a standing yes covers the page's own question
+PASS the invoice arrived whole
+PASS none of it went to Claude
+PASS remembers what it has done
+PASS the sign-in never went to Claude
+PASS no crash
