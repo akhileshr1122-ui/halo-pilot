@@ -1,0 +1,5 @@
+/sdcard/Download/Downloader/10.0.2.2/photo-set.zip
+/sdcard/Download/Downloader/10.0.2.2/report.pdf
+/sdcard/Download/Downloader/10.0.2.2/music.mp3
+/sdcard/Download/Downloader/10.0.2.2/notes.txt
+/sdcard/Download/Downloader/10.0.2.2/big.bin

@@ -1,0 +1,2 @@
+--------- beginning of main
+12-29 16:28:28.247  2806  2806 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
