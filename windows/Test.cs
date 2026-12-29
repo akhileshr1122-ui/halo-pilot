@@ -96,6 +96,8 @@ public static class Test
         Hear("Stop watching"); Heard("live: off, by voice", "ends by voice"); Thread.Sleep(13_500); n0 = Asks(); Hear("What does this mean?"); Heard("-> No “Halo”", "then the name is needed again"); Ok("nothing is sent", Asks() == n0);
         foreach (var p in Process.GetProcessesByName("FakeApp")) p.Kill(); Un(() => Program.Open(false)); Thread.Sleep(900); Un(() => { var b = Find<System.Windows.Controls.CheckBox>(Program.Main_!, x => System.Windows.Automation.AutomationProperties.GetName(x) == "Live view"); b!.IsChecked = true; }); Ok("the switch turns it on", Until(() => hub.Live != null)); Thread.Sleep(1200); Shot("15-switch"); Un(() => Program.Eye(hub)); Ok("and it goes off", Until(() => !hub.Sees)); Un(() => Program.Main_!.WindowState = WindowState.Minimized);
 
+        Lessons(hub, ui, edge);
+
         Say("--- hearing");
         Un(() => hub.Listen(true, true)); Ok("the ear starts", Until(() => hub.Ears?.Ready == true, 60)); var voices = Path.Combine(AppContext.BaseDirectory, "voice");
         void Speak(string f) { Clear(); var b = File.ReadAllBytes(Path.Combine(voices, f + ".pcm")); var x = new float[b.Length / 2 + 24000]; for (int i = 0; i < b.Length / 2; i++) x[i] = BitConverter.ToInt16(b, i * 2) / 32768f; hub.Ears!.Pretend(x); }
@@ -108,6 +110,72 @@ public static class Test
         Un(() => hub.Listen(false)); Do("close notepad"); Heard("ends: Closing Notepad", "closes Notepad"); foreach (var p in Process.GetProcessesByName("FakeApp")) p.Kill();
         Ok("no crash", !Log.Text.Contains("crash:")); File.WriteAllText(Path.Combine(Out, "log.txt"), Log.Text); foreach (var p in Process.GetProcessesByName("notepad")) p.Kill();
         Say($"windows: {n - bad} of {n} right"); return bad;
+    }
+    /// <summary>A pretend order portal, as real pages in a real browser.</summary>
+    sealed class Portal
+    {
+        public sealed class Po { public int No, Qty, Times; public string Status = "New", Got = "", Carrier = "", Label = ""; }
+        public readonly List<Po> Pos = new(); public string Submit = "Submit shipment"; public bool In; readonly System.Net.HttpListener l = new(); public const string At = "http://127.0.0.1:8099/";
+        public Portal()
+        {
+            for (int i = 0; i < 34; i++) Pos.Add(new Po { No = 4501 + i, Qty = 12 + i * 7, Status = i is 0 or 1 or 4 or 30 or 33 ? "New" : "Shipped" });
+            l.Prefixes.Add(At); l.Start(); new Thread(() => { while (true) { System.Net.HttpListenerContext c; try { c = l.GetContext(); } catch (Exception) { return; } try { One(c); } catch (Exception e) { Say("portal: " + e.Message); } } }) { IsBackground = true }.Start();
+        }
+        void One(System.Net.HttpListenerContext c)
+        {
+            var body = new StreamReader(c.Request.InputStream).ReadToEnd(); var f = body.Split('&').Select(x => x.Split('=')).Where(x => x.Length == 2).ToDictionary(x => x[0], x => Uri.UnescapeDataString(x[1].Replace('+', ' '))); var p = c.Request.Url!.AbsolutePath; string h, t = "Vendor Portal";
+            void To(string u) { c.Response.StatusCode = 303; c.Response.RedirectLocation = u; c.Response.Close(); }
+            if (p == "/login" && f.ContainsKey("pw")) { In = f["pw"] == "hunter2zz"; To("/orders"); return; }
+            if (!In) { h = "<h1>Sign in</h1><form method=post action=/login><p><label>User <input name=u></label><p><label>Password <input type=password name=pw></label><p><button>Sign in</button></form>"; }
+            else if (p.StartsWith("/po/"))
+            {
+                var o = Pos.First(x => x.No == int.Parse(p[4..])); if (c.Request.HttpMethod == "POST") { o.Got = f.GetValueOrDefault("q", ""); o.Carrier = f.GetValueOrDefault("c", ""); o.Label = f.GetValueOrDefault("l", ""); o.Status = "Shipped"; o.Times++; To("/sent/" + o.No); return; }
+                t = "PO " + o.No; h = $"<h1>Purchase order {o.No}</h1><table><tr><td>Quantity ordered<td>{o.Qty} units</table><form method=post><p>Quantity shipped <input name=q><p><label>Carrier <select name=c><option>Choose<option>FedEx<option>UPS Ground<option>Purolator</select></label><p><label><input type=checkbox name=l> Label printed</label><p><button>{Submit}</button></form><p><a href=/orders>All orders</a>";
+            }
+            else if (p.StartsWith("/sent/")) h = $"<h1>Shipment sent for {p[6..]}</h1><a href=/orders>All orders</a>";
+            else h = "<h1>Open purchase orders</h1><table border=1 cellpadding=9><tr><th>PO number<th>Units<th>Status</tr>" + string.Concat(Pos.Select(o => $"<tr><td><a href=/po/{o.No}>PO {o.No}</a><td>{o.Qty}<td>{o.Status}</tr>")) + "</table>";
+            var b = System.Text.Encoding.UTF8.GetBytes($"<!doctype html><html lang=en><title>{t}</title><style>body{{font:16px Segoe UI;margin:24px}}table{{border-collapse:collapse}}button{{padding:8px 16px}}</style>{h}"); c.Response.ContentType = "text/html; charset=utf-8"; c.Response.OutputStream.Write(b); c.Response.Close();
+        }
+    }
+
+    /// <summary>Halo watches an order being worked off once, and then does the others without Claude.</summary>
+    static void Lessons(Hub hub, Dispatcher ui, string edge)
+    {
+        Say("--- learns by watching"); if (!File.Exists(edge)) { Ok("Edge is here", false); return; }
+        void Un(Action a) => ui.Invoke(a); string Asked() => File.ReadAllText(Path.Combine(Out, "requests.jsonl")); int Asks() => Asked().Split('\n').Length; void Hear(string s) { Clear(); hub.Heard(s, s, false); }
+        void Press(string name) => Un(() => { var b = Find<System.Windows.Controls.Button>(hub.Orb, x => System.Windows.Automation.AutomationProperties.GetName(x) == name); if (b == null) Say("no button " + name + " on the capsule"); else b.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); });
+        Thing? At(string kind, string name) => RealWorld.Things(Win.Front()).FirstOrDefault(t => t.Kind == kind && t.Name == name);
+        bool Click(string kind, string name) { Thing? t = null; if (!Until(() => (t = At(kind, name)) != null, 15)) { Say($"no {kind} {name} in {Win.Title(Win.Front())}: " + string.Join(" / ", RealWorld.Things(Win.Front()).Take(60).Select(x => x.Kind + " " + x.Name))); return false; } Win.Click((int)t!.Centre, (int)t.Mid); Thread.Sleep(900); return true; }
+        var csv = RealWorld.Csv("PO,Item,Qty\r\n4501,\"Oats, 1 kg\",12\r\n4502,\"5\"\" pan\",3\r\n"); Ok("reads a csv file", csv.Count == 3 && csv[1][1] == "Oats, 1 kg" && csv[2][1] == "5\" pan"); 
+        using (var m = new MemoryStream())
+        {
+            using (var z = new System.IO.Compression.ZipArchive(m, System.IO.Compression.ZipArchiveMode.Create, true)) foreach (var (n, x) in new[] { ("xl/sharedStrings.xml", "<sst xmlns='x'><si><t>PO</t></si><si><r><t>Oats </t></r><r><t>1 kg</t></r></si></sst>"), ("xl/worksheets/sheet1.xml", "<worksheet xmlns='x'><sheetData><row><c r='A1' t='s'><v>0</v></c><c r='C1' t='inlineStr'><is><t>Qty</t></is></c></row><row><c r='A2' t='s'><v>1</v></c><c r='C2'><v>12</v></c></row></sheetData></worksheet>") }) { using var w = new StreamWriter(z.CreateEntry(n).Open()); w.Write(x); }
+            m.Position = 0; var x2 = RealWorld.Excel(m); Ok("reads an Excel file", x2.Count == 2 && x2[0].SequenceEqual(new[] { "PO", "", "Qty" }) && x2[1].SequenceEqual(new[] { "Oats 1 kg", "", "12" }), string.Join(" / ", x2.Select(r => string.Join(",", r))));
+        }
+        Un(() => Program.Routines(null)); Thread.Sleep(700); Shot("20-routines-empty");
+        var web = new Portal(); Process.Start(edge, "--no-first-run --new-window " + Portal.At + "orders"); Ok("the portal is open", Until(() => Win.Title(Win.GetForegroundWindow()).StartsWith("Vendor Portal"), 30), Win.Title(Win.GetForegroundWindow())); Thread.Sleep(2500); Win.ShowWindow(Win.GetForegroundWindow(), 3); Thread.Sleep(1200);
+        // Shown by hand: sign in, and one order.
+        Hear("Halo, let me teach you how to ship my orders"); Heard("lesson: begins", "begins to watch"); Thread.Sleep(3500); Shot("21-watching");
+        Click("text box", "User"); Win.Type("akilesh"); Thread.Sleep(300); var pw = RealWorld.Things(Win.Front()).FirstOrDefault(t => t.Secret); Ok("knows the password box", pw != null); if (pw != null) { Win.Click((int)pw.Centre, (int)pw.Mid); Thread.Sleep(300); Win.Type("hunter2zz"); Thread.Sleep(400); } Click("button", "Sign in"); Thread.Sleep(2500);
+        Click("link", "PO 4501"); Thread.Sleep(2500); hub.Heard("Halo, only the ones that are new", "Halo, only the ones that are new", false);
+        var box = RealWorld.Things(Win.Front()).FirstOrDefault(t => t.Text && !t.Name.StartsWith("Address")); if (box != null) { Win.Click((int)box.Centre, (int)box.Mid); Thread.Sleep(300); Win.Type("12"); Thread.Sleep(400); } Click("drop-down", "Carrier"); Win.Type("UPS"); Thread.Sleep(300); Win.Press("enter"); Thread.Sleep(500); Click("check box", "Label printed"); Click("button", "Submit shipment"); Thread.Sleep(2500); Shot("22-steps"); Click("link", "All orders"); Thread.Sleep(3000);
+        Ok("the shown order went through", web.Pos[0] is { Times: 1, Got: "12", Carrier: "UPS Ground", Label: "on" }, $"{web.Pos[0].Times} {web.Pos[0].Got} {web.Pos[0].Carrier}");
+        Hear("Halo, that's it"); Heard("lesson: ends with \\d+ steps", "ends by voice", 20); Heard("question: Is the carrier always UPS Ground", "asks what only the user knows", 60); Thread.Sleep(500); Shot("23-question"); hub.Heard("yes, always", "yes, always", false); Heard("routine: learned Ship orders", "Claude makes a routine of it", 90); Thread.Sleep(2500); Shot("24-learned");
+        var trace = ""; try { trace = File.ReadAllText(Path.Combine(Log.Home, "lesson.txt")); File.WriteAllText(Path.Combine(Out, "lesson.txt"), trace); } catch (IOException) { } Ok("the password is nowhere", trace.Length > 0 && !trace.Contains("hunter2") && !Asked().Contains("hunter2") && !Log.Text.Contains("hunter2zz\"")); Ok("and it says so", trace.Contains("types a password (not kept)"));
+        Ok("a wrong answer was sent back", Regex.IsMatch(Log.Text, "lesson: .*is not known there"));
+        // The rest: by itself.
+        int n0 = Asks(); void Front() { var w = Win.Windows().FirstOrDefault(w => w.App == "msedge"); if (w != null) Win.Raise(w.Handle); } Front(); var clock = Stopwatch.StartNew();
+        Hear("Halo, ship my orders"); Heard("routine: Ship orders begins", "runs by its name"); Heard("asks: Submit shipment", "asks before the first one is sent", 60); Thread.Sleep(600); Shot("25-asks"); Ok("nothing is sent before", web.Pos.Sum(p => p.Times) == 1); Press("Always here");
+        Heard("routine: Ship orders ends", "does all of them", 240); Say($"{(clock.Elapsed.TotalSeconds):0} s for 4 orders"); Shot("26-done"); string State() => string.Join(", ", web.Pos.Where(p => p.Times > 0).Select(p => $"{p.No}:{p.Got}/{p.Qty} {p.Carrier} {p.Label} x{p.Times}"));
+        Ok("each once, with its own number, also those further down", web.Pos.Where((_, i) => i is 0 or 1 or 4 or 30 or 33).All(p => p.Times == 1 && p.Got == p.Qty + "" && p.Carrier == "UPS Ground" && p.Label == "on"), State()); Ok("the others are left alone", web.Pos.Count(p => p.Times > 0) == 5, State()); Ok("nothing went to Claude", Asks() == n0, $"{n0} {Asks()}"); Ok("it asked only once", Regex.Matches(Since, "asks: ").Count == 1);
+        // The page has changed, and the sign-in has run out.
+        web.Pos.Add(new Portal.Po { No = 4601, Qty = 5 }); web.Pos.Add(new Portal.Po { No = 4602, Qty = 6 }); web.Submit = "Transmit ASN"; web.In = false; n0 = Asks(); Front(); Hear("Halo, ship my orders"); Heard("asks: Please sign in", "waits for the user to sign in", 60); Thread.Sleep(600); Shot("27-sign-in"); Front(); pw = RealWorld.Things(Win.Front()).FirstOrDefault(t => t.Secret); if (pw != null) { Win.Click((int)pw.Centre, (int)pw.Mid); Win.Type("hunter2zz"); Win.Press("enter"); Thread.Sleep(2500); } Press("Go on");
+        Heard("routine: learned a new way", "finds the button that is called something else now", 150); Heard("routine: Ship orders ends", "and goes on", 200); Ok("both are done, once", web.Pos.TakeLast(2).All(p => p.Times == 1 && p.Got == p.Qty + ""), State()); Ok("Claude was asked one time", Asks() == n0 + 1, $"{n0} {Asks()}");
+        // By the clock.
+        web.Pos.Add(new Portal.Po { No = 4701, Qty = 9 }); n0 = Asks(); var r = Routine.All.First(r => r.Name == "Ship orders"); Hear("Halo, ship my orders every weekday at 9 am"); Heard("ends: Ship orders, every weekday at 9 am. Next time", "takes a time"); r.Due = DateTime.Now.AddMinutes(-1); Front(); Heard("routine: Ship orders is due", "starts by the clock", 40); Thread.Sleep(1500); Shot("28-due"); Heard("routine: Ship orders ends", "does it", 120); Ok("with what it learned, without Claude", web.Pos[^1].Times == 1 && Asks() == n0, State()); Ok("and the next time is set", r.Due > DateTime.Now, r.Due + "");
+        web.Pos.Add(new Portal.Po { No = 4702, Qty = 9 }); Front(); Hear("Halo, ship my orders"); Heard("routine: 1 of 1", "starts again", 60); hub.Heard("Halo, stop", "Halo, stop", false); Heard("routine: stopped by the user", "stops when told"); Heard("routine: Ship orders ends", "at once", 6); Ok("and that one was not sent", web.Pos[^1].Times == 0);
+        Un(() => Program.Routines(r)); Thread.Sleep(900); Shot("29-routines"); Ok("it is kept on this computer", Directory.GetFiles(Path.Combine(Log.Home, "routines"), "*.json").Length == 1); Un(() => { Program.Main_!.Tab(false); Program.Main_.WindowState = WindowState.Minimized; });
+        foreach (var p in Process.GetProcessesByName("msedge")) try { p.Kill(); } catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { }
     }
     static string Sent() { try { return File.ReadAllText(Path.Combine(Path.GetTempPath(), "halo-sent.txt")); } catch (IOException) { return ""; } }
     static T? Find<T>(DependencyObject o, Func<T, bool> f) where T : DependencyObject { for (int i = 0; i < VisualTreeHelper.GetChildrenCount(o); i++) { var c = VisualTreeHelper.GetChild(o, i); if (c is T t && f(t)) return t; if (Find(c, f) is { } x) return x; } return null; }

@@ -17,7 +17,24 @@ def live(users):
     if "think hard" in task: time.sleep(12); return {"do": "done", "say": "Thought about it"}
     return {"do": "ignore", "say": ""} if "Said without your name" in start else None
 
+def lesson(users):
+    first, last = users[0][0], users[-1][0]
+    if last.startswith("REPAIR") or first.startswith("REPAIR"):
+        return {"steps": [{"do": "click", "at": {"kind": "button", "name": "Transmit ASN"}, "risk": "send"}]} if 'button "Transmit ASN"' in last else {"say": "The button is not there"}
+    if len(users) == 1:
+        # What a person needs to understand the work has to be in the trace.
+        for w in ['address ', '/orders', 'click link "PO 4501"', 'row: ', 'near "Quantity shipped"', 'it now holds "12"', 'choose "UPS Ground" in drop-down "Carrier"', 'click check box "Label printed"', 'click button "Submit shipment"', 'click link "All orders"', "THE USER SAYS: only the ones that are new", "Quantity ordered", "12 units", "Open purchase orders", "Shipment sent for 4501"]:
+            if w not in first: return {"stop": "The trace lacks: " + w}
+        return {"question": "Is the carrier always UPS Ground?"}
+    url = re.search(r"address (\S+/orders)", first)[1]; url = url if url.startswith("http") else "http://" + url
+    steps = [{"do": "web", "url": url}, {"do": "each", "of": {"kind": "link", "like": "^PO (\\d+)$", "row": "New"}, "as": "po", "there": {"name": "Open purchase orders"}, "once": True, "steps": [
+        {"do": "click", "at": {"item": "po"}}, {"do": "wait", "at": {"name": "Purchase order {po}"}}, {"do": "read", "at": {"like": "^\\d+ units$"}, "as": "qty", "match": "(\\d+)"},
+        {"do": "type", "at": {"kind": "text box", "near": "Quantity shipped"}, "text": "{qty}" if len(users) > 2 else "{amount}"}, {"do": "choose", "at": {"kind": "drop-down", "name": "Carrier"}, "option": "UPS Ground"}, {"do": "tick", "at": {"kind": "check box", "name": "Label printed"}, "on": True},
+        {"do": "click", "at": {"kind": "button", "name": "Submit shipment"}, "risk": "send"}, {"do": "wait", "at": {"name": "Shipment sent for {po}"}}, {"do": "click", "at": {"kind": "link", "name": "All orders"}}]}, {"do": "say", "text": "All new orders are shipped."}]
+    return {"name": "Ship orders", "says": ["ship my orders", "submit my purchase orders"], "sum": "Opens every new order, fills in the quantity, UPS Ground and the label, and submits it. Shipped orders are left alone.", "did": ["4501"], "steps": steps}
+
 def play(users):
+    if users[0][0].startswith(("LESSON", "REPAIR")): return lesson(users)
     if "WATCHING FOR" in users[-1][0] or any("The live view is on" in u for u, _ in users): return live(users) or {"do": "stop", "say": "I do not know this one."}
     task = re.search(r"TASK[^:\n]*: (.*)", next(u for u, _ in users if "TASK" in u))[1].lower()
     last, pic = users[-1]; note = last.split("<screen>")[0]; every = "\n".join(u for u, _ in users)

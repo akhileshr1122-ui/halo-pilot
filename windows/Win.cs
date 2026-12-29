@@ -69,7 +69,7 @@ public static class Win
 
     static Input K(ushort vk, bool up) => new() { type = 1, u = new Both { ki = new Key { vk = vk, flags = (up ? Up : 0) | (Extended.Contains(vk) ? Ext : 0), extra = Mine } } };
     /// <summary>Marks what comes from Halo.</summary>
-    static readonly nint Mine = 0x48414C4F;
+    public static readonly nint Mine = 0x48414C4F;
     /// <summary>When Halo last did something itself, so that it is not taken for the user.</summary>
     static long acted;
     static bool Send(List<Input> l) { acted = Environment.TickCount64; return SendInput((uint)l.Count, l.ToArray(), Marshal.SizeOf<Input>()) == l.Count; }

@@ -5,7 +5,7 @@ concurrency: { group: windows, cancel-in-progress: true }
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 50
+    timeout-minutes: 70
     defaults: { run: { shell: bash } }
     env: { HALO_VERSION: "0.1.${{ github.run_number }}", DOTNET_NOLOGO: "1", DOTNET_CLI_TELEMETRY_OPTOUT: "1" }
     steps:
@@ -20,9 +20,10 @@ jobs:
       - name: Run on this Windows
         run: |
           pip install -q pillow; npm i -g @anthropic-ai/claude-code 2>&1 | tail -1; claude --version | tee -a out/build.txt
+          reg add 'HKLM\SOFTWARE\Policies\Microsoft\Edge' //v HideFirstRunExperience //t REG_DWORD //d 1 //f; reg add 'HKLM\SOFTWARE\Policies\Microsoft\Edge' //v PasswordManagerEnabled //t REG_DWORD //d 0 //f
           export HALO_OUT="$(cygpath -w $PWD/out)" HALO_BIG=1 ANTHROPIC_BASE_URL=http://127.0.0.1:8080 ANTHROPIC_API_KEY=test CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
           python windows/test/claude_win.py out/requests.jsonl > out/server.txt 2>&1 & sleep 3
-          timeout 1500 pub/HaloPilot.exe --test > out/console.txt 2>&1; echo "exit $?" | tee -a out/test.txt; cp "$LOCALAPPDATA/HaloPilot/log.txt" out/log.txt || true; grep -E "FAIL|CRASH|windows:|logic" out/test.txt || true
+          timeout 2400 pub/HaloPilot.exe --test > out/console.txt 2>&1; echo "exit $?" | tee -a out/test.txt; cp "$LOCALAPPDATA/HaloPilot/log.txt" out/log.txt || true; grep -E "FAIL|CRASH|windows:|logic" out/test.txt || true
       - name: Installer
         if: always()
         run: |

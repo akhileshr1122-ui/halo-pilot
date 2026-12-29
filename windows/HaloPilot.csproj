@@ -26,7 +26,7 @@
   <ItemGroup>
     <Using Include="System.IO" /><Using Include="System.Net.Http" /><Using Remove="System.Windows.Forms" /><Using Remove="System.Drawing" />
     <Resource Include="assets\*.png;assets\halo.ico" />
-    <EmbeddedResource Include="skills.txt;pilot.txt" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="skills.txt;pilot.txt;teach.txt" LogicalName="%(Filename)%(Extension)" />
     <Content Include="ear\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -116,15 +116,26 @@ public sealed class OrbWindow : QuietWindow
     Button Big(string s, Brush back, Brush front, Action a) { var b = Look.Button(s, back, front, 18, a); b.Margin = new Thickness(0, 0, 8, 0); b.MinWidth = 92; return b; }
     TextBlock? note;
     /// <summary>The question before something that cannot be taken back.</summary>
-    public void Ask(string risk, string ask, string detail, Action<bool> answer)
+    public void Ask(string risk, string ask, string detail, Action<bool> answer, Action? always = null)
     {
         asking = true; rest.Stop(); if (!IsVisible) base.Show(); Opacity = 1; ring.Set(Mode.Asking); inside.Children.Clear();
         inside.Children.Add(Look.Text(ask, 17, Look.White, true)); var d = Look.Text(detail, 13, Look.Mist); d.MaxHeight = 180; d.TextTrimming = TextTrimming.CharacterEllipsis; d.Margin = new Thickness(0, 4, 0, 12); inside.Children.Add(d);
-        var r = new StackPanel { Orientation = Orientation.Horizontal }; r.Children.Add(Big(risk switch { Rules.Send => "Send", Rules.Pay => "Pay", Rules.Delete => "Delete", _ => "Allow" }, risk is Rules.Delete or Rules.Pay ? Look.Red : Look.Blue, Look.White, () => answer(true))); r.Children.Add(Big(risk == Rules.Send ? "Don't send" : "No", Look.Dusk, Look.White, () => answer(false))); inside.Children.Add(r);
+        var r = new StackPanel { Orientation = Orientation.Horizontal }; r.Children.Add(Big(risk switch { Rules.Send => "Send", Rules.Pay => "Pay", Rules.Delete => "Delete", "" => "Go on", _ => "Allow" }, risk is Rules.Delete or Rules.Pay ? Look.Red : Look.Blue, Look.White, () => answer(true))); if (always != null) r.Children.Add(Big("Always here", Look.Dusk, Look.White, always)); r.Children.Add(Big(risk == Rules.Send ? "Don't send" : risk == "" ? "Stop" : "No", Look.Dusk, Look.White, () => answer(false))); inside.Children.Add(r);
         note = Look.Text(risk == Rules.Send && hub.Listening ? "Or say yes or no" : "", 12, Look.Mist); note.Margin = new Thickness(0, 8, 0, 0); note.Visibility = note.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed; inside.Children.Add(note); card.Visibility = Visibility.Visible;
     }
+    TextBlock? count;
+    /// <summary>While Halo watches the user do something.</summary>
+    public void Teach(Action done, Action cancel)
+    {
+        asking = true; rest.Stop(); if (!IsVisible) base.Show(); Opacity = 1; ring.Set(Mode.Listening); inside.Children.Clear();
+        inside.Children.Add(Look.Text("I'm watching. Do it as always", 17, Look.White, true)); var d = Look.Text("For a list, do one or two and go back to the list. Say “Halo” and what matters, such as “Halo, only the new ones”.", 13, Look.Mist); d.Margin = new Thickness(0, 4, 0, 6); inside.Children.Add(d);
+        count = Look.Text("Nothing yet", 13, Look.White, true); count.Margin = new Thickness(0, 0, 0, 12); inside.Children.Add(count);
+        var r = new StackPanel { Orientation = Orientation.Horizontal }; r.Children.Add(Big("That's it", Look.Blue, Look.White, done)); r.Children.Add(Big("Cancel", Look.Dusk, Look.White, cancel)); inside.Children.Add(r);
+        note = Look.Text("Passwords are never kept", 12, Look.Mist); note.Margin = new Thickness(0, 8, 0, 0); inside.Children.Add(note); card.Visibility = Visibility.Visible; eye.Visibility = Visibility.Visible;
+    }
+    public void Steps(int n) { if (count != null) count.Text = n == 1 ? "1 step" : n + " steps"; }
     public void Note(string t) { if (note != null) { note.Text = t; note.Visibility = Visibility.Visible; } }
-    public void Asked() { asking = false; card.Visibility = Visibility.Collapsed; ring.Set(Mode.Idle); Keyboard(false); }
+    public void Asked() { asking = false; count = null; if (!hub.Sees) eye.Visibility = Visibility.Collapsed; card.Visibility = Visibility.Collapsed; ring.Set(Mode.Idle); Keyboard(false); }
 
     void Writing(string head, string hint, Action<string> does, Action leave)
     {

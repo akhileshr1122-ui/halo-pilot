@@ -31,6 +31,13 @@ public static class Voice
         return w;
     }
 
+    const string Sounds = @"(?:(?:hey|ok|okay|hi)[ ,.]+)?(?:h?[aeiou]+[iy]?[lr]+(?:o|ow|a|e|er|or|os|u|oh)?|[fghjkpty][aeo][iy]?l+(?:o|ow|a)|he(?:y|e)? ?lo(?:w|ok)?|how low|a lot|aloha|allow|health|hail|hero|hollow|follow|fellow|yellow|hallway)";
+    static readonly Regex Near2 = new("^" + Sounds + @"[ ,.!?]+(.+)$", I), Any = new(@"(?<![\p{L}])(?:h[aeiou]+[iy]?[lr]+(?:o|ow|a|e|er|or|os|u|oh)?|[aeo]l+(?:o|ow)|hey ?lo(?:w|ok)?)(?![\p{L}])", I);
+    /// <summary>Something that sounds like the name, right before an order that the PC knows: "follow, open notepad".</summary>
+    public static string? Loose(string heard, Func<string, bool> known) { var m = Near2.Match(heard.Trim()); if (!m.Success) return null; var r = Tidy(m.Groups[1].Value); return known(r) && Meant(r, known) == For.Me ? r : null; }
+    /// <summary>Whether the name may be in it.</summary>
+    public static bool Perhaps(string heard) => Any.IsMatch(heard) || Near2.IsMatch(heard.Trim());
+
     static string Words(string t) => Regex.Replace(Regex.Replace(t.ToLowerInvariant(), @"[^\p{L}\p{N}']+", " "), @"\s+", " ").Trim();
     /// <summary>Whether the ear only heard Halo's own voice.</summary>
     public static bool Echo(string heard, string saying)

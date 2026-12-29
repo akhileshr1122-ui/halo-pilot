@@ -30,13 +30,13 @@ public sealed class Claude : IDisposable
     /// <summary>Whether anything was said in it yet.</summary>
     public bool Used { get; private set; }
 
-    Claude(string model, string? effort = null)
+    Claude(string model, string? effort = null, string prompt = "pilot.txt")
     {
         this.model = model;
         var exe = Where() ?? throw new Problem("Claude Code is not on this computer yet. Open Halo Pilot to set it up.");
-        var text = Program.Read("pilot.txt");
+        var text = Program.Read(prompt);
         Directory.CreateDirectory(Path.Combine(Log.Home, "empty"));
-        var file = Path.Combine(Log.Home, "pilot-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..12] + ".txt");
+        var file = Path.Combine(Log.Home, prompt[..^4] + "-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..12] + ".txt");
         if (!File.Exists(file)) File.WriteAllText(file, text, new UTF8Encoding(false));
         var args = $"-p --input-format stream-json --output-format stream-json --verbose --safe-mode --tools \"\" --disallowedTools \"*\" --permission-prompts none --no-session-persistence --model {model} --effort {effort ?? (model == Fast ? "low" : "medium")} --system-prompt-file \"{file}\"";
         var cmd = exe.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase);
@@ -53,7 +53,7 @@ public sealed class Claude : IDisposable
     public static void Warm(string model) => Task.Run(() => { lock (gate) { if (spare is { Alive: true } && spare.model == model && DateTime.UtcNow - spare.born < TimeSpan.FromMinutes(40)) return; spare?.Dispose(); spare = null; try { spare = new Claude(model); } catch (Problem e) { Log.Write("claude: " + e.Message); } } });
     public static Claude Begin(string model) { lock (gate) { var c = spare; spare = null; if (c is { Alive: true } && c.model == model) return c; c?.Dispose(); return new Claude(model); } }
     /// <summary>One of its own, for a conversation that lasts.</summary>
-    public static Claude New(string model, string effort) => new(model, effort);
+    public static Claude New(string model, string effort, string prompt = "pilot.txt") => new(model, effort, prompt);
     public static void Cool() { lock (gate) { spare?.Dispose(); spare = null; } }
 
     void Send(JsonNode m) { lock (pen) try { p.StandardInput.WriteLine(m.ToJsonString()); p.StandardInput.Flush(); } catch (Exception e) when (e is IOException or InvalidOperationException) { } }

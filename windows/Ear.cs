@@ -13,7 +13,7 @@ namespace HaloPilot;
 public sealed class Ear : IDisposable
 {
     const int Rate = 16000, Step = 512, Late = 24, Before = 14, Longest = 430;
-    public interface ITo { void Partly(string text, bool music, float loud); void Heard(string text, string small, bool music); void Voice(); void Broken(string why); void Level(float v); }
+    public interface ITo { void Partly(string text, bool music, float loud); void Heard(string text, string small, bool music); bool Wants(string small, bool music, float seconds); void Broken(string why); void Level(float v); }
     readonly ITo to; volatile bool off; Thread? t;
     /// <summary>Halo itself is speaking.</summary>
     public volatile bool Speaking;
@@ -77,14 +77,43 @@ public sealed class Ear : IDisposable
     IDisposable? Listen()
     {
         if (Deaf) return null;
-        using var e = new MMDeviceEnumerator();
-        var d = e.GetDefaultAudioEndpoint(DataFlow.Capture, Role.Communications);
+        using var e = new MMDeviceEnumerator(); var d = Pick(e);
+        used = d.ID; Mic = d.FriendlyName; loudest = 0; opened = clock.ElapsedMilliseconds; follows = Default(e);
         var c = new WasapiCapture(d, false, 40); var z = new Down(c.WaveFormat);
-        c.DataAvailable += (_, a) => { if (a.BytesRecorded > 0) mic.TryAdd(z.Take(a.Buffer, a.BytesRecorded)); };
+        c.DataAvailable += (_, a) => { if (a.BytesRecorded == 0) return; var x = z.Take(a.Buffer, a.BytesRecorded); float top = 0; foreach (var v in x) top = Math.Max(top, Math.Abs(v)); loudest = Math.Max(loudest, top); Level = Math.Max(top, Level * .8f); if (!mic.TryAdd(x)) dropped++; };
         c.RecordingStopped += (_, a) => { if (!off) { Log.Write("ear: microphone stopped " + a.Exception?.Message); lost = true; } };
         c.StartRecording(); Log.Write("ear: " + d.FriendlyName + ", " + c.WaveFormat.SampleRate); return c;
     }
-    volatile bool lost;
+    volatile bool lost; volatile float loudest; string used = "", follows = ""; long opened; int dropped; readonly HashSet<string> silent = new();
+    /// <summary>The microphone in use, and how loud it is right now, 0 to 1.</summary>
+    public string Mic { get; private set; } = ""; public float Level { get; private set; }
+    static string Default(MMDeviceEnumerator e) { try { return e.GetDefaultAudioEndpoint(DataFlow.Capture, Role.Console).ID; } catch (System.Runtime.InteropServices.COMException) { return ""; } }
+    /// <summary>The one the user chose; else the one Windows uses, then the one for calls, then any that gives sound.</summary>
+    MMDevice Pick(MMDeviceEnumerator e)
+    {
+        var all = e.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active).ToList();
+        var want = new List<string?> { Store.D.Mic, Default(e) }; try { want.Add(e.GetDefaultAudioEndpoint(DataFlow.Capture, Role.Communications).ID); } catch (System.Runtime.InteropServices.COMException) { }
+        foreach (var w in want) if (w is { Length: > 0 } && !silent.Contains(w) && all.FirstOrDefault(d => d.ID == w) is { } d) return d;
+        return all.FirstOrDefault(d => !silent.Contains(d.ID) && !d.FriendlyName.Contains("Stereo Mix", StringComparison.OrdinalIgnoreCase)) ?? all.FirstOrDefault(d => d.ID == Default(e)) ?? all.FirstOrDefault() ?? e.GetDefaultAudioEndpoint(DataFlow.Capture, Role.Console);
+    }
+    /// <summary>All microphones: name and whether it is the one in use.</summary>
+    public static List<(string Id, string Name)> Mics() { try { using var e = new MMDeviceEnumerator(); return e.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active).Select(d => (d.ID, d.FriendlyName)).ToList(); } catch (System.Runtime.InteropServices.COMException) { return new(); } }
+    public void Change() { silent.Clear(); lost = true; }
+    /// <summary>A microphone that gives nothing but silence is not the right one. And a headset that was plugged in should be used.</summary>
+    void Watchful()
+    {
+        if (Deaf || lost) return;
+        if (loudest < 1e-5f && clock.ElapsedMilliseconds - opened > 4000 && silent.Add(used)) { Log.Write("ear: " + Mic + " gives no sound at all, trying another"); lost = true; return; }
+        using var e = new MMDeviceEnumerator(); var d = Default(e); if (d.Length > 0 && d != follows) { Log.Write("ear: Windows uses another microphone now"); silent.Clear(); lost = true; }
+    }
+
+    // What was said waits here for the large model, so that the ear never does.
+    readonly BlockingCollection<(List<float> Sound, string Small, bool Mixed, bool Big, long At)> spoken = new();
+    void Understand()
+    {
+        foreach (var (sound, small, mixed, big, at) in spoken.GetConsumingEnumerable())
+            try { var t = big && spoken.Count < 2 ? Sharp.Hear(sound) : ""; to.Heard(t.Length > 0 ? t : small, small, mixed); if (clock.ElapsedMilliseconds - at > 2500) Log.Write($"ear: understood after {clock.ElapsedMilliseconds - at} ms"); } catch (Exception e) { Log.Write("crash: " + e); }
+    }
 
     /// <summary>What the computer plays, exactly as it goes to the speaker.</summary>
     IDisposable? Watch()
@@ -118,11 +147,12 @@ public sealed class Ear : IDisposable
         try { r = Small(); vad = Detector(); } catch (Exception e) { Log.Write("ear: " + e); to.Broken("The speech model did not start."); return; }
         Task.Run(Sharp.Open);
         try { m = Listen(); } catch (Exception e) when (e is System.Runtime.InteropServices.COMException or UnauthorizedAccessException) { Log.Write("ear: " + e.Message); to.Broken("I can't use the microphone. In Windows Settings, open Privacy, Microphone, and allow desktop apps."); return; }
-        w = Watch(); Ready = true; Log.Write("ear: ready");
-        var before = new Queue<float[]>(); var rest = Array.Empty<float>(); OnlineStream? s = null; var all = new List<float>(); int still = 0, len = 0, talk = 0, speech = 0; float level = 0; bool mixed = false; string last = "";
+        w = Watch(); Ready = true; Log.Write("ear: ready"); new Thread(Understand) { IsBackground = true, Name = "understands" }.Start(); long looked = 0, behind = 0;
+        var before = new Queue<float[]>(); var rest = Array.Empty<float>(); OnlineStream? s = null; var all = new List<float>(); int still = 0, len = 0, speech = 0; float level = 0; bool mixed = false; string last = "";
         while (!off)
         {
             if (lost) { lost = false; m?.Dispose(); w?.Dispose(); Thread.Sleep(700); try { m = Listen(); w = Watch(); } catch (Exception e) when (e is System.Runtime.InteropServices.COMException) { lost = true; Thread.Sleep(1500); continue; } }
+            if (clock.ElapsedMilliseconds - looked > 5000) { looked = clock.ElapsedMilliseconds; try { Watchful(); } catch (System.Runtime.InteropServices.COMException) { } if (mic.Count > 40 && looked - behind > 20_000) { behind = looked; Log.Write($"ear: {mic.Count * 40} ms behind, {dropped} pieces lost"); } }
             if (!mic.TryTake(out var got, 500)) continue;
             rest = rest.Length == 0 ? got : rest.Concat(got).ToArray();
             int o = 0;
@@ -131,9 +161,6 @@ public sealed class Ear : IDisposable
                 var x = echo.clean(rest[o..(o + Step)]); bool sound = Sound; Takes = echo.gain();
                 float e = Rms(x); vad.AcceptWaveform(e < .02f ? Lift(x, Math.Max(e, .006f)) : x); bool speaks = vad.IsSpeechDetected(); while (!vad.IsEmpty()) vad.Pop();
                 if (sound) mixed = true;
-                // As in Duet: whoever talks over the music gets it turned down at once, before a word is understood.
-                talk = speaks && sound && !Speaking && e > .004f ? talk + 1 : Math.Max(0, talk - 1);
-                if (talk >= 5) { talk = Math.Min(8, talk); to.Voice(); }
                 before.Enqueue(x); while (before.Count > Before) before.Dequeue();
                 if (s == null)
                 {
@@ -149,11 +176,11 @@ public sealed class Ear : IDisposable
                 var text = r.GetResult(s).Text.Trim();
                 if (!end) { if (text != last) { last = text; if (text.Length > 0) to.Partly(text, mixed, e); } continue; }
                 s.Dispose(); s = null; speech = 0; before.Clear();
-                if (text.Length > 0) { var big = len < Longest ? Sharp.Hear(all) : ""; to.Heard(big.Length > 0 ? big : text, text, mixed); }
+                if (text.Length > 0) spoken.Add((new List<float>(all), text, mixed, len < Longest && to.Wants(text, mixed, len * Step / (float)Rate), clock.ElapsedMilliseconds));
             }
             rest = o == 0 ? rest : rest[o..];
         }
-        m?.Dispose(); w?.Dispose(); s?.Dispose(); vad.Dispose(); r.Dispose(); Log.Write("ear: off");
+        spoken.CompleteAdding(); m?.Dispose(); w?.Dispose(); s?.Dispose(); vad.Dispose(); r.Dispose(); Log.Write("ear: off");
     }
 }
 
