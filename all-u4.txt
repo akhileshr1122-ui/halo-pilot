@@ -1,0 +1,103 @@
+--------- beginning of main
+12-29 16:06:38.806 I/halo    ( 2284): at Allow @ 293 673
+12-29 16:06:47.056 I/halo    ( 2398): at Open Accessibility @ 426 1469
+12-29 16:06:47.058 I/halo    ( 2398): at Open App info @ 382 1648
+12-29 16:06:51.351 I/halo    ( 2398): ready
+12-29 16:06:51.745 I/halo    ( 2398): at Safety and settings @ 959 236
+12-29 16:06:51.745 I/halo    ( 2398): at Start talking @ 540 847
+12-29 16:06:51.745 I/halo    ( 2398): at Listen for “Halo” @ 540 1681
+12-29 16:06:51.746 I/halo    ( 2398): at Live view @ 540 1874
+12-29 16:06:51.746 I/halo    ( 2398): at Send task @ 943 2064
+12-29 16:17:21.452 I/halo    ( 2398): at Cancel @ 320 2100
+12-29 16:17:21.458 I/halo    ( 2398): at Do it @ 758 2100
+12-29 16:17:24.914 I/halo    ( 2398): heard: get the test files
+12-29 16:17:29.061 I/halo    ( 2398): task: get the test files
+12-29 16:17:30.001 I/halo    ( 2398): step 1 after 72 ms: {"do": "web", "say": "Opening the page", "op": "open", "url": "http://10.0.2.2:8090/"}
+12-29 16:17:31.475 I/halo    ( 2398): at Stop @ 773 2089
+12-29 16:17:31.561 I/halo    ( 2398): at Close @ 990 215
+12-29 16:17:31.561 I/halo    ( 2398): at Back @ 280 2190
+12-29 16:17:31.561 I/halo    ( 2398): at Files on this page @ 799 2190
+12-29 16:17:31.798 I/halo    ( 2398): at Stop @ 861 2089
+12-29 16:17:32.480 I/halo    ( 2398): at Stop @ 847 2089
+12-29 16:17:33.939 I/halo    ( 2398): web open: Done. <page>
+12-29 16:17:33.939 I/halo    ( 2398): Title: Test files
+12-29 16:17:33.939 I/halo    ( 2398): Address: http://10.0.2.2:8090/
+12-29 16:17:33.939 I/halo    ( 2398): Seen down to 100%
+12-29 16:17:33.939 I/halo    ( 2398): [1] link "The report"
+12-29 16:17:33.939 I/halo    ( 2398): [2] link "Photo set"
+12-29 16:17:33.939 I/halo    ( 2398): [3] link "Music"
+12-29 16:17:33.939 I/halo    ( 2398): [4] link "Notes"
+12-29 16:17:33.939 I/halo    ( 2398): [5] link "Big one"
+12-29 16:17:33.939 I/halo    ( 2398): Text:
+12-29 16:17:33.939 I/halo    ( 2398): Files
+12-29 16:17:33.939 I/halo    ( 2398): The report⬇ Photo set⬇ Music⬇ Notes⬇ Big one
+12-29 16:17:33.939 I/halo    ( 2398): </page>
+12-29 16:17:34.180 I/halo    ( 2398): step 2 after 79 ms: {"do": "web", "say": "Looking for files", "op": "files"}
+12-29 16:17:34.826 I/halo    ( 2398): web files: Done. Files on this page:
+12-29 16:17:34.826 I/halo    ( 2398): <page>
+12-29 16:17:34.826 I/halo    ( 2398): [1] Documents: report.pdf — The report
+12-29 16:17:34.826 I/halo    ( 2398): [2] Archives: photo-set.zip — Photo set
+12-29 16:17:34.826 I/halo    ( 2398): [3] Audio: music.mp3 — Music
+12-29 16:17:34.826 I/halo    ( 2398): [4] Documents: notes.txt — Notes
+12-29 16:17:34.826 I/halo    ( 2398): [5] Apps: big.bin — Big one
+12-29 16:17:34.826 I/halo    ( 2398): </page>
+12-29 16:17:35.143 I/halo    ( 2398): step 3 after 137 ms: {"do": "web", "say": "Downloading", "op": "get", "n": "all"}
+12-29 16:17:35.714 I/halo    ( 2398): fetch: refused (403): asking again as a computer
+12-29 16:17:35.756 I/halo    ( 2398): fetch: that worked
+12-29 16:17:36.022 I/halo    ( 2398): fetch: saved, 124 B
+12-29 16:17:36.153 I/halo    ( 2398): fetch: the link was out of date: the page has a new one
+12-29 16:17:36.178 I/halo    ( 2398): fetch: that worked
+12-29 16:17:36.321 I/halo    ( 2398): fetch: saved, 114 B
+12-29 16:17:36.372 I/halo    ( 2398): fetch: a web page came instead of the file: going on with music.mp3 on it
+12-29 16:17:36.457 I/halo    ( 2398): fetch: that worked
+12-29 16:17:36.509 I/halo    ( 2398): fetch: saved, 4.9 KB
+12-29 16:17:36.558 I/halo    ( 2398): fetch: the server is busy (503): trying again in 3 seconds
+12-29 16:17:39.612 I/halo    ( 2398): fetch: that worked
+12-29 16:17:39.876 I/halo    ( 2398): fetch: saved, 5 B
+12-29 16:17:40.484 I/halo    ( 2398): fetch: unexpected end of stream: going on from 977 KB
+12-29 16:17:43.564 I/halo    ( 2398): fetch: that worked
+12-29 16:17:43.698 I/halo    ( 2398): fetch: saved, 2.9 MB
+12-29 16:17:43.699 I/halo    ( 2398): web get: Done. 5 files are downloaded. They are in Downloads, in the folder Downloader.
+12-29 16:17:43.886 I/halo    ( 2398): step 4 after 83 ms: {"do": "done", "say": "All there", "tell": true}
+12-29 16:17:43.886 I/halo    ( 2398): done: All there
+12-29 16:17:43.887 I/halo    ( 2398): tells
+12-29 16:17:47.941 I/halo    ( 2398): touch 4 device -1
+12-29 16:17:55.893 I/halo    ( 2398): at Cancel @ 320 2100
+12-29 16:17:55.901 I/halo    ( 2398): at Do it @ 758 2100
+12-29 16:17:59.249 I/halo    ( 2398): heard: search the web for rain
+12-29 16:18:02.667 I/halo    ( 2398): task: search the web for rain
+12-29 16:18:03.993 I/halo    ( 2398): step 1 after 139 ms: {"do": "web", "say": "Searching", "op": "open", "url": "http://10.0.2.2:8090/turnedaway?q=rain"}
+12-29 16:18:04.527 I/halo    ( 2398): at Close @ 990 215
+12-29 16:18:04.531 I/halo    ( 2398): at Back @ 280 2190
+12-29 16:18:04.531 I/halo    ( 2398): at Files on this page @ 799 2190
+12-29 16:18:07.056 I/halo    ( 2398): web: turned away, tries duckduckgo.com
+12-29 16:18:16.622 I/halo    ( 2398): web open: Done. <page>
+12-29 16:18:16.622 I/halo    ( 2398): Title: rain at DuckDuckGo
+12-29 16:18:16.622 I/halo    ( 2398): Address: https://duckduckgo.com/?q=rain&ia=web
+12-29 16:18:16.622 I/halo    ( 2398): Seen down to 18%
+12-29 16:18:16.622 I/halo    ( 2398): [1] link "DuckDuckGo home"
+12-29 16:18:16.622 I/halo    ( 2398): [2] button "All Results"
+12-29 16:18:16.622 I/halo    ( 2398): [3] text box "Search privately" contains "rain"
+12-29 16:18:16.622 I/halo    ( 2398): [4] button "Clear"
+12-29 16:18:16.622 I/halo    ( 2398): [5] button "Search"
+12-29 16:18:16.622 I/halo    ( 2398): [6] link "Ask Duck.ai"
+12-29 16:18:16.622 I/halo    ( 2398): [7] button "Open menu"
+12-29 16:18:16.622 I/halo    ( 2398): [8] link "All"
+12-29 16:18:16.622 I/halo    ( 2398): [9] link "Images"
+12-29 16:18:16.622 I/halo    ( 2398): [10] link "Videos"
+12-29 16:18:16.622 I/halo    ( 2398): [11] link "News"
+12-29 16:18:16.622 I/halo    ( 2398): [12] link "Maps"
+12-29 16:18:16.622 I/halo    ( 2398): [13] link "Shopping"
+12-29 16:18:16.622 I/halo    ( 2398): [14] link "Stock"
+12-29 16:18:16.622 I/halo    ( 2398): [15] link "About"
+12-29 16:18:16.622 I/halo    ( 2398): [16] link "Search Assist"
+12-29 16:18:16.622 I/halo    ( 2398): [17] button "Search Settings"
+12-29 16:18:16.622 I/halo    ( 2398): [18] button "
+12-29 16:18:16.938 I/halo    ( 2398): step 2 after 232 ms: {"do": "done", "say": "Searched"}
+12-29 16:18:16.942 I/halo    ( 2398): done: Searched
+12-29 16:18:16.949 I/halo    ( 2398): tells
+12-29 16:18:18.372 I/halo    ( 2398): touch 4 device -1
+12-29 16:18:26.127 I/halo    ( 2398): at Cancel @ 320 2100
+12-29 16:18:26.145 I/halo    ( 2398): at Do it @ 758 2100
+12-29 16:18:29.708 I/halo    ( 2398): heard: fill in the web form
+12-29 16:18:32.756 I/halo    ( 2398): task: fill in the web form

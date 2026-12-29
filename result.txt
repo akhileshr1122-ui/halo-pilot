@@ -1,0 +1,21 @@
+PASS the release build has all its parts
+PASS the test build installs
+PASS the app makes its own key
+PASS the helper is ready
+PASS phone control turns on
+PASS setup is over and the start screen shows
+PASS the halo's light works
+PASS hears: get the test files
+PASS opens its own browser and reads the page
+PASS finds the files
+PASS looks for a way past a refusal
+PASS finds the new link
+PASS goes on from a page to the file
+PASS goes on where it broke off
+PASS all five are there
+PASS five files are in Downloads
+PASS the broken one is whole again
+PASS hears: search the web for rain
+PASS one search engine says no, so it asks another
+PASS and goes on
+PASS hears: fill in the web form
