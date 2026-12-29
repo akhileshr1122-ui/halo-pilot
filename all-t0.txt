@@ -1,0 +1,2030 @@
+--------- beginning of main
+12-29 15:27:07.516 I/halo    ( 2254): at Allow @ 293 673
+12-29 15:27:15.255 I/halo    ( 2339): at Open Accessibility @ 426 1469
+12-29 15:27:15.255 I/halo    ( 2339): at Open App info @ 382 1648
+12-29 15:27:19.519 I/halo    ( 2339): ready
+12-29 15:27:19.921 I/halo    ( 2339): at Safety and settings @ 959 236
+12-29 15:27:19.921 I/halo    ( 2339): at Start talking @ 540 847
+12-29 15:27:19.922 I/halo    ( 2339): at Listen for “Halo” @ 540 1681
+12-29 15:27:19.922 I/halo    ( 2339): at Live view @ 540 1874
+12-29 15:27:19.922 I/halo    ( 2339): at Send task @ 943 2064
+12-29 15:28:33.254 I/halo    ( 2339): at Cancel @ 320 2100
+12-29 15:28:33.254 I/halo    ( 2339): at Do it @ 758 2100
+12-29 15:28:36.816 I/halo    ( 2339): heard: get the test files
+12-29 15:28:40.351 I/halo    ( 2339): task: get the test files
+12-29 15:28:41.204 I/halo    ( 2339): step 1 after 33 ms: {"do": "web", "say": "Opening the page", "op": "open", "url": "http://10.0.2.2:8090/"}
+12-29 15:28:42.609 I/halo    ( 2339): at Stop @ 773 2089
+12-29 15:28:42.710 I/halo    ( 2339): at Close @ 990 215
+12-29 15:28:42.710 I/halo    ( 2339): at Back @ 280 2190
+12-29 15:28:42.710 I/halo    ( 2339): at Files on this page @ 799 2190
+12-29 15:28:42.886 I/halo    ( 2339): at Stop @ 853 2089
+12-29 15:28:43.705 I/halo    ( 2339): at Stop @ 847 2089
+12-29 15:28:44.652 I/halo    ( 2339): web open: Done. <page>
+12-29 15:28:44.652 I/halo    ( 2339): Title: Test files
+12-29 15:28:44.652 I/halo    ( 2339): Address: http://10.0.2.2:8090/
+12-29 15:28:44.652 I/halo    ( 2339): Seen down to 100%
+12-29 15:28:44.652 I/halo    ( 2339): [1] link "The report"
+12-29 15:28:44.652 I/halo    ( 2339): [2] link "Photo set"
+12-29 15:28:44.652 I/halo    ( 2339): [3] link "Music"
+12-29 15:28:44.652 I/halo    ( 2339): [4] link "Notes"
+12-29 15:28:44.652 I/halo    ( 2339): [5] link "Big one"
+12-29 15:28:44.652 I/halo    ( 2339): Text:
+12-29 15:28:44.652 I/halo    ( 2339): Files
+12-29 15:28:44.652 I/halo    ( 2339): The report⬇ Photo set⬇ Music⬇ Notes⬇ Big one
+12-29 15:28:44.652 I/halo    ( 2339): </page>
+12-29 15:28:45.028 I/halo    ( 2339): step 2 after 44 ms: {"do": "web", "say": "Looking for files", "op": "files"}
+12-29 15:28:45.382 I/halo    ( 2339): web files: Done. Files on this page:
+12-29 15:28:45.382 I/halo    ( 2339): <page>
+12-29 15:28:45.382 I/halo    ( 2339): [1] Documents: report.pdf — The report
+12-29 15:28:45.382 I/halo    ( 2339): [2] Archives: photo-set.zip — Photo set
+12-29 15:28:45.382 I/halo    ( 2339): [3] Audio: music.mp3 — Music
+12-29 15:28:45.382 I/halo    ( 2339): [4] Documents: notes.txt — Notes
+12-29 15:28:45.382 I/halo    ( 2339): [5] Apps: big.bin — Big one
+12-29 15:28:45.382 I/halo    ( 2339): </page>
+12-29 15:28:45.547 I/halo    ( 2339): step 3 after 78 ms: {"do": "web", "say": "Downloading", "op": "get", "n": "all"}
+12-29 15:28:46.159 I/halo    ( 2339): fetch: refused (403): asking again as a computer
+12-29 15:28:46.172 I/halo    ( 2339): fetch: that worked
+12-29 15:28:46.306 I/halo    ( 2339): fetch: saved, 124 B
+12-29 15:28:46.408 I/halo    ( 2339): fetch: the link was out of date: the page has a new one
+12-29 15:28:46.471 I/halo    ( 2339): fetch: that worked
+12-29 15:28:46.549 I/halo    ( 2339): fetch: saved, 114 B
+12-29 15:28:46.580 I/halo    ( 2339): fetch: a web page came instead of the file: going on with music.mp3 on it
+12-29 15:28:46.645 I/halo    ( 2339): fetch: that worked
+12-29 15:28:46.752 I/halo    ( 2339): fetch: saved, 4.9 KB
+12-29 15:28:46.781 I/halo    ( 2339): fetch: the server is busy (503): trying again in 3 seconds
+12-29 15:28:49.823 I/halo    ( 2339): fetch: that worked
+12-29 15:28:49.890 I/halo    ( 2339): fetch: saved, 5 B
+12-29 15:28:50.200 I/halo    ( 2339): fetch: unexpected end of stream: going on from 977 KB
+12-29 15:28:52.759 I/halo    ( 2339): fetch: that worked
+12-29 15:28:52.885 I/halo    ( 2339): fetch: saved, 2.9 MB
+12-29 15:28:52.885 I/halo    ( 2339): web get: Done. 5 files are downloaded. They are in Downloads, in the folder Downloader.
+12-29 15:28:53.011 I/halo    ( 2339): step 4 after 63 ms: {"do": "done", "say": "All there", "tell": true}
+12-29 15:28:53.011 I/halo    ( 2339): done: All there
+12-29 15:28:53.017 I/halo    ( 2339): tells
+12-29 15:28:56.728 I/halo    ( 2339): touch 4 device -1
+12-29 15:29:04.888 I/halo    ( 2339): at Cancel @ 320 2100
+12-29 15:29:04.904 I/halo    ( 2339): at Do it @ 758 2100
+12-29 15:29:07.923 I/halo    ( 2339): heard: search the web for rain
+12-29 15:29:10.608 I/halo    ( 2339): task: search the web for rain
+12-29 15:29:11.901 I/halo    ( 2339): step 1 after 40 ms: {"do": "web", "say": "Searching", "op": "open", "url": "http://10.0.2.2:8090/turnedaway?q=rain"}
+12-29 15:29:12.181 I/halo    ( 2339): at Close @ 990 215
+12-29 15:29:12.181 I/halo    ( 2339): at Back @ 280 2190
+12-29 15:29:12.182 I/halo    ( 2339): at Files on this page @ 799 2190
+12-29 15:29:14.353 I/halo    ( 2339): web: turned away, tries duckduckgo.com
+12-29 15:29:19.110 I/halo    ( 2339): web: script: Uncaught TypeError: Cannot read properties of undefined (reading 'minute')
+12-29 15:29:20.471 I/halo    ( 2339): web open: Done. <page>
+12-29 15:29:20.471 I/halo    ( 2339): Title: rain at DuckDuckGo
+12-29 15:29:20.471 I/halo    ( 2339): Address: https://duckduckgo.com/?q=rain&ia=web
+12-29 15:29:20.471 I/halo    ( 2339): Seen down to 18%
+12-29 15:29:20.471 I/halo    ( 2339): [1] link "DuckDuckGo home"
+12-29 15:29:20.471 I/halo    ( 2339): [2] button "All Results"
+12-29 15:29:20.471 I/halo    ( 2339): [3] text box "Search privately" contains "rain"
+12-29 15:29:20.471 I/halo    ( 2339): [4] button "Clear"
+12-29 15:29:20.471 I/halo    ( 2339): [5] button "Search"
+12-29 15:29:20.471 I/halo    ( 2339): [6] link "Ask Duck.ai"
+12-29 15:29:20.471 I/halo    ( 2339): [7] button "Open menu"
+12-29 15:29:20.471 I/halo    ( 2339): [8] link "All"
+12-29 15:29:20.471 I/halo    ( 2339): [9] link "Images"
+12-29 15:29:20.471 I/halo    ( 2339): [10] link "Videos"
+12-29 15:29:20.471 I/halo    ( 2339): [11] link "News"
+12-29 15:29:20.471 I/halo    ( 2339): [12] link "Maps"
+12-29 15:29:20.471 I/halo    ( 2339): [13] link "Shopping"
+12-29 15:29:20.471 I/halo    ( 2339): [14] link "Search Assist"
+12-29 15:29:20.471 I/halo    ( 2339): [15] button "Search Settings"
+12-29 15:29:20.471 I/halo    ( 2339): [16] button "Private"
+12-29 15:29:20.471 I/halo    ( 2339): [17] button "Region"
+12-29 15:29:20.471 I/halo    ( 2339): [18] b
+12-29 15:29:20.591 I/halo    ( 2339): step 2 after 40 ms: {"do": "done", "say": "Searched"}
+12-29 15:29:20.591 I/halo    ( 2339): done: Searched
+12-29 15:29:20.592 I/halo    ( 2339): tells
+12-29 15:29:22.109 I/halo    ( 2339): touch 4 device -1
+12-29 15:29:29.632 I/halo    ( 2339): at Cancel @ 320 2100
+12-29 15:29:29.633 I/halo    ( 2339): at Do it @ 758 2100
+12-29 15:29:32.675 I/halo    ( 2339): heard: fill in the web form
+12-29 15:29:36.044 I/halo    ( 2339): task: fill in the web form
+12-29 15:29:37.162 I/halo    ( 2339): step 1 after 132 ms: {"do": "web", "say": "Opening the form", "op": "open", "url": "http://10.0.2.2:8090/form"}
+12-29 15:29:37.604 I/halo    ( 2339): at Close @ 990 215
+12-29 15:29:37.628 I/halo    ( 2339): at Back @ 280 2190
+12-29 15:29:37.633 I/halo    ( 2339): at Files on this page @ 799 2190
+12-29 15:29:40.034 I/halo    ( 2339): web open: Done. <page>
+12-29 15:29:40.034 I/halo    ( 2339): Title: Form
+12-29 15:29:40.034 I/halo    ( 2339): Address: http://10.0.2.2:8090/form
+12-29 15:29:40.034 I/halo    ( 2339): Seen down to 100%
+12-29 15:29:40.034 I/halo    ( 2339): [1] text box "Your name" (needed)
+12-29 15:29:40.034 I/halo    ( 2339): [2] secret box, only for the user "Password"
+12-29 15:29:40.034 I/halo    ( 2339): [3] button "Apply now"
+12-29 15:29:40.034 I/halo    ( 2339): Text:
+12-29 15:29:40.034 I/halo    ( 2339): Your name 
+12-29 15:29:40.034 I/halo    ( 2339): Password 
+12-29 15:29:40.034 I/halo    ( 2339): Apply now
+12-29 15:29:40.034 I/halo    ( 2339): </page>
+12-29 15:29:40.318 I/halo    ( 2339): step 2 after 51 ms: {"steps": [{"do": "web", "say": "Name", "op": "type", "n": 1, "text": "Asha"}, {"do": "web", "say": "Password", "op": "type", "n": 2, "text": "x"}, {"do": "web", "say": "Sending", "op": "tap", "n": 3}]}
+12-29 15:29:40.440 I/halo    ( 2339): web type: Done.
+12-29 15:29:40.577 I/halo    ( 2339): web type: Not done. Passwords, codes and card numbers are only for the user. Ask them with question to fill it in here and to say when it is done.
+12-29 15:29:40.676 I/halo    ( 2339): step 4 after 35 ms: {"do": "web", "say": "Sending", "op": "tap", "n": 3}
+12-29 15:29:40.680 I/halo    ( 2339): asks: Send this? | In Halo Pilot, by pressing “Apply now” | 
+12-29 15:29:40.799 I/halo    ( 2339): at Send @ 540 1911
+12-29 15:29:40.819 I/halo    ( 2339): at Change it @ 540 2084
+12-29 15:29:40.819 I/halo    ( 2339): at Don't send @ 540 2247
+12-29 15:29:43.979 I/halo    ( 2339): approved: send
+12-29 15:29:44.634 I/halo    ( 2339): web tap: Done. <page>
+12-29 15:29:44.634 I/halo    ( 2339): Title: Sent
+12-29 15:29:44.634 I/halo    ( 2339): Address: http://10.0.2.2:8090/form
+12-29 15:29:44.634 I/halo    ( 2339): Seen down to 100%
+12-29 15:29:44.634 I/halo    ( 2339): Text:
+12-29 15:29:44.634 I/halo    ( 2339): Thank you Asha
+12-29 15:29:44.634 I/halo    ( 2339): </page>
+12-29 15:29:44.649 I/halo    ( 2339): step 5 after 11 ms: {"do": "done", "say": "The web form is sent", "tell": true}
+12-29 15:29:44.649 I/halo    ( 2339): done: The web form is sent
+12-29 15:29:44.650 I/halo    ( 2339): tells
+12-29 15:29:46.778 I/halo    ( 2339): touch 4 device -1
+12-29 15:29:54.449 I/halo    ( 2339): at Cancel @ 320 2100
+12-29 15:29:54.449 I/halo    ( 2339): at Do it @ 758 2100
+12-29 15:29:57.752 I/halo    ( 2339): heard: do the hopeless thing
+12-29 15:29:59.718 I/halo    ( 2339): task: do the hopeless thing
+12-29 15:30:00.664 I/halo    ( 2339): step 1 after 63 ms: {"do": "stop", "say": "I see no way"}
+12-29 15:30:00.664 I/halo    ( 2339): wants to give up: I see no way
+12-29 15:30:00.722 I/halo    ( 2339): step 2 after 42 ms: {"do": "done", "say": "Found another way"}
+12-29 15:30:00.723 I/halo    ( 2339): done: Found another way
+12-29 15:30:00.728 I/halo    ( 2339): stays quiet
+12-29 15:30:02.319 I/halo    ( 2339): touch 4 device -1
+12-29 15:30:10.062 I/halo    ( 2339): at Cancel @ 320 2100
+12-29 15:30:10.068 I/halo    ( 2339): at Do it @ 758 2100
+12-29 15:30:13.170 I/halo    ( 2339): heard: this comes right the second time
+12-29 15:30:15.527 I/halo    ( 2339): task: this comes right the second time
+12-29 15:30:17.209 I/halo    ( 2339): step 1 after 121 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:17.223 I/halo    ( 2339): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:17.990 I/halo    ( 2339): step 2 after 256 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:18.074 I/halo    ( 2339): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:18.558 I/halo    ( 2339): step 3 after 121 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:18.611 I/halo    ( 2339): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:18.910 I/halo    ( 2339): step 4 after 42 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:18.916 I/halo    ( 2339): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:19.294 I/halo    ( 2339): step 5 after 143 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:19.305 I/halo    ( 2339): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:19.654 I/halo    ( 2339): step 6 after 68 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:19.673 I/halo    ( 2339): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:19.673 I/halo    ( 2339): looks into it: I got stuck on this screen, so I stopped.
+12-29 15:30:19.876 I/halo    ( 2339): step 1 after 43 ms: {"do": "done", "say": "The second try worked"}
+12-29 15:30:19.876 I/halo    ( 2339): done: The second try worked
+12-29 15:30:19.877 I/halo    ( 2339): stays quiet
+12-29 15:30:21.213 I/halo    ( 2339): touch 4 device -1
+12-29 15:30:28.409 I/halo    ( 2339): at Cancel @ 320 2100
+12-29 15:30:28.409 I/halo    ( 2339): at Do it @ 758 2100
+12-29 15:30:31.689 I/halo    ( 2339): heard: something impossible
+12-29 15:30:34.232 I/halo    ( 2339): task: something impossible
+12-29 15:30:35.954 I/halo    ( 2339): step 1 after 240 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:35.968 I/halo    ( 2339): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:36.252 I/halo    ( 2339): step 2 after 40 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:36.260 I/halo    ( 2339): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:36.649 I/halo    ( 2339): step 3 after 66 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:36.657 I/halo    ( 2339): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:36.964 I/halo    ( 2339): step 4 after 61 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:36.966 I/halo    ( 2339): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:37.305 I/halo    ( 2339): step 5 after 85 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:37.313 I/halo    ( 2339): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:37.641 I/halo    ( 2339): step 6 after 60 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:37.690 I/halo    ( 2339): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:37.690 I/halo    ( 2339): looks into it: I got stuck on this screen, so I stopped.
+12-29 15:30:37.968 I/halo    ( 2339): step 1 after 157 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:37.979 I/halo    ( 2339): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:38.395 I/halo    ( 2339): step 2 after 108 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:38.399 I/halo    ( 2339): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:38.801 I/halo    ( 2339): step 3 after 156 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:38.804 I/halo    ( 2339): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:39.120 I/halo    ( 2339): step 4 after 78 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:39.127 I/halo    ( 2339): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:39.494 I/halo    ( 2339): step 5 after 127 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:39.508 I/halo    ( 2339): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:39.892 I/halo    ( 2339): step 6 after 123 ms: {"do": "tap", "say": "Trying", "id": 999}
+12-29 15:30:39.902 I/halo    ( 2339): RESULT: Not done. There is no item 999 on the screen.
+12-29 15:30:39.902 I/halo    ( 2339): ended: I got stuck on this screen, so I stopped.
+12-29 15:30:40.211 I/halo    ( 2339): at Close @ 540 2236
+12-29 15:30:47.266 I/halo    ( 2339): sharp row: 480 MB, once. Tap to download it
+12-29 15:30:47.359 I/halo    ( 2339): at Back @ 121 236
+12-29 15:30:47.359 I/halo    ( 2339): at Fast mode @ 540 682
+12-29 15:30:47.359 I/halo    ( 2339): at Speak answers @ 540 895
+12-29 15:30:47.359 I/halo    ( 2339): at Listen when locked @ 540 1082
+12-29 15:30:47.359 I/halo    ( 2339): at Teach Halo your voice @ 540 1286
+12-29 15:30:47.359 I/halo    ( 2339): at Wake-up phrase @ 540 1481
+12-29 15:30:47.359 I/halo    ( 2339): at Halo's voice @ 540 1676
+12-29 15:30:47.359 I/halo    ( 2339): at What Halo knows @ 540 1871
+12-29 15:30:47.360 I/halo    ( 2339): at Your TV @ 540 2066
+12-29 15:30:47.360 I/halo    ( 2339): at Halo TV @ 540 2261
+12-29 15:30:47.360 I/halo    ( 2339): at Routines @ 540 2456
+12-29 15:30:47.360 I/halo    ( 2339): at Browser and downloads @ 540 2651
+12-29 15:30:47.360 I/halo    ( 2339): at Alarms and reminders @ 540 2846
+12-29 15:30:47.360 I/halo    ( 2339): at Better hearing @ 540 3041
+12-29 15:30:47.360 I/halo    ( 2339): at Test hearing with music @ 540 3236
+12-29 15:30:47.360 I/halo    ( 2339): at Problems @ 540 3431
+12-29 15:30:47.360 I/halo    ( 2339): at What Halo heard @ 540 3626
+12-29 15:30:47.360 I/halo    ( 2339): at Lower music when I speak @ 540 3778
+12-29 15:30:47.360 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3985
+12-29 15:30:47.360 I/halo    ( 2339): at Allow files @ 540 4209
+12-29 15:30:47.360 I/halo    ( 2339): at Choose blocked apps @ 540 4404
+12-29 15:30:48.161 I/halo    ( 2339): at Back @ 121 136
+12-29 15:30:48.161 I/halo    ( 2339): at Fast mode @ 540 582
+12-29 15:30:48.161 I/halo    ( 2339): at Speak answers @ 540 795
+12-29 15:30:48.161 I/halo    ( 2339): at Listen when locked @ 540 982
+12-29 15:30:48.161 I/halo    ( 2339): at Teach Halo your voice @ 540 1186
+12-29 15:30:48.161 I/halo    ( 2339): at Wake-up phrase @ 540 1381
+12-29 15:30:48.161 I/halo    ( 2339): at Halo's voice @ 540 1576
+12-29 15:30:48.161 I/halo    ( 2339): at What Halo knows @ 540 1771
+12-29 15:30:48.161 I/halo    ( 2339): at Your TV @ 540 1966
+12-29 15:30:48.161 I/halo    ( 2339): at Halo TV @ 540 2161
+12-29 15:30:48.161 I/halo    ( 2339): at Routines @ 540 2356
+12-29 15:30:48.161 I/halo    ( 2339): at Browser and downloads @ 540 2551
+12-29 15:30:48.161 I/halo    ( 2339): at Alarms and reminders @ 540 2746
+12-29 15:30:48.161 I/halo    ( 2339): at Better hearing @ 540 2941
+12-29 15:30:48.161 I/halo    ( 2339): at Test hearing with music @ 540 3136
+12-29 15:30:48.161 I/halo    ( 2339): at Problems @ 540 3331
+12-29 15:30:48.161 I/halo    ( 2339): at What Halo heard @ 540 3526
+12-29 15:30:48.161 I/halo    ( 2339): at Lower music when I speak @ 540 3678
+12-29 15:30:48.161 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3885
+12-29 15:30:48.161 I/halo    ( 2339): at Allow files @ 540 4109
+12-29 15:30:48.161 I/halo    ( 2339): at Choose blocked apps @ 540 4304
+12-29 15:30:48.183 I/halo    ( 2339): at Back @ 121 68
+12-29 15:30:48.183 I/halo    ( 2339): at Fast mode @ 540 514
+12-29 15:30:48.183 I/halo    ( 2339): at Speak answers @ 540 727
+12-29 15:30:48.183 I/halo    ( 2339): at Listen when locked @ 540 914
+12-29 15:30:48.184 I/halo    ( 2339): at Teach Halo your voice @ 540 1118
+12-29 15:30:48.184 I/halo    ( 2339): at Wake-up phrase @ 540 1313
+12-29 15:30:48.184 I/halo    ( 2339): at Halo's voice @ 540 1508
+12-29 15:30:48.184 I/halo    ( 2339): at What Halo knows @ 540 1703
+12-29 15:30:48.184 I/halo    ( 2339): at Your TV @ 540 1898
+12-29 15:30:48.184 I/halo    ( 2339): at Halo TV @ 540 2093
+12-29 15:30:48.184 I/halo    ( 2339): at Routines @ 540 2288
+12-29 15:30:48.184 I/halo    ( 2339): at Browser and downloads @ 540 2483
+12-29 15:30:48.184 I/halo    ( 2339): at Alarms and reminders @ 540 2678
+12-29 15:30:48.184 I/halo    ( 2339): at Better hearing @ 540 2873
+12-29 15:30:48.185 I/halo    ( 2339): at Test hearing with music @ 540 3068
+12-29 15:30:48.185 I/halo    ( 2339): at Problems @ 540 3263
+12-29 15:30:48.185 I/halo    ( 2339): at What Halo heard @ 540 3458
+12-29 15:30:48.185 I/halo    ( 2339): at Lower music when I speak @ 540 3610
+12-29 15:30:48.185 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3817
+12-29 15:30:48.185 I/halo    ( 2339): at Allow files @ 540 4041
+12-29 15:30:48.185 I/halo    ( 2339): at Choose blocked apps @ 540 4236
+12-29 15:30:48.196 I/halo    ( 2339): at Back @ 121 8
+12-29 15:30:48.196 I/halo    ( 2339): at Fast mode @ 540 454
+12-29 15:30:48.196 I/halo    ( 2339): at Speak answers @ 540 667
+12-29 15:30:48.196 I/halo    ( 2339): at Listen when locked @ 540 854
+12-29 15:30:48.196 I/halo    ( 2339): at Teach Halo your voice @ 540 1058
+12-29 15:30:48.196 I/halo    ( 2339): at Wake-up phrase @ 540 1253
+12-29 15:30:48.196 I/halo    ( 2339): at Halo's voice @ 540 1448
+12-29 15:30:48.196 I/halo    ( 2339): at What Halo knows @ 540 1643
+12-29 15:30:48.196 I/halo    ( 2339): at Your TV @ 540 1838
+12-29 15:30:48.196 I/halo    ( 2339): at Halo TV @ 540 2033
+12-29 15:30:48.196 I/halo    ( 2339): at Routines @ 540 2228
+12-29 15:30:48.196 I/halo    ( 2339): at Browser and downloads @ 540 2423
+12-29 15:30:48.196 I/halo    ( 2339): at Alarms and reminders @ 540 2618
+12-29 15:30:48.196 I/halo    ( 2339): at Better hearing @ 540 2813
+12-29 15:30:48.196 I/halo    ( 2339): at Test hearing with music @ 540 3008
+12-29 15:30:48.196 I/halo    ( 2339): at Problems @ 540 3203
+12-29 15:30:48.196 I/halo    ( 2339): at What Halo heard @ 540 3398
+12-29 15:30:48.196 I/halo    ( 2339): at Lower music when I speak @ 540 3550
+12-29 15:30:48.196 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3757
+12-29 15:30:48.196 I/halo    ( 2339): at Allow files @ 540 3981
+12-29 15:30:48.196 I/halo    ( 2339): at Choose blocked apps @ 540 4176
+12-29 15:30:48.215 I/halo    ( 2339): at Back @ 121 -78
+12-29 15:30:48.215 I/halo    ( 2339): at Fast mode @ 540 368
+12-29 15:30:48.215 I/halo    ( 2339): at Speak answers @ 540 581
+12-29 15:30:48.215 I/halo    ( 2339): at Listen when locked @ 540 768
+12-29 15:30:48.215 I/halo    ( 2339): at Teach Halo your voice @ 540 972
+12-29 15:30:48.215 I/halo    ( 2339): at Wake-up phrase @ 540 1167
+12-29 15:30:48.215 I/halo    ( 2339): at Halo's voice @ 540 1362
+12-29 15:30:48.215 I/halo    ( 2339): at What Halo knows @ 540 1557
+12-29 15:30:48.215 I/halo    ( 2339): at Your TV @ 540 1752
+12-29 15:30:48.215 I/halo    ( 2339): at Halo TV @ 540 1947
+12-29 15:30:48.216 I/halo    ( 2339): at Routines @ 540 2142
+12-29 15:30:48.216 I/halo    ( 2339): at Browser and downloads @ 540 2337
+12-29 15:30:48.216 I/halo    ( 2339): at Alarms and reminders @ 540 2532
+12-29 15:30:48.216 I/halo    ( 2339): at Better hearing @ 540 2727
+12-29 15:30:48.216 I/halo    ( 2339): at Test hearing with music @ 540 2922
+12-29 15:30:48.216 I/halo    ( 2339): at Problems @ 540 3117
+12-29 15:30:48.216 I/halo    ( 2339): at What Halo heard @ 540 3312
+12-29 15:30:48.216 I/halo    ( 2339): at Lower music when I speak @ 540 3464
+12-29 15:30:48.216 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3671
+12-29 15:30:48.216 I/halo    ( 2339): at Allow files @ 540 3895
+12-29 15:30:48.216 I/halo    ( 2339): at Choose blocked apps @ 540 4090
+12-29 15:30:48.254 I/halo    ( 2339): at Back @ 121 -148
+12-29 15:30:48.254 I/halo    ( 2339): at Fast mode @ 540 298
+12-29 15:30:48.254 I/halo    ( 2339): at Speak answers @ 540 511
+12-29 15:30:48.254 I/halo    ( 2339): at Listen when locked @ 540 698
+12-29 15:30:48.254 I/halo    ( 2339): at Teach Halo your voice @ 540 902
+12-29 15:30:48.254 I/halo    ( 2339): at Wake-up phrase @ 540 1097
+12-29 15:30:48.254 I/halo    ( 2339): at Halo's voice @ 540 1292
+12-29 15:30:48.254 I/halo    ( 2339): at What Halo knows @ 540 1487
+12-29 15:30:48.254 I/halo    ( 2339): at Your TV @ 540 1682
+12-29 15:30:48.254 I/halo    ( 2339): at Halo TV @ 540 1877
+12-29 15:30:48.254 I/halo    ( 2339): at Routines @ 540 2072
+12-29 15:30:48.254 I/halo    ( 2339): at Browser and downloads @ 540 2267
+12-29 15:30:48.254 I/halo    ( 2339): at Alarms and reminders @ 540 2462
+12-29 15:30:48.256 I/halo    ( 2339): at Better hearing @ 540 2657
+12-29 15:30:48.256 I/halo    ( 2339): at Test hearing with music @ 540 2852
+12-29 15:30:48.256 I/halo    ( 2339): at Problems @ 540 3047
+12-29 15:30:48.256 I/halo    ( 2339): at What Halo heard @ 540 3242
+12-29 15:30:48.256 I/halo    ( 2339): at Lower music when I speak @ 540 3394
+12-29 15:30:48.256 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3601
+12-29 15:30:48.256 I/halo    ( 2339): at Allow files @ 540 3825
+12-29 15:30:48.256 I/halo    ( 2339): at Choose blocked apps @ 540 4020
+12-29 15:30:48.279 I/halo    ( 2339): at Back @ 121 -272
+12-29 15:30:48.279 I/halo    ( 2339): at Fast mode @ 540 174
+12-29 15:30:48.279 I/halo    ( 2339): at Speak answers @ 540 387
+12-29 15:30:48.279 I/halo    ( 2339): at Listen when locked @ 540 574
+12-29 15:30:48.279 I/halo    ( 2339): at Teach Halo your voice @ 540 778
+12-29 15:30:48.279 I/halo    ( 2339): at Wake-up phrase @ 540 973
+12-29 15:30:48.279 I/halo    ( 2339): at Halo's voice @ 540 1168
+12-29 15:30:48.279 I/halo    ( 2339): at What Halo knows @ 540 1363
+12-29 15:30:48.279 I/halo    ( 2339): at Your TV @ 540 1558
+12-29 15:30:48.279 I/halo    ( 2339): at Halo TV @ 540 1753
+12-29 15:30:48.279 I/halo    ( 2339): at Routines @ 540 1948
+12-29 15:30:48.279 I/halo    ( 2339): at Browser and downloads @ 540 2143
+12-29 15:30:48.279 I/halo    ( 2339): at Alarms and reminders @ 540 2338
+12-29 15:30:48.279 I/halo    ( 2339): at Better hearing @ 540 2533
+12-29 15:30:48.279 I/halo    ( 2339): at Test hearing with music @ 540 2728
+12-29 15:30:48.279 I/halo    ( 2339): at Problems @ 540 2923
+12-29 15:30:48.279 I/halo    ( 2339): at What Halo heard @ 540 3118
+12-29 15:30:48.279 I/halo    ( 2339): at Lower music when I speak @ 540 3270
+12-29 15:30:48.279 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3477
+12-29 15:30:48.279 I/halo    ( 2339): at Allow files @ 540 3701
+12-29 15:30:48.279 I/halo    ( 2339): at Choose blocked apps @ 540 3896
+12-29 15:30:48.317 I/halo    ( 2339): at Back @ 121 -364
+12-29 15:30:48.317 I/halo    ( 2339): at Fast mode @ 540 82
+12-29 15:30:48.317 I/halo    ( 2339): at Speak answers @ 540 295
+12-29 15:30:48.317 I/halo    ( 2339): at Listen when locked @ 540 482
+12-29 15:30:48.317 I/halo    ( 2339): at Teach Halo your voice @ 540 686
+12-29 15:30:48.318 I/halo    ( 2339): at Wake-up phrase @ 540 881
+12-29 15:30:48.318 I/halo    ( 2339): at Halo's voice @ 540 1076
+12-29 15:30:48.318 I/halo    ( 2339): at What Halo knows @ 540 1271
+12-29 15:30:48.318 I/halo    ( 2339): at Your TV @ 540 1466
+12-29 15:30:48.318 I/halo    ( 2339): at Halo TV @ 540 1661
+12-29 15:30:48.318 I/halo    ( 2339): at Routines @ 540 1856
+12-29 15:30:48.318 I/halo    ( 2339): at Browser and downloads @ 540 2051
+12-29 15:30:48.318 I/halo    ( 2339): at Alarms and reminders @ 540 2246
+12-29 15:30:48.318 I/halo    ( 2339): at Better hearing @ 540 2441
+12-29 15:30:48.318 I/halo    ( 2339): at Test hearing with music @ 540 2636
+12-29 15:30:48.318 I/halo    ( 2339): at Problems @ 540 2831
+12-29 15:30:48.319 I/halo    ( 2339): at What Halo heard @ 540 3026
+12-29 15:30:48.319 I/halo    ( 2339): at Lower music when I speak @ 540 3178
+12-29 15:30:48.319 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3385
+12-29 15:30:48.319 I/halo    ( 2339): at Allow files @ 540 3609
+12-29 15:30:48.320 I/halo    ( 2339): at Choose blocked apps @ 540 3804
+12-29 15:30:48.385 I/halo    ( 2339): at Back @ 121 -520
+12-29 15:30:48.385 I/halo    ( 2339): at Fast mode @ 540 -74
+12-29 15:30:48.385 I/halo    ( 2339): at Speak answers @ 540 139
+12-29 15:30:48.385 I/halo    ( 2339): at Listen when locked @ 540 326
+12-29 15:30:48.385 I/halo    ( 2339): at Teach Halo your voice @ 540 530
+12-29 15:30:48.385 I/halo    ( 2339): at Wake-up phrase @ 540 725
+12-29 15:30:48.385 I/halo    ( 2339): at Halo's voice @ 540 920
+12-29 15:30:48.385 I/halo    ( 2339): at What Halo knows @ 540 1115
+12-29 15:30:48.385 I/halo    ( 2339): at Your TV @ 540 1310
+12-29 15:30:48.385 I/halo    ( 2339): at Halo TV @ 540 1505
+12-29 15:30:48.385 I/halo    ( 2339): at Routines @ 540 1700
+12-29 15:30:48.385 I/halo    ( 2339): at Browser and downloads @ 540 1895
+12-29 15:30:48.385 I/halo    ( 2339): at Alarms and reminders @ 540 2090
+12-29 15:30:48.385 I/halo    ( 2339): at Better hearing @ 540 2285
+12-29 15:30:48.385 I/halo    ( 2339): at Test hearing with music @ 540 2480
+12-29 15:30:48.385 I/halo    ( 2339): at Problems @ 540 2675
+12-29 15:30:48.385 I/halo    ( 2339): at What Halo heard @ 540 2870
+12-29 15:30:48.385 I/halo    ( 2339): at Lower music when I speak @ 540 3022
+12-29 15:30:48.385 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3229
+12-29 15:30:48.385 I/halo    ( 2339): at Allow files @ 540 3453
+12-29 15:30:48.385 I/halo    ( 2339): at Choose blocked apps @ 540 3648
+12-29 15:30:48.396 I/halo    ( 2339): at Back @ 121 -792
+12-29 15:30:48.396 I/halo    ( 2339): at Fast mode @ 540 -346
+12-29 15:30:48.396 I/halo    ( 2339): at Speak answers @ 540 -133
+12-29 15:30:48.396 I/halo    ( 2339): at Listen when locked @ 540 54
+12-29 15:30:48.396 I/halo    ( 2339): at Teach Halo your voice @ 540 258
+12-29 15:30:48.396 I/halo    ( 2339): at Wake-up phrase @ 540 453
+12-29 15:30:48.396 I/halo    ( 2339): at Halo's voice @ 540 648
+12-29 15:30:48.396 I/halo    ( 2339): at What Halo knows @ 540 843
+12-29 15:30:48.396 I/halo    ( 2339): at Your TV @ 540 1038
+12-29 15:30:48.396 I/halo    ( 2339): at Halo TV @ 540 1233
+12-29 15:30:48.396 I/halo    ( 2339): at Routines @ 540 1428
+12-29 15:30:48.396 I/halo    ( 2339): at Browser and downloads @ 540 1623
+12-29 15:30:48.396 I/halo    ( 2339): at Alarms and reminders @ 540 1818
+12-29 15:30:48.396 I/halo    ( 2339): at Better hearing @ 540 2013
+12-29 15:30:48.396 I/halo    ( 2339): at Test hearing with music @ 540 2208
+12-29 15:30:48.396 I/halo    ( 2339): at Problems @ 540 2403
+12-29 15:30:48.396 I/halo    ( 2339): at What Halo heard @ 540 2598
+12-29 15:30:48.396 I/halo    ( 2339): at Lower music when I speak @ 540 2750
+12-29 15:30:48.396 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 2957
+12-29 15:30:48.396 I/halo    ( 2339): at Allow files @ 540 3181
+12-29 15:30:48.396 I/halo    ( 2339): at Choose blocked apps @ 540 3376
+12-29 15:30:48.417 I/halo    ( 2339): at Back @ 121 -852
+12-29 15:30:48.417 I/halo    ( 2339): at Fast mode @ 540 -406
+12-29 15:30:48.417 I/halo    ( 2339): at Speak answers @ 540 -193
+12-29 15:30:48.417 I/halo    ( 2339): at Listen when locked @ 540 -6
+12-29 15:30:48.417 I/halo    ( 2339): at Teach Halo your voice @ 540 198
+12-29 15:30:48.417 I/halo    ( 2339): at Wake-up phrase @ 540 393
+12-29 15:30:48.418 I/halo    ( 2339): at Halo's voice @ 540 588
+12-29 15:30:48.418 I/halo    ( 2339): at What Halo knows @ 540 783
+12-29 15:30:48.418 I/halo    ( 2339): at Your TV @ 540 978
+12-29 15:30:48.418 I/halo    ( 2339): at Halo TV @ 540 1173
+12-29 15:30:48.418 I/halo    ( 2339): at Routines @ 540 1368
+12-29 15:30:48.418 I/halo    ( 2339): at Browser and downloads @ 540 1563
+12-29 15:30:48.418 I/halo    ( 2339): at Alarms and reminders @ 540 1758
+12-29 15:30:48.418 I/halo    ( 2339): at Better hearing @ 540 1953
+12-29 15:30:48.418 I/halo    ( 2339): at Test hearing with music @ 540 2148
+12-29 15:30:48.418 I/halo    ( 2339): at Problems @ 540 2343
+12-29 15:30:48.418 I/halo    ( 2339): at What Halo heard @ 540 2538
+12-29 15:30:48.418 I/halo    ( 2339): at Lower music when I speak @ 540 2690
+12-29 15:30:48.418 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 2897
+12-29 15:30:48.418 I/halo    ( 2339): at Allow files @ 540 3121
+12-29 15:30:48.418 I/halo    ( 2339): at Choose blocked apps @ 540 3316
+12-29 15:30:48.530 I/halo    ( 2339): at Back @ 121 -1018
+12-29 15:30:48.530 I/halo    ( 2339): at Fast mode @ 540 -572
+12-29 15:30:48.530 I/halo    ( 2339): at Speak answers @ 540 -359
+12-29 15:30:48.530 I/halo    ( 2339): at Listen when locked @ 540 -172
+12-29 15:30:48.530 I/halo    ( 2339): at Teach Halo your voice @ 540 32
+12-29 15:30:48.530 I/halo    ( 2339): at Wake-up phrase @ 540 227
+12-29 15:30:48.530 I/halo    ( 2339): at Halo's voice @ 540 422
+12-29 15:30:48.530 I/halo    ( 2339): at What Halo knows @ 540 617
+12-29 15:30:48.530 I/halo    ( 2339): at Your TV @ 540 812
+12-29 15:30:48.530 I/halo    ( 2339): at Halo TV @ 540 1007
+12-29 15:30:48.530 I/halo    ( 2339): at Routines @ 540 1202
+12-29 15:30:48.530 I/halo    ( 2339): at Browser and downloads @ 540 1397
+12-29 15:30:48.530 I/halo    ( 2339): at Alarms and reminders @ 540 1592
+12-29 15:30:48.530 I/halo    ( 2339): at Better hearing @ 540 1787
+12-29 15:30:48.530 I/halo    ( 2339): at Test hearing with music @ 540 1982
+12-29 15:30:48.530 I/halo    ( 2339): at Problems @ 540 2177
+12-29 15:30:48.530 I/halo    ( 2339): at What Halo heard @ 540 2372
+12-29 15:30:48.530 I/halo    ( 2339): at Lower music when I speak @ 540 2524
+12-29 15:30:48.530 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 2731
+12-29 15:30:48.530 I/halo    ( 2339): at Allow files @ 540 2955
+12-29 15:30:48.531 I/halo    ( 2339): at Choose blocked apps @ 540 3150
+12-29 15:30:48.559 I/halo    ( 2339): at Back @ 121 -1143
+12-29 15:30:48.560 I/halo    ( 2339): at Fast mode @ 540 -697
+12-29 15:30:48.560 I/halo    ( 2339): at Speak answers @ 540 -484
+12-29 15:30:48.560 I/halo    ( 2339): at Listen when locked @ 540 -297
+12-29 15:30:48.560 I/halo    ( 2339): at Teach Halo your voice @ 540 -93
+12-29 15:30:48.560 I/halo    ( 2339): at Wake-up phrase @ 540 102
+12-29 15:30:48.560 I/halo    ( 2339): at Halo's voice @ 540 297
+12-29 15:30:48.560 I/halo    ( 2339): at What Halo knows @ 540 492
+12-29 15:30:48.560 I/halo    ( 2339): at Your TV @ 540 687
+12-29 15:30:48.560 I/halo    ( 2339): at Halo TV @ 540 882
+12-29 15:30:48.560 I/halo    ( 2339): at Routines @ 540 1077
+12-29 15:30:48.560 I/halo    ( 2339): at Browser and downloads @ 540 1272
+12-29 15:30:48.560 I/halo    ( 2339): at Alarms and reminders @ 540 1467
+12-29 15:30:48.560 I/halo    ( 2339): at Better hearing @ 540 1662
+12-29 15:30:48.560 I/halo    ( 2339): at Test hearing with music @ 540 1857
+12-29 15:30:48.560 I/halo    ( 2339): at Problems @ 540 2052
+12-29 15:30:48.560 I/halo    ( 2339): at What Halo heard @ 540 2247
+12-29 15:30:48.560 I/halo    ( 2339): at Lower music when I speak @ 540 2399
+12-29 15:30:48.560 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 2606
+12-29 15:30:48.560 I/halo    ( 2339): at Allow files @ 540 2830
+12-29 15:30:48.560 I/halo    ( 2339): at Choose blocked apps @ 540 3025
+12-29 15:30:48.602 I/halo    ( 2339): at Back @ 121 -1198
+12-29 15:30:48.602 I/halo    ( 2339): at Fast mode @ 540 -752
+12-29 15:30:48.602 I/halo    ( 2339): at Speak answers @ 540 -539
+12-29 15:30:48.602 I/halo    ( 2339): at Listen when locked @ 540 -352
+12-29 15:30:48.602 I/halo    ( 2339): at Teach Halo your voice @ 540 -148
+12-29 15:30:48.602 I/halo    ( 2339): at Wake-up phrase @ 540 47
+12-29 15:30:48.602 I/halo    ( 2339): at Halo's voice @ 540 242
+12-29 15:30:48.602 I/halo    ( 2339): at What Halo knows @ 540 437
+12-29 15:30:48.602 I/halo    ( 2339): at Your TV @ 540 632
+12-29 15:30:48.602 I/halo    ( 2339): at Halo TV @ 540 827
+12-29 15:30:48.602 I/halo    ( 2339): at Routines @ 540 1022
+12-29 15:30:48.602 I/halo    ( 2339): at Browser and downloads @ 540 1217
+12-29 15:30:48.602 I/halo    ( 2339): at Alarms and reminders @ 540 1412
+12-29 15:30:48.602 I/halo    ( 2339): at Better hearing @ 540 1607
+12-29 15:30:48.602 I/halo    ( 2339): at Test hearing with music @ 540 1802
+12-29 15:30:48.602 I/halo    ( 2339): at Problems @ 540 1997
+12-29 15:30:48.602 I/halo    ( 2339): at What Halo heard @ 540 2192
+12-29 15:30:48.602 I/halo    ( 2339): at Lower music when I speak @ 540 2344
+12-29 15:30:48.602 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 2551
+12-29 15:30:48.602 I/halo    ( 2339): at Allow files @ 540 2775
+12-29 15:30:48.602 I/halo    ( 2339): at Choose blocked apps @ 540 2970
+12-29 15:30:48.631 I/halo    ( 2339): at Back @ 121 -1351
+12-29 15:30:48.631 I/halo    ( 2339): at Fast mode @ 540 -905
+12-29 15:30:48.631 I/halo    ( 2339): at Speak answers @ 540 -692
+12-29 15:30:48.631 I/halo    ( 2339): at Listen when locked @ 540 -505
+12-29 15:30:48.631 I/halo    ( 2339): at Teach Halo your voice @ 540 -301
+12-29 15:30:48.631 I/halo    ( 2339): at Wake-up phrase @ 540 -106
+12-29 15:30:48.631 I/halo    ( 2339): at Halo's voice @ 540 89
+12-29 15:30:48.631 I/halo    ( 2339): at What Halo knows @ 540 284
+12-29 15:30:48.631 I/halo    ( 2339): at Your TV @ 540 479
+12-29 15:30:48.631 I/halo    ( 2339): at Halo TV @ 540 674
+12-29 15:30:48.631 I/halo    ( 2339): at Routines @ 540 869
+12-29 15:30:48.631 I/halo    ( 2339): at Browser and downloads @ 540 1064
+12-29 15:30:48.631 I/halo    ( 2339): at Alarms and reminders @ 540 1259
+12-29 15:30:48.631 I/halo    ( 2339): at Better hearing @ 540 1454
+12-29 15:30:48.632 I/halo    ( 2339): at Test hearing with music @ 540 1649
+12-29 15:30:48.632 I/halo    ( 2339): at Problems @ 540 1844
+12-29 15:30:48.632 I/halo    ( 2339): at What Halo heard @ 540 2039
+12-29 15:30:48.632 I/halo    ( 2339): at Lower music when I speak @ 540 2191
+12-29 15:30:48.632 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 2398
+12-29 15:30:48.632 I/halo    ( 2339): at Allow files @ 540 2622
+12-29 15:30:48.632 I/halo    ( 2339): at Choose blocked apps @ 540 2817
+12-29 15:30:48.665 I/halo    ( 2339): at Back @ 121 -1439
+12-29 15:30:48.665 I/halo    ( 2339): at Fast mode @ 540 -993
+12-29 15:30:48.665 I/halo    ( 2339): at Speak answers @ 540 -780
+12-29 15:30:48.665 I/halo    ( 2339): at Listen when locked @ 540 -593
+12-29 15:30:48.665 I/halo    ( 2339): at Teach Halo your voice @ 540 -389
+12-29 15:30:48.665 I/halo    ( 2339): at Wake-up phrase @ 540 -194
+12-29 15:30:48.665 I/halo    ( 2339): at Halo's voice @ 540 1
+12-29 15:30:48.665 I/halo    ( 2339): at What Halo knows @ 540 196
+12-29 15:30:48.665 I/halo    ( 2339): at Your TV @ 540 391
+12-29 15:30:48.665 I/halo    ( 2339): at Halo TV @ 540 586
+12-29 15:30:48.666 I/halo    ( 2339): at Routines @ 540 781
+12-29 15:30:48.666 I/halo    ( 2339): at Browser and downloads @ 540 976
+12-29 15:30:48.666 I/halo    ( 2339): at Alarms and reminders @ 540 1171
+12-29 15:30:48.666 I/halo    ( 2339): at Better hearing @ 540 1366
+12-29 15:30:48.666 I/halo    ( 2339): at Test hearing with music @ 540 1561
+12-29 15:30:48.666 I/halo    ( 2339): at Problems @ 540 1756
+12-29 15:30:48.666 I/halo    ( 2339): at What Halo heard @ 540 1951
+12-29 15:30:48.666 I/halo    ( 2339): at Lower music when I speak @ 540 2103
+12-29 15:30:48.666 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 2310
+12-29 15:30:48.666 I/halo    ( 2339): at Allow files @ 540 2534
+12-29 15:30:48.666 I/halo    ( 2339): at Choose blocked apps @ 540 2729
+12-29 15:30:48.705 I/halo    ( 2339): at Back @ 121 -1513
+12-29 15:30:48.705 I/halo    ( 2339): at Fast mode @ 540 -1067
+12-29 15:30:48.705 I/halo    ( 2339): at Speak answers @ 540 -854
+12-29 15:30:48.705 I/halo    ( 2339): at Listen when locked @ 540 -667
+12-29 15:30:48.705 I/halo    ( 2339): at Teach Halo your voice @ 540 -463
+12-29 15:30:48.705 I/halo    ( 2339): at Wake-up phrase @ 540 -268
+12-29 15:30:48.705 I/halo    ( 2339): at Halo's voice @ 540 -73
+12-29 15:30:48.705 I/halo    ( 2339): at What Halo knows @ 540 122
+12-29 15:30:48.705 I/halo    ( 2339): at Your TV @ 540 317
+12-29 15:30:48.705 I/halo    ( 2339): at Halo TV @ 540 512
+12-29 15:30:48.705 I/halo    ( 2339): at Routines @ 540 707
+12-29 15:30:48.705 I/halo    ( 2339): at Browser and downloads @ 540 902
+12-29 15:30:48.705 I/halo    ( 2339): at Alarms and reminders @ 540 1097
+12-29 15:30:48.705 I/halo    ( 2339): at Better hearing @ 540 1292
+12-29 15:30:48.705 I/halo    ( 2339): at Test hearing with music @ 540 1487
+12-29 15:30:48.708 I/halo    ( 2339): at Problems @ 540 1682
+12-29 15:30:48.708 I/halo    ( 2339): at What Halo heard @ 540 1877
+12-29 15:30:48.708 I/halo    ( 2339): at Lower music when I speak @ 540 2029
+12-29 15:30:48.708 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 2236
+12-29 15:30:48.709 I/halo    ( 2339): at Allow files @ 540 2460
+12-29 15:30:48.709 I/halo    ( 2339): at Choose blocked apps @ 540 2655
+12-29 15:30:48.748 I/halo    ( 2339): at Back @ 121 -1577
+12-29 15:30:48.748 I/halo    ( 2339): at Fast mode @ 540 -1131
+12-29 15:30:48.748 I/halo    ( 2339): at Speak answers @ 540 -918
+12-29 15:30:48.748 I/halo    ( 2339): at Listen when locked @ 540 -731
+12-29 15:30:48.748 I/halo    ( 2339): at Teach Halo your voice @ 540 -527
+12-29 15:30:48.748 I/halo    ( 2339): at Wake-up phrase @ 540 -332
+12-29 15:30:48.748 I/halo    ( 2339): at Halo's voice @ 540 -137
+12-29 15:30:48.748 I/halo    ( 2339): at What Halo knows @ 540 58
+12-29 15:30:48.748 I/halo    ( 2339): at Your TV @ 540 253
+12-29 15:30:48.748 I/halo    ( 2339): at Halo TV @ 540 448
+12-29 15:30:48.748 I/halo    ( 2339): at Routines @ 540 643
+12-29 15:30:48.748 I/halo    ( 2339): at Browser and downloads @ 540 838
+12-29 15:30:48.748 I/halo    ( 2339): at Alarms and reminders @ 540 1033
+12-29 15:30:48.748 I/halo    ( 2339): at Better hearing @ 540 1228
+12-29 15:30:48.748 I/halo    ( 2339): at Test hearing with music @ 540 1423
+12-29 15:30:48.749 I/halo    ( 2339): at Problems @ 540 1618
+12-29 15:30:48.749 I/halo    ( 2339): at What Halo heard @ 540 1813
+12-29 15:30:48.749 I/halo    ( 2339): at Lower music when I speak @ 540 1965
+12-29 15:30:48.749 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 2172
+12-29 15:30:48.749 I/halo    ( 2339): at Allow files @ 540 2396
+12-29 15:30:48.749 I/halo    ( 2339): at Choose blocked apps @ 540 2591
+12-29 15:30:48.786 I/halo    ( 2339): at Back @ 121 -1658
+12-29 15:30:48.786 I/halo    ( 2339): at Fast mode @ 540 -1212
+12-29 15:30:48.786 I/halo    ( 2339): at Speak answers @ 540 -999
+12-29 15:30:48.786 I/halo    ( 2339): at Listen when locked @ 540 -812
+12-29 15:30:48.786 I/halo    ( 2339): at Teach Halo your voice @ 540 -608
+12-29 15:30:48.786 I/halo    ( 2339): at Wake-up phrase @ 540 -413
+12-29 15:30:48.786 I/halo    ( 2339): at Halo's voice @ 540 -218
+12-29 15:30:48.786 I/halo    ( 2339): at What Halo knows @ 540 -23
+12-29 15:30:48.786 I/halo    ( 2339): at Your TV @ 540 172
+12-29 15:30:48.786 I/halo    ( 2339): at Halo TV @ 540 367
+12-29 15:30:48.786 I/halo    ( 2339): at Routines @ 540 562
+12-29 15:30:48.786 I/halo    ( 2339): at Browser and downloads @ 540 757
+12-29 15:30:48.786 I/halo    ( 2339): at Alarms and reminders @ 540 952
+12-29 15:30:48.786 I/halo    ( 2339): at Better hearing @ 540 1147
+12-29 15:30:48.786 I/halo    ( 2339): at Test hearing with music @ 540 1342
+12-29 15:30:48.786 I/halo    ( 2339): at Problems @ 540 1537
+12-29 15:30:48.786 I/halo    ( 2339): at What Halo heard @ 540 1732
+12-29 15:30:48.786 I/halo    ( 2339): at Lower music when I speak @ 540 1884
+12-29 15:30:48.786 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 2091
+12-29 15:30:48.786 I/halo    ( 2339): at Allow files @ 540 2315
+12-29 15:30:48.786 I/halo    ( 2339): at Choose blocked apps @ 540 2510
+12-29 15:30:48.813 I/halo    ( 2339): at Back @ 121 -1703
+12-29 15:30:48.814 I/halo    ( 2339): at Fast mode @ 540 -1257
+12-29 15:30:48.814 I/halo    ( 2339): at Speak answers @ 540 -1044
+12-29 15:30:48.814 I/halo    ( 2339): at Listen when locked @ 540 -857
+12-29 15:30:48.814 I/halo    ( 2339): at Teach Halo your voice @ 540 -653
+12-29 15:30:48.814 I/halo    ( 2339): at Wake-up phrase @ 540 -458
+12-29 15:30:48.815 I/halo    ( 2339): at Halo's voice @ 540 -263
+12-29 15:30:48.815 I/halo    ( 2339): at What Halo knows @ 540 -68
+12-29 15:30:48.815 I/halo    ( 2339): at Your TV @ 540 127
+12-29 15:30:48.815 I/halo    ( 2339): at Halo TV @ 540 322
+12-29 15:30:48.815 I/halo    ( 2339): at Routines @ 540 517
+12-29 15:30:48.815 I/halo    ( 2339): at Browser and downloads @ 540 712
+12-29 15:30:48.815 I/halo    ( 2339): at Alarms and reminders @ 540 907
+12-29 15:30:48.818 I/halo    ( 2339): at Better hearing @ 540 1102
+12-29 15:30:48.818 I/halo    ( 2339): at Test hearing with music @ 540 1297
+12-29 15:30:48.818 I/halo    ( 2339): at Problems @ 540 1492
+12-29 15:30:48.818 I/halo    ( 2339): at What Halo heard @ 540 1687
+12-29 15:30:48.818 I/halo    ( 2339): at Lower music when I speak @ 540 1839
+12-29 15:30:48.818 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 2046
+12-29 15:30:48.818 I/halo    ( 2339): at Allow files @ 540 2270
+12-29 15:30:48.818 I/halo    ( 2339): at Choose blocked apps @ 540 2465
+12-29 15:30:48.852 I/halo    ( 2339): at Back @ 121 -1741
+12-29 15:30:48.853 I/halo    ( 2339): at Fast mode @ 540 -1295
+12-29 15:30:48.854 I/halo    ( 2339): at Speak answers @ 540 -1082
+12-29 15:30:48.854 I/halo    ( 2339): at Listen when locked @ 540 -895
+12-29 15:30:48.854 I/halo    ( 2339): at Teach Halo your voice @ 540 -691
+12-29 15:30:48.854 I/halo    ( 2339): at Wake-up phrase @ 540 -496
+12-29 15:30:48.854 I/halo    ( 2339): at Halo's voice @ 540 -301
+12-29 15:30:48.854 I/halo    ( 2339): at What Halo knows @ 540 -106
+12-29 15:30:48.854 I/halo    ( 2339): at Your TV @ 540 89
+12-29 15:30:48.854 I/halo    ( 2339): at Halo TV @ 540 284
+12-29 15:30:48.854 I/halo    ( 2339): at Routines @ 540 479
+12-29 15:30:48.854 I/halo    ( 2339): at Browser and downloads @ 540 674
+12-29 15:30:48.854 I/halo    ( 2339): at Alarms and reminders @ 540 869
+12-29 15:30:48.854 I/halo    ( 2339): at Better hearing @ 540 1064
+12-29 15:30:48.854 I/halo    ( 2339): at Test hearing with music @ 540 1259
+12-29 15:30:48.854 I/halo    ( 2339): at Problems @ 540 1454
+12-29 15:30:48.854 I/halo    ( 2339): at What Halo heard @ 540 1649
+12-29 15:30:48.854 I/halo    ( 2339): at Lower music when I speak @ 540 1801
+12-29 15:30:48.854 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 2008
+12-29 15:30:48.854 I/halo    ( 2339): at Allow files @ 540 2232
+12-29 15:30:48.854 I/halo    ( 2339): at Choose blocked apps @ 540 2427
+12-29 15:30:48.888 I/halo    ( 2339): at Back @ 121 -1774
+12-29 15:30:48.888 I/halo    ( 2339): at Fast mode @ 540 -1328
+12-29 15:30:48.888 I/halo    ( 2339): at Speak answers @ 540 -1115
+12-29 15:30:48.888 I/halo    ( 2339): at Listen when locked @ 540 -928
+12-29 15:30:48.888 I/halo    ( 2339): at Teach Halo your voice @ 540 -724
+12-29 15:30:48.888 I/halo    ( 2339): at Wake-up phrase @ 540 -529
+12-29 15:30:48.888 I/halo    ( 2339): at Halo's voice @ 540 -334
+12-29 15:30:48.888 I/halo    ( 2339): at What Halo knows @ 540 -139
+12-29 15:30:48.888 I/halo    ( 2339): at Your TV @ 540 56
+12-29 15:30:48.888 I/halo    ( 2339): at Halo TV @ 540 251
+12-29 15:30:48.888 I/halo    ( 2339): at Routines @ 540 446
+12-29 15:30:48.888 I/halo    ( 2339): at Browser and downloads @ 540 641
+12-29 15:30:48.888 I/halo    ( 2339): at Alarms and reminders @ 540 836
+12-29 15:30:48.888 I/halo    ( 2339): at Better hearing @ 540 1031
+12-29 15:30:48.888 I/halo    ( 2339): at Test hearing with music @ 540 1226
+12-29 15:30:48.888 I/halo    ( 2339): at Problems @ 540 1421
+12-29 15:30:48.888 I/halo    ( 2339): at What Halo heard @ 540 1616
+12-29 15:30:48.888 I/halo    ( 2339): at Lower music when I speak @ 540 1768
+12-29 15:30:48.888 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 1975
+12-29 15:30:48.888 I/halo    ( 2339): at Allow files @ 540 2199
+12-29 15:30:48.889 I/halo    ( 2339): at Choose blocked apps @ 540 2394
+12-29 15:30:48.929 I/halo    ( 2339): at Back @ 121 -1803
+12-29 15:30:48.929 I/halo    ( 2339): at Fast mode @ 540 -1357
+12-29 15:30:48.929 I/halo    ( 2339): at Speak answers @ 540 -1144
+12-29 15:30:48.929 I/halo    ( 2339): at Listen when locked @ 540 -957
+12-29 15:30:48.929 I/halo    ( 2339): at Teach Halo your voice @ 540 -753
+12-29 15:30:48.929 I/halo    ( 2339): at Wake-up phrase @ 540 -558
+12-29 15:30:48.929 I/halo    ( 2339): at Halo's voice @ 540 -363
+12-29 15:30:48.929 I/halo    ( 2339): at What Halo knows @ 540 -168
+12-29 15:30:48.929 I/halo    ( 2339): at Your TV @ 540 27
+12-29 15:30:48.929 I/halo    ( 2339): at Halo TV @ 540 222
+12-29 15:30:48.929 I/halo    ( 2339): at Routines @ 540 417
+12-29 15:30:48.929 I/halo    ( 2339): at Browser and downloads @ 540 612
+12-29 15:30:48.929 I/halo    ( 2339): at Alarms and reminders @ 540 807
+12-29 15:30:48.929 I/halo    ( 2339): at Better hearing @ 540 1002
+12-29 15:30:48.929 I/halo    ( 2339): at Test hearing with music @ 540 1197
+12-29 15:30:48.929 I/halo    ( 2339): at Problems @ 540 1392
+12-29 15:30:48.929 I/halo    ( 2339): at What Halo heard @ 540 1587
+12-29 15:30:48.929 I/halo    ( 2339): at Lower music when I speak @ 540 1739
+12-29 15:30:48.929 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 1946
+12-29 15:30:48.929 I/halo    ( 2339): at Allow files @ 540 2170
+12-29 15:30:48.929 I/halo    ( 2339): at Choose blocked apps @ 540 2365
+12-29 15:30:48.969 I/halo    ( 2339): at Back @ 121 -1837
+12-29 15:30:48.969 I/halo    ( 2339): at Fast mode @ 540 -1391
+12-29 15:30:48.969 I/halo    ( 2339): at Speak answers @ 540 -1178
+12-29 15:30:48.969 I/halo    ( 2339): at Listen when locked @ 540 -991
+12-29 15:30:48.969 I/halo    ( 2339): at Teach Halo your voice @ 540 -787
+12-29 15:30:48.969 I/halo    ( 2339): at Wake-up phrase @ 540 -592
+12-29 15:30:48.969 I/halo    ( 2339): at Halo's voice @ 540 -397
+12-29 15:30:48.971 I/halo    ( 2339): at What Halo knows @ 540 -202
+12-29 15:30:48.971 I/halo    ( 2339): at Your TV @ 540 -7
+12-29 15:30:48.971 I/halo    ( 2339): at Halo TV @ 540 188
+12-29 15:30:48.971 I/halo    ( 2339): at Routines @ 540 383
+12-29 15:30:48.971 I/halo    ( 2339): at Browser and downloads @ 540 578
+12-29 15:30:48.971 I/halo    ( 2339): at Alarms and reminders @ 540 773
+12-29 15:30:48.971 I/halo    ( 2339): at Better hearing @ 540 968
+12-29 15:30:48.971 I/halo    ( 2339): at Test hearing with music @ 540 1163
+12-29 15:30:48.971 I/halo    ( 2339): at Problems @ 540 1358
+12-29 15:30:48.971 I/halo    ( 2339): at What Halo heard @ 540 1553
+12-29 15:30:48.971 I/halo    ( 2339): at Lower music when I speak @ 540 1705
+12-29 15:30:48.971 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 1912
+12-29 15:30:48.971 I/halo    ( 2339): at Allow files @ 540 2136
+12-29 15:30:48.971 I/halo    ( 2339): at Choose blocked apps @ 540 2331
+12-29 15:30:48.997 I/halo    ( 2339): at Back @ 121 -1855
+12-29 15:30:48.997 I/halo    ( 2339): at Fast mode @ 540 -1409
+12-29 15:30:48.997 I/halo    ( 2339): at Speak answers @ 540 -1196
+12-29 15:30:48.997 I/halo    ( 2339): at Listen when locked @ 540 -1009
+12-29 15:30:48.997 I/halo    ( 2339): at Teach Halo your voice @ 540 -805
+12-29 15:30:48.997 I/halo    ( 2339): at Wake-up phrase @ 540 -610
+12-29 15:30:48.997 I/halo    ( 2339): at Halo's voice @ 540 -415
+12-29 15:30:48.997 I/halo    ( 2339): at What Halo knows @ 540 -220
+12-29 15:30:48.997 I/halo    ( 2339): at Your TV @ 540 -25
+12-29 15:30:48.997 I/halo    ( 2339): at Halo TV @ 540 170
+12-29 15:30:48.997 I/halo    ( 2339): at Routines @ 540 365
+12-29 15:30:48.997 I/halo    ( 2339): at Browser and downloads @ 540 560
+12-29 15:30:48.997 I/halo    ( 2339): at Alarms and reminders @ 540 755
+12-29 15:30:48.997 I/halo    ( 2339): at Better hearing @ 540 950
+12-29 15:30:48.997 I/halo    ( 2339): at Test hearing with music @ 540 1145
+12-29 15:30:48.997 I/halo    ( 2339): at Problems @ 540 1340
+12-29 15:30:48.997 I/halo    ( 2339): at What Halo heard @ 540 1535
+12-29 15:30:48.997 I/halo    ( 2339): at Lower music when I speak @ 540 1687
+12-29 15:30:48.997 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 1894
+12-29 15:30:48.997 I/halo    ( 2339): at Allow files @ 540 2118
+12-29 15:30:48.997 I/halo    ( 2339): at Choose blocked apps @ 540 2313
+12-29 15:30:49.039 I/halo    ( 2339): at Back @ 121 -1870
+12-29 15:30:49.040 I/halo    ( 2339): at Fast mode @ 540 -1424
+12-29 15:30:49.040 I/halo    ( 2339): at Speak answers @ 540 -1211
+12-29 15:30:49.040 I/halo    ( 2339): at Listen when locked @ 540 -1024
+12-29 15:30:49.040 I/halo    ( 2339): at Teach Halo your voice @ 540 -820
+12-29 15:30:49.040 I/halo    ( 2339): at Wake-up phrase @ 540 -625
+12-29 15:30:49.040 I/halo    ( 2339): at Halo's voice @ 540 -430
+12-29 15:30:49.040 I/halo    ( 2339): at What Halo knows @ 540 -235
+12-29 15:30:49.040 I/halo    ( 2339): at Your TV @ 540 -40
+12-29 15:30:49.040 I/halo    ( 2339): at Halo TV @ 540 155
+12-29 15:30:49.040 I/halo    ( 2339): at Routines @ 540 350
+12-29 15:30:49.040 I/halo    ( 2339): at Browser and downloads @ 540 545
+12-29 15:30:49.040 I/halo    ( 2339): at Alarms and reminders @ 540 740
+12-29 15:30:49.040 I/halo    ( 2339): at Better hearing @ 540 935
+12-29 15:30:49.040 I/halo    ( 2339): at Test hearing with music @ 540 1130
+12-29 15:30:49.040 I/halo    ( 2339): at Problems @ 540 1325
+12-29 15:30:49.040 I/halo    ( 2339): at What Halo heard @ 540 1520
+12-29 15:30:49.040 I/halo    ( 2339): at Lower music when I speak @ 540 1672
+12-29 15:30:49.040 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 1879
+12-29 15:30:49.040 I/halo    ( 2339): at Allow files @ 540 2103
+12-29 15:30:49.040 I/halo    ( 2339): at Choose blocked apps @ 540 2298
+12-29 15:30:49.073 I/halo    ( 2339): at Back @ 121 -1883
+12-29 15:30:49.073 I/halo    ( 2339): at Fast mode @ 540 -1437
+12-29 15:30:49.073 I/halo    ( 2339): at Speak answers @ 540 -1224
+12-29 15:30:49.073 I/halo    ( 2339): at Listen when locked @ 540 -1037
+12-29 15:30:49.073 I/halo    ( 2339): at Teach Halo your voice @ 540 -833
+12-29 15:30:49.073 I/halo    ( 2339): at Wake-up phrase @ 540 -638
+12-29 15:30:49.073 I/halo    ( 2339): at Halo's voice @ 540 -443
+12-29 15:30:49.073 I/halo    ( 2339): at What Halo knows @ 540 -248
+12-29 15:30:49.073 I/halo    ( 2339): at Your TV @ 540 -53
+12-29 15:30:49.073 I/halo    ( 2339): at Halo TV @ 540 142
+12-29 15:30:49.073 I/halo    ( 2339): at Routines @ 540 337
+12-29 15:30:49.073 I/halo    ( 2339): at Browser and downloads @ 540 532
+12-29 15:30:49.073 I/halo    ( 2339): at Alarms and reminders @ 540 727
+12-29 15:30:49.073 I/halo    ( 2339): at Better hearing @ 540 922
+12-29 15:30:49.073 I/halo    ( 2339): at Test hearing with music @ 540 1117
+12-29 15:30:49.073 I/halo    ( 2339): at Problems @ 540 1312
+12-29 15:30:49.073 I/halo    ( 2339): at What Halo heard @ 540 1507
+12-29 15:30:49.073 I/halo    ( 2339): at Lower music when I speak @ 540 1659
+12-29 15:30:49.073 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 1866
+12-29 15:30:49.073 I/halo    ( 2339): at Allow files @ 540 2090
+12-29 15:30:49.073 I/halo    ( 2339): at Choose blocked apps @ 540 2285
+12-29 15:30:49.107 I/halo    ( 2339): at Back @ 121 -1893
+12-29 15:30:49.108 I/halo    ( 2339): at Fast mode @ 540 -1447
+12-29 15:30:49.109 I/halo    ( 2339): at Speak answers @ 540 -1234
+12-29 15:30:49.109 I/halo    ( 2339): at Listen when locked @ 540 -1047
+12-29 15:30:49.109 I/halo    ( 2339): at Teach Halo your voice @ 540 -843
+12-29 15:30:49.109 I/halo    ( 2339): at Wake-up phrase @ 540 -648
+12-29 15:30:49.109 I/halo    ( 2339): at Halo's voice @ 540 -453
+12-29 15:30:49.109 I/halo    ( 2339): at What Halo knows @ 540 -258
+12-29 15:30:49.109 I/halo    ( 2339): at Your TV @ 540 -63
+12-29 15:30:49.109 I/halo    ( 2339): at Halo TV @ 540 132
+12-29 15:30:49.109 I/halo    ( 2339): at Routines @ 540 327
+12-29 15:30:49.109 I/halo    ( 2339): at Browser and downloads @ 540 522
+12-29 15:30:49.109 I/halo    ( 2339): at Alarms and reminders @ 540 717
+12-29 15:30:49.109 I/halo    ( 2339): at Better hearing @ 540 912
+12-29 15:30:49.109 I/halo    ( 2339): at Test hearing with music @ 540 1107
+12-29 15:30:49.109 I/halo    ( 2339): at Problems @ 540 1302
+12-29 15:30:49.109 I/halo    ( 2339): at What Halo heard @ 540 1497
+12-29 15:30:49.109 I/halo    ( 2339): at Lower music when I speak @ 540 1649
+12-29 15:30:49.109 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 1856
+12-29 15:30:49.109 I/halo    ( 2339): at Allow files @ 540 2080
+12-29 15:30:49.109 I/halo    ( 2339): at Choose blocked apps @ 540 2275
+12-29 15:30:49.138 I/halo    ( 2339): at Back @ 121 -1900
+12-29 15:30:49.138 I/halo    ( 2339): at Fast mode @ 540 -1454
+12-29 15:30:49.138 I/halo    ( 2339): at Speak answers @ 540 -1241
+12-29 15:30:49.138 I/halo    ( 2339): at Listen when locked @ 540 -1054
+12-29 15:30:49.138 I/halo    ( 2339): at Teach Halo your voice @ 540 -850
+12-29 15:30:49.138 I/halo    ( 2339): at Wake-up phrase @ 540 -655
+12-29 15:30:49.138 I/halo    ( 2339): at Halo's voice @ 540 -460
+12-29 15:30:49.138 I/halo    ( 2339): at What Halo knows @ 540 -265
+12-29 15:30:49.138 I/halo    ( 2339): at Your TV @ 540 -70
+12-29 15:30:49.139 I/halo    ( 2339): at Halo TV @ 540 125
+12-29 15:30:49.139 I/halo    ( 2339): at Routines @ 540 320
+12-29 15:30:49.139 I/halo    ( 2339): at Browser and downloads @ 540 515
+12-29 15:30:49.139 I/halo    ( 2339): at Alarms and reminders @ 540 710
+12-29 15:30:49.139 I/halo    ( 2339): at Better hearing @ 540 905
+12-29 15:30:49.139 I/halo    ( 2339): at Test hearing with music @ 540 1100
+12-29 15:30:49.139 I/halo    ( 2339): at Problems @ 540 1295
+12-29 15:30:49.139 I/halo    ( 2339): at What Halo heard @ 540 1490
+12-29 15:30:49.139 I/halo    ( 2339): at Lower music when I speak @ 540 1642
+12-29 15:30:49.139 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 1849
+12-29 15:30:49.139 I/halo    ( 2339): at Allow files @ 540 2073
+12-29 15:30:49.139 I/halo    ( 2339): at Choose blocked apps @ 540 2268
+12-29 15:30:49.176 I/halo    ( 2339): at Back @ 121 -1906
+12-29 15:30:49.176 I/halo    ( 2339): at Fast mode @ 540 -1460
+12-29 15:30:49.176 I/halo    ( 2339): at Speak answers @ 540 -1247
+12-29 15:30:49.176 I/halo    ( 2339): at Listen when locked @ 540 -1060
+12-29 15:30:49.176 I/halo    ( 2339): at Teach Halo your voice @ 540 -856
+12-29 15:30:49.176 I/halo    ( 2339): at Wake-up phrase @ 540 -661
+12-29 15:30:49.176 I/halo    ( 2339): at Halo's voice @ 540 -466
+12-29 15:30:49.176 I/halo    ( 2339): at What Halo knows @ 540 -271
+12-29 15:30:49.176 I/halo    ( 2339): at Your TV @ 540 -76
+12-29 15:30:49.176 I/halo    ( 2339): at Halo TV @ 540 119
+12-29 15:30:49.176 I/halo    ( 2339): at Routines @ 540 314
+12-29 15:30:49.176 I/halo    ( 2339): at Browser and downloads @ 540 509
+12-29 15:30:49.176 I/halo    ( 2339): at Alarms and reminders @ 540 704
+12-29 15:30:49.176 I/halo    ( 2339): at Better hearing @ 540 899
+12-29 15:30:49.176 I/halo    ( 2339): at Test hearing with music @ 540 1094
+12-29 15:30:49.176 I/halo    ( 2339): at Problems @ 540 1289
+12-29 15:30:49.176 I/halo    ( 2339): at What Halo heard @ 540 1484
+12-29 15:30:49.176 I/halo    ( 2339): at Lower music when I speak @ 540 1636
+12-29 15:30:49.176 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 1843
+12-29 15:30:49.176 I/halo    ( 2339): at Allow files @ 540 2067
+12-29 15:30:49.176 I/halo    ( 2339): at Choose blocked apps @ 540 2262
+12-29 15:30:49.217 I/halo    ( 2339): at Back @ 121 -1909
+12-29 15:30:49.217 I/halo    ( 2339): at Fast mode @ 540 -1463
+12-29 15:30:49.217 I/halo    ( 2339): at Speak answers @ 540 -1250
+12-29 15:30:49.217 I/halo    ( 2339): at Listen when locked @ 540 -1063
+12-29 15:30:49.217 I/halo    ( 2339): at Teach Halo your voice @ 540 -859
+12-29 15:30:49.217 I/halo    ( 2339): at Wake-up phrase @ 540 -664
+12-29 15:30:49.217 I/halo    ( 2339): at Halo's voice @ 540 -469
+12-29 15:30:49.217 I/halo    ( 2339): at What Halo knows @ 540 -274
+12-29 15:30:49.217 I/halo    ( 2339): at Your TV @ 540 -79
+12-29 15:30:49.217 I/halo    ( 2339): at Halo TV @ 540 116
+12-29 15:30:49.217 I/halo    ( 2339): at Routines @ 540 311
+12-29 15:30:49.217 I/halo    ( 2339): at Browser and downloads @ 540 506
+12-29 15:30:49.217 I/halo    ( 2339): at Alarms and reminders @ 540 701
+12-29 15:30:49.217 I/halo    ( 2339): at Better hearing @ 540 896
+12-29 15:30:49.217 I/halo    ( 2339): at Test hearing with music @ 540 1091
+12-29 15:30:49.217 I/halo    ( 2339): at Problems @ 540 1286
+12-29 15:30:49.217 I/halo    ( 2339): at What Halo heard @ 540 1481
+12-29 15:30:49.217 I/halo    ( 2339): at Lower music when I speak @ 540 1633
+12-29 15:30:49.217 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 1840
+12-29 15:30:49.218 I/halo    ( 2339): at Allow files @ 540 2064
+12-29 15:30:49.218 I/halo    ( 2339): at Choose blocked apps @ 540 2259
+12-29 15:30:49.238 I/halo    ( 2339): at Back @ 121 -1911
+12-29 15:30:49.238 I/halo    ( 2339): at Fast mode @ 540 -1465
+12-29 15:30:49.238 I/halo    ( 2339): at Speak answers @ 540 -1252
+12-29 15:30:49.238 I/halo    ( 2339): at Listen when locked @ 540 -1065
+12-29 15:30:49.238 I/halo    ( 2339): at Teach Halo your voice @ 540 -861
+12-29 15:30:49.239 I/halo    ( 2339): at Wake-up phrase @ 540 -666
+12-29 15:30:49.239 I/halo    ( 2339): at Halo's voice @ 540 -471
+12-29 15:30:49.239 I/halo    ( 2339): at What Halo knows @ 540 -276
+12-29 15:30:49.239 I/halo    ( 2339): at Your TV @ 540 -81
+12-29 15:30:49.239 I/halo    ( 2339): at Halo TV @ 540 114
+12-29 15:30:49.239 I/halo    ( 2339): at Routines @ 540 309
+12-29 15:30:49.239 I/halo    ( 2339): at Browser and downloads @ 540 504
+12-29 15:30:49.239 I/halo    ( 2339): at Alarms and reminders @ 540 699
+12-29 15:30:49.239 I/halo    ( 2339): at Better hearing @ 540 894
+12-29 15:30:49.239 I/halo    ( 2339): at Test hearing with music @ 540 1089
+12-29 15:30:49.239 I/halo    ( 2339): at Problems @ 540 1284
+12-29 15:30:49.239 I/halo    ( 2339): at What Halo heard @ 540 1479
+12-29 15:30:49.239 I/halo    ( 2339): at Lower music when I speak @ 540 1631
+12-29 15:30:49.239 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 1838
+12-29 15:30:49.239 I/halo    ( 2339): at Allow files @ 540 2062
+12-29 15:30:49.239 I/halo    ( 2339): at Choose blocked apps @ 540 2257
+12-29 15:30:51.713 I/halo    ( 2339): at Back @ 121 236
+12-29 15:30:51.714 I/halo    ( 2339): at Try again @ 215 966
+12-29 15:30:51.714 I/halo    ( 2339): at Log @ 540 966
+12-29 15:30:51.714 I/halo    ( 2339): at Copy @ 865 966
+12-29 15:30:51.714 I/halo    ( 2339): at Clear all @ 540 1179
+12-29 15:30:53.944 I/halo    ( 2339): sharp row: 480 MB, once. Tap to download it
+12-29 15:30:53.952 I/halo    ( 2339): at Back @ 121 236
+12-29 15:30:53.953 I/halo    ( 2339): at Fast mode @ 540 682
+12-29 15:30:53.953 I/halo    ( 2339): at Speak answers @ 540 895
+12-29 15:30:53.953 I/halo    ( 2339): at Listen when locked @ 540 1082
+12-29 15:30:53.953 I/halo    ( 2339): at Teach Halo your voice @ 540 1286
+12-29 15:30:53.953 I/halo    ( 2339): at Wake-up phrase @ 540 1481
+12-29 15:30:53.953 I/halo    ( 2339): at Halo's voice @ 540 1676
+12-29 15:30:53.953 I/halo    ( 2339): at What Halo knows @ 540 1871
+12-29 15:30:53.953 I/halo    ( 2339): at Your TV @ 540 2066
+12-29 15:30:53.953 I/halo    ( 2339): at Halo TV @ 540 2261
+12-29 15:30:53.953 I/halo    ( 2339): at Routines @ 540 2456
+12-29 15:30:53.953 I/halo    ( 2339): at Browser and downloads @ 540 2651
+12-29 15:30:53.953 I/halo    ( 2339): at Alarms and reminders @ 540 2846
+12-29 15:30:53.953 I/halo    ( 2339): at Better hearing @ 540 3041
+12-29 15:30:53.953 I/halo    ( 2339): at Test hearing with music @ 540 3236
+12-29 15:30:53.953 I/halo    ( 2339): at Problems @ 540 3431
+12-29 15:30:53.953 I/halo    ( 2339): at What Halo heard @ 540 3626
+12-29 15:30:53.953 I/halo    ( 2339): at Lower music when I speak @ 540 3778
+12-29 15:30:53.953 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3985
+12-29 15:30:53.953 I/halo    ( 2339): at Allow files @ 540 4209
+12-29 15:30:53.953 I/halo    ( 2339): at Choose blocked apps @ 540 4404
+12-29 15:30:55.045 I/halo    ( 2339): at Back @ 121 226
+12-29 15:30:55.045 I/halo    ( 2339): at Fast mode @ 540 672
+12-29 15:30:55.045 I/halo    ( 2339): at Speak answers @ 540 885
+12-29 15:30:55.045 I/halo    ( 2339): at Listen when locked @ 540 1072
+12-29 15:30:55.045 I/halo    ( 2339): at Teach Halo your voice @ 540 1276
+12-29 15:30:55.045 I/halo    ( 2339): at Wake-up phrase @ 540 1471
+12-29 15:30:55.045 I/halo    ( 2339): at Halo's voice @ 540 1666
+12-29 15:30:55.045 I/halo    ( 2339): at What Halo knows @ 540 1861
+12-29 15:30:55.045 I/halo    ( 2339): at Your TV @ 540 2056
+12-29 15:30:55.045 I/halo    ( 2339): at Halo TV @ 540 2251
+12-29 15:30:55.045 I/halo    ( 2339): at Routines @ 540 2446
+12-29 15:30:55.045 I/halo    ( 2339): at Browser and downloads @ 540 2641
+12-29 15:30:55.045 I/halo    ( 2339): at Alarms and reminders @ 540 2836
+12-29 15:30:55.045 I/halo    ( 2339): at Better hearing @ 540 3031
+12-29 15:30:55.045 I/halo    ( 2339): at Test hearing with music @ 540 3226
+12-29 15:30:55.045 I/halo    ( 2339): at Problems @ 540 3421
+12-29 15:30:55.045 I/halo    ( 2339): at What Halo heard @ 540 3616
+12-29 15:30:55.045 I/halo    ( 2339): at Lower music when I speak @ 540 3768
+12-29 15:30:55.045 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3975
+12-29 15:30:55.045 I/halo    ( 2339): at Allow files @ 540 4199
+12-29 15:30:55.045 I/halo    ( 2339): at Choose blocked apps @ 540 4394
+12-29 15:30:55.062 I/halo    ( 2339): at Back @ 121 217
+12-29 15:30:55.062 I/halo    ( 2339): at Fast mode @ 540 663
+12-29 15:30:55.062 I/halo    ( 2339): at Speak answers @ 540 876
+12-29 15:30:55.062 I/halo    ( 2339): at Listen when locked @ 540 1063
+12-29 15:30:55.062 I/halo    ( 2339): at Teach Halo your voice @ 540 1267
+12-29 15:30:55.062 I/halo    ( 2339): at Wake-up phrase @ 540 1462
+12-29 15:30:55.062 I/halo    ( 2339): at Halo's voice @ 540 1657
+12-29 15:30:55.062 I/halo    ( 2339): at What Halo knows @ 540 1852
+12-29 15:30:55.062 I/halo    ( 2339): at Your TV @ 540 2047
+12-29 15:30:55.062 I/halo    ( 2339): at Halo TV @ 540 2242
+12-29 15:30:55.062 I/halo    ( 2339): at Routines @ 540 2437
+12-29 15:30:55.062 I/halo    ( 2339): at Browser and downloads @ 540 2632
+12-29 15:30:55.062 I/halo    ( 2339): at Alarms and reminders @ 540 2827
+12-29 15:30:55.062 I/halo    ( 2339): at Better hearing @ 540 3022
+12-29 15:30:55.062 I/halo    ( 2339): at Test hearing with music @ 540 3217
+12-29 15:30:55.062 I/halo    ( 2339): at Problems @ 540 3412
+12-29 15:30:55.062 I/halo    ( 2339): at What Halo heard @ 540 3607
+12-29 15:30:55.062 I/halo    ( 2339): at Lower music when I speak @ 540 3759
+12-29 15:30:55.062 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3966
+12-29 15:30:55.062 I/halo    ( 2339): at Allow files @ 540 4190
+12-29 15:30:55.062 I/halo    ( 2339): at Choose blocked apps @ 540 4385
+12-29 15:30:55.095 I/halo    ( 2339): at Back @ 121 198
+12-29 15:30:55.095 I/halo    ( 2339): at Fast mode @ 540 644
+12-29 15:30:55.095 I/halo    ( 2339): at Speak answers @ 540 857
+12-29 15:30:55.095 I/halo    ( 2339): at Listen when locked @ 540 1044
+12-29 15:30:55.095 I/halo    ( 2339): at Teach Halo your voice @ 540 1248
+12-29 15:30:55.095 I/halo    ( 2339): at Wake-up phrase @ 540 1443
+12-29 15:30:55.095 I/halo    ( 2339): at Halo's voice @ 540 1638
+12-29 15:30:55.095 I/halo    ( 2339): at What Halo knows @ 540 1833
+12-29 15:30:55.095 I/halo    ( 2339): at Your TV @ 540 2028
+12-29 15:30:55.095 I/halo    ( 2339): at Halo TV @ 540 2223
+12-29 15:30:55.095 I/halo    ( 2339): at Routines @ 540 2418
+12-29 15:30:55.095 I/halo    ( 2339): at Browser and downloads @ 540 2613
+12-29 15:30:55.095 I/halo    ( 2339): at Alarms and reminders @ 540 2808
+12-29 15:30:55.095 I/halo    ( 2339): at Better hearing @ 540 3003
+12-29 15:30:55.095 I/halo    ( 2339): at Test hearing with music @ 540 3198
+12-29 15:30:55.095 I/halo    ( 2339): at Problems @ 540 3393
+12-29 15:30:55.095 I/halo    ( 2339): at What Halo heard @ 540 3588
+12-29 15:30:55.095 I/halo    ( 2339): at Lower music when I speak @ 540 3740
+12-29 15:30:55.095 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3947
+12-29 15:30:55.095 I/halo    ( 2339): at Allow files @ 540 4171
+12-29 15:30:55.095 I/halo    ( 2339): at Choose blocked apps @ 540 4366
+12-29 15:30:55.145 I/halo    ( 2339): at Back @ 121 175
+12-29 15:30:55.145 I/halo    ( 2339): at Fast mode @ 540 621
+12-29 15:30:55.145 I/halo    ( 2339): at Speak answers @ 540 834
+12-29 15:30:55.145 I/halo    ( 2339): at Listen when locked @ 540 1021
+12-29 15:30:55.145 I/halo    ( 2339): at Teach Halo your voice @ 540 1225
+12-29 15:30:55.145 I/halo    ( 2339): at Wake-up phrase @ 540 1420
+12-29 15:30:55.145 I/halo    ( 2339): at Halo's voice @ 540 1615
+12-29 15:30:55.145 I/halo    ( 2339): at What Halo knows @ 540 1810
+12-29 15:30:55.145 I/halo    ( 2339): at Your TV @ 540 2005
+12-29 15:30:55.145 I/halo    ( 2339): at Halo TV @ 540 2200
+12-29 15:30:55.145 I/halo    ( 2339): at Routines @ 540 2395
+12-29 15:30:55.145 I/halo    ( 2339): at Browser and downloads @ 540 2590
+12-29 15:30:55.145 I/halo    ( 2339): at Alarms and reminders @ 540 2785
+12-29 15:30:55.145 I/halo    ( 2339): at Better hearing @ 540 2980
+12-29 15:30:55.145 I/halo    ( 2339): at Test hearing with music @ 540 3175
+12-29 15:30:55.145 I/halo    ( 2339): at Problems @ 540 3370
+12-29 15:30:55.145 I/halo    ( 2339): at What Halo heard @ 540 3565
+12-29 15:30:55.145 I/halo    ( 2339): at Lower music when I speak @ 540 3717
+12-29 15:30:55.145 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3924
+12-29 15:30:55.145 I/halo    ( 2339): at Allow files @ 540 4148
+12-29 15:30:55.145 I/halo    ( 2339): at Choose blocked apps @ 540 4343
+12-29 15:30:55.164 I/halo    ( 2339): at Back @ 121 162
+12-29 15:30:55.164 I/halo    ( 2339): at Fast mode @ 540 608
+12-29 15:30:55.164 I/halo    ( 2339): at Speak answers @ 540 821
+12-29 15:30:55.164 I/halo    ( 2339): at Listen when locked @ 540 1008
+12-29 15:30:55.164 I/halo    ( 2339): at Teach Halo your voice @ 540 1212
+12-29 15:30:55.164 I/halo    ( 2339): at Wake-up phrase @ 540 1407
+12-29 15:30:55.164 I/halo    ( 2339): at Halo's voice @ 540 1602
+12-29 15:30:55.164 I/halo    ( 2339): at What Halo knows @ 540 1797
+12-29 15:30:55.164 I/halo    ( 2339): at Your TV @ 540 1992
+12-29 15:30:55.164 I/halo    ( 2339): at Halo TV @ 540 2187
+12-29 15:30:55.164 I/halo    ( 2339): at Routines @ 540 2382
+12-29 15:30:55.164 I/halo    ( 2339): at Browser and downloads @ 540 2577
+12-29 15:30:55.164 I/halo    ( 2339): at Alarms and reminders @ 540 2772
+12-29 15:30:55.164 I/halo    ( 2339): at Better hearing @ 540 2967
+12-29 15:30:55.164 I/halo    ( 2339): at Test hearing with music @ 540 3162
+12-29 15:30:55.164 I/halo    ( 2339): at Problems @ 540 3357
+12-29 15:30:55.164 I/halo    ( 2339): at What Halo heard @ 540 3552
+12-29 15:30:55.164 I/halo    ( 2339): at Lower music when I speak @ 540 3704
+12-29 15:30:55.164 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3911
+12-29 15:30:55.164 I/halo    ( 2339): at Allow files @ 540 4135
+12-29 15:30:55.164 I/halo    ( 2339): at Choose blocked apps @ 540 4330
+12-29 15:30:55.181 I/halo    ( 2339): at Back @ 121 147
+12-29 15:30:55.181 I/halo    ( 2339): at Fast mode @ 540 593
+12-29 15:30:55.181 I/halo    ( 2339): at Speak answers @ 540 806
+12-29 15:30:55.181 I/halo    ( 2339): at Listen when locked @ 540 993
+12-29 15:30:55.182 I/halo    ( 2339): at Teach Halo your voice @ 540 1197
+12-29 15:30:55.182 I/halo    ( 2339): at Wake-up phrase @ 540 1392
+12-29 15:30:55.182 I/halo    ( 2339): at Halo's voice @ 540 1587
+12-29 15:30:55.182 I/halo    ( 2339): at What Halo knows @ 540 1782
+12-29 15:30:55.182 I/halo    ( 2339): at Your TV @ 540 1977
+12-29 15:30:55.182 I/halo    ( 2339): at Halo TV @ 540 2172
+12-29 15:30:55.182 I/halo    ( 2339): at Routines @ 540 2367
+12-29 15:30:55.182 I/halo    ( 2339): at Browser and downloads @ 540 2562
+12-29 15:30:55.182 I/halo    ( 2339): at Alarms and reminders @ 540 2757
+12-29 15:30:55.182 I/halo    ( 2339): at Better hearing @ 540 2952
+12-29 15:30:55.182 I/halo    ( 2339): at Test hearing with music @ 540 3147
+12-29 15:30:55.182 I/halo    ( 2339): at Problems @ 540 3342
+12-29 15:30:55.182 I/halo    ( 2339): at What Halo heard @ 540 3537
+12-29 15:30:55.182 I/halo    ( 2339): at Lower music when I speak @ 540 3689
+12-29 15:30:55.182 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3896
+12-29 15:30:55.182 I/halo    ( 2339): at Allow files @ 540 4120
+12-29 15:30:55.182 I/halo    ( 2339): at Choose blocked apps @ 540 4315
+12-29 15:30:55.196 I/halo    ( 2339): at Back @ 121 137
+12-29 15:30:55.198 I/halo    ( 2339): at Fast mode @ 540 583
+12-29 15:30:55.198 I/halo    ( 2339): at Speak answers @ 540 796
+12-29 15:30:55.198 I/halo    ( 2339): at Listen when locked @ 540 983
+12-29 15:30:55.198 I/halo    ( 2339): at Teach Halo your voice @ 540 1187
+12-29 15:30:55.198 I/halo    ( 2339): at Wake-up phrase @ 540 1382
+12-29 15:30:55.198 I/halo    ( 2339): at Halo's voice @ 540 1577
+12-29 15:30:55.198 I/halo    ( 2339): at What Halo knows @ 540 1772
+12-29 15:30:55.198 I/halo    ( 2339): at Your TV @ 540 1967
+12-29 15:30:55.198 I/halo    ( 2339): at Halo TV @ 540 2162
+12-29 15:30:55.198 I/halo    ( 2339): at Routines @ 540 2357
+12-29 15:30:55.198 I/halo    ( 2339): at Browser and downloads @ 540 2552
+12-29 15:30:55.198 I/halo    ( 2339): at Alarms and reminders @ 540 2747
+12-29 15:30:55.198 I/halo    ( 2339): at Better hearing @ 540 2942
+12-29 15:30:55.198 I/halo    ( 2339): at Test hearing with music @ 540 3137
+12-29 15:30:55.198 I/halo    ( 2339): at Problems @ 540 3332
+12-29 15:30:55.198 I/halo    ( 2339): at What Halo heard @ 540 3527
+12-29 15:30:55.198 I/halo    ( 2339): at Lower music when I speak @ 540 3679
+12-29 15:30:55.198 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3886
+12-29 15:30:55.198 I/halo    ( 2339): at Allow files @ 540 4110
+12-29 15:30:55.198 I/halo    ( 2339): at Choose blocked apps @ 540 4305
+12-29 15:30:55.232 I/halo    ( 2339): at Back @ 121 123
+12-29 15:30:55.232 I/halo    ( 2339): at Fast mode @ 540 569
+12-29 15:30:55.232 I/halo    ( 2339): at Speak answers @ 540 782
+12-29 15:30:55.232 I/halo    ( 2339): at Listen when locked @ 540 969
+12-29 15:30:55.232 I/halo    ( 2339): at Teach Halo your voice @ 540 1173
+12-29 15:30:55.232 I/halo    ( 2339): at Wake-up phrase @ 540 1368
+12-29 15:30:55.232 I/halo    ( 2339): at Halo's voice @ 540 1563
+12-29 15:30:55.232 I/halo    ( 2339): at What Halo knows @ 540 1758
+12-29 15:30:55.232 I/halo    ( 2339): at Your TV @ 540 1953
+12-29 15:30:55.232 I/halo    ( 2339): at Halo TV @ 540 2148
+12-29 15:30:55.232 I/halo    ( 2339): at Routines @ 540 2343
+12-29 15:30:55.233 I/halo    ( 2339): at Browser and downloads @ 540 2538
+12-29 15:30:55.233 I/halo    ( 2339): at Alarms and reminders @ 540 2733
+12-29 15:30:55.233 I/halo    ( 2339): at Better hearing @ 540 2928
+12-29 15:30:55.233 I/halo    ( 2339): at Test hearing with music @ 540 3123
+12-29 15:30:55.233 I/halo    ( 2339): at Problems @ 540 3318
+12-29 15:30:55.233 I/halo    ( 2339): at What Halo heard @ 540 3513
+12-29 15:30:55.233 I/halo    ( 2339): at Lower music when I speak @ 540 3665
+12-29 15:30:55.233 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3872
+12-29 15:30:55.233 I/halo    ( 2339): at Allow files @ 540 4096
+12-29 15:30:55.233 I/halo    ( 2339): at Choose blocked apps @ 540 4291
+12-29 15:30:55.256 I/halo    ( 2339): at Back @ 121 110
+12-29 15:30:55.256 I/halo    ( 2339): at Fast mode @ 540 556
+12-29 15:30:55.256 I/halo    ( 2339): at Speak answers @ 540 769
+12-29 15:30:55.256 I/halo    ( 2339): at Listen when locked @ 540 956
+12-29 15:30:55.256 I/halo    ( 2339): at Teach Halo your voice @ 540 1160
+12-29 15:30:55.256 I/halo    ( 2339): at Wake-up phrase @ 540 1355
+12-29 15:30:55.256 I/halo    ( 2339): at Halo's voice @ 540 1550
+12-29 15:30:55.256 I/halo    ( 2339): at What Halo knows @ 540 1745
+12-29 15:30:55.256 I/halo    ( 2339): at Your TV @ 540 1940
+12-29 15:30:55.256 I/halo    ( 2339): at Halo TV @ 540 2135
+12-29 15:30:55.256 I/halo    ( 2339): at Routines @ 540 2330
+12-29 15:30:55.256 I/halo    ( 2339): at Browser and downloads @ 540 2525
+12-29 15:30:55.256 I/halo    ( 2339): at Alarms and reminders @ 540 2720
+12-29 15:30:55.256 I/halo    ( 2339): at Better hearing @ 540 2915
+12-29 15:30:55.256 I/halo    ( 2339): at Test hearing with music @ 540 3110
+12-29 15:30:55.256 I/halo    ( 2339): at Problems @ 540 3305
+12-29 15:30:55.256 I/halo    ( 2339): at What Halo heard @ 540 3500
+12-29 15:30:55.256 I/halo    ( 2339): at Lower music when I speak @ 540 3652
+12-29 15:30:55.257 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3859
+12-29 15:30:55.257 I/halo    ( 2339): at Allow files @ 540 4083
+12-29 15:30:55.257 I/halo    ( 2339): at Choose blocked apps @ 540 4278
+12-29 15:30:55.286 I/halo    ( 2339): at Back @ 121 98
+12-29 15:30:55.286 I/halo    ( 2339): at Fast mode @ 540 544
+12-29 15:30:55.286 I/halo    ( 2339): at Speak answers @ 540 757
+12-29 15:30:55.286 I/halo    ( 2339): at Listen when locked @ 540 944
+12-29 15:30:55.287 I/halo    ( 2339): at Teach Halo your voice @ 540 1148
+12-29 15:30:55.287 I/halo    ( 2339): at Wake-up phrase @ 540 1343
+12-29 15:30:55.287 I/halo    ( 2339): at Halo's voice @ 540 1538
+12-29 15:30:55.287 I/halo    ( 2339): at What Halo knows @ 540 1733
+12-29 15:30:55.287 I/halo    ( 2339): at Your TV @ 540 1928
+12-29 15:30:55.287 I/halo    ( 2339): at Halo TV @ 540 2123
+12-29 15:30:55.287 I/halo    ( 2339): at Routines @ 540 2318
+12-29 15:30:55.287 I/halo    ( 2339): at Browser and downloads @ 540 2513
+12-29 15:30:55.287 I/halo    ( 2339): at Alarms and reminders @ 540 2708
+12-29 15:30:55.287 I/halo    ( 2339): at Better hearing @ 540 2903
+12-29 15:30:55.287 I/halo    ( 2339): at Test hearing with music @ 540 3098
+12-29 15:30:55.287 I/halo    ( 2339): at Problems @ 540 3293
+12-29 15:30:55.287 I/halo    ( 2339): at What Halo heard @ 540 3488
+12-29 15:30:55.287 I/halo    ( 2339): at Lower music when I speak @ 540 3640
+12-29 15:30:55.287 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3847
+12-29 15:30:55.287 I/halo    ( 2339): at Allow files @ 540 4071
+12-29 15:30:55.287 I/halo    ( 2339): at Choose blocked apps @ 540 4266
+12-29 15:30:55.320 I/halo    ( 2339): at Back @ 121 81
+12-29 15:30:55.320 I/halo    ( 2339): at Fast mode @ 540 527
+12-29 15:30:55.320 I/halo    ( 2339): at Speak answers @ 540 740
+12-29 15:30:55.320 I/halo    ( 2339): at Listen when locked @ 540 927
+12-29 15:30:55.320 I/halo    ( 2339): at Teach Halo your voice @ 540 1131
+12-29 15:30:55.320 I/halo    ( 2339): at Wake-up phrase @ 540 1326
+12-29 15:30:55.320 I/halo    ( 2339): at Halo's voice @ 540 1521
+12-29 15:30:55.320 I/halo    ( 2339): at What Halo knows @ 540 1716
+12-29 15:30:55.320 I/halo    ( 2339): at Your TV @ 540 1911
+12-29 15:30:55.320 I/halo    ( 2339): at Halo TV @ 540 2106
+12-29 15:30:55.320 I/halo    ( 2339): at Routines @ 540 2301
+12-29 15:30:55.320 I/halo    ( 2339): at Browser and downloads @ 540 2496
+12-29 15:30:55.320 I/halo    ( 2339): at Alarms and reminders @ 540 2691
+12-29 15:30:55.320 I/halo    ( 2339): at Better hearing @ 540 2886
+12-29 15:30:55.320 I/halo    ( 2339): at Test hearing with music @ 540 3081
+12-29 15:30:55.320 I/halo    ( 2339): at Problems @ 540 3276
+12-29 15:30:55.321 I/halo    ( 2339): at What Halo heard @ 540 3471
+12-29 15:30:55.321 I/halo    ( 2339): at Lower music when I speak @ 540 3623
+12-29 15:30:55.321 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3830
+12-29 15:30:55.321 I/halo    ( 2339): at Allow files @ 540 4054
+12-29 15:30:55.321 I/halo    ( 2339): at Choose blocked apps @ 540 4249
+12-29 15:30:55.371 I/halo    ( 2339): at Back @ 121 58
+12-29 15:30:55.371 I/halo    ( 2339): at Fast mode @ 540 504
+12-29 15:30:55.371 I/halo    ( 2339): at Speak answers @ 540 717
+12-29 15:30:55.371 I/halo    ( 2339): at Listen when locked @ 540 904
+12-29 15:30:55.371 I/halo    ( 2339): at Teach Halo your voice @ 540 1108
+12-29 15:30:55.371 I/halo    ( 2339): at Wake-up phrase @ 540 1303
+12-29 15:30:55.371 I/halo    ( 2339): at Halo's voice @ 540 1498
+12-29 15:30:55.371 I/halo    ( 2339): at What Halo knows @ 540 1693
+12-29 15:30:55.371 I/halo    ( 2339): at Your TV @ 540 1888
+12-29 15:30:55.372 I/halo    ( 2339): at Halo TV @ 540 2083
+12-29 15:30:55.372 I/halo    ( 2339): at Routines @ 540 2278
+12-29 15:30:55.372 I/halo    ( 2339): at Browser and downloads @ 540 2473
+12-29 15:30:55.372 I/halo    ( 2339): at Alarms and reminders @ 540 2668
+12-29 15:30:55.372 I/halo    ( 2339): at Better hearing @ 540 2863
+12-29 15:30:55.372 I/halo    ( 2339): at Test hearing with music @ 540 3058
+12-29 15:30:55.372 I/halo    ( 2339): at Problems @ 540 3253
+12-29 15:30:55.372 I/halo    ( 2339): at What Halo heard @ 540 3448
+12-29 15:30:55.372 I/halo    ( 2339): at Lower music when I speak @ 540 3600
+12-29 15:30:55.372 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3807
+12-29 15:30:55.372 I/halo    ( 2339): at Allow files @ 540 4031
+12-29 15:30:55.372 I/halo    ( 2339): at Choose blocked apps @ 540 4226
+12-29 15:30:55.378 I/halo    ( 2339): at Back @ 121 31
+12-29 15:30:55.378 I/halo    ( 2339): at Fast mode @ 540 477
+12-29 15:30:55.378 I/halo    ( 2339): at Speak answers @ 540 690
+12-29 15:30:55.378 I/halo    ( 2339): at Listen when locked @ 540 877
+12-29 15:30:55.378 I/halo    ( 2339): at Teach Halo your voice @ 540 1081
+12-29 15:30:55.378 I/halo    ( 2339): at Wake-up phrase @ 540 1276
+12-29 15:30:55.378 I/halo    ( 2339): at Halo's voice @ 540 1471
+12-29 15:30:55.378 I/halo    ( 2339): at What Halo knows @ 540 1666
+12-29 15:30:55.378 I/halo    ( 2339): at Your TV @ 540 1861
+12-29 15:30:55.378 I/halo    ( 2339): at Halo TV @ 540 2056
+12-29 15:30:55.378 I/halo    ( 2339): at Routines @ 540 2251
+12-29 15:30:55.378 I/halo    ( 2339): at Browser and downloads @ 540 2446
+12-29 15:30:55.378 I/halo    ( 2339): at Alarms and reminders @ 540 2641
+12-29 15:30:55.379 I/halo    ( 2339): at Better hearing @ 540 2836
+12-29 15:30:55.379 I/halo    ( 2339): at Test hearing with music @ 540 3031
+12-29 15:30:55.379 I/halo    ( 2339): at Problems @ 540 3226
+12-29 15:30:55.379 I/halo    ( 2339): at What Halo heard @ 540 3421
+12-29 15:30:55.379 I/halo    ( 2339): at Lower music when I speak @ 540 3573
+12-29 15:30:55.379 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3780
+12-29 15:30:55.379 I/halo    ( 2339): at Allow files @ 540 4004
+12-29 15:30:55.379 I/halo    ( 2339): at Choose blocked apps @ 540 4199
+12-29 15:30:55.427 I/halo    ( 2339): at Back @ 121 11
+12-29 15:30:55.427 I/halo    ( 2339): at Fast mode @ 540 457
+12-29 15:30:55.427 I/halo    ( 2339): at Speak answers @ 540 670
+12-29 15:30:55.427 I/halo    ( 2339): at Listen when locked @ 540 857
+12-29 15:30:55.427 I/halo    ( 2339): at Teach Halo your voice @ 540 1061
+12-29 15:30:55.428 I/halo    ( 2339): at Wake-up phrase @ 540 1256
+12-29 15:30:55.428 I/halo    ( 2339): at Halo's voice @ 540 1451
+12-29 15:30:55.428 I/halo    ( 2339): at What Halo knows @ 540 1646
+12-29 15:30:55.428 I/halo    ( 2339): at Your TV @ 540 1841
+12-29 15:30:55.428 I/halo    ( 2339): at Halo TV @ 540 2036
+12-29 15:30:55.428 I/halo    ( 2339): at Routines @ 540 2231
+12-29 15:30:55.428 I/halo    ( 2339): at Browser and downloads @ 540 2426
+12-29 15:30:55.428 I/halo    ( 2339): at Alarms and reminders @ 540 2621
+12-29 15:30:55.428 I/halo    ( 2339): at Better hearing @ 540 2816
+12-29 15:30:55.428 I/halo    ( 2339): at Test hearing with music @ 540 3011
+12-29 15:30:55.428 I/halo    ( 2339): at Problems @ 540 3206
+12-29 15:30:55.428 I/halo    ( 2339): at What Halo heard @ 540 3401
+12-29 15:30:55.428 I/halo    ( 2339): at Lower music when I speak @ 540 3553
+12-29 15:30:55.428 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3760
+12-29 15:30:55.428 I/halo    ( 2339): at Allow files @ 540 3984
+12-29 15:30:55.428 I/halo    ( 2339): at Choose blocked apps @ 540 4179
+12-29 15:30:55.446 I/halo    ( 2339): at Back @ 121 -4
+12-29 15:30:55.446 I/halo    ( 2339): at Fast mode @ 540 442
+12-29 15:30:55.446 I/halo    ( 2339): at Speak answers @ 540 655
+12-29 15:30:55.446 I/halo    ( 2339): at Listen when locked @ 540 842
+12-29 15:30:55.446 I/halo    ( 2339): at Teach Halo your voice @ 540 1046
+12-29 15:30:55.446 I/halo    ( 2339): at Wake-up phrase @ 540 1241
+12-29 15:30:55.446 I/halo    ( 2339): at Halo's voice @ 540 1436
+12-29 15:30:55.446 I/halo    ( 2339): at What Halo knows @ 540 1631
+12-29 15:30:55.446 I/halo    ( 2339): at Your TV @ 540 1826
+12-29 15:30:55.446 I/halo    ( 2339): at Halo TV @ 540 2021
+12-29 15:30:55.446 I/halo    ( 2339): at Routines @ 540 2216
+12-29 15:30:55.446 I/halo    ( 2339): at Browser and downloads @ 540 2411
+12-29 15:30:55.446 I/halo    ( 2339): at Alarms and reminders @ 540 2606
+12-29 15:30:55.446 I/halo    ( 2339): at Better hearing @ 540 2801
+12-29 15:30:55.446 I/halo    ( 2339): at Test hearing with music @ 540 2996
+12-29 15:30:55.446 I/halo    ( 2339): at Problems @ 540 3191
+12-29 15:30:55.446 I/halo    ( 2339): at What Halo heard @ 540 3386
+12-29 15:30:55.446 I/halo    ( 2339): at Lower music when I speak @ 540 3538
+12-29 15:30:55.446 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3745
+12-29 15:30:55.446 I/halo    ( 2339): at Allow files @ 540 3969
+12-29 15:30:55.446 I/halo    ( 2339): at Choose blocked apps @ 540 4164
+12-29 15:30:55.493 I/halo    ( 2339): at Back @ 121 -21
+12-29 15:30:55.493 I/halo    ( 2339): at Fast mode @ 540 425
+12-29 15:30:55.493 I/halo    ( 2339): at Speak answers @ 540 638
+12-29 15:30:55.493 I/halo    ( 2339): at Listen when locked @ 540 825
+12-29 15:30:55.493 I/halo    ( 2339): at Teach Halo your voice @ 540 1029
+12-29 15:30:55.493 I/halo    ( 2339): at Wake-up phrase @ 540 1224
+12-29 15:30:55.493 I/halo    ( 2339): at Halo's voice @ 540 1419
+12-29 15:30:55.493 I/halo    ( 2339): at What Halo knows @ 540 1614
+12-29 15:30:55.493 I/halo    ( 2339): at Your TV @ 540 1809
+12-29 15:30:55.493 I/halo    ( 2339): at Halo TV @ 540 2004
+12-29 15:30:55.493 I/halo    ( 2339): at Routines @ 540 2199
+12-29 15:30:55.493 I/halo    ( 2339): at Browser and downloads @ 540 2394
+12-29 15:30:55.493 I/halo    ( 2339): at Alarms and reminders @ 540 2589
+12-29 15:30:55.493 I/halo    ( 2339): at Better hearing @ 540 2784
+12-29 15:30:55.493 I/halo    ( 2339): at Test hearing with music @ 540 2979
+12-29 15:30:55.493 I/halo    ( 2339): at Problems @ 540 3174
+12-29 15:30:55.493 I/halo    ( 2339): at What Halo heard @ 540 3369
+12-29 15:30:55.493 I/halo    ( 2339): at Lower music when I speak @ 540 3521
+12-29 15:30:55.493 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3728
+12-29 15:30:55.493 I/halo    ( 2339): at Allow files @ 540 3952
+12-29 15:30:55.493 I/halo    ( 2339): at Choose blocked apps @ 540 4147
+12-29 15:30:55.515 I/halo    ( 2339): at Back @ 121 -42
+12-29 15:30:55.515 I/halo    ( 2339): at Fast mode @ 540 404
+12-29 15:30:55.515 I/halo    ( 2339): at Speak answers @ 540 617
+12-29 15:30:55.515 I/halo    ( 2339): at Listen when locked @ 540 804
+12-29 15:30:55.515 I/halo    ( 2339): at Teach Halo your voice @ 540 1008
+12-29 15:30:55.515 I/halo    ( 2339): at Wake-up phrase @ 540 1203
+12-29 15:30:55.516 I/halo    ( 2339): at Halo's voice @ 540 1398
+12-29 15:30:55.516 I/halo    ( 2339): at What Halo knows @ 540 1593
+12-29 15:30:55.516 I/halo    ( 2339): at Your TV @ 540 1788
+12-29 15:30:55.516 I/halo    ( 2339): at Halo TV @ 540 1983
+12-29 15:30:55.516 I/halo    ( 2339): at Routines @ 540 2178
+12-29 15:30:55.516 I/halo    ( 2339): at Browser and downloads @ 540 2373
+12-29 15:30:55.516 I/halo    ( 2339): at Alarms and reminders @ 540 2568
+12-29 15:30:55.516 I/halo    ( 2339): at Better hearing @ 540 2763
+12-29 15:30:55.516 I/halo    ( 2339): at Test hearing with music @ 540 2958
+12-29 15:30:55.516 I/halo    ( 2339): at Problems @ 540 3153
+12-29 15:30:55.516 I/halo    ( 2339): at What Halo heard @ 540 3348
+12-29 15:30:55.516 I/halo    ( 2339): at Lower music when I speak @ 540 3500
+12-29 15:30:55.516 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3707
+12-29 15:30:55.516 I/halo    ( 2339): at Allow files @ 540 3931
+12-29 15:30:55.516 I/halo    ( 2339): at Choose blocked apps @ 540 4126
+12-29 15:30:55.542 I/halo    ( 2339): at Back @ 121 -57
+12-29 15:30:55.542 I/halo    ( 2339): at Fast mode @ 540 389
+12-29 15:30:55.542 I/halo    ( 2339): at Speak answers @ 540 602
+12-29 15:30:55.542 I/halo    ( 2339): at Listen when locked @ 540 789
+12-29 15:30:55.542 I/halo    ( 2339): at Teach Halo your voice @ 540 993
+12-29 15:30:55.542 I/halo    ( 2339): at Wake-up phrase @ 540 1188
+12-29 15:30:55.542 I/halo    ( 2339): at Halo's voice @ 540 1383
+12-29 15:30:55.542 I/halo    ( 2339): at What Halo knows @ 540 1578
+12-29 15:30:55.542 I/halo    ( 2339): at Your TV @ 540 1773
+12-29 15:30:55.542 I/halo    ( 2339): at Halo TV @ 540 1968
+12-29 15:30:55.542 I/halo    ( 2339): at Routines @ 540 2163
+12-29 15:30:55.542 I/halo    ( 2339): at Browser and downloads @ 540 2358
+12-29 15:30:55.542 I/halo    ( 2339): at Alarms and reminders @ 540 2553
+12-29 15:30:55.543 I/halo    ( 2339): at Better hearing @ 540 2748
+12-29 15:30:55.543 I/halo    ( 2339): at Test hearing with music @ 540 2943
+12-29 15:30:55.543 I/halo    ( 2339): at Problems @ 540 3138
+12-29 15:30:55.543 I/halo    ( 2339): at What Halo heard @ 540 3333
+12-29 15:30:55.543 I/halo    ( 2339): at Lower music when I speak @ 540 3485
+12-29 15:30:55.543 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3692
+12-29 15:30:55.543 I/halo    ( 2339): at Allow files @ 540 3916
+12-29 15:30:55.543 I/halo    ( 2339): at Choose blocked apps @ 540 4111
+12-29 15:30:55.576 I/halo    ( 2339): at Back @ 121 -69
+12-29 15:30:55.576 I/halo    ( 2339): at Fast mode @ 540 377
+12-29 15:30:55.576 I/halo    ( 2339): at Speak answers @ 540 590
+12-29 15:30:55.576 I/halo    ( 2339): at Listen when locked @ 540 777
+12-29 15:30:55.577 I/halo    ( 2339): at Teach Halo your voice @ 540 981
+12-29 15:30:55.577 I/halo    ( 2339): at Wake-up phrase @ 540 1176
+12-29 15:30:55.577 I/halo    ( 2339): at Halo's voice @ 540 1371
+12-29 15:30:55.577 I/halo    ( 2339): at What Halo knows @ 540 1566
+12-29 15:30:55.577 I/halo    ( 2339): at Your TV @ 540 1761
+12-29 15:30:55.582 I/halo    ( 2339): at Halo TV @ 540 1956
+12-29 15:30:55.582 I/halo    ( 2339): at Routines @ 540 2151
+12-29 15:30:55.582 I/halo    ( 2339): at Browser and downloads @ 540 2346
+12-29 15:30:55.582 I/halo    ( 2339): at Alarms and reminders @ 540 2541
+12-29 15:30:55.582 I/halo    ( 2339): at Better hearing @ 540 2736
+12-29 15:30:55.582 I/halo    ( 2339): at Test hearing with music @ 540 2931
+12-29 15:30:55.582 I/halo    ( 2339): at Problems @ 540 3126
+12-29 15:30:55.582 I/halo    ( 2339): at What Halo heard @ 540 3321
+12-29 15:30:55.582 I/halo    ( 2339): at Lower music when I speak @ 540 3473
+12-29 15:30:55.582 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3680
+12-29 15:30:55.582 I/halo    ( 2339): at Allow files @ 540 3904
+12-29 15:30:55.582 I/halo    ( 2339): at Choose blocked apps @ 540 4099
+12-29 15:30:55.645 I/halo    ( 2339): at Back @ 121 -89
+12-29 15:30:55.645 I/halo    ( 2339): at Fast mode @ 540 357
+12-29 15:30:55.645 I/halo    ( 2339): at Speak answers @ 540 570
+12-29 15:30:55.645 I/halo    ( 2339): at Listen when locked @ 540 757
+12-29 15:30:55.645 I/halo    ( 2339): at Teach Halo your voice @ 540 961
+12-29 15:30:55.645 I/halo    ( 2339): at Wake-up phrase @ 540 1156
+12-29 15:30:55.645 I/halo    ( 2339): at Halo's voice @ 540 1351
+12-29 15:30:55.645 I/halo    ( 2339): at What Halo knows @ 540 1546
+12-29 15:30:55.645 I/halo    ( 2339): at Your TV @ 540 1741
+12-29 15:30:55.645 I/halo    ( 2339): at Halo TV @ 540 1936
+12-29 15:30:55.645 I/halo    ( 2339): at Routines @ 540 2131
+12-29 15:30:55.645 I/halo    ( 2339): at Browser and downloads @ 540 2326
+12-29 15:30:55.645 I/halo    ( 2339): at Alarms and reminders @ 540 2521
+12-29 15:30:55.645 I/halo    ( 2339): at Better hearing @ 540 2716
+12-29 15:30:55.645 I/halo    ( 2339): at Test hearing with music @ 540 2911
+12-29 15:30:55.646 I/halo    ( 2339): at Problems @ 540 3106
+12-29 15:30:55.646 I/halo    ( 2339): at What Halo heard @ 540 3301
+12-29 15:30:55.646 I/halo    ( 2339): at Lower music when I speak @ 540 3453
+12-29 15:30:55.646 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3660
+12-29 15:30:55.646 I/halo    ( 2339): at Allow files @ 540 3884
+12-29 15:30:55.646 I/halo    ( 2339): at Choose blocked apps @ 540 4079
+12-29 15:30:55.663 I/halo    ( 2339): at Back @ 121 -129
+12-29 15:30:55.663 I/halo    ( 2339): at Fast mode @ 540 317
+12-29 15:30:55.663 I/halo    ( 2339): at Speak answers @ 540 530
+12-29 15:30:55.663 I/halo    ( 2339): at Listen when locked @ 540 717
+12-29 15:30:55.663 I/halo    ( 2339): at Teach Halo your voice @ 540 921
+12-29 15:30:55.663 I/halo    ( 2339): at Wake-up phrase @ 540 1116
+12-29 15:30:55.663 I/halo    ( 2339): at Halo's voice @ 540 1311
+12-29 15:30:55.664 I/halo    ( 2339): at What Halo knows @ 540 1506
+12-29 15:30:55.664 I/halo    ( 2339): at Your TV @ 540 1701
+12-29 15:30:55.664 I/halo    ( 2339): at Halo TV @ 540 1896
+12-29 15:30:55.664 I/halo    ( 2339): at Routines @ 540 2091
+12-29 15:30:55.664 I/halo    ( 2339): at Browser and downloads @ 540 2286
+12-29 15:30:55.664 I/halo    ( 2339): at Alarms and reminders @ 540 2481
+12-29 15:30:55.664 I/halo    ( 2339): at Better hearing @ 540 2676
+12-29 15:30:55.664 I/halo    ( 2339): at Test hearing with music @ 540 2871
+12-29 15:30:55.664 I/halo    ( 2339): at Problems @ 540 3066
+12-29 15:30:55.664 I/halo    ( 2339): at What Halo heard @ 540 3261
+12-29 15:30:55.664 I/halo    ( 2339): at Lower music when I speak @ 540 3413
+12-29 15:30:55.664 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3620
+12-29 15:30:55.664 I/halo    ( 2339): at Allow files @ 540 3844
+12-29 15:30:55.664 I/halo    ( 2339): at Choose blocked apps @ 540 4039
+12-29 15:30:55.692 I/halo    ( 2339): at Back @ 121 -145
+12-29 15:30:55.693 I/halo    ( 2339): at Fast mode @ 540 301
+12-29 15:30:55.693 I/halo    ( 2339): at Speak answers @ 540 514
+12-29 15:30:55.693 I/halo    ( 2339): at Listen when locked @ 540 701
+12-29 15:30:55.693 I/halo    ( 2339): at Teach Halo your voice @ 540 905
+12-29 15:30:55.693 I/halo    ( 2339): at Wake-up phrase @ 540 1100
+12-29 15:30:55.693 I/halo    ( 2339): at Halo's voice @ 540 1295
+12-29 15:30:55.693 I/halo    ( 2339): at What Halo knows @ 540 1490
+12-29 15:30:55.693 I/halo    ( 2339): at Your TV @ 540 1685
+12-29 15:30:55.693 I/halo    ( 2339): at Halo TV @ 540 1880
+12-29 15:30:55.693 I/halo    ( 2339): at Routines @ 540 2075
+12-29 15:30:55.693 I/halo    ( 2339): at Browser and downloads @ 540 2270
+12-29 15:30:55.693 I/halo    ( 2339): at Alarms and reminders @ 540 2465
+12-29 15:30:55.693 I/halo    ( 2339): at Better hearing @ 540 2660
+12-29 15:30:55.693 I/halo    ( 2339): at Test hearing with music @ 540 2855
+12-29 15:30:55.693 I/halo    ( 2339): at Problems @ 540 3050
+12-29 15:30:55.693 I/halo    ( 2339): at What Halo heard @ 540 3245
+12-29 15:30:55.693 I/halo    ( 2339): at Lower music when I speak @ 540 3397
+12-29 15:30:55.693 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3604
+12-29 15:30:55.693 I/halo    ( 2339): at Allow files @ 540 3828
+12-29 15:30:55.693 I/halo    ( 2339): at Choose blocked apps @ 540 4023
+12-29 15:30:55.725 I/halo    ( 2339): at Back @ 121 -157
+12-29 15:30:55.725 I/halo    ( 2339): at Fast mode @ 540 289
+12-29 15:30:55.725 I/halo    ( 2339): at Speak answers @ 540 502
+12-29 15:30:55.725 I/halo    ( 2339): at Listen when locked @ 540 689
+12-29 15:30:55.725 I/halo    ( 2339): at Teach Halo your voice @ 540 893
+12-29 15:30:55.725 I/halo    ( 2339): at Wake-up phrase @ 540 1088
+12-29 15:30:55.725 I/halo    ( 2339): at Halo's voice @ 540 1283
+12-29 15:30:55.725 I/halo    ( 2339): at What Halo knows @ 540 1478
+12-29 15:30:55.725 I/halo    ( 2339): at Your TV @ 540 1673
+12-29 15:30:55.725 I/halo    ( 2339): at Halo TV @ 540 1868
+12-29 15:30:55.725 I/halo    ( 2339): at Routines @ 540 2063
+12-29 15:30:55.725 I/halo    ( 2339): at Browser and downloads @ 540 2258
+12-29 15:30:55.725 I/halo    ( 2339): at Alarms and reminders @ 540 2453
+12-29 15:30:55.725 I/halo    ( 2339): at Better hearing @ 540 2648
+12-29 15:30:55.725 I/halo    ( 2339): at Test hearing with music @ 540 2843
+12-29 15:30:55.725 I/halo    ( 2339): at Problems @ 540 3038
+12-29 15:30:55.725 I/halo    ( 2339): at What Halo heard @ 540 3233
+12-29 15:30:55.725 I/halo    ( 2339): at Lower music when I speak @ 540 3385
+12-29 15:30:55.725 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3592
+12-29 15:30:55.725 I/halo    ( 2339): at Allow files @ 540 3816
+12-29 15:30:55.725 I/halo    ( 2339): at Choose blocked apps @ 540 4011
+12-29 15:30:55.760 I/halo    ( 2339): at Back @ 121 -175
+12-29 15:30:55.760 I/halo    ( 2339): at Fast mode @ 540 271
+12-29 15:30:55.760 I/halo    ( 2339): at Speak answers @ 540 484
+12-29 15:30:55.760 I/halo    ( 2339): at Listen when locked @ 540 671
+12-29 15:30:55.760 I/halo    ( 2339): at Teach Halo your voice @ 540 875
+12-29 15:30:55.760 I/halo    ( 2339): at Wake-up phrase @ 540 1070
+12-29 15:30:55.760 I/halo    ( 2339): at Halo's voice @ 540 1265
+12-29 15:30:55.760 I/halo    ( 2339): at What Halo knows @ 540 1460
+12-29 15:30:55.760 I/halo    ( 2339): at Your TV @ 540 1655
+12-29 15:30:55.760 I/halo    ( 2339): at Halo TV @ 540 1850
+12-29 15:30:55.760 I/halo    ( 2339): at Routines @ 540 2045
+12-29 15:30:55.760 I/halo    ( 2339): at Browser and downloads @ 540 2240
+12-29 15:30:55.760 I/halo    ( 2339): at Alarms and reminders @ 540 2435
+12-29 15:30:55.760 I/halo    ( 2339): at Better hearing @ 540 2630
+12-29 15:30:55.760 I/halo    ( 2339): at Test hearing with music @ 540 2825
+12-29 15:30:55.760 I/halo    ( 2339): at Problems @ 540 3020
+12-29 15:30:55.760 I/halo    ( 2339): at What Halo heard @ 540 3215
+12-29 15:30:55.760 I/halo    ( 2339): at Lower music when I speak @ 540 3367
+12-29 15:30:55.760 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3574
+12-29 15:30:55.760 I/halo    ( 2339): at Allow files @ 540 3798
+12-29 15:30:55.760 I/halo    ( 2339): at Choose blocked apps @ 540 3993
+12-29 15:30:55.800 I/halo    ( 2339): at Back @ 121 -208
+12-29 15:30:55.800 I/halo    ( 2339): at Fast mode @ 540 238
+12-29 15:30:55.800 I/halo    ( 2339): at Speak answers @ 540 451
+12-29 15:30:55.800 I/halo    ( 2339): at Listen when locked @ 540 638
+12-29 15:30:55.800 I/halo    ( 2339): at Teach Halo your voice @ 540 842
+12-29 15:30:55.800 I/halo    ( 2339): at Wake-up phrase @ 540 1037
+12-29 15:30:55.800 I/halo    ( 2339): at Halo's voice @ 540 1232
+12-29 15:30:55.800 I/halo    ( 2339): at What Halo knows @ 540 1427
+12-29 15:30:55.800 I/halo    ( 2339): at Your TV @ 540 1622
+12-29 15:30:55.801 I/halo    ( 2339): at Halo TV @ 540 1817
+12-29 15:30:55.801 I/halo    ( 2339): at Routines @ 540 2012
+12-29 15:30:55.801 I/halo    ( 2339): at Browser and downloads @ 540 2207
+12-29 15:30:55.801 I/halo    ( 2339): at Alarms and reminders @ 540 2402
+12-29 15:30:55.801 I/halo    ( 2339): at Better hearing @ 540 2597
+12-29 15:30:55.801 I/halo    ( 2339): at Test hearing with music @ 540 2792
+12-29 15:30:55.801 I/halo    ( 2339): at Problems @ 540 2987
+12-29 15:30:55.801 I/halo    ( 2339): at What Halo heard @ 540 3182
+12-29 15:30:55.801 I/halo    ( 2339): at Lower music when I speak @ 540 3334
+12-29 15:30:55.801 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3541
+12-29 15:30:55.801 I/halo    ( 2339): at Allow files @ 540 3765
+12-29 15:30:55.801 I/halo    ( 2339): at Choose blocked apps @ 540 3960
+12-29 15:30:55.839 I/halo    ( 2339): at Back @ 121 -224
+12-29 15:30:55.839 I/halo    ( 2339): at Fast mode @ 540 222
+12-29 15:30:55.839 I/halo    ( 2339): at Speak answers @ 540 435
+12-29 15:30:55.839 I/halo    ( 2339): at Listen when locked @ 540 622
+12-29 15:30:55.839 I/halo    ( 2339): at Teach Halo your voice @ 540 826
+12-29 15:30:55.839 I/halo    ( 2339): at Wake-up phrase @ 540 1021
+12-29 15:30:55.840 I/halo    ( 2339): at Halo's voice @ 540 1216
+12-29 15:30:55.840 I/halo    ( 2339): at What Halo knows @ 540 1411
+12-29 15:30:55.840 I/halo    ( 2339): at Your TV @ 540 1606
+12-29 15:30:55.840 I/halo    ( 2339): at Halo TV @ 540 1801
+12-29 15:30:55.840 I/halo    ( 2339): at Routines @ 540 1996
+12-29 15:30:55.840 I/halo    ( 2339): at Browser and downloads @ 540 2191
+12-29 15:30:55.840 I/halo    ( 2339): at Alarms and reminders @ 540 2386
+12-29 15:30:55.840 I/halo    ( 2339): at Better hearing @ 540 2581
+12-29 15:30:55.840 I/halo    ( 2339): at Test hearing with music @ 540 2776
+12-29 15:30:55.840 I/halo    ( 2339): at Problems @ 540 2971
+12-29 15:30:55.840 I/halo    ( 2339): at What Halo heard @ 540 3166
+12-29 15:30:55.840 I/halo    ( 2339): at Lower music when I speak @ 540 3318
+12-29 15:30:55.840 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3525
+12-29 15:30:55.840 I/halo    ( 2339): at Allow files @ 540 3749
+12-29 15:30:55.840 I/halo    ( 2339): at Choose blocked apps @ 540 3944
+12-29 15:30:55.867 I/halo    ( 2339): at Back @ 121 -243
+12-29 15:30:55.867 I/halo    ( 2339): at Fast mode @ 540 203
+12-29 15:30:55.867 I/halo    ( 2339): at Speak answers @ 540 416
+12-29 15:30:55.867 I/halo    ( 2339): at Listen when locked @ 540 603
+12-29 15:30:55.867 I/halo    ( 2339): at Teach Halo your voice @ 540 807
+12-29 15:30:55.867 I/halo    ( 2339): at Wake-up phrase @ 540 1002
+12-29 15:30:55.867 I/halo    ( 2339): at Halo's voice @ 540 1197
+12-29 15:30:55.867 I/halo    ( 2339): at What Halo knows @ 540 1392
+12-29 15:30:55.867 I/halo    ( 2339): at Your TV @ 540 1587
+12-29 15:30:55.867 I/halo    ( 2339): at Halo TV @ 540 1782
+12-29 15:30:55.870 I/halo    ( 2339): at Routines @ 540 1977
+12-29 15:30:55.870 I/halo    ( 2339): at Browser and downloads @ 540 2172
+12-29 15:30:55.870 I/halo    ( 2339): at Alarms and reminders @ 540 2367
+12-29 15:30:55.870 I/halo    ( 2339): at Better hearing @ 540 2562
+12-29 15:30:55.870 I/halo    ( 2339): at Test hearing with music @ 540 2757
+12-29 15:30:55.870 I/halo    ( 2339): at Problems @ 540 2952
+12-29 15:30:55.870 I/halo    ( 2339): at What Halo heard @ 540 3147
+12-29 15:30:55.870 I/halo    ( 2339): at Lower music when I speak @ 540 3299
+12-29 15:30:55.870 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3506
+12-29 15:30:55.870 I/halo    ( 2339): at Allow files @ 540 3730
+12-29 15:30:55.870 I/halo    ( 2339): at Choose blocked apps @ 540 3925
+12-29 15:30:55.894 I/halo    ( 2339): at Back @ 121 -258
+12-29 15:30:55.894 I/halo    ( 2339): at Fast mode @ 540 188
+12-29 15:30:55.894 I/halo    ( 2339): at Speak answers @ 540 401
+12-29 15:30:55.894 I/halo    ( 2339): at Listen when locked @ 540 588
+12-29 15:30:55.894 I/halo    ( 2339): at Teach Halo your voice @ 540 792
+12-29 15:30:55.894 I/halo    ( 2339): at Wake-up phrase @ 540 987
+12-29 15:30:55.894 I/halo    ( 2339): at Halo's voice @ 540 1182
+12-29 15:30:55.894 I/halo    ( 2339): at What Halo knows @ 540 1377
+12-29 15:30:55.894 I/halo    ( 2339): at Your TV @ 540 1572
+12-29 15:30:55.894 I/halo    ( 2339): at Halo TV @ 540 1767
+12-29 15:30:55.894 I/halo    ( 2339): at Routines @ 540 1962
+12-29 15:30:55.894 I/halo    ( 2339): at Browser and downloads @ 540 2157
+12-29 15:30:55.894 I/halo    ( 2339): at Alarms and reminders @ 540 2352
+12-29 15:30:55.894 I/halo    ( 2339): at Better hearing @ 540 2547
+12-29 15:30:55.894 I/halo    ( 2339): at Test hearing with music @ 540 2742
+12-29 15:30:55.894 I/halo    ( 2339): at Problems @ 540 2937
+12-29 15:30:55.894 I/halo    ( 2339): at What Halo heard @ 540 3132
+12-29 15:30:55.894 I/halo    ( 2339): at Lower music when I speak @ 540 3284
+12-29 15:30:55.894 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3491
+12-29 15:30:55.894 I/halo    ( 2339): at Allow files @ 540 3715
+12-29 15:30:55.894 I/halo    ( 2339): at Choose blocked apps @ 540 3910
+12-29 15:30:55.936 I/halo    ( 2339): at Back @ 121 -275
+12-29 15:30:55.936 I/halo    ( 2339): at Fast mode @ 540 171
+12-29 15:30:55.936 I/halo    ( 2339): at Speak answers @ 540 384
+12-29 15:30:55.936 I/halo    ( 2339): at Listen when locked @ 540 571
+12-29 15:30:55.936 I/halo    ( 2339): at Teach Halo your voice @ 540 775
+12-29 15:30:55.936 I/halo    ( 2339): at Wake-up phrase @ 540 970
+12-29 15:30:55.936 I/halo    ( 2339): at Halo's voice @ 540 1165
+12-29 15:30:55.936 I/halo    ( 2339): at What Halo knows @ 540 1360
+12-29 15:30:55.936 I/halo    ( 2339): at Your TV @ 540 1555
+12-29 15:30:55.936 I/halo    ( 2339): at Halo TV @ 540 1750
+12-29 15:30:55.936 I/halo    ( 2339): at Routines @ 540 1945
+12-29 15:30:55.936 I/halo    ( 2339): at Browser and downloads @ 540 2140
+12-29 15:30:55.936 I/halo    ( 2339): at Alarms and reminders @ 540 2335
+12-29 15:30:55.936 I/halo    ( 2339): at Better hearing @ 540 2530
+12-29 15:30:55.936 I/halo    ( 2339): at Test hearing with music @ 540 2725
+12-29 15:30:55.936 I/halo    ( 2339): at Problems @ 540 2920
+12-29 15:30:55.936 I/halo    ( 2339): at What Halo heard @ 540 3115
+12-29 15:30:55.936 I/halo    ( 2339): at Lower music when I speak @ 540 3267
+12-29 15:30:55.936 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3474
+12-29 15:30:55.936 I/halo    ( 2339): at Allow files @ 540 3698
+12-29 15:30:55.936 I/halo    ( 2339): at Choose blocked apps @ 540 3893
+12-29 15:30:55.977 I/halo    ( 2339): at Back @ 121 -299
+12-29 15:30:55.977 I/halo    ( 2339): at Fast mode @ 540 147
+12-29 15:30:55.977 I/halo    ( 2339): at Speak answers @ 540 360
+12-29 15:30:55.977 I/halo    ( 2339): at Listen when locked @ 540 547
+12-29 15:30:55.978 I/halo    ( 2339): at Teach Halo your voice @ 540 751
+12-29 15:30:55.978 I/halo    ( 2339): at Wake-up phrase @ 540 946
+12-29 15:30:55.978 I/halo    ( 2339): at Halo's voice @ 540 1141
+12-29 15:30:55.978 I/halo    ( 2339): at What Halo knows @ 540 1336
+12-29 15:30:55.978 I/halo    ( 2339): at Your TV @ 540 1531
+12-29 15:30:55.978 I/halo    ( 2339): at Halo TV @ 540 1726
+12-29 15:30:55.978 I/halo    ( 2339): at Routines @ 540 1921
+12-29 15:30:55.978 I/halo    ( 2339): at Browser and downloads @ 540 2116
+12-29 15:30:55.978 I/halo    ( 2339): at Alarms and reminders @ 540 2311
+12-29 15:30:55.978 I/halo    ( 2339): at Better hearing @ 540 2506
+12-29 15:30:55.978 I/halo    ( 2339): at Test hearing with music @ 540 2701
+12-29 15:30:55.978 I/halo    ( 2339): at Problems @ 540 2896
+12-29 15:30:55.978 I/halo    ( 2339): at What Halo heard @ 540 3091
+12-29 15:30:55.978 I/halo    ( 2339): at Lower music when I speak @ 540 3243
+12-29 15:30:55.978 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3450
+12-29 15:30:55.978 I/halo    ( 2339): at Allow files @ 540 3674
+12-29 15:30:55.978 I/halo    ( 2339): at Choose blocked apps @ 540 3869
+12-29 15:30:56.009 I/halo    ( 2339): at Back @ 121 -325
+12-29 15:30:56.009 I/halo    ( 2339): at Fast mode @ 540 121
+12-29 15:30:56.009 I/halo    ( 2339): at Speak answers @ 540 334
+12-29 15:30:56.009 I/halo    ( 2339): at Listen when locked @ 540 521
+12-29 15:30:56.009 I/halo    ( 2339): at Teach Halo your voice @ 540 725
+12-29 15:30:56.009 I/halo    ( 2339): at Wake-up phrase @ 540 920
+12-29 15:30:56.009 I/halo    ( 2339): at Halo's voice @ 540 1115
+12-29 15:30:56.009 I/halo    ( 2339): at What Halo knows @ 540 1310
+12-29 15:30:56.009 I/halo    ( 2339): at Your TV @ 540 1505
+12-29 15:30:56.009 I/halo    ( 2339): at Halo TV @ 540 1700
+12-29 15:30:56.009 I/halo    ( 2339): at Routines @ 540 1895
+12-29 15:30:56.009 I/halo    ( 2339): at Browser and downloads @ 540 2090
+12-29 15:30:56.009 I/halo    ( 2339): at Alarms and reminders @ 540 2285
+12-29 15:30:56.009 I/halo    ( 2339): at Better hearing @ 540 2480
+12-29 15:30:56.009 I/halo    ( 2339): at Test hearing with music @ 540 2675
+12-29 15:30:56.009 I/halo    ( 2339): at Problems @ 540 2870
+12-29 15:30:56.009 I/halo    ( 2339): at What Halo heard @ 540 3065
+12-29 15:30:56.009 I/halo    ( 2339): at Lower music when I speak @ 540 3217
+12-29 15:30:56.009 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3424
+12-29 15:30:56.009 I/halo    ( 2339): at Allow files @ 540 3648
+12-29 15:30:56.009 I/halo    ( 2339): at Choose blocked apps @ 540 3843
+12-29 15:30:56.058 I/halo    ( 2339): at Back @ 121 -342
+12-29 15:30:56.058 I/halo    ( 2339): at Fast mode @ 540 104
+12-29 15:30:56.058 I/halo    ( 2339): at Speak answers @ 540 317
+12-29 15:30:56.058 I/halo    ( 2339): at Listen when locked @ 540 504
+12-29 15:30:56.058 I/halo    ( 2339): at Teach Halo your voice @ 540 708
+12-29 15:30:56.058 I/halo    ( 2339): at Wake-up phrase @ 540 903
+12-29 15:30:56.058 I/halo    ( 2339): at Halo's voice @ 540 1098
+12-29 15:30:56.058 I/halo    ( 2339): at What Halo knows @ 540 1293
+12-29 15:30:56.058 I/halo    ( 2339): at Your TV @ 540 1488
+12-29 15:30:56.058 I/halo    ( 2339): at Halo TV @ 540 1683
+12-29 15:30:56.058 I/halo    ( 2339): at Routines @ 540 1878
+12-29 15:30:56.058 I/halo    ( 2339): at Browser and downloads @ 540 2073
+12-29 15:30:56.058 I/halo    ( 2339): at Alarms and reminders @ 540 2268
+12-29 15:30:56.058 I/halo    ( 2339): at Better hearing @ 540 2463
+12-29 15:30:56.058 I/halo    ( 2339): at Test hearing with music @ 540 2658
+12-29 15:30:56.058 I/halo    ( 2339): at Problems @ 540 2853
+12-29 15:30:56.058 I/halo    ( 2339): at What Halo heard @ 540 3048
+12-29 15:30:56.058 I/halo    ( 2339): at Lower music when I speak @ 540 3200
+12-29 15:30:56.058 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3407
+12-29 15:30:56.058 I/halo    ( 2339): at Allow files @ 540 3631
+12-29 15:30:56.058 I/halo    ( 2339): at Choose blocked apps @ 540 3826
+12-29 15:30:56.083 I/halo    ( 2339): at Back @ 121 -370
+12-29 15:30:56.083 I/halo    ( 2339): at Fast mode @ 540 76
+12-29 15:30:56.083 I/halo    ( 2339): at Speak answers @ 540 289
+12-29 15:30:56.083 I/halo    ( 2339): at Listen when locked @ 540 476
+12-29 15:30:56.083 I/halo    ( 2339): at Teach Halo your voice @ 540 680
+12-29 15:30:56.083 I/halo    ( 2339): at Wake-up phrase @ 540 875
+12-29 15:30:56.083 I/halo    ( 2339): at Halo's voice @ 540 1070
+12-29 15:30:56.083 I/halo    ( 2339): at What Halo knows @ 540 1265
+12-29 15:30:56.083 I/halo    ( 2339): at Your TV @ 540 1460
+12-29 15:30:56.083 I/halo    ( 2339): at Halo TV @ 540 1655
+12-29 15:30:56.084 I/halo    ( 2339): at Routines @ 540 1850
+12-29 15:30:56.084 I/halo    ( 2339): at Browser and downloads @ 540 2045
+12-29 15:30:56.084 I/halo    ( 2339): at Alarms and reminders @ 540 2240
+12-29 15:30:56.084 I/halo    ( 2339): at Better hearing @ 540 2435
+12-29 15:30:56.084 I/halo    ( 2339): at Test hearing with music @ 540 2630
+12-29 15:30:56.084 I/halo    ( 2339): at Problems @ 540 2825
+12-29 15:30:56.084 I/halo    ( 2339): at What Halo heard @ 540 3020
+12-29 15:30:56.084 I/halo    ( 2339): at Lower music when I speak @ 540 3172
+12-29 15:30:56.084 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3379
+12-29 15:30:56.084 I/halo    ( 2339): at Allow files @ 540 3603
+12-29 15:30:56.084 I/halo    ( 2339): at Choose blocked apps @ 540 3798
+12-29 15:30:56.124 I/halo    ( 2339): at Back @ 121 -384
+12-29 15:30:56.124 I/halo    ( 2339): at Fast mode @ 540 62
+12-29 15:30:56.124 I/halo    ( 2339): at Speak answers @ 540 275
+12-29 15:30:56.124 I/halo    ( 2339): at Listen when locked @ 540 462
+12-29 15:30:56.124 I/halo    ( 2339): at Teach Halo your voice @ 540 666
+12-29 15:30:56.124 I/halo    ( 2339): at Wake-up phrase @ 540 861
+12-29 15:30:56.124 I/halo    ( 2339): at Halo's voice @ 540 1056
+12-29 15:30:56.124 I/halo    ( 2339): at What Halo knows @ 540 1251
+12-29 15:30:56.124 I/halo    ( 2339): at Your TV @ 540 1446
+12-29 15:30:56.124 I/halo    ( 2339): at Halo TV @ 540 1641
+12-29 15:30:56.124 I/halo    ( 2339): at Routines @ 540 1836
+12-29 15:30:56.124 I/halo    ( 2339): at Browser and downloads @ 540 2031
+12-29 15:30:56.124 I/halo    ( 2339): at Alarms and reminders @ 540 2226
+12-29 15:30:56.124 I/halo    ( 2339): at Better hearing @ 540 2421
+12-29 15:30:56.124 I/halo    ( 2339): at Test hearing with music @ 540 2616
+12-29 15:30:56.124 I/halo    ( 2339): at Problems @ 540 2811
+12-29 15:30:56.124 I/halo    ( 2339): at What Halo heard @ 540 3006
+12-29 15:30:56.124 I/halo    ( 2339): at Lower music when I speak @ 540 3158
+12-29 15:30:56.124 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3365
+12-29 15:30:56.124 I/halo    ( 2339): at Allow files @ 540 3589
+12-29 15:30:56.124 I/halo    ( 2339): at Choose blocked apps @ 540 3784
+12-29 15:30:56.155 I/halo    ( 2339): at Back @ 121 -408
+12-29 15:30:56.155 I/halo    ( 2339): at Fast mode @ 540 38
+12-29 15:30:56.155 I/halo    ( 2339): at Speak answers @ 540 251
+12-29 15:30:56.155 I/halo    ( 2339): at Listen when locked @ 540 438
+12-29 15:30:56.155 I/halo    ( 2339): at Teach Halo your voice @ 540 642
+12-29 15:30:56.155 I/halo    ( 2339): at Wake-up phrase @ 540 837
+12-29 15:30:56.155 I/halo    ( 2339): at Halo's voice @ 540 1032
+12-29 15:30:56.155 I/halo    ( 2339): at What Halo knows @ 540 1227
+12-29 15:30:56.155 I/halo    ( 2339): at Your TV @ 540 1422
+12-29 15:30:56.155 I/halo    ( 2339): at Halo TV @ 540 1617
+12-29 15:30:56.155 I/halo    ( 2339): at Routines @ 540 1812
+12-29 15:30:56.155 I/halo    ( 2339): at Browser and downloads @ 540 2007
+12-29 15:30:56.155 I/halo    ( 2339): at Alarms and reminders @ 540 2202
+12-29 15:30:56.155 I/halo    ( 2339): at Better hearing @ 540 2397
+12-29 15:30:56.155 I/halo    ( 2339): at Test hearing with music @ 540 2592
+12-29 15:30:56.155 I/halo    ( 2339): at Problems @ 540 2787
+12-29 15:30:56.155 I/halo    ( 2339): at What Halo heard @ 540 2982
+12-29 15:30:56.155 I/halo    ( 2339): at Lower music when I speak @ 540 3134
+12-29 15:30:56.155 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3341
+12-29 15:30:56.155 I/halo    ( 2339): at Allow files @ 540 3565
+12-29 15:30:56.155 I/halo    ( 2339): at Choose blocked apps @ 540 3760
+12-29 15:30:56.197 I/halo    ( 2339): at Back @ 121 -426
+12-29 15:30:56.197 I/halo    ( 2339): at Fast mode @ 540 20
+12-29 15:30:56.197 I/halo    ( 2339): at Speak answers @ 540 233
+12-29 15:30:56.197 I/halo    ( 2339): at Listen when locked @ 540 420
+12-29 15:30:56.197 I/halo    ( 2339): at Teach Halo your voice @ 540 624
+12-29 15:30:56.197 I/halo    ( 2339): at Wake-up phrase @ 540 819
+12-29 15:30:56.197 I/halo    ( 2339): at Halo's voice @ 540 1014
+12-29 15:30:56.197 I/halo    ( 2339): at What Halo knows @ 540 1209
+12-29 15:30:56.197 I/halo    ( 2339): at Your TV @ 540 1404
+12-29 15:30:56.197 I/halo    ( 2339): at Halo TV @ 540 1599
+12-29 15:30:56.197 I/halo    ( 2339): at Routines @ 540 1794
+12-29 15:30:56.198 I/halo    ( 2339): at Browser and downloads @ 540 1989
+12-29 15:30:56.198 I/halo    ( 2339): at Alarms and reminders @ 540 2184
+12-29 15:30:56.198 I/halo    ( 2339): at Better hearing @ 540 2379
+12-29 15:30:56.198 I/halo    ( 2339): at Test hearing with music @ 540 2574
+12-29 15:30:56.198 I/halo    ( 2339): at Problems @ 540 2769
+12-29 15:30:56.198 I/halo    ( 2339): at What Halo heard @ 540 2964
+12-29 15:30:56.198 I/halo    ( 2339): at Lower music when I speak @ 540 3116
+12-29 15:30:56.198 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3323
+12-29 15:30:56.198 I/halo    ( 2339): at Allow files @ 540 3547
+12-29 15:30:56.198 I/halo    ( 2339): at Choose blocked apps @ 540 3742
+12-29 15:30:56.253 I/halo    ( 2339): at Back @ 121 -435
+12-29 15:30:56.253 I/halo    ( 2339): at Fast mode @ 540 11
+12-29 15:30:56.253 I/halo    ( 2339): at Speak answers @ 540 224
+12-29 15:30:56.253 I/halo    ( 2339): at Listen when locked @ 540 411
+12-29 15:30:56.253 I/halo    ( 2339): at Teach Halo your voice @ 540 615
+12-29 15:30:56.253 I/halo    ( 2339): at Wake-up phrase @ 540 810
+12-29 15:30:56.254 I/halo    ( 2339): at Halo's voice @ 540 1005
+12-29 15:30:56.254 I/halo    ( 2339): at What Halo knows @ 540 1200
+12-29 15:30:56.254 I/halo    ( 2339): at Your TV @ 540 1395
+12-29 15:30:56.254 I/halo    ( 2339): at Halo TV @ 540 1590
+12-29 15:30:56.254 I/halo    ( 2339): at Routines @ 540 1785
+12-29 15:30:56.254 I/halo    ( 2339): at Browser and downloads @ 540 1980
+12-29 15:30:56.254 I/halo    ( 2339): at Alarms and reminders @ 540 2175
+12-29 15:30:56.254 I/halo    ( 2339): at Better hearing @ 540 2370
+12-29 15:30:56.254 I/halo    ( 2339): at Test hearing with music @ 540 2565
+12-29 15:30:56.254 I/halo    ( 2339): at Problems @ 540 2760
+12-29 15:30:56.254 I/halo    ( 2339): at What Halo heard @ 540 2955
+12-29 15:30:56.254 I/halo    ( 2339): at Lower music when I speak @ 540 3107
+12-29 15:30:56.254 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3314
+12-29 15:30:56.254 I/halo    ( 2339): at Allow files @ 540 3538
+12-29 15:30:56.254 I/halo    ( 2339): at Choose blocked apps @ 540 3733
+12-29 15:30:56.283 I/halo    ( 2339): at Back @ 121 -449
+12-29 15:30:56.283 I/halo    ( 2339): at Fast mode @ 540 -3
+12-29 15:30:56.283 I/halo    ( 2339): at Speak answers @ 540 210
+12-29 15:30:56.283 I/halo    ( 2339): at Listen when locked @ 540 397
+12-29 15:30:56.283 I/halo    ( 2339): at Teach Halo your voice @ 540 601
+12-29 15:30:56.283 I/halo    ( 2339): at Wake-up phrase @ 540 796
+12-29 15:30:56.283 I/halo    ( 2339): at Halo's voice @ 540 991
+12-29 15:30:56.283 I/halo    ( 2339): at What Halo knows @ 540 1186
+12-29 15:30:56.283 I/halo    ( 2339): at Your TV @ 540 1381
+12-29 15:30:56.283 I/halo    ( 2339): at Halo TV @ 540 1576
+12-29 15:30:56.283 I/halo    ( 2339): at Routines @ 540 1771
+12-29 15:30:56.283 I/halo    ( 2339): at Browser and downloads @ 540 1966
+12-29 15:30:56.283 I/halo    ( 2339): at Alarms and reminders @ 540 2161
+12-29 15:30:56.283 I/halo    ( 2339): at Better hearing @ 540 2356
+12-29 15:30:56.283 I/halo    ( 2339): at Test hearing with music @ 540 2551
+12-29 15:30:56.283 I/halo    ( 2339): at Problems @ 540 2746
+12-29 15:30:56.283 I/halo    ( 2339): at What Halo heard @ 540 2941
+12-29 15:30:56.283 I/halo    ( 2339): at Lower music when I speak @ 540 3093
+12-29 15:30:56.283 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3300
+12-29 15:30:56.283 I/halo    ( 2339): at Allow files @ 540 3524
+12-29 15:30:56.283 I/halo    ( 2339): at Choose blocked apps @ 540 3719
+12-29 15:30:56.330 I/halo    ( 2339): at Back @ 121 -457
+12-29 15:30:56.330 I/halo    ( 2339): at Fast mode @ 540 -11
+12-29 15:30:56.330 I/halo    ( 2339): at Speak answers @ 540 202
+12-29 15:30:56.330 I/halo    ( 2339): at Listen when locked @ 540 389
+12-29 15:30:56.330 I/halo    ( 2339): at Teach Halo your voice @ 540 593
+12-29 15:30:56.330 I/halo    ( 2339): at Wake-up phrase @ 540 788
+12-29 15:30:56.330 I/halo    ( 2339): at Halo's voice @ 540 983
+12-29 15:30:56.330 I/halo    ( 2339): at What Halo knows @ 540 1178
+12-29 15:30:56.330 I/halo    ( 2339): at Your TV @ 540 1373
+12-29 15:30:56.330 I/halo    ( 2339): at Halo TV @ 540 1568
+12-29 15:30:56.330 I/halo    ( 2339): at Routines @ 540 1763
+12-29 15:30:56.330 I/halo    ( 2339): at Browser and downloads @ 540 1958
+12-29 15:30:56.330 I/halo    ( 2339): at Alarms and reminders @ 540 2153
+12-29 15:30:56.330 I/halo    ( 2339): at Better hearing @ 540 2348
+12-29 15:30:56.330 I/halo    ( 2339): at Test hearing with music @ 540 2543
+12-29 15:30:56.330 I/halo    ( 2339): at Problems @ 540 2738
+12-29 15:30:56.330 I/halo    ( 2339): at What Halo heard @ 540 2933
+12-29 15:30:56.330 I/halo    ( 2339): at Lower music when I speak @ 540 3085
+12-29 15:30:56.330 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3292
+12-29 15:30:56.330 I/halo    ( 2339): at Allow files @ 540 3516
+12-29 15:30:56.330 I/halo    ( 2339): at Choose blocked apps @ 540 3711
+12-29 15:30:56.355 I/halo    ( 2339): at Back @ 121 -462
+12-29 15:30:56.356 I/halo    ( 2339): at Fast mode @ 540 -16
+12-29 15:30:56.356 I/halo    ( 2339): at Speak answers @ 540 197
+12-29 15:30:56.356 I/halo    ( 2339): at Listen when locked @ 540 384
+12-29 15:30:56.356 I/halo    ( 2339): at Teach Halo your voice @ 540 588
+12-29 15:30:56.356 I/halo    ( 2339): at Wake-up phrase @ 540 783
+12-29 15:30:56.356 I/halo    ( 2339): at Halo's voice @ 540 978
+12-29 15:30:56.356 I/halo    ( 2339): at What Halo knows @ 540 1173
+12-29 15:30:56.356 I/halo    ( 2339): at Your TV @ 540 1368
+12-29 15:30:56.356 I/halo    ( 2339): at Halo TV @ 540 1563
+12-29 15:30:56.356 I/halo    ( 2339): at Routines @ 540 1758
+12-29 15:30:56.356 I/halo    ( 2339): at Browser and downloads @ 540 1953
+12-29 15:30:56.356 I/halo    ( 2339): at Alarms and reminders @ 540 2148
+12-29 15:30:56.356 I/halo    ( 2339): at Better hearing @ 540 2343
+12-29 15:30:56.356 I/halo    ( 2339): at Test hearing with music @ 540 2538
+12-29 15:30:56.356 I/halo    ( 2339): at Problems @ 540 2733
+12-29 15:30:56.356 I/halo    ( 2339): at What Halo heard @ 540 2928
+12-29 15:30:56.356 I/halo    ( 2339): at Lower music when I speak @ 540 3080
+12-29 15:30:56.356 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3287
+12-29 15:30:56.356 I/halo    ( 2339): at Allow files @ 540 3511
+12-29 15:30:56.356 I/halo    ( 2339): at Choose blocked apps @ 540 3706
+12-29 15:30:56.418 I/halo    ( 2339): at Back @ 121 -463
+12-29 15:30:56.418 I/halo    ( 2339): at Fast mode @ 540 -17
+12-29 15:30:56.419 I/halo    ( 2339): at Speak answers @ 540 196
+12-29 15:30:56.419 I/halo    ( 2339): at Listen when locked @ 540 383
+12-29 15:30:56.419 I/halo    ( 2339): at Teach Halo your voice @ 540 587
+12-29 15:30:56.419 I/halo    ( 2339): at Wake-up phrase @ 540 782
+12-29 15:30:56.419 I/halo    ( 2339): at Halo's voice @ 540 977
+12-29 15:30:56.419 I/halo    ( 2339): at What Halo knows @ 540 1172
+12-29 15:30:56.419 I/halo    ( 2339): at Your TV @ 540 1367
+12-29 15:30:56.419 I/halo    ( 2339): at Halo TV @ 540 1562
+12-29 15:30:56.419 I/halo    ( 2339): at Routines @ 540 1757
+12-29 15:30:56.420 I/halo    ( 2339): at Browser and downloads @ 540 1952
+12-29 15:30:56.420 I/halo    ( 2339): at Alarms and reminders @ 540 2147
+12-29 15:30:56.420 I/halo    ( 2339): at Better hearing @ 540 2342
+12-29 15:30:56.420 I/halo    ( 2339): at Test hearing with music @ 540 2537
+12-29 15:30:56.420 I/halo    ( 2339): at Problems @ 540 2732
+12-29 15:30:56.420 I/halo    ( 2339): at What Halo heard @ 540 2927
+12-29 15:30:56.420 I/halo    ( 2339): at Lower music when I speak @ 540 3079
+12-29 15:30:56.420 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3286
+12-29 15:30:56.420 I/halo    ( 2339): at Allow files @ 540 3510
+12-29 15:30:56.420 I/halo    ( 2339): at Choose blocked apps @ 540 3705
+12-29 15:30:59.264 I/halo    ( 2339): at Back @ 121 236
+12-29 15:30:59.265 I/halo    ( 2339): at Server address @ 540 748
+12-29 15:30:59.265 I/halo    ( 2339): at Username @ 540 902
+12-29 15:30:59.265 I/halo    ( 2339): at Password @ 540 1055
+12-29 15:30:59.265 I/halo    ( 2339): at Sign in @ 540 1223
+12-29 15:31:12.308 I/halo    ( 2339): films: signed in: true
+12-29 15:31:12.342 I/halo    ( 2339): at Back @ 121 236
+12-29 15:31:12.343 I/halo    ( 2339): at Sign out @ 540 752
+12-29 15:31:13.937 I/halo    ( 2339): sharp row: 480 MB, once. Tap to download it
+12-29 15:31:13.947 I/halo    ( 2339): at Back @ 121 236
+12-29 15:31:13.947 I/halo    ( 2339): at Fast mode @ 540 682
+12-29 15:31:13.947 I/halo    ( 2339): at Speak answers @ 540 895
+12-29 15:31:13.947 I/halo    ( 2339): at Listen when locked @ 540 1082
+12-29 15:31:13.947 I/halo    ( 2339): at Teach Halo your voice @ 540 1286
+12-29 15:31:13.947 I/halo    ( 2339): at Wake-up phrase @ 540 1481
+12-29 15:31:13.947 I/halo    ( 2339): at Halo's voice @ 540 1676
+12-29 15:31:13.947 I/halo    ( 2339): at What Halo knows @ 540 1871
+12-29 15:31:13.947 I/halo    ( 2339): at Your TV @ 540 2066
+12-29 15:31:13.947 I/halo    ( 2339): at Halo TV @ 540 2261
+12-29 15:31:13.947 I/halo    ( 2339): at Routines @ 540 2456
+12-29 15:31:13.947 I/halo    ( 2339): at Browser and downloads @ 540 2651
+12-29 15:31:13.947 I/halo    ( 2339): at Alarms and reminders @ 540 2846
+12-29 15:31:13.947 I/halo    ( 2339): at Better hearing @ 540 3041
+12-29 15:31:13.947 I/halo    ( 2339): at Test hearing with music @ 540 3236
+12-29 15:31:13.947 I/halo    ( 2339): at Problems @ 540 3431
+12-29 15:31:13.947 I/halo    ( 2339): at What Halo heard @ 540 3626
+12-29 15:31:13.948 I/halo    ( 2339): at Lower music when I speak @ 540 3778
+12-29 15:31:13.948 I/halo    ( 2339): at Allow calls, texts, calendar and camera @ 540 3985
+12-29 15:31:13.948 I/halo    ( 2339): at Allow files @ 540 4209
+12-29 15:31:13.948 I/halo    ( 2339): at Choose blocked apps @ 540 4404
+12-29 15:31:14.964 I/halo    ( 2339): at Safety and settings @ 959 236
+12-29 15:31:14.965 I/halo    ( 2339): at Start talking @ 540 847
+12-29 15:31:14.965 I/halo    ( 2339): at Listen for “Halo” @ 540 1681
+12-29 15:31:14.965 I/halo    ( 2339): at Live view @ 540 1874
+12-29 15:31:14.965 I/halo    ( 2339): at Send task @ 943 2064
+12-29 15:31:23.762 I/halo    ( 2339): at Cancel @ 320 2100
+12-29 15:31:23.762 I/halo    ( 2339): at Do it @ 758 2100
+12-29 15:31:26.798 I/halo    ( 2339): heard: show me halo heist
+12-29 15:31:29.628 I/halo    ( 2339): task: show me halo heist
+12-29 15:31:30.297 I/halo    ( 2339): step 1 after 137 ms: {"do": "film", "say": "Looking in Halo TV", "title": "Halo Heist"}
+12-29 15:31:30.574 I/halo    ( 2339): films: "Halo Heist" -> Halo Heist (100)
+12-29 15:31:34.264 I/halo    ( 2339): film: plays Halo Heist
+12-29 15:31:35.047 I/halo    ( 2339): step 2 after 81 ms: {"do": "done", "say": "It plays"}
+12-29 15:31:35.050 I/halo    ( 2339): done: It plays
+12-29 15:31:35.051 I/halo    ( 2339): tells
+12-29 15:32:01.700 I/halo    ( 2339): at Back @ 121 236
+12-29 15:32:01.700 I/halo    ( 2339): at Add from a file @ 540 841
+12-29 15:32:04.787 I/halo    ( 2339): routine: has Ship orders
+12-29 15:32:04.796 I/halo    ( 2339): at Back @ 121 236
+12-29 15:32:04.796 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:32:04.796 I/halo    ( 2339): at Run Ship orders @ 319 1137
+12-29 15:32:04.796 I/halo    ( 2339): at Schedule @ 760 1137
+12-29 15:32:04.796 I/halo    ( 2339): at Delete @ 540 1263
+12-29 15:32:08.589 I/halo    ( 2339): routine: Ship orders begins
+12-29 15:32:09.416 I/halo    ( 2339): at Back @ 121 236
+12-29 15:32:09.418 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:32:09.418 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:32:09.418 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:32:10.629 I/halo    ( 2339): at Back @ 121 236
+12-29 15:32:10.629 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:32:10.629 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:32:10.629 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:32:15.401 I/halo    ( 2339): routine: asks Please sign in | Ship orders: I never type passwords. Open this, sign in, then press Go on.
+12-29 15:32:19.008 I/halo    ( 2339): at Stop @ 817 220
+12-29 15:32:19.011 I/halo    ( 2339): at Close @ 990 220
+12-29 15:32:19.011 I/halo    ( 2339): at Go on @ 540 2163
+12-29 15:32:20.339 I/halo    ( 2339): try 0
+12-29 15:32:20.580 I/halo    ( 2339): try 0
+12-29 15:32:20.581 I/halo    ( 2339): routine: page drawn, 1080 by 1545, holds 1402, at 0 0
+12-29 15:32:21.341 I/halo    ( 2339): at Go on @ 540 1493
+12-29 15:32:26.203 I/halo    ( 2339): at Go on @ 540 2163
+12-29 15:32:30.390 I/halo    ( 2339): routine: answer yes
+12-29 15:32:31.434 I/halo    ( 2339): routine: 24 to do
+12-29 15:32:31.491 I/halo    ( 2339): routine: 1 of 24: 4501
+12-29 15:32:31.496 I/halo    ( 2339): routine: 4501: Leave, rule 1: It is shipped already
+12-29 15:32:31.513 I/halo    ( 2339): at Back @ 121 236
+12-29 15:32:31.513 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:32:31.513 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:32:31.513 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:32:32.181 I/halo    ( 2339): routine: 2 of 24: 4502
+12-29 15:32:32.191 I/halo    ( 2339): routine: 4502: Ship, rule 15: The ship-by day has passed
+12-29 15:32:32.712 I/halo    ( 2339): at Back @ 121 236
+12-29 15:32:32.712 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:32:32.712 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:32:32.712 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:32:33.674 I/halo    ( 2339): routine: asks Submit shipment? | Ship orders: 4502
+12-29 15:32:39.269 I/halo    ( 2339): at Stop @ 817 220
+12-29 15:32:39.269 I/halo    ( 2339): at Close @ 990 220
+12-29 15:32:39.269 I/halo    ( 2339): at Send @ 540 1847
+12-29 15:32:39.269 I/halo    ( 2339): at Always here @ 540 2005
+12-29 15:32:39.269 I/halo    ( 2339): at No @ 540 2163
+12-29 15:32:40.648 I/halo    ( 2339): try 0
+12-29 15:32:40.799 I/halo    ( 2339): try 0
+12-29 15:32:40.849 I/halo    ( 2339): routine: page drawn, 1080 by 1284, holds 1166, at 0 0
+12-29 15:32:50.083 I/halo    ( 2339): routine: answer always
+12-29 15:32:52.716 I/halo    ( 2339): routine: 3 of 24: 4503
+12-29 15:32:52.722 I/halo    ( 2339): routine: 4503: Hold, rule 5: It is on hold
+12-29 15:32:52.797 I/halo    ( 2339): at Back @ 121 236
+12-29 15:32:52.797 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:32:52.797 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:32:52.797 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:32:52.797 I/halo    ( 2339): at Ask me again @ 540 1331
+12-29 15:32:53.407 I/halo    ( 2339): routine: 4 of 24: 4504
+12-29 15:32:53.410 I/halo    ( 2339): routine: 4504: Leave, rule 1: It is shipped already
+12-29 15:32:54.012 I/halo    ( 2339): at Back @ 121 236
+12-29 15:32:54.013 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:32:54.013 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:32:54.013 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:32:54.013 I/halo    ( 2339): at Ask me again @ 540 1331
+12-29 15:32:54.226 I/halo    ( 2339): routine: 5 of 24: 4505
+12-29 15:32:54.229 I/halo    ( 2339): routine: 4505: Leave, rule 1: It is shipped already
+12-29 15:32:54.900 I/halo    ( 2339): routine: 6 of 24: 4506
+12-29 15:32:54.902 I/halo    ( 2339): routine: 4506: Leave, rule 1: It is shipped already
+12-29 15:32:55.212 I/halo    ( 2339): at Back @ 121 236
+12-29 15:32:55.212 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:32:55.212 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:32:55.212 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:32:55.212 I/halo    ( 2339): at Ask me again @ 540 1331
+12-29 15:32:55.584 I/halo    ( 2339): routine: 7 of 24: 4507
+12-29 15:32:55.587 I/halo    ( 2339): routine: 4507: Leave, rule 1: It is shipped already
+12-29 15:32:56.258 I/halo    ( 2339): routine: 8 of 24: 4508
+12-29 15:32:56.260 I/halo    ( 2339): routine: 4508: Leave, rule 1: It is shipped already
+12-29 15:32:56.412 I/halo    ( 2339): at Back @ 121 236
+12-29 15:32:56.412 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:32:56.412 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:32:56.412 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:32:56.412 I/halo    ( 2339): at Ask me again @ 540 1331
+12-29 15:32:57.016 I/halo    ( 2339): routine: 9 of 24: 4509
+12-29 15:32:57.018 I/halo    ( 2339): routine: 4509: Leave, rule 1: It is shipped already
+12-29 15:32:57.612 I/halo    ( 2339): at Back @ 121 236
+12-29 15:32:57.612 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:32:57.612 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:32:57.612 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:32:57.612 I/halo    ( 2339): at Ask me again @ 540 1331
+12-29 15:32:57.843 I/halo    ( 2339): routine: 10 of 24: 4510
+12-29 15:32:57.846 I/halo    ( 2339): routine: 4510: Leave, rule 1: It is shipped already
+12-29 15:32:58.521 I/halo    ( 2339): routine: 11 of 24: 4511
+12-29 15:32:58.526 I/halo    ( 2339): routine: 4511: Leave, rule 1: It is shipped already
+12-29 15:32:58.828 I/halo    ( 2339): at Back @ 121 236
+12-29 15:32:58.829 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:32:58.829 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:32:58.829 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:32:58.829 I/halo    ( 2339): at Ask me again @ 540 1331
+12-29 15:32:59.201 I/halo    ( 2339): routine: 12 of 24: 4512
+12-29 15:32:59.204 I/halo    ( 2339): routine: 4512: Leave, rule 1: It is shipped already
+12-29 15:32:59.886 I/halo    ( 2339): routine: 13 of 24: 4513
+12-29 15:32:59.888 I/halo    ( 2339): routine: 4513: Leave, rule 1: It is shipped already
+12-29 15:33:00.028 I/halo    ( 2339): at Back @ 121 236
+12-29 15:33:00.029 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:33:00.029 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:33:00.029 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:33:00.029 I/halo    ( 2339): at Ask me again @ 540 1331
+12-29 15:33:00.625 I/halo    ( 2339): routine: 14 of 24: 4514
+12-29 15:33:00.628 I/halo    ( 2339): routine: 4514: Leave, rule 1: It is shipped already
+12-29 15:33:01.229 I/halo    ( 2339): at Back @ 121 236
+12-29 15:33:01.229 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:33:01.229 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:33:01.229 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:33:01.229 I/halo    ( 2339): at Ask me again @ 540 1331
+12-29 15:33:01.437 I/halo    ( 2339): routine: 15 of 24: 4515
+12-29 15:33:01.442 I/halo    ( 2339): routine: 4515: Leave, rule 1: It is shipped already
+12-29 15:33:02.117 I/halo    ( 2339): routine: 16 of 24: 4516
+12-29 15:33:02.120 I/halo    ( 2339): routine: 4516: Leave, rule 1: It is shipped already
+12-29 15:33:02.429 I/halo    ( 2339): at Back @ 121 236
+12-29 15:33:02.429 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:33:02.429 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:33:02.429 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:33:02.429 I/halo    ( 2339): at Ask me again @ 540 1331
+12-29 15:33:02.801 I/halo    ( 2339): routine: 17 of 24: 4517
+12-29 15:33:02.804 I/halo    ( 2339): routine: 4517: Leave, rule 1: It is shipped already
+12-29 15:33:03.473 I/halo    ( 2339): routine: 18 of 24: 4518
+12-29 15:33:03.475 I/halo    ( 2339): routine: 4518: Leave, rule 1: It is shipped already
+12-29 15:33:03.631 I/halo    ( 2339): at Back @ 121 236
+12-29 15:33:03.632 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:33:03.632 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:33:03.632 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:33:03.632 I/halo    ( 2339): at Ask me again @ 540 1331
+12-29 15:33:04.237 I/halo    ( 2339): routine: 19 of 24: 4519
+12-29 15:33:04.240 I/halo    ( 2339): routine: 4519: Leave, rule 1: It is shipped already
+12-29 15:33:04.846 I/halo    ( 2339): at Back @ 121 236
+12-29 15:33:04.846 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:33:04.846 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:33:04.846 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:33:04.846 I/halo    ( 2339): at Ask me again @ 540 1331
+12-29 15:33:05.020 I/halo    ( 2339): routine: 20 of 24: 4520
+12-29 15:33:05.024 I/halo    ( 2339): routine: 4520: Leave, rule 1: It is shipped already
+12-29 15:33:05.696 I/halo    ( 2339): routine: 21 of 24: 4521
+12-29 15:33:05.704 I/halo    ( 2339): routine: 4521: Leave, rule 1: It is shipped already
+12-29 15:33:06.045 I/halo    ( 2339): at Back @ 121 236
+12-29 15:33:06.045 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:33:06.045 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:33:06.045 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:33:06.045 I/halo    ( 2339): at Ask me again @ 540 1331
+12-29 15:33:06.380 I/halo    ( 2339): routine: 22 of 24: 4522
+12-29 15:33:06.384 I/halo    ( 2339): routine: 4522: Leave, rule 1: It is shipped already
+12-29 15:33:07.064 I/halo    ( 2339): routine: 23 of 24: 4523
+12-29 15:33:07.066 I/halo    ( 2339): routine: 4523: Leave, rule 1: It is shipped already
+12-29 15:33:07.245 I/halo    ( 2339): at Back @ 121 236
+12-29 15:33:07.245 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:33:07.245 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:33:07.245 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:33:07.245 I/halo    ( 2339): at Ask me again @ 540 1331
+12-29 15:33:07.840 I/halo    ( 2339): routine: 24 of 24: 4530
+12-29 15:33:07.858 I/halo    ( 2339): routine: 4530: Ship, rule 18: Ready to ship
+12-29 15:33:08.447 I/halo    ( 2339): at Back @ 121 236
+12-29 15:33:08.447 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:33:08.447 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:33:08.447 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:33:08.447 I/halo    ( 2339): at Ask me again @ 540 1331
+12-29 15:33:13.362 I/halo    ( 2339): routine: Ship orders ends: All new orders are shipped.
+12-29 15:33:14.462 I/halo    ( 2339): at Back @ 121 236
+12-29 15:33:14.462 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:33:14.462 I/halo    ( 2339): at Run Ship orders @ 319 1205
+12-29 15:33:14.462 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:33:14.462 I/halo    ( 2339): at Ask me again @ 325 1331
+12-29 15:33:14.462 I/halo    ( 2339): at Delete @ 755 1331
+12-29 15:33:17.424 I/halo    ( 2339): routine: has Invoices
+12-29 15:33:17.431 I/halo    ( 2339): at Back @ 121 236
+12-29 15:33:17.431 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:33:17.431 I/halo    ( 2339): at Run Invoices @ 319 1137
+12-29 15:33:17.431 I/halo    ( 2339): at Schedule @ 760 1137
+12-29 15:33:17.431 I/halo    ( 2339): at Ask me again @ 325 1263
+12-29 15:33:17.431 I/halo    ( 2339): at Delete @ 755 1263
+12-29 15:33:17.431 I/halo    ( 2339): at Run Ship orders @ 319 1757
+12-29 15:33:17.431 I/halo    ( 2339): at Schedule @ 760 1757
+12-29 15:33:17.431 I/halo    ( 2339): at Ask me again @ 325 1883
+12-29 15:33:17.431 I/halo    ( 2339): at Delete @ 755 1883
+12-29 15:33:20.955 I/halo    ( 2339): routine: Invoices begins
+12-29 15:33:21.875 I/halo    ( 2339): at Back @ 121 236
+12-29 15:33:21.875 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:33:21.875 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:33:21.876 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:33:21.876 I/halo    ( 2339): at Ask me again @ 540 1331
+12-29 15:33:21.876 I/halo    ( 2339): at Run Ship orders @ 319 1825
+12-29 15:33:21.876 I/halo    ( 2339): at Schedule @ 760 1825
+12-29 15:33:21.876 I/halo    ( 2339): at Ask me again @ 325 1951
+12-29 15:33:21.876 I/halo    ( 2339): at Delete @ 755 1951
+12-29 15:33:22.877 I/halo    ( 2339): routine: has orders.csv
+12-29 15:33:23.080 I/halo    ( 2339): at Back @ 121 236
+12-29 15:33:23.080 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:33:23.080 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:33:23.080 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:33:23.080 I/halo    ( 2339): at Ask me again @ 540 1331
+12-29 15:33:23.080 I/halo    ( 2339): at Run Ship orders @ 319 1825
+12-29 15:33:23.080 I/halo    ( 2339): at Schedule @ 760 1825
+12-29 15:33:23.080 I/halo    ( 2339): at Ask me again @ 325 1951
+12-29 15:33:23.080 I/halo    ( 2339): at Delete @ 755 1951
+12-29 15:33:24.284 I/halo    ( 2339): at Back @ 121 236
+12-29 15:33:24.284 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:33:24.284 I/halo    ( 2339): at Open its page @ 319 1205
+12-29 15:33:24.284 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:33:24.284 I/halo    ( 2339): at Ask me again @ 540 1331
+12-29 15:33:24.285 I/halo    ( 2339): at Run Ship orders @ 319 1825
+12-29 15:33:24.285 I/halo    ( 2339): at Schedule @ 760 1825
+12-29 15:33:24.285 I/halo    ( 2339): at Ask me again @ 325 1951
+12-29 15:33:24.285 I/halo    ( 2339): at Delete @ 755 1951
+12-29 15:33:25.469 I/halo    ( 2339): routine: Invoices ends: Invoices are sent.
+12-29 15:33:25.496 I/halo    ( 2339): at Back @ 121 236
+12-29 15:33:25.496 I/halo    ( 2339): at Add from a file @ 540 721
+12-29 15:33:25.496 I/halo    ( 2339): at Run Invoices @ 319 1205
+12-29 15:33:25.496 I/halo    ( 2339): at Schedule @ 760 1205
+12-29 15:33:25.496 I/halo    ( 2339): at Ask me again @ 325 1331
+12-29 15:33:25.496 I/halo    ( 2339): at Delete @ 755 1331
+12-29 15:33:25.496 I/halo    ( 2339): at Run Ship orders @ 319 1825
+12-29 15:33:25.496 I/halo    ( 2339): at Schedule @ 760 1825
+12-29 15:33:25.496 I/halo    ( 2339): at Ask me again @ 325 1951
+12-29 15:33:25.496 I/halo    ( 2339): at Delete @ 755 1951
