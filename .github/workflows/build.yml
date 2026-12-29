@@ -1,6 +1,6 @@
 name: Build
 on:
-  push: { branches: [handsfree], paths-ignore: ["**.md"] }
+  push: { branches: [trial], paths-ignore: ["**.md"] }
   workflow_dispatch:
 permissions: { contents: write }
 concurrency: { group: "build-${{ github.ref }}", cancel-in-progress: true }
@@ -9,7 +9,7 @@ jobs:
   app:
     runs-on: ubuntu-latest
     timeout-minutes: 65
-    strategy: { fail-fast: false, matrix: { part: [run, plan, hands, web, ears, live] } }
+    strategy: { fail-fast: false, matrix: { part: [v1, v2, v3] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -18,7 +18,7 @@ jobs:
         run: javac -encoding UTF-8 -d /tmp/t app/src/main/java/com/haloapps/pilot/Rules.java app/src/main/java/com/haloapps/pilot/Voice.java app/src/main/java/com/haloapps/pilot/Parse.java app/src/main/java/com/haloapps/pilot/Titles.java app/src/main/java/com/haloapps/pilot/Strip.java test/LiveTest.java test/RulesTest.java test/VoiceTest.java test/ParseTest.java test/TitlesTest.java && java -cp /tmp/t com.haloapps.pilot.RulesTest && java -cp /tmp/t com.haloapps.pilot.LiveTest && java -cp /tmp/t com.haloapps.pilot.VoiceTest && java -cp /tmp/t com.haloapps.pilot.ParseTest && java -cp /tmp/t com.haloapps.pilot.TitlesTest && P=app/src/main/java/com/haloapps/pilot && javac -encoding UTF-8 -cp /tmp/t -d /tmp/t $P/Json.java $P/Expr.java $P/Logic.java $P/Sheets.java $P/Player.java test/RoutineTest.java && java -cp /tmp/t com.haloapps.pilot.RoutineTest app/src/main/assets/logic.json
       - name: Build
         run: |
-          mkdir -p out; bash .github/get-ear.sh
+          mkdir -p out; cp test/web.sh test/${{ matrix.part }}.sh; bash .github/get-ear.sh
           curl -sSfL -o /tmp/g.zip https://services.gradle.org/distributions/gradle-8.11.1-bin.zip && unzip -q /tmp/g.zip -d /tmp
           set -o pipefail
           # The library server sometimes refuses for a moment; then it is worth another try.
