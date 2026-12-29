@@ -1,4 +1,4 @@
-"""Is something drawn between the title and the question of a routine's window? Plain Python: reads the PNG itself."""
+"""Is the order, not white and not the list before it, drawn between the title and the question of a routine's window? Plain Python: reads the PNG itself."""
 import struct, sys, zlib
 b = open(sys.argv[1], "rb").read(); p = 8; d = b""
 while p < len(b):
@@ -17,4 +17,4 @@ for y in range(h):
         elif f == 4: e = a + u - q; x, z, v = abs(e - a), abs(e - u), abs(e - q); new[i] = new[i] + (a if x <= z and x <= v else u if z <= v else q) & 255
     row = new
     if .14 * h < y < .62 * h: dark += sum(1 for i in range(0, w * c, c) if new[i] < 120)
-print("dark points:", dark); sys.exit(dark < 400)
+print("dark points:", dark); sys.exit(not 400 < dark < 12000)  # the order has about 5,000, the list before it 32,000

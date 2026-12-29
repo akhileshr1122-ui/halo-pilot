@@ -22,11 +22,19 @@ public final class RunActivity extends Activity {
     /** A page that worked out of sight only draws again once it has been hidden and shown in its new window. */
     private void wake(WebView w) {
         w.setVisibility(android.view.View.INVISIBLE); w.onPause(); w.post(() -> { if (!visible || w.getParent() != room) return; w.onResume(); w.setVisibility(android.view.View.VISIBLE); w.requestFocus();
-            // The same page in a new window counts as unchanged, and stays white until something moves: its size does, by one point and back.
-            for (int k = 0; k < 6; k++) { int gap = (k + 1) % 2; w.postDelayed(() -> { if (!visible || w.getParent() != room) return; FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(Ui.FILL, Ui.FILL); p.bottomMargin = gap * ui.dp(2); w.setLayoutParams(p); w.scrollBy(0, gap == 1 ? 1 : -1); w.postInvalidateOnAnimation(); }, 80 + k * 220L); }
+            w.dispatchWindowFocusChanged(true); redraw(w, 0);
             w.postVisualStateCallback(1, new WebView.VisualStateCallback() { @Override public void onComplete(long id) { w.invalidate(); Brain.log("routine: page drawn, " + w.getWidth() + " by " + w.getHeight() + ", holds " + w.getContentHeight() + ", at " + w.getScrollX() + " " + w.getScrollY()); } }); });
     }
     @Override protected void onStop() { super.onStop(); visible = false; RunService s = RunService.on; if (s != null) { s.changed = () -> { }; s.away(); } }
+    /**
+     * What a page drew out of sight reaches a new window one picture late: white, or even the page before. Nobody may say yes to that,
+     * so while the window is open something unseen changes on the page again and again, and each time the newest picture comes through.
+     */
+    private void redraw(WebView w, int n) {
+        if (!visible || w.getParent() != room) return;
+        w.evaluateJavascript("(function(){var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.004);z-index:2147483647;pointer-events:none';document.documentElement.appendChild(d);setTimeout(function(){d.remove()},90)})()", null);
+        w.invalidate(); w.postDelayed(w::invalidate, 60); w.postDelayed(w::invalidate, 160); w.postDelayed(() -> redraw(w, n + 1), n < 16 ? 200 : 700);
+    }
     private void answer(String a) { RunService s = RunService.on; if (s != null) s.answer(a); finish(); }
     private void fresh() {
         RunService s = RunService.on; if (s == null) { if (visible) finish(); return; } head.setText(s.name + "\n" + s.state); RunService.Question q = s.question; if (q == shown) return; shown = q; foot.removeAllViews(); if (q == null) return; foot.addView(ui.text(q.head(), 20, 27, 600, Ui.INK)); foot.addView(ui.text(q.more(), 15, 21, 400, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, 4, 0, 12));
