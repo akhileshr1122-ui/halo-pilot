@@ -91,7 +91,7 @@ public sealed class OrbWindow : QuietWindow
     public OrbWindow(Hub hub)
     {
         this.hub = hub; Title = "Halo"; SizeToContent = SizeToContent.WidthAndHeight; FontFamily = Look.Font; UseLayoutRounding = true;
-        var hit = new Border { Background = Brushes.Transparent, Child = new Grid { Children = { ring, eye } }, Cursor = Cursors.Hand, ToolTip = "Click and speak. Right-click to type. Drag to move." };
+        var hit = new Border { Background = Brushes.Transparent, Child = new Grid { Children = { ring, eye } }, VerticalAlignment = VerticalAlignment.Center, Cursor = Cursors.Hand, ToolTip = "Click and speak. Right-click to type. Drag to move." };
         System.Windows.Automation.AutomationProperties.SetName(hit, "Halo"); card.Child = inside;
         var row = new DockPanel { LastChildFill = false }; DockPanel.SetDock(hit, Dock.Right); DockPanel.SetDock(card, Dock.Right); row.Children.Add(hit); row.Children.Add(card); Content = row;
         hit.MouseLeftButtonDown += (_, e) => { from = PointToScreen(e.GetPosition(this)); moved = false; hit.CaptureMouse(); };

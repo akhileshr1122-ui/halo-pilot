@@ -22,10 +22,10 @@ public sealed class Lesson : IDisposable
     [DllImport("user32.dll")] static extern nint CallNextHookEx(nint h, int code, nint w, nint l);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern nint GetModuleHandle(string? n);
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vk);
-    sealed record Raw(char What, int X, int Y, int Vk, bool Ctrl, bool Alt, bool Shift, bool Win);
+    sealed record Raw(char What, int X, int Y, int Vk, bool Ctrl, bool Alt, bool Shift, bool Win, Task<Thing?>? On = null, Task<string>? Held = null);
 
     readonly BlockingCollection<Raw> raw = new(); readonly StringBuilder trace = new(); readonly object gate = new(); readonly Action<int> counts; readonly Hook mouse, keys; volatile bool off; System.Windows.Forms.ApplicationContext? loop; readonly Thread worker; readonly DateTime began = DateTime.Now;
-    List<Thing> latest = new(); nint window; long seen; string page = "", title = ""; int steps, pages; Thing? typing; AutomationElement? combo; string comboWas = ""; bool never;
+    List<Thing> latest = new(); nint window; long seen, took; string held = ""; string page = "", title = ""; int steps, pages; volatile Thing? typing; AutomationElement? combo; string comboWas = ""; bool never;
     public int Steps => steps;
 
     public Lesson(Action<int> counts)
@@ -40,9 +40,10 @@ public sealed class Lesson : IDisposable
     }
     public void Dispose() { off = true; loop?.ExitThread(); }
 
-    // These two only note what happened. Anything slow here would make the mouse slow.
-    nint OnMouse(int c, nint w, nint l) { if (c >= 0 && !off && (int)w is 0x201 or 0x204 && c >= 0) { var m = Marshal.PtrToStructure<MouseAt>(l); if (m.Extra != Win.Mine || Program.Testing) raw.Add(new((int)w == 0x201 ? 'c' : 'r', m.X, m.Y, 0, false, false, false, false)); } return CallNextHookEx(0, c, w, l); }
-    nint OnKey(int c, nint w, nint l) { if (c >= 0 && !off && (int)w is 0x100 or 0x104 && c >= 0) { var k = Marshal.PtrToStructure<KeyAt>(l); if (k.Extra != Win.Mine || Program.Testing) { bool D(int v) => GetAsyncKeyState(v) < 0; raw.Add(new('k', 0, 0, (int)k.Vk, D(0x11), D(0x12), D(0x10), D(0x5B) || D(0x5C))); } } return CallNextHookEx(0, c, w, l); }
+    // These two only note what happened. Anything slow here would make the mouse slow. What is clicked, and what stands in a box, is looked up at once, beside it: a moment later the page may be gone.
+    static Task<string>? Now(Thing? t) => t == null || t.Secret ? null : Task.Run(() => Value(t));
+    nint OnMouse(int c, nint w, nint l) { if (c >= 0 && !off && (int)w is 0x201 or 0x204 && c >= 0) { var m = Marshal.PtrToStructure<MouseAt>(l); if (m.Extra != Win.Mine || Program.Testing) raw.Add(new((int)w == 0x201 ? 'c' : 'r', m.X, m.Y, 0, false, false, false, false, Task.Run(() => At(m.X, m.Y)), Now(typing))); } return CallNextHookEx(0, c, w, l); }
+    nint OnKey(int c, nint w, nint l) { if (c >= 0 && !off && (int)w is 0x100 or 0x104 && c >= 0) { var k = Marshal.PtrToStructure<KeyAt>(l); if (k.Extra != Win.Mine || Program.Testing) { bool D(int v) => GetAsyncKeyState(v) < 0; raw.Add(new('k', 0, 0, (int)k.Vk, D(0x11), D(0x12), D(0x10), D(0x5B) || D(0x5C), null, k.Vk is 0x0D or 0x09 ? Now(typing) : null)); } } return CallNextHookEx(0, c, w, l); }
 
     void Add(string s, bool step = true) { lock (gate) { if (trace.Length < 120_000) trace.Append((DateTime.Now - began).TotalSeconds.ToString("0", System.Globalization.CultureInfo.InvariantCulture)).Append("s ").Append(s).Append('\n'); } if (step) { steps++; counts(steps); } }
     /// <summary>What the user says meanwhile helps to understand it.</summary>
@@ -56,10 +57,10 @@ public sealed class Lesson : IDisposable
         {
             while (true)
             {
-                if (raw.TryTake(out var r, 250)) { try { One(r); } catch (Exception e) when (e is ElementNotAvailableException or InvalidOperationException or COMException or ArgumentException) { Log.Write("lesson: " + e.Message); } continue; }
-                if (raw.IsCompleted) break; Look(false);
+                if (raw.TryTake(out var r, 250)) { try { One(r); } catch (Exception e) { Log.Write("lesson: " + e.GetType().Name + " " + e.Message); } continue; }
+                if (raw.IsCompleted) break; try { if (typing is { Secret: false } b && Value(b) is { Length: > 0 } v) held = v; Look(false); } catch (Exception e) { Log.Write("lesson: " + e.GetType().Name + " " + e.Message); }
             }
-            Typed(); Chosen(); Look(true);
+            foreach (var a in new Action[] { () => Typed(), Chosen, () => Look(true) }) try { a(); } catch (Exception e) { Log.Write("lesson: " + e.GetType().Name + " " + e.Message); }
         }
         catch (Exception e) { Log.Write("crash: " + e); }
     }
@@ -68,9 +69,9 @@ public sealed class Lesson : IDisposable
     void Look(bool now)
     {
         var h = Win.Front(); var t = Win.Title(h); if (h == 0) return; bool other = h != window || t != title;
-        if (!now && !other && Environment.TickCount64 - seen < 1500) return;
+        if (!now && !other && Environment.TickCount64 - seen < 1500 + took * 4) return;
         if (Rules.Never(Win.App(h), t)) { if (!never) { never = true; Add("(a window that is off limits for Halo; nothing of it is kept)", false); } latest = new(); window = h; title = t; return; }
-        never = false; latest = RealWorld.Things(h); seen = Environment.TickCount64; Chosen(); var url = Url(latest); var p = Win.App(h) + "|" + t + "|" + url; if (p == page) { window = h; title = t; return; }
+        never = false; var t0 = Environment.TickCount64; latest = RealWorld.Things(h); seen = Environment.TickCount64; took = seen - t0; Chosen(); var url = Url(latest); var p = Win.App(h) + "|" + t + "|" + url; if (p == page) { window = h; title = t; return; }
         // Only when it has finished loading.
         Thread.Sleep(350); if (Win.Front() == h) latest = RealWorld.Things(h); t = Win.Title(h); url = Url(latest); window = h; title = t; page = Win.App(h) + "|" + t + "|" + url; pages++;
         Add($"PAGE program {Win.App(h)}, window \"{Eyes.Clean(t, 140)}\"" + (url.Length > 0 ? ", address " + url : ""), false); if (pages <= 14) lock (gate) trace.Append("<screen>\n").Append(Lines(latest, pages <= 5 ? 6000 : 3000)).Append("\n</screen>\n");
@@ -100,23 +101,24 @@ public sealed class Lesson : IDisposable
     }
 
     static readonly HashSet<string> Real = new() { "button", "link", "menu item", "tab", "check box", "choice", "drop-down", "list item", "tree item", "text box", "number box", "column" };
+    /// <summary>Asks a window something that may take long, or go away meanwhile.</summary>
+    static T? Soon<T>(int ms, Func<T?> f) { try { var t = Task.Run(f); return t.Wait(ms) ? t.Result : default; } catch (AggregateException e) { Log.Write("lesson: " + e.InnerException?.GetType().Name); return default; } }
     /// <summary>What was meant by a click: the button, not the words on it.</summary>
     static Thing? At(int x, int y)
     {
-        var t = Task.Run<(bool Mine, Thing? T)>(() =>
+        return Soon<Thing>(2500, () =>
         {
-            var e = AutomationElement.FromPoint(new System.Windows.Point(x, y)); if (e == null || e.Current.ProcessId == Environment.ProcessId) return (Mine: true, T: (Thing?)null); Thing? first = null;
-            for (int i = 0; i < 6 && e != null; i++) { var q = RealWorld.Of(e, false); first ??= q; if (q != null && Real.Contains(q.Kind)) return (false, q); if (e.Current.ControlType == ControlType.Window || e.Current.ControlType == ControlType.Document) break; e = TreeWalker.ControlViewWalker.GetParent(e); }
-            return (false, first);
+            var e = AutomationElement.FromPoint(new System.Windows.Point(x, y)); if (e == null || e.Current.ProcessId == Environment.ProcessId) return null; Thing? first = null;
+            for (int i = 0; i < 6 && e != null; i++) { var q = RealWorld.Of(e, false); first ??= q; if (q != null && Real.Contains(q.Kind)) return q; if (e.Current.ControlType == ControlType.Window || e.Current.ControlType == ControlType.Document) break; e = TreeWalker.ControlViewWalker.GetParent(e); }
+            return first;
         });
-        return t.Wait(2500) && !t.Result.Mine ? t.Result.T : null;
     }
 
     void One(Raw r)
     {
         if (r.What is 'c' or 'r')
         {
-            var t = At(r.X, r.Y); Typed(); if (t == null) return; if (Rules.Never(Win.App(Win.Front()), Win.Title(Win.Front()))) return; Chosen(); if (t.Secret) { Add("click a password box"); return; }
+            var t = r.On!.Result; Typed(r.Held); if (t == null) return; if (Rules.Never(Win.App(Win.Front()), Win.Title(Win.Front()))) return; Chosen(); if (t.Secret) { Add("click a password box"); return; }
             if (t.Kind == "drop-down") { combo = t.E as AutomationElement; comboWas = t.Value; } else if (t.Kind == "list item" && combo != null) { Thread.Sleep(200); Chosen(); return; }
             Add((r.What == 'r' ? "right-click " : "click ") + Tell(t) + (t.Kind is "check box" or "choice" ? t.Value == "on" ? " (was on)" : " (was off)" : "")); return;
         }
@@ -127,18 +129,18 @@ public sealed class Lesson : IDisposable
             if (k is "ctrl+v" or "shift+insert") { Focus(); Add("paste (ctrl+v)"); return; } Typed(); Add("press " + k); if (k is "ctrl+c" or "ctrl+x") { Thread.Sleep(180); var c = Copied(); if (c.Length > 0) Add($"  copied \"{c}\"", false); } return;
         }
         if (writes) { Focus(); return; }
-        if (name is "enter" or "tab" or "esc" || name[0] == 'f' && name.Length > 1) { Typed(); if (name != "tab") Add("press " + name); } else if (typing == null) Add("press " + name);
+        if (name is "enter" or "tab" or "esc" || name[0] == 'f' && name.Length > 1) { Typed(r.Held); if (name != "tab") Add("press " + name); } else if (typing == null) Add("press " + name);
     }
     static string? Name(int vk) => vk switch { >= 0x30 and <= 0x39 or >= 0x41 and <= 0x5A => ((char)vk).ToString().ToLowerInvariant(), >= 0x60 and <= 0x6F or >= 0xBA and <= 0xE2 => "x", 0xE7 => "x", 0x20 => "space", 0x08 => "backspace", 0x2E => "delete", 0x0D => "enter", 0x09 => "tab", 0x1B => "esc", 0x21 => "pageup", 0x22 => "pagedown", 0x23 => "end", 0x24 => "home", 0x25 => "left", 0x26 => "up", 0x27 => "right", 0x28 => "down", >= 0x70 and <= 0x7B => "f" + (vk - 0x6F), _ => null };
     static string Copied() { string s = ""; var t = new Thread(() => { try { s = System.Windows.Clipboard.GetText(); } catch (COMException) { } }); t.SetApartmentState(ApartmentState.STA); t.Start(); t.Join(1500); return Rules.TooPrivate(s) && !Regex.IsMatch(s.Trim(), @"^\d{8,14}$") ? "" : Eyes.Clean(s, 300); }
 
-    void Focus() { if (typing != null) return; var t = Task.Run(() => AutomationElement.FocusedElement is { } e && e.Current.ProcessId != Environment.ProcessId ? RealWorld.Of(e, false) ?? new Thing { Kind = "page", Name = Eyes.Clean(e.Current.Name, 100), E = e, Secret = e.Current.IsPassword } : null); if (t.Wait(1500)) typing = t.Result; }
+    static string Value(Thing t) => Soon<string>(1500, () => { var e = (AutomationElement)t.E!; if (e.TryGetCurrentPattern(ValuePattern.Pattern, out var p)) return ((ValuePattern)p).Current.Value ?? ""; if (e.TryGetCurrentPattern(TextPattern.Pattern, out p)) return ((TextPattern)p).DocumentRange.GetText(600); return ""; }) ?? "";
+    void Focus() => typing ??= Soon<Thing>(1500, () => AutomationElement.FocusedElement is { } e && e.Current.ProcessId != Environment.ProcessId ? RealWorld.Of(e, false) ?? new Thing { Kind = "page", Name = Eyes.Clean(e.Current.Name, 100), E = e, Secret = e.Current.IsPassword } : null);
     /// <summary>The user is done with a box: what does it hold now?</summary>
-    void Typed()
+    void Typed(Task<string>? now = null)
     {
         var t = typing; typing = null; if (t == null) return; if (t.Secret) { Add("types a password (not kept)"); return; }
-        var v = ""; var q = Task.Run(() => { var e = (AutomationElement)t.E!; if (e.TryGetCurrentPattern(ValuePattern.Pattern, out var p)) return ((ValuePattern)p).Current.Value ?? ""; if (e.TryGetCurrentPattern(TextPattern.Pattern, out p)) return ((TextPattern)p).DocumentRange.GetText(600); return ""; });
-        try { if (q.Wait(1500)) v = q.Result; } catch (AggregateException) { }
+        var v = now is { } n && n.Wait(1500) ? n.Result : Value(t); if (v.Length == 0) v = held; held = "";
         if (Regex.IsMatch(t.Name, "^address and search bar$", RegexOptions.IgnoreCase)) { Add($"type the address \"{Eyes.Clean(v, 300)}\""); return; }
         Add(v.Length > 0 && !(Rules.TooPrivate(v) && !Regex.IsMatch(v.Trim(), @"^\d{8,14}$")) ? $"type in {Tell(t)}; it now holds \"{Eyes.Clean(v, 400)}\"" : $"type in {Tell(t)} (what was typed is not known)");
     }
