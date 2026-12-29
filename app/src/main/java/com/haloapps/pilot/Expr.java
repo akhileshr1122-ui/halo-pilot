@@ -33,7 +33,7 @@ final class Expr {
     static final class Wrong extends RuntimeException { Wrong(String m) { super(m); } }
     private static final Object UNKNOWN = new Object();
     private record Tok(char t, String s) { }
-    private static final Pattern SPLIT = Pattern.compile("\\G\\s*(?:\\{(?<v>[^{}]+)\\}|\"(?<q>[^\"]*)\"|“(?<q2>[^”]*)”|'(?<q3>[^']*)'|(?<d>\\d{4}-\\d\\d?-\\d\\d?(?:[T ]\\d\\d?:\\d\\d(?::\\d\\d)?)?|\\d\\d?/\\d\\d?/\\d{4})|(?<n>[$€£]?\\d+(?:\\.\\d+)?%?)|(?<o><=|>=|<>|!=|==|[=<>+\\-*/(),])|(?<w>[\\p{L}_][\\p{L}\\p{N}_']*))");
+    private static final Pattern SPLIT = Pattern.compile("\\s*(?:\\{(?<v>[^{}]+)\\}|\"(?<q>[^\"]*)\"|“(?<q2>[^”]*)”|'(?<q3>[^']*)'|(?<d>\\d{4}-\\d\\d?-\\d\\d?(?:[T ]\\d\\d?:\\d\\d(?::\\d\\d)?)?|\\d\\d?/\\d\\d?/\\d{4})|(?<n>[$€£]?\\d+(?:\\.\\d+)?%?)|(?<o><=|>=|<>|!=|==|[=<>+\\-*/(),])|(?<w>[\\p{L}_][\\p{L}\\p{N}_']*))");
     private static final String[] OPS = { "is not one of", "is one of", "is not empty", "is empty", "is not a po box", "is a po box", "is not a weekend", "is a weekend", "is not a number", "is a number", "is not a date", "is a date", "is on or before", "is on or after", "is before", "is after", "is at least", "is at most", "is more than", "is less than", "is over", "is under", "is not", "is", "does not contain", "contains", "does not start with", "starts with", "does not end with", "ends with", "does not match", "matches" };
     private static final Pattern NAMES = Pattern.compile("\\{([^{}]+)\\}");
     static List<String> names(String t) { LinkedHashSet<String> l = new LinkedHashSet<>(); Matcher m = NAMES.matcher(t); while (m.find()) l.add(m.group(1).trim()); return new ArrayList<>(l); }
@@ -45,7 +45,7 @@ final class Expr {
     private Expr(String t, Function<String, String> look, LocalDateTime now) {
         this.look = look; this.now = now; t = t.stripTrailing(); int i = 0; Matcher m = SPLIT.matcher(t);
         while (i < t.length()) {
-            if (!m.find(i) || m.start() != i) throw new Wrong("I don't understand “" + cut(t.substring(i)) + "”."); i = m.end();
+            if (!m.region(i, t.length()).lookingAt()) throw new Wrong("I don't understand “" + cut(t.substring(i)) + "”."); i = m.end();
             if (m.group("v") != null) l.add(new Tok('v', m.group("v").trim())); else if (m.group("q") != null) l.add(new Tok('q', m.group("q"))); else if (m.group("q2") != null) l.add(new Tok('q', m.group("q2"))); else if (m.group("q3") != null) l.add(new Tok('q', m.group("q3"))); else if (m.group("d") != null) l.add(new Tok('d', m.group("d"))); else if (m.group("n") != null) l.add(new Tok('n', m.group("n"))); else if (m.group("o") != null) l.add(new Tok('o', m.group("o"))); else l.add(new Tok('w', m.group("w")));
         }
         if (l.isEmpty()) throw new Wrong("There is nothing here.");
