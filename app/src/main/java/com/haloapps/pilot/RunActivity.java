@@ -18,7 +18,7 @@ public final class RunActivity extends Activity {
         LinearLayout top = ui.stack(false, Gravity.CENTER_VERTICAL); top.setPadding(ui.dp(20), ui.dp(10), ui.dp(12), ui.dp(10)); head = ui.text("", 16, 22, 600, Ui.INK); top.addView(head, ui.rest(Ui.WRAP)); top.addView(ui.button("Stop", Ui.FIELD, Ui.RED, 22, () -> { if (RunService.on != null) RunService.on.quit(); finish(); }), ui.at(Ui.WRAP, 44, 0, 0, 8, 0)); top.addView(ui.icon("Close", Ui.CROSS, Ui.FIELD, Ui.INK, this::finish), ui.at(44, 44, 0, 0, 0, 0)); all.addView(top);
         room = new FrameLayout(this); all.addView(room, new LinearLayout.LayoutParams(Ui.FILL, 0, 1)); foot = ui.stack(true, Gravity.NO_GRAVITY); foot.setPadding(ui.dp(20), ui.dp(14), ui.dp(20), ui.dp(16)); all.addView(foot); setContentView(all);
     }
-    @Override protected void onStart() { super.onStart(); visible = true; RunService s = RunService.on; if (s == null || s.web == null) { finish(); return; } s.changed = this::fresh; WebView w = s.here(this); room.addView(w, new FrameLayout.LayoutParams(Ui.FILL, Ui.FILL)); fresh(); }
+    @Override protected void onStart() { super.onStart(); visible = true; RunService s = RunService.on; if (s == null || s.web == null) { finish(); return; } s.changed = this::fresh; WebView w = s.here(this); room.addView(w, new FrameLayout.LayoutParams(Ui.FILL, Ui.FILL)); w.requestFocus(); fresh(); }
     @Override protected void onStop() { super.onStop(); visible = false; RunService s = RunService.on; if (s != null) { s.changed = () -> { }; s.away(); } }
     private void answer(String a) { RunService s = RunService.on; if (s != null) s.answer(a); finish(); }
     private void fresh() {

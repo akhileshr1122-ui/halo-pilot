@@ -56,6 +56,16 @@ public final class MainActivity extends Activity {
         root.setBackgroundColor(Ui.WHITE);
         root.setOnApplyWindowInsetsListener((v, i) -> { android.graphics.Insets in = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime() | WindowInsets.Type.displayCutout()); v.setPadding(in.left, in.top, in.right, in.bottom); return WindowInsets.CONSUMED; });
         setContentView(root);
+        wants(getIntent());
+    }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); wants(i); }
+    /** A notice about a routine leads to the routines. */
+    private void wants(Intent i) {
+        if (i == null) return;
+        if (i.getBooleanExtra("routines", false)) root.postDelayed(this::routines, 300);
+        // Test build only: a file that was put there by the test.
+        String f = BuildConfig.DEBUG ? i.getStringExtra("routinefile") : null;
+        if (f != null) root.postDelayed(() -> { try { take(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(f))); } catch (IOException e) { Brain.log("routine: " + e); } }, 600);
     }
 
     @Override protected void onResume() {
