@@ -30,17 +30,19 @@ public sealed class Paper : IWorld
     public Paper(Copies c, DateTime now, Func<string, string>? ask = null, Func<string, List<Dictionary<string, string>>>? rows = null) { this.c = c; Now = now; this.ask = ask ?? (_ => "example"); this.rows = rows ?? (f => throw new Player.Stuck($"I can't read {f} in a dry run.")); if (c.Pages.Count == 0) throw new Player.Stuck("I have no copies of the pages. Teach it once more, then I can try it out."); }
     public DateTime Now { get; } public bool Dry => true; public string App() => c.Pages[at].App; public string Place() => Put(c.Pages[at].Title);
     static string Shape(string s) => Regex.Replace(s.Trim().ToLowerInvariant(), @"\d+", "#"); static string Digits(string s) => Regex.Match(s, @"\d{2,}").Value;
-    string Put(string s) => other is { } o && at != o.From && s.Length > 0 ? Regex.Replace(s, $@"(?<!\d){Regex.Escape(o.Was)}(?!\d)", o.Now) : s;
+    /// <summary>The list looked a little different each time the user came back to it, but it is the same page.</summary>
+    bool Like(int i, int j) => i == j || c.Pages[i].App == c.Pages[j].App && (c.Pages[i].Url.Length > 0 ? Bare(c.Pages[i].Url) == Bare(c.Pages[j].Url) : c.Pages[i].Title == c.Pages[j].Title && c.Pages[j].Url.Length == 0) && c.Pages[i].Things.Any(t => t.Secret) == c.Pages[j].Things.Any(t => t.Secret);
+    string Put(string s) => other is { } o && !Like(at, o.From) && s.Length > 0 ? Regex.Replace(s, $@"(?<!\d){Regex.Escape(o.Was)}(?!\d)", o.Now) : s;
     string Box(Thing t) => $"{at}|{t.Kind}|{t.Name}|{t.X:0}|{t.Y:0}";
     public List<Thing> See() => c.Pages[at].Things.Select(t => { var x = t with { Name = Put(t.Name), Value = boxes.GetValueOrDefault(Box(t), Put(t.Value)), Off = false }; x.E = t; return x; }).ToList();
     void Do(string s) { if (Said.Count < 3000) Said.Add(s); }
     static string Tell(Thing t) => t.Kind is "text box" or "number box" && t.Name.Length == 0 ? "a text box" : $"“{(t.Name.Length > 0 ? t.Name : t.Kind)}”";
-    void Go(int to) { if (to != at) boxes.Clear(); at = to; if (other is { } o && to == o.From) other = null; }
+    void Go(int to) { if (to != at) boxes.Clear(); at = to; if (other is { } o && Like(to, o.From)) other = null; }
 
     public void Press(Thing t, string how)
     {
         Do("click " + Tell(t)); var was = (Thing)t.E!; if (t.Kind is "check box" or "choice") { boxes[Box(was)] = t.Kind == "choice" || t.Value != "on" ? "on" : "off"; if (t.Kind == "check box") return; }
-        var here = c.Moves.Where(m => m.From == at).ToList(); var m = here.FirstOrDefault(m => Same(m.On, was)) ?? here.FirstOrDefault(m => m.On.Kind == was.Kind && m.On.Name == was.Name && Digits(was.Name).Length == 0 && Digits(m.Row).Length == 0); var row = Player.Row(was, c.Pages[at].Things);
+        var here = c.Moves.Where(m => m.From == at).Concat(c.Moves.Where(m => m.From != at && Like(m.From, at))).ToList(); var m = here.FirstOrDefault(m => Same(m.On, was)) ?? here.FirstOrDefault(m => m.On.Kind == was.Kind && m.On.Name == was.Name && Digits(was.Name).Length == 0 && Digits(m.Row).Length == 0); var row = Player.Row(was, c.Pages[at].Things);
         if (m == null)
         {
             // Another one of the same list: the page of the one that was shown stands in.
