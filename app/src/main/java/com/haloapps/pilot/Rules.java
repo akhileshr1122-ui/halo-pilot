@@ -24,6 +24,12 @@ final class Rules {
     /** The words in a view's name: "btnSend_message" is "btn send message". */
     static String idWords(String id) { return id.replaceAll("^.*/", "").replaceAll("(\\p{Ll})(\\p{Lu})", "$1 $2").replaceAll("[^\\p{L}\\p{N}]+", " ").trim().toLowerCase(Locale.ROOT); }
 
+    private static final Pattern COSTS = Pattern.compile("(?i)\\b(?:pay|pays|payment|charge|charged|purchase|buy|debit|debited)\\b"), GONE = Pattern.compile("(?i)\\b(?:delete|deleted|remove|removed|erase|erased|permanently|undone|discard|cancel (?:this|the|your|all|order|po))\\b");
+    /** What a page's own question is about: money, deleting, or just sending. */
+    static String said(String text) { return COSTS.matcher(text).find() ? PAY : GONE.matcher(text).find() ? DELETE : SEND; }
+    /** The user's yes to a click covers the page's own question, unless that turns out to be about money or deleting. */
+    static boolean same(String text, String risk) { String s = said(text); return s.equals(SEND) || s.equals(risk); }
+
     /** Why pressing this needs the user's yes, or NONE. `label`: what a person sees or hears for it. */
     static String risk(String label, String id, boolean button, boolean onOff, String app) {
         String s = label.toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").trim(), name = idWords(id);
