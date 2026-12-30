@@ -99,7 +99,7 @@ public sealed class TabControlLite : WrapPanel
 }
 
 /// <summary>Halo's browser, for routines. The user's mouse and keyboard are not needed.</summary>
-public sealed class BrowserWorld : RealWorld, IWorld
+public class BrowserWorld : RealWorld, IWorld
 {
     readonly HaloBrowser b; protected HaloBrowser Page => b; public BrowserWorld(Hub hub, Routine r, CancellationToken stop, HaloBrowser? own = null) : base(hub, r, stop) => b = own ?? HaloBrowser.Get(hub);
     protected override bool Own => true; public void Forward() => b.Forward(); public void Sure(string why) => b.Sure(why); public override string App() => "halo"; public override string Place() => Eyes.Clean(b.Name_, 80);

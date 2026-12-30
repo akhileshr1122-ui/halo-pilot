@@ -150,7 +150,7 @@ public class RealWorld : IWorld
     protected virtual bool Own => false;
     public JsonArray? Repair(Routine r, JsonObject step, string why)
     {
-        if (Claude.Where() == null) return null; hub.Show(Mode.Thinking, "Something changed. Looking for another way");
+        if (Claude.Where() == null) return null; if (GetType() == typeof(BotWorld)) Show("Something changed. Looking for another way"); else hub.Show(Mode.Thinking, "Something changed. Looking for another way");
         try
         {
             using var c = Claude.New(Claude.Careful, "medium", "teach.txt"); var things = See(); if (things.Any(t => t.Secret && !t.Off)) return null; var pic = Own ? null : Eyes.Picture(Win.Front());
