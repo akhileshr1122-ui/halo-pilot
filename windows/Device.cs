@@ -170,7 +170,7 @@ public static class Log
         s = DateTime.Now.ToString("HH:mm:ss.fff ", CultureInfo.InvariantCulture) + s.Replace("\r", "").Replace("\n", " ⏎ ");
         lock (all)
         {
-            all.AddLast(s); while (all.Count > 600) all.RemoveFirst();
+            all.AddLast(s); while (all.Count > (Program.Testing ? 20_000 : 600)) all.RemoveFirst();
             try { Directory.CreateDirectory(Home); var f = Path.Combine(Home, "log.txt"); if (File.Exists(f) && new FileInfo(f).Length > 2_000_000) File.Delete(f); File.AppendAllText(f, s + "\n"); } catch (IOException) { }
         }
         if (Program.Testing) Console.WriteLine(s);
