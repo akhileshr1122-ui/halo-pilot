@@ -50,7 +50,7 @@ public sealed class HaloFace : FrameworkElement
             case 5: // Rays with a wave going round.
                 for (int i = 0; i < 14; i++) { double an = i * Math.PI / 7 + t * .15, k = Math.Pow(.5 + .5 * Math.Cos(an * 2 - t * 2.6), 2); d.DrawLine(Pn(Fade(Mix(b, a, k), .4 + .6 * k), w * .72), At(an, r * .46), At(an, r * (.62 + .4 * k))); } break;
             case 6: // A ribbon that winds through itself.
-                { Point P(double q) => new(m.X + r * .98 * Math.Sin(2 * q + t * .7), m.Y + r * .92 * Math.Cos(3 * q)); const int n = 90; for (int i = 0; i < n; i++) { double q = i * 2 * Math.PI / n, k = .5 + .5 * Math.Sin(q * 2 + t * 2.2); d.DrawLine(Pn(Mix(Fade(b, .55), a, k), w * (.34 + .5 * k)), P(q), P(q + 2 * Math.PI / n)); } } break;
+                { Point P(double q) => new(m.X + r * .98 * Math.Sin(2 * q + t * .7), m.Y + r * .92 * Math.Cos(3 * q)); const int n = 90; for (int i = 0; i < n; i++) { double q = i * 2 * Math.PI / n, k = .5 + .5 * Math.Sin(q * 2 + t * 2.2); d.DrawLine(Pn(Mix(Mix(C(0x0E1118), b, .7), a, k), w * (.34 + .5 * k)), P(q), P(q + 2 * Math.PI / n)); } } break;
             default: // A crystal that turns against its shadow.
                 for (int l = 0; l < 3; l++) { var g = new StreamGeometry(); int sides = 3 + l; double turn = t * (l % 2 == 0 ? .8 : -.6) + l * .5, rr = r * (.98 - l * .22); using (var x = g.Open()) for (int i = 0; i < sides; i++) { var p = At(turn + i * 2 * Math.PI / sides - Math.PI / 2, rr); if (i == 0) x.BeginFigure(p, true, true); else x.LineTo(p, true, true); } g.Freeze(); var c = Mix(a, b, l / 2.0); d.DrawGeometry(Br(Fade(c, .14)), Pn(Fade(c, 1 - l * .15), w * .62), g); } break;
         }
