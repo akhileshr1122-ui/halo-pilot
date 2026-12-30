@@ -144,10 +144,12 @@ public sealed class BotRun
         return o.Append("\nIt is ").Append(DateTime.Now.ToString("dddd d MMMM yyyy, HH:mm", System.Globalization.CultureInfo.InvariantCulture)).Append(".\n").Append(who.StartsWith('@') ? "FROM BOT " + who[1..] : who == "plan" ? "TASK (planned, the user may not be there)" : "TASK").Append(": ").Append(task).ToString();
     }
 
+    /// <summary>What a thing is called: by itself, or by the words beside or above it.</summary>
+    static string Called(Thing t, List<Thing> l) => t.Name.Length > 0 ? t.Name : l.Where(x => x.Kind == "text" && Math.Abs(x.Mid - t.Mid) < 14 && x.X + x.W <= t.X + 4 && t.X - x.X - x.W < 260).OrderBy(x => t.X - x.X - x.W).FirstOrDefault()?.Name ?? l.Where(x => x.Kind == "text" && x.Y + x.H <= t.Y + 4 && t.Y - x.Y - x.H < 30 && Math.Abs(x.X - t.X) < 40).OrderBy(x => t.Y - x.Y - x.H).FirstOrDefault()?.Name ?? "";
     /// <summary>The page as Claude sees it. The numbers are the ones of the page's own list.</summary>
     static string Page(List<Thing> l, int most)
     {
-        var o = new StringBuilder(); int left = 0; foreach (var t in l) { if (o.Length > most) { left++; continue; } if (t.Kind == "text") { o.Append(t.Name).Append('\n'); continue; } o.Append('[').Append(t.E).Append("] ").Append(t.Kind).Append(" \"").Append(Eyes.Clean(t.Name, 120)).Append('"'); if (t.Secret) o.Append(" (password box)"); else if (t.Value.Length > 0) o.Append(" = \"").Append(Eyes.Clean(t.Value, 160)).Append('"'); if (!t.Enabled) o.Append(" (off)"); o.Append('\n'); }
+        var o = new StringBuilder(); int left = 0; foreach (var t in l) { if (o.Length > most) { left++; continue; } if (t.Kind == "text") { o.Append(t.Name).Append('\n'); continue; } o.Append('[').Append(t.E).Append("] ").Append(t.Kind).Append(" \"").Append(Eyes.Clean(t.Name, 120)).Append('"'); if (t.Name.Length == 0 && Called(t, l) is { Length: > 0 } by) o.Append(" beside \"").Append(Eyes.Clean(by, 80)).Append('"'); if (t.Secret) o.Append(" (password box)"); else if (t.Value.Length > 0) o.Append(" = \"").Append(Eyes.Clean(t.Value, 160)).Append('"'); if (!t.Enabled) o.Append(" (off)"); o.Append('\n'); }
         if (left > 0) o.Append($"({left} more items did not fit. Use read.)\n"); return o.ToString();
     }
 
@@ -205,7 +207,7 @@ public sealed class BotRun
     {
         if (risk.Length == 0) return null; var ask = Eyes.Clean(S(a, "ask"), 200); if (ask.Length == 0) ask = $"Press “{label}”?";
         // What is written in the boxes is what would go out. The user sees that, not only what Claude says about it.
-        var real = l.Where(t => !t.Secret && t.Value.Length > 0 && (t.Text && !Rules.SearchBox(t.Name) || t.Kind == "drop-down")).Select(t => $"{(t.Name.Length > 0 ? Eyes.Clean(t.Name, 40) : "Text")}: {Eyes.Clean(t.Value, 240)}").Take(8);
+        var real = l.Where(t => !t.Secret && t.Value.Length > 0 && (t.Text && !Rules.SearchBox(t.Name) || t.Kind == "drop-down")).Select(t => $"{(Called(t, l) is { Length: > 0 } c ? Eyes.Clean(c, 40).TrimEnd(':') : "Text")}: {Eyes.Clean(t.Value, 240)}").Take(8);
         if (!May(risk, ask, string.Join("\n", real.Append($"By pressing “{Eyes.Clean(label, 60)}” on {Host}")), label, Host)) return No; world!.Sure(risk); return null;
     }
 
