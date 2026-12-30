@@ -19,14 +19,14 @@ public sealed class BotWindow : Window
     static Brush Deep(Bot b) => B(HaloFace.Mix(A(b), C(0x0B0D13), .56));
 
     enum View { Empty, New, Talk }
-    readonly Hub hub; readonly StackPanel list = new(), talk = new() { Margin = new Thickness(26, 74, 26, 20) }, about = new() { Margin = new Thickness(16, 18, 16, 110) }; readonly ScrollViewer scroll, side; readonly Grid middle = new(); readonly TextBox write, find; readonly Border foot, searchBox; readonly ColumnDefinition right; readonly Button pill, down, mic;
+    readonly Hub hub; readonly StackPanel list = new(), talk = new() { Margin = new Thickness(26, 74, 26, 20) }, about = new() { Margin = new Thickness(16, 18, 16, 110) }; readonly ScrollViewer scroll, side; readonly Grid middle = new(); readonly TextBox write, find; readonly Border foot, searchBox; readonly ColumnDefinition right; readonly Button pill, down, mic; readonly System.Windows.Shapes.Rectangle veil;
     View view = View.Empty; Bot? open; bool files, sure, all, wants = true; string name = "", job = ""; int shape, tint; string drawn = "", listed = "", told = ""; readonly Dictionary<string, HaloFace> faces = new(); HaloFace? big; Image? screen; readonly System.Windows.Threading.DispatcherTimer beat; readonly TextBlock hears;
 
     public BotWindow(Hub hub)
     {
         this.hub = hub; Title = "Halo Bots"; var w = SystemParameters.WorkArea; Width = Math.Min(1380, w.Width - 40); Height = Math.Min(860, w.Height - 30); MinWidth = 760; MinHeight = 520; Background = Back; FontFamily = Look.Font; Icon = Look.Image("halo.ico"); WindowStartupLocation = WindowStartupLocation.CenterScreen; UseLayoutRounding = true; Resources.MergedDictionaries.Add(Thin);
         SourceInitialized += (_, _) => { int one = 1; _ = DwmSetWindowAttribute(new System.Windows.Interop.WindowInteropHelper(this).Handle, 20, ref one, 4); int c = 0x18110E; _ = DwmSetWindowAttribute(new System.Windows.Interop.WindowInteropHelper(this).Handle, 35, ref c, 4); };
-        var g = new Grid(); g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(280) }); g.ColumnDefinitions.Add(new ColumnDefinition { MinWidth = 420 }); g.ColumnDefinitions.Add(right = new ColumnDefinition { Width = new GridLength(300) }); Content = g;
+        var g = new Grid(); g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(280) }); g.ColumnDefinitions.Add(new ColumnDefinition { MinWidth = 340 }); g.ColumnDefinitions.Add(right = new ColumnDefinition { Width = new GridLength(300) }); Content = g;
 
         // Left: search, a new one, all bots, and the way to the rest of Halo.
         var l = new DockPanel { Background = Side }; g.Children.Add(l); var top = new DockPanel { Margin = new Thickness(14, 14, 14, 8), LastChildFill = true }; DockPanel.SetDock(top, Dock.Top); l.Children.Add(top);
@@ -40,7 +40,9 @@ public sealed class BotWindow : Window
         var clip = Round("M7,1 V13 M1,7 H13", "Give it a file", Attach, High); mic = Round("M7,1 A2.4,2.4 0 0 1 9.4,3.4 V7 A2.4,2.4 0 0 1 4.6,7 V3.4 A2.4,2.4 0 0 1 7,1 M2,6.5 V7 A5,5 0 0 0 12,7 V6.5 M7,12 V14", "Talk to the bot", () => hub.TalkTo(hub.TalksTo == open ? null : open), High); var go = Round("M7,14 V1 M1.5,6.5 L7,1 L12.5,6.5", "Send to the bot", Send, Go_); mic.Margin = new Thickness(8, 0, 6, 0); foreach (var x in new[] { clip, mic, go }) x.VerticalAlignment = VerticalAlignment.Bottom;
         var fd = new DockPanel(); DockPanel.SetDock(clip, Dock.Left); DockPanel.SetDock(go, Dock.Right); DockPanel.SetDock(mic, Dock.Right); fd.Children.Add(clip); fd.Children.Add(go); fd.Children.Add(mic); var hint = Look.Hint(write, "Message", Soft); hint.Margin = new Thickness(10, 0, 0, 0); fd.Children.Add(hint); hears = Look.Text("", 13, Soft); hears.Margin = new Thickness(50, 2, 10, 4); hears.Visibility = Visibility.Collapsed; var fs = new StackPanel(); fs.Children.Add(hears); fs.Children.Add(fd);
         foot = new Border { Background = Face, BorderBrush = Line, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(25), Padding = new Thickness(5), Margin = new Thickness(26, 4, 26, 16), MaxWidth = 860, Child = fs }; DockPanel.SetDock(foot, Dock.Bottom); mid.Children.Add(foot); talk.MaxWidth = 860; mid.Children.Add(scroll = new ScrollViewer { Content = talk, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false });
-        pill = new Button(); pill = Look.Button("", Face, Text, 24, () => { wants = right.Width.Value < 1; Fit(); }, "Job, plans and memory"); pill.HorizontalAlignment = HorizontalAlignment.Center; pill.VerticalAlignment = VerticalAlignment.Top; pill.Margin = new Thickness(0, 12, 0, 0); pill.Padding = new Thickness(12, 5, 18, 5); middle.Children.Add(pill);
+        // What scrolls by fades out behind the name.
+        veil = new System.Windows.Shapes.Rectangle { Height = 78, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 12, 0), IsHitTestVisible = false, Fill = new LinearGradientBrush(new GradientStopCollection { new(C(0x0B0D13), 0), new(C(0x0B0D13), .6), new(Color.FromArgb(0, 0x0B, 0x0D, 0x13), 1) }, 90) }; middle.Children.Add(veil);
+        pill = Look.Button("", Face, Text, 24, () => { wants = right.Width.Value < 1; Fit(); }, "Job, plans and memory"); pill.HorizontalAlignment = HorizontalAlignment.Center; pill.VerticalAlignment = VerticalAlignment.Top; pill.Margin = new Thickness(0, 12, 0, 0); pill.Padding = new Thickness(12, 5, 18, 5); middle.Children.Add(pill);
         down = Round("M7,1 V13 M1.5,7.5 L7,13 L12.5,7.5", "To the newest", () => scroll.ScrollToEnd(), High); down.VerticalAlignment = VerticalAlignment.Bottom; down.HorizontalAlignment = HorizontalAlignment.Center; down.Margin = new Thickness(0, 0, 0, 84); down.Visibility = Visibility.Collapsed; middle.Children.Add(down); scroll.ScrollChanged += (_, _) => down.Visibility = view == View.Talk && scroll.VerticalOffset < scroll.ScrollableHeight - 160 ? Visibility.Visible : Visibility.Collapsed;
 
         // The right: what belongs to it.
@@ -79,7 +81,7 @@ public sealed class BotWindow : Window
         if (hub.TalksTo != null && hub.TalksTo != open) hub.TalkTo(null); if (before != open) { sure = false; files = false; told = ""; screen = null; } drawn = listed = ""; List(); Middle(); if (view == View.Talk) write.Focus();
     }
     static List<Bot> Sorted() => Bot.All.OrderBy(b => b.State == Bot.Is.Needs ? 0 : b.State != Bot.Is.Ready ? 1 : 2).ThenByDescending(b => b.Lines.LastOrDefault()?.At ?? default).ToList();
-    void Fit() { bool shows = open != null && view == View.Talk && wants && ActualWidth >= 1000; right.Width = new GridLength(shows ? 300 : 0); foot.Margin = new Thickness(26, 4, !shows && SystemParameters.WorkArea.Width - Left - ActualWidth < 60 ? 104 : 26, 16); }
+    void Fit() { bool shows = open != null && view == View.Talk && wants && ActualWidth >= 950; right.Width = new GridLength(shows ? 300 : 0); foot.Margin = new Thickness(26, 4, !shows && SystemParameters.WorkArea.Width - Left - ActualWidth < 60 ? 104 : 26, 16); }
     public void Mark(int n) => Title = n == 0 ? "Halo Bots" : $"({n}) Halo Bots";
 
     void List()
@@ -98,7 +100,7 @@ public sealed class BotWindow : Window
 
     void Middle()
     {
-        bool is_ = view == View.Talk; foot.Visibility = pill.Visibility = is_ ? Visibility.Visible : Visibility.Collapsed; Fit(); talk.Children.Clear(); talk.Margin = new Thickness(26, is_ ? 74 : 40, 26, 20); down.Visibility = Visibility.Collapsed; Mic();
+        bool is_ = view == View.Talk; foot.Visibility = veil.Visibility = pill.Visibility = is_ ? Visibility.Visible : Visibility.Collapsed; Fit(); talk.Children.Clear(); talk.Margin = new Thickness(26, is_ ? 74 : 14, 26, 14); down.Visibility = Visibility.Collapsed; Mic();
         if (is_) { var h = new StackPanel { Orientation = Orientation.Horizontal }; var f = new HaloFace(open!, 30) { Margin = new Thickness(0, 0, 9, 0) }; h.Children.Add(f); var n = Look.Text(open!.Name, 15, Text, true, false); n.VerticalAlignment = VerticalAlignment.Center; h.Children.Add(n); pill.Content = h; About(); Talk(true); } else if (view == View.New) { Form(); scroll.ScrollToTop(); } else Hello();
     }
     void Hello()
@@ -108,12 +110,12 @@ public sealed class BotWindow : Window
 
     void Form()
     {
-        talk.Children.Clear(); var face = new HaloFace(shape, tint, 128) { HorizontalAlignment = HorizontalAlignment.Center }; talk.Children.Add(face); var head = T("New bot", 24, Text, true, 6); head.HorizontalAlignment = HorizontalAlignment.Center; talk.Children.Add(head);
-        var n = Box("Name of the bot", 14.5); n.Text = name; n.TextChanged += (_, _) => name = n.Text; var j = Box("Job of the bot", 14.5); j.Text = job; j.TextWrapping = TextWrapping.Wrap; j.AcceptsReturn = true; j.MinHeight = 84; j.VerticalContentAlignment = VerticalAlignment.Top; j.TextChanged += (_, _) => job = j.Text; var s = new StackPanel();
+        talk.Children.Clear(); var face = new HaloFace(shape, tint, 92) { HorizontalAlignment = HorizontalAlignment.Center }; talk.Children.Add(face); var head = T("New bot", 21, Text, true, 0); head.HorizontalAlignment = HorizontalAlignment.Center; talk.Children.Add(head);
+        var n = Box("Name of the bot", 14.5); n.Text = name; n.TextChanged += (_, _) => name = n.Text; var j = Box("Job of the bot", 14.5); j.Text = job; j.TextWrapping = TextWrapping.Wrap; j.AcceptsReturn = true; j.MinHeight = 58; j.VerticalContentAlignment = VerticalAlignment.Top; j.TextChanged += (_, _) => job = j.Text; var s = new StackPanel();
         s.Children.Add(T("Begin with", 13, Text, true)); var ideas = Row(6); foreach (var (a, b) in Bot.Ideas) ideas.Children.Add(Pill(a, () => { n.Text = a; j.Text = b; }, High, null, "Begin with " + a)); s.Children.Add(ideas);
         s.Children.Add(T("Name", 13, Text, true, 8)); s.Children.Add(Field(n, "Such as Stock")); s.Children.Add(T("Its job, in your words", 13, Text, true, 10)); s.Children.Add(Field(j, "What it looks after, where, and what you want to hear"));
         s.Children.Add(T("Its halo", 13, Text, true, 12)); s.Children.Add(Choose(() => shape, () => tint, (a, b) => { shape = a; tint = b; face.Set(a, b); })); var no = T("", 13, Red, true, 4);
-        s.Children.Add(Row(12, Pill("Create", () => { if (name.Trim().Length == 0) { no.Text = "Please give it a name."; return; } if (job.Trim().Length < 5) { no.Text = "Please say what its job is."; return; } if (Rules.TooPrivate(job)) { no.Text = "Please leave passwords and numbers of cards or accounts out of it."; return; } Open(Bot.New(name, job, shape, tint)); }, Go_, null, "Create the bot"), Pill("Cancel", () => Open(null), High))); s.Children.Add(no); var k = Card(s, 14); k.MaxWidth = 600; talk.Children.Add(k);
+        s.Children.Add(Row(12, Pill("Create", () => { if (name.Trim().Length == 0) { no.Text = "Please give it a name."; return; } if (job.Trim().Length < 5) { no.Text = "Please say what its job is."; return; } if (Rules.TooPrivate(job)) { no.Text = "Please leave passwords and numbers of cards or accounts out of it."; return; } Open(Bot.New(name, job, shape, tint)); }, Go_, null, "Create the bot"), Pill("Cancel", () => Open(null), High))); s.Children.Add(no); var k = Card(s, 8); k.MaxWidth = 600; talk.Children.Add(k);
     }
     /// <summary>The eight movements and the eight colours.</summary>
     static StackPanel Choose(Func<int> shape, Func<int> tint, Action<int, int> set)

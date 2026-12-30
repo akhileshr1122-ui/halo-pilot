@@ -47,6 +47,8 @@ public static class Voice
         var order = Wake(heard);
         return w.Count(own.Contains) >= Math.Ceiling(w.Length * (order is { Length: > 0 } ? .85 : .6));
     }
+    /// <summary>Just after Halo spoke: only its very words in a row are its own voice. "The small one" is an answer to "the small or the big box?".</summary>
+    public static bool Tail(string heard, string said) => Words(heard) is { Length: > 0 } h && (" " + Words(said) + " ").Contains(" " + h + " ");
     public static bool Shares(string heard, string saying) { var own = Words(saying).Split(' ').ToHashSet(); return saying.Length > 0 && Words(heard).Split(' ').Any(own.Contains); }
 
     static readonly Regex YesWords = new(@"^(?:yes|yeah|yep|yup|sure|ok|okay|do it|go ahead|send it|send|please do|of course|absolutely|correct|right|confirm)(?: (?:please|yes|do it|send it|go ahead|halo))*$", I), NoWords = new(@"^(?:no|nope|don't|do not|stop|cancel|never ?mind|wait|not now|leave it)\b.*$", I);

@@ -102,7 +102,7 @@ public sealed class Hub : Ear.ITo
     public void Heard(string text, string small, bool music)
     {
         // The microphone in a bot's conversation: all words go there, without the name.
-        if (TalksTo is { } tb && asked == null) { var self = saying.Length > 0 ? saying : Now - wasSaying < 1500 ? wasSaid : ""; if (self.Length == 0 || !HaloPilot.Voice.Echo(text, self)) { Quiet(); var said = HaloPilot.Voice.Tidy(text); Log.Write($"ear: \"{text}\" -> {tb.Name}"); if (said.Length > 1) tb.Give(said); } return; }
+        if (TalksTo is { } tb && asked == null) { if (!(saying.Length > 0 ? HaloPilot.Voice.Echo(text, saying) : Now - wasSaying < 1500 && HaloPilot.Voice.Tail(text, wasSaid))) { Quiet(); var said = HaloPilot.Voice.Tidy(text); Log.Write($"ear: \"{text}\" -> {tb.Name}"); if (said.Length > 1) tb.Give(said); } return; }
         bool unsure = false;
         var own = saying.Length > 0 ? saying : Now - wasSaying < 1500 ? wasSaid : "";
         string Judge(string t, out string? order)
