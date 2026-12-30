@@ -67,7 +67,8 @@ public sealed class Hub : Ear.ITo
         if (!deaf) { Store.D.Listen = on; Store.Save(); }
         Changed?.Invoke();
     }
-    public void Broken(string why) { ui.BeginInvoke(() => { var e = ear; ear = null; if (e != null) Task.Run(e.Dispose); Store.D.Listen = false; Store.Save(); Changed?.Invoke(); }); Finish(null, why, true, false); }
+    /// <summary>The ear can't hear. It goes on trying by itself; the switch stays as the user set it.</summary>
+    public void Broken(string why, bool ends) { if (ends) ui.BeginInvoke(() => { var e = ear; ear = null; if (e != null) Task.Run(e.Dispose); Changed?.Invoke(); }); Finish(null, "I can't hear you. " + why + ".", true, false); }
     public void Level(float v) { if (asked != null || Now - called < 8000 || Now < session) orb.Voice(v); }
     /// <summary>Whether the large model should hear it once more. Not for talk and videos that have nothing to do with Halo: that only costs time.</summary>
     public bool Wants(string small, bool music, float seconds) => asked != null || Now < session + 3000 || Now - called < 12_000 || live != null || HaloPilot.Voice.Perhaps(small) || !music && seconds < 5;
