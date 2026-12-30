@@ -279,7 +279,7 @@ public sealed class Runner
     }
     string? wrote;
 
-    static string Files(string name)
+    internal static string Files(string name)
     {
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var words = name.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);

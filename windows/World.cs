@@ -107,8 +107,8 @@ public class RealWorld : IWorld
         if (opened && Browser(App())) { Win.Press("ctrl+l"); Wait(120); Win.Type(url); Win.Press("enter"); } else { var no = Apps.Web(url); if (no.Length > 0) throw new Player.Stuck(no); for (int i = 0; i < 40 && !Browser(App()); i++) Wait(200); opened = true; }
         trail = "opened " + url; Wait(900);
     }
-    public bool? Approve(string risk, string ask, string detail, out bool always) => hub.Approve(risk, ask, detail, stop, out always, true);
-    public string Ask(string text) => hub.Question(text, stop); public void Tell(string text) { } public void Show(string text) => hub.Show(Mode.Working, text);
+    public virtual bool? Approve(string risk, string ask, string detail, out bool always) => hub.Approve(risk, ask, detail, stop, out always, true);
+    public virtual string Ask(string text) => hub.Question(text, stop); public void Tell(string text) { } public virtual void Show(string text) => hub.Show(Mode.Working, text);
 
     // ---- Files
 
@@ -131,7 +131,7 @@ public class RealWorld : IWorld
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw new Player.Stuck($"I can't save {Path.GetFileName(file)}. Is it open in Excel?"); }
     }
-    public List<Dictionary<string, string>> Shop(string of, string get, Dictionary<string, string> with) { hub.Show(Mode.Working, $"Asking {of} for {get}"); return (HaloPilot.Shop.Find(of) ?? throw new Player.Stuck($"“{of}” is not connected. Open Halo Pilot > Shops.")).Ask(get, with, stop); }
+    public List<Dictionary<string, string>> Shop(string of, string get, Dictionary<string, string> with) { Show($"Asking {of} for {get}"); return (HaloPilot.Shop.Find(of) ?? throw new Player.Stuck($"“{of}” is not connected. Open Halo Pilot > Shops.")).Ask(get, with, stop); }
     /// <summary>A web page or program opens Windows' own window for files; the name goes in there.</summary>
     public virtual void Upload(Thing t, string file)
     {

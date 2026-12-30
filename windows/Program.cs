@@ -31,7 +31,7 @@ public static class Program
             var hub = new Hub(app.Dispatcher); hub.Orb.Rest(); Keys(hub);
             tray = new System.Windows.Forms.NotifyIcon { Text = "Halo Pilot", Visible = true, Icon = new System.Drawing.Icon(Application.GetResourceStream(new Uri("pack://application:,,,/assets/halo.ico")).Stream) };
             tray.MouseClick += (_, e) => { if (e.Button == System.Windows.Forms.MouseButtons.Left) Open(false); };
-            var m = new System.Windows.Forms.ContextMenuStrip(); m.Items.Add("Open Halo Pilot", null, (_, _) => Open(false)); var see = new System.Windows.Forms.ToolStripMenuItem("Live view", null, (_, _) => Eye(hub)); m.Items.Add(see); m.Opening += (_, _) => see.Checked = hub.Sees; m.Items.Add("My routines", null, (_, _) => Routines(null)); m.Items.Add("What can I say?", null, (_, _) => Open(true)); m.Items.Add("Quit", null, (_, _) => Quit()); tray.ContextMenuStrip = m;
+            var m = new System.Windows.Forms.ContextMenuStrip(); m.Items.Add("Open Halo Pilot", null, (_, _) => Open(false)); var see = new System.Windows.Forms.ToolStripMenuItem("Live view", null, (_, _) => Eye(hub)); m.Items.Add(see); m.Opening += (_, _) => see.Checked = hub.Sees; m.Items.Add("My bots", null, (_, _) => Bots(null)); m.Items.Add("My routines", null, (_, _) => Routines(null)); m.Items.Add("What can I say?", null, (_, _) => Open(true)); m.Items.Add("Quit", null, (_, _) => Quit()); tray.ContextMenuStrip = m;
             new Thread(() => { while (wake.WaitOne()) app.Dispatcher.BeginInvoke(() => Open(false)); }) { IsBackground = true }.Start();
             if (!args.Contains("--quiet")) Open(false);
             if (Testing) new Thread(() => { int bad; try { bad = Test.Run(hub, app.Dispatcher); } catch (Exception e) { Test.Say("CRASH " + e); bad = 99; } Environment.Exit(bad > 0 ? 1 : 0); }) { IsBackground = true }.Start();
@@ -41,6 +41,12 @@ public static class Program
     public static void Quit() { if (tray != null) tray.Visible = false; Hub.On?.EndLive("Halo closes"); HaloBrowser.Leave(); Claude.Cool(); if (Hub.On?.Listening == true) Hub.On.Ears!.Dispose(); Application.Current.Shutdown(); }
     public static void Open(bool learn) { Main_ ??= new MainWindow(Hub.On!); Main_.Show(); if (Main_.WindowState == WindowState.Minimized) Main_.WindowState = WindowState.Normal; Main_.Activate(); if (learn) { Main_.Tab(false); Main_.Learn(); } }
 
+    /// <summary>The bots, one of them, or the form for a new one.</summary>
+    public static void Bots(Bot? b, bool fresh = false) { Open(false); Main_!.Bots(b, fresh); }
+    /// <summary>Whether the user is looking at the conversation with this bot.</summary>
+    public static bool Watching(Bot b) => Application.Current.Dispatcher.Invoke(() => Main_ is { IsVisible: true, IsActive: true } m && m.WindowState != WindowState.Minimized && m.Talks(b));
+    /// <summary>How many bots have something for the user, on the tab and at the clock.</summary>
+    public static void Mark() => Application.Current.Dispatcher.BeginInvoke(() => { int n = Bot.All.Count(b => b.State == Bot.Is.Needs || !b.Seen); if (tray != null) tray.Text = n == 0 ? "Halo Pilot" : $"Halo Pilot: {n} {(n == 1 ? "bot has" : "bots have")} something for you"; Main_?.Mark(n); });
     public static void Routines(Routine? r) { Open(false); Main_!.Tab(true, r); }
     /// <summary>Turns the live view on, or off.</summary>
     public static void Eye(Hub hub) { if (hub.Sees) { hub.EndLive("by a click"); return; } try { hub.GoLive(); } catch (Device.No e) { hub.Finish(null, e.Message, true, false); } }
@@ -92,10 +98,10 @@ public sealed class MainWindow : Window
         var log = Look.Button("Copy the log", Brushes.Transparent, Look.Soft, 14, () => { try { Clipboard.SetText(Log.Text); status.Text = "Copied. Paste it to Claude"; } catch (System.Runtime.InteropServices.COMException) { } }); log.HorizontalAlignment = HorizontalAlignment.Center; log.Margin = new Thickness(0, 4, 0, 0); left.Children.Add(log);
         g.Children.Add(new ScrollViewer { Content = left, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false });
         var right = new DockPanel { Background = Look.Field }; Grid.SetColumn(right, 1); g.Children.Add(right);
-        var tabs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(22, 24, 28, 0) }; DockPanel.SetDock(tabs, Dock.Top); say = Look.Button("What you can say", Brushes.Transparent, Look.Ink, 18, () => Tab(false)); mine = Look.Button("My routines", Brushes.Transparent, Look.Ink, 18, () => Tab(true)); rules = Look.Button("Rules", Brushes.Transparent, Look.Ink, 18, () => Rules()); tabs.Children.Add(say); tabs.Children.Add(mine); tabs.Children.Add(rules); shops = Look.Button("Shops", Brushes.Transparent, Look.Ink, 18, Shops); tabs.Children.Add(shops); foreach (var t in new[] { say, mine, rules, shops }) t.Padding = new Thickness(13, 8, 13, 8); logic = new LogicPanel(hub, list); shop = new ShopPanel(hub, list); right.Children.Add(tabs);
+        var tabs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(22, 24, 28, 0) }; DockPanel.SetDock(tabs, Dock.Top); say = Look.Button("What you can say", Brushes.Transparent, Look.Ink, 18, () => Tab(false)); mine = Look.Button("My routines", Brushes.Transparent, Look.Ink, 18, () => Tab(true)); rules = Look.Button("Rules", Brushes.Transparent, Look.Ink, 18, () => Rules()); bots = Look.Button("Bots", Brushes.Transparent, Look.Ink, 18, () => Bots(null)); tabs.Children.Add(say); tabs.Children.Add(bots); tabs.Children.Add(mine); tabs.Children.Add(rules); shops = Look.Button("Shops", Brushes.Transparent, Look.Ink, 18, Shops); tabs.Children.Add(shops); foreach (var t in new[] { say, bots, mine, rules, shops }) t.Padding = new Thickness(12, 8, 12, 8); logic = new LogicPanel(hub, list); shop = new ShopPanel(hub, list); right.Children.Add(tabs);
         var top = new StackPanel { Margin = new Thickness(28, 6, 28, 8) }; DockPanel.SetDock(top, Dock.Top); head = top; find = Look.Box(Look.Ink, Look.Ink, "Search commands"); find.TextChanged += (_, _) => Fill();
         top.Children.Add(new Border { Background = Look.White, CornerRadius = new CornerRadius(20), Padding = new Thickness(16, 8, 16, 8), Margin = new Thickness(0, 10, 0, 0), Child = Look.Hint(find, $"Search {hub.Skills.All.Count} commands, such as brightness", Look.Soft) }); right.Children.Add(top);
-        right.Children.Add(scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(28, 0, 28, 20), Focusable = false }); Tab(false); Now_();
+        var foot2 = new Border(); DockPanel.SetDock(foot2, Dock.Bottom); right.Children.Add(foot2); right.Children.Add(scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(28, 0, 28, 20), Focusable = false }); team = new BotPanel(hub, list, foot2, scroll); Tab(false); Now_(); Program.Mark();
         hub.Changed += () => Dispatcher.BeginInvoke(() => { Now_(); if (routines && !editing) Mine(); }); Sharp.Changed += () => Dispatcher.BeginInvoke(Now_); Closing += (_, e) => { if (!Program.Testing) { e.Cancel = true; Hide(); } }; Activated += (_, _) => Now_();
     }
     readonly Button getIt; readonly TextBlock heard;
@@ -107,13 +113,15 @@ public sealed class MainWindow : Window
         quiet = true; listen.IsChecked = hub.Listening; view.IsChecked = hub.Sees; quiet = false; var c = Claude.Where() != null; dot.Background = c ? Look.Green : Look.Red; status.Text = c ? "Claude Code is ready" : "Claude Code is not set up"; setup.Visibility = c ? Visibility.Collapsed : Visibility.Visible;
         better.Text = Sharp.There ? "On. A large speech model hears names better" : Sharp.State.Length > 0 ? Sharp.State : "A large speech model, 488 MB, once"; getIt.Visibility = Sharp.There || Sharp.Loading ? Visibility.Collapsed : Visibility.Visible;
     }
-    readonly Button say, mine, rules, shops; readonly LogicPanel logic; readonly ShopPanel shop; /// <summary>Amazon, Walmart and Shopify.</summary>
+    readonly Button say, bots, mine, rules, shops; readonly BotPanel team; readonly LogicPanel logic; readonly ShopPanel shop; /// <summary>Amazon, Walmart and Shopify.</summary>
     public void Shops() { routines = false; editing = false; Light(shops); head.Visibility = Visibility.Collapsed; shop.Fill(); scroll.ScrollToTop(); }
     bool pasting; Routine? changing, tried; List<string> trial = new();
     /// <summary>The rule lists.</summary>
     public void Rules(string? name = null) { routines = false; editing = false; if (name != null) logic.Open(name); Light(rules); head.Visibility = Visibility.Collapsed; logic.Fill(); scroll.ScrollToTop(); }
     public void Down(double by) => scroll.ScrollToVerticalOffset(by);
-    void Light(Button b) { foreach (var x in new[] { say, mine, rules, shops }) { x.Background = x == b ? Look.White : Brushes.Transparent; ((TextBlock)x.Content).Foreground = x == b ? Look.Ink : Look.Soft; } }
+    public void Bots(Bot? b, bool fresh = false) { routines = false; editing = false; Light(bots); head.Visibility = Visibility.Collapsed; if (b == null && !fresh && team.On) team.Close(); team.Open(b, fresh); if (b == null) scroll.ScrollToTop(); }
+    public bool Talks(Bot b) => team.Shows(b); public void Mark(int n) => ((TextBlock)bots.Content).Text = n == 0 ? "Bots" : $"Bots ({n})";
+    void Light(Button b) { if (b != bots) team.Close(); foreach (var x in new[] { say, bots, mine, rules, shops }) { x.Background = x == b ? Look.White : Brushes.Transparent; ((TextBlock)x.Content).Foreground = x == b ? Look.Ink : Look.Soft; } }
     /// <summary>What would happen, on the copies of the pages.</summary>
     public void Try(Routine r)
     {

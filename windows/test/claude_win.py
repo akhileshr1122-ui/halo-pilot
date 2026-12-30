@@ -48,7 +48,36 @@ def lesson(users):
         {"do": "click", "at": {"kind": "button", "name": "Submit shipment"}, "risk": "send"}, {"do": "wait", "at": {"name": "Shipment sent for {po}"}}, {"do": "click", "at": {"kind": "link", "name": "All orders"}}]}, {"do": "say", "text": "All new orders are shipped."}]
     return {"name": "Ship orders", "says": ["ship my orders", "submit my purchase orders"], "sum": "Opens every new order, fills in the quantity, UPS Ground and the label, and submits it. Shipped orders are left alone.", "did": ["4501"], "steps": steps}
 
+def bot(users):
+    first = users[0][0]; task = re.search(r"\n(?:TASK[^:\n]*|FROM BOT \w+): (.*)", first.split("It is ")[-1])[1].lower(); last, pic = users[-1]; every = "\n".join(u for u, _ in users); n = len(users)
+    step = lambda do, say, **k: {"do": do, "say": say, **k}; url = "http://127.0.0.1:8099"
+    if "YOUR JOB: " not in first or "THE USER'S RULES:" not in first: return step("stop", "Something is missing in the message")
+    if "USER SAYS NOW: only 5" in last: return step("done", "Okay, only 5.")
+    if "open orders" in task:
+        if n == 1: return step("web", "Opening the open orders", url=url + "/orders")
+        if "password box" in last: return step("signin", "The portal wants a sign-in")
+        return step("done", f"{len(re.findall(r'^New$', last, re.M))} orders are new.\n- They are on the first page.", remember="The orders are on the portal under /orders")
+    if "ship " in task:
+        no = re.search(r"\d{4}", task)[0]
+        if n == 1: return step("web", "Opening the order", url=f"{url}/po/{no}")
+        if "said no to this" in last: return step("done", "Okay, I did not send it.")
+        if "Shipment sent" in last or "/sent/" in last: return step("done", f"PO {no} is shipped.")
+        units = re.search(r"(\d+) units", last)[1]; q = re.search(r'\[(\d+)\] text box "Quantity shipped"', last) or re.search(r"\[(\d+)\] text box", last); c = re.search(r"\[(\d+)\] drop-down", last)
+        return {"steps": [step("type", "Filling in the quantity", id=int(q[1]), text=units), step("choose", "Choosing the carrier", find="Carrier", option="UPS Ground"), step("tap", "Submitting it", find="Submit shipment", ask=f"Submit the shipment for PO {no}?")]} if "Filling" not in every else step("stop", "It was filled in twice")
+    if "add up" in task:
+        if n == 1: return step("count", "Adding it up", file="bot-orders.csv", where="{Status} is Shipped", by="State", sum=["Total"], save="Shipped by state.xlsx")
+        return step("done", "Texas has 41.5" if "TX | 3 | 41.5" in last and "Total | 4 | 51.5" in last else "Wrong: " + last[:300])
+    if "every morning" in task: return step("schedule", "Planning it", what="Check the open orders", when="every weekday at 8:30") if n == 1 else step("done", "I do that from now on.")
+    if "tell reports" in task: return step("hand", "Handing it on", to="Reports", text="Please add up the shipped orders") if n == 1 else step("done", "Reports does it.")
+    if "which box" in task: return step("question", "The small or the big box?") if n == 1 else step("done", "Then the " + ("small" if "USER: the small one" in last else "wrong") + " box.")
+    if "paypal" in task: return step("web", "Opening it", url="https://www.paypal.com") if n == 1 else step("done", "It is off limits" if "off limits" in last else "It opened!")
+    if "picture" in task: return step("web", "Opening it", url=url + "/orders") if n == 1 else step("look", "Looking") if n == 2 else step("done", "I see it" if pic else "There was no picture")
+    if "slow" in task: time.sleep(9); return step("done", "Slowly done")
+    if "forever" in task: return step("wait", "Waiting")
+    return step("stop", "I do not know this one.")
+
 def play(users):
+    if users[0][0].startswith("YOUR NAME: "): return bot(users)
     if users[0][0].startswith(("LESSON", "REPAIR")): return lesson(users)
     if users[0][0].startswith("CHANGE"): return change(users)
     if users[0][0].startswith("POWER AUTOMATE"): return power(users)
