@@ -43,7 +43,7 @@ public static class Look
     }
     public static TextBox Box(Brush front, Brush caret, string name) { var t = new TextBox { Background = Brushes.Transparent, BorderThickness = new Thickness(0), Foreground = front, CaretBrush = caret, FontFamily = Font, FontSize = 15, VerticalContentAlignment = VerticalAlignment.Center, FocusVisualStyle = null }; System.Windows.Automation.AutomationProperties.SetName(t, name); return t; }
     /// <summary>A grey hint that goes away with the first letter.</summary>
-    public static Grid Hint(TextBox t, string hint, Brush c) { var g = new Grid(); var h = Text(hint, t.FontSize, c, false, false); h.IsHitTestVisible = false; h.VerticalAlignment = VerticalAlignment.Center; h.Margin = new Thickness(3, 0, 0, 0); g.Children.Add(h); g.Children.Add(t); t.TextChanged += (_, _) => h.Visibility = t.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden; return g; }
+    public static Grid Hint(TextBox t, string hint, Brush c) { var g = new Grid(); var h = Text(hint, t.FontSize, c, false, false); h.IsHitTestVisible = false; if (t.Text.Length > 0) h.Visibility = Visibility.Hidden; h.VerticalAlignment = VerticalAlignment.Center; h.Margin = new Thickness(3, 0, 0, 0); g.Children.Add(h); g.Children.Add(t); t.TextChanged += (_, _) => h.Visibility = t.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden; return g; }
     public static bool Calm => !SystemParameters.ClientAreaAnimation || Program.Testing;
 }
 

@@ -17,7 +17,8 @@ public sealed class Hub : Ear.ITo
     volatile string saying = ""; long session, called, fresh, wasSaying; string wasSaid = "";
     volatile Action<string>? asked; volatile bool onlyClick, wide;
     public event Action? Changed; public event Action<string, string>? Heard_;
-    public string Last { get; private set; } = "";
+    public string Last { get; private set; } = ""; /// <summary>What a bot is being told right now, word by word.</summary>
+    public event Action<Bot, string>? Hears;
 
     public Hub(Dispatcher ui)
     {
@@ -71,10 +72,11 @@ public sealed class Hub : Ear.ITo
     public void Broken(string why, bool ends) { if (ends) ui.BeginInvoke(() => { var e = ear; ear = null; if (e != null) Task.Run(e.Dispose); Changed?.Invoke(); }); Finish(null, "I can't hear you. " + why + ".", true, false); }
     public void Level(float v) { if (asked != null || Now - called < 8000 || Now < session) orb.Voice(v); }
     /// <summary>Whether the large model should hear it once more. Not for talk and videos that have nothing to do with Halo: that only costs time.</summary>
-    public bool Wants(string small, bool music, float seconds) => asked != null || Now < session + 3000 || Now - called < 12_000 || live != null || HaloPilot.Voice.Perhaps(small) || !music && seconds < 5;
+    public bool Wants(string small, bool music, float seconds) => TalksTo != null || asked != null || Now < session + 3000 || Now - called < 12_000 || live != null || HaloPilot.Voice.Perhaps(small) || !music && seconds < 5;
 
     public void Partly(string text, bool music, float loud)
     {
+        if (TalksTo is { } tb) { if (saying.Length > 0 && HaloPilot.Voice.Echo(text, saying)) return; if (saying.Length > 0) Quiet(); Hears?.Invoke(tb, text); return; }
         if (saying.Length > 0) { if (HaloPilot.Voice.Echo(text, saying)) return; if (HaloPilot.Voice.Wake(text, music) != null || HaloPilot.Voice.Stop(text)) Quiet(); }
         var w = HaloPilot.Voice.Wake(text, music);
         // Only the name turns other sound down. Voices in a video never do.
@@ -84,9 +86,13 @@ public sealed class Hub : Ear.ITo
         Show(Mode.Listening, w == "" ? "Listening" : w ?? text);
     }
 
+    /// <summary>The bot that hears everything the user says now.</summary>
+    public Bot? TalksTo { get; private set; }
+    public void TalkTo(Bot? b) { if (b != null && ear == null && !Program.Testing) Listen(true); if (b == null) Quiet(); TalksTo = b; Log.Write("talks to " + (b?.Name ?? "nobody")); Changed?.Invoke(); }
     /// <summary>A bot is done or needs the user. Said once, and only when its conversation is not open already.</summary>
     public void Told(Bot b, string what, string text)
     {
+        if (TalksTo == b) { if (Store.D.Speak) Aloud(text.Length > 420 ? text[..text.LastIndexOfAny(new[] { '.', '\n', ' ' }, 420)] : text, () => { }); return; }
         if (Program.Watching(b)) return; bool need = what == "needs you"; var first = Regex.Split(text.Trim(), @"\n|(?<=[.!?]) ")[0]; if (first.Length > 160) first = first[..160] + "…";
         if (Busy || asked != null || lesson != null) { Log.Write($"bot: told later: {b.Name} {what}"); Program.Mark(); return; } Finish(null, $"{b.Name} {what}{(first.Length > 0 ? ": " + first : "")}", what == "could not finish", need || Listening); Program.Mark();
     }
@@ -95,6 +101,8 @@ public sealed class Hub : Ear.ITo
 
     public void Heard(string text, string small, bool music)
     {
+        // The microphone in a bot's conversation: all words go there, without the name.
+        if (TalksTo is { } tb && asked == null) { var self = saying.Length > 0 ? saying : Now - wasSaying < 1500 ? wasSaid : ""; if (self.Length == 0 || !HaloPilot.Voice.Echo(text, self)) { Quiet(); var said = HaloPilot.Voice.Tidy(text); Log.Write($"ear: \"{text}\" -> {tb.Name}"); if (said.Length > 1) tb.Give(said); } return; }
         bool unsure = false;
         var own = saying.Length > 0 ? saying : Now - wasSaying < 1500 ? wasSaid : "";
         string Judge(string t, out string? order)

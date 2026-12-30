@@ -21,12 +21,16 @@ public sealed class Bot
     public List<string> Knows { get; set; } = new(); public List<Line> Chat { get; set; } = new(); public List<Plan> Plans { get; set; } = new();
     /// <summary>What it may send without asking again, such as "send:submit shipment@portal.example.com". Paying and deleting are never in here.</summary>
     public HashSet<string> Allow { get; set; } = new(); public bool Seen { get; set; } = true; public bool Busy { get; set; }
+    /// <summary>Its halo: which movement, and which colours.</summary>
+    public int Shape { get; set; } = -1; public int Tint { get; set; } = -1;
 
     [JsonIgnore] public Is State { get; internal set; } [JsonIgnore] public string Now { get; internal set; } = ""; [JsonIgnore] public Card? Needs { get; internal set; }
     static readonly object gate = new(); static List<Bot>? all; public static event Action? Changed; internal static void Tell() => Changed?.Invoke();
-    public static List<Bot> All { get { lock (gate) { if (all == null) { all = Shelf.Load<Bot>("bots").Where(b => b.Name.Length > 0).ToList(); foreach (var b in all.Where(b => b.Busy)) { b.Busy = false; b.Chat.Add(new Line { Text = "I was interrupted because Halo was closed. Tell me to go on if you want.", Bad = true }); } } return all.ToList(); } } }
+    public static List<Bot> All { get { lock (gate) { if (all == null) { all = Shelf.Load<Bot>("bots").Where(b => b.Name.Length > 0).ToList(); foreach (var b in all) if (b.Shape < 0 || b.Tint < 0) (b.Shape, b.Tint) = (b.Id.Sum(c => c) % 8, b.Id.Sum(c => c * 3) % 8); foreach (var b in all.Where(b => b.Busy)) { b.Busy = false; b.Chat.Add(new Line { Text = "I was interrupted because Halo was closed. Tell me to go on if you want.", Bad = true }); } } return all.ToList(); } } }
     public static Bot? Find(string name) => All.FirstOrDefault(b => b.Name.Equals(name.Trim(), StringComparison.OrdinalIgnoreCase));
-    public static Bot New(string name, string job) { var b = new Bot { Name = Free(name), Job = job.Trim() }; b.Chat.Add(new Line { Text = $"Hi, I'm {b.Name}. Tell me what to do first. I work in my own browser, so you can go on with your things, and I ask you before anything is sent, paid or deleted." }); _ = All; lock (gate) all!.Add(b); b.Save(); Tell(); return b; }
+    /// <summary>A movement and colours that no other bot has, as long as there are any.</summary>
+    public static (int Shape, int Tint) Fresh() { var l = All; int Least(Func<Bot, int> f, int from) => Enumerable.Range(0, 8).Select(i => (i + from) % 8).OrderBy(i => l.Count(b => f(b) == i)).First(); return (Least(b => b.Shape, 0), Least(b => b.Tint, 0)); }
+    public static Bot New(string name, string job, int shape = -1, int tint = -1) { var fresh = Fresh(); var b = new Bot { Name = Free(name), Job = job.Trim(), Shape = shape < 0 ? fresh.Shape : shape, Tint = tint < 0 ? fresh.Tint : tint }; b.Chat.Add(new Line { Text = $"Hi, I'm {b.Name}. Tell me what to do first. I work in my own browser, so you can go on with your things, and I ask you before anything is sent, paid or deleted." }); _ = All; lock (gate) all!.Add(b); b.Save(); Tell(); return b; }
     public static string Free(string name, Bot? but = null) { name = Eyes.Clean(name, 40); if (name.Length == 0) name = "Bot"; var n = name; for (int i = 2; All.Any(b => b != but && b.Name.Equals(n, StringComparison.OrdinalIgnoreCase)); i++) n = name + " " + i; return n; }
     public void Save() { lock (this) { while (Chat.Count > 300) Chat.RemoveAt(0); try { Shelf.Save("bots", Id, this); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Log.Write("bot: not saved: " + e.Message); } } }
     public void Delete() { Stop(); _ = All; lock (gate) all!.Remove(this); Shelf.Delete("bots", Id); Tell(); }
