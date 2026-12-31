@@ -1,5 +1,5 @@
 """The stand-in for Claude's server, with the Windows tasks."""
-import os, re, sys, time
+import json, os, re, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "test"))
 import claude
 
