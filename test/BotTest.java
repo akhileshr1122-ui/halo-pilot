@@ -43,7 +43,7 @@ public final class BotTest {
         }
     }
     static volatile Portal page; static final List<String> told = Collections.synchronizedList(new ArrayList<>());
-    static final class H implements Bot.Host {
+    static final class H implements Bot.Host { @Override public void forget() { }
         public void log(String t) { log.add(t); } public boolean online() { return net; } public void changed() { } public String lock(String t) { return Base64.getEncoder().encodeToString(t.getBytes()); } public String open(String t) { return new String(Base64.getDecoder().decode(t)); } public String device() { return "Galaxy S24 Ultra"; } public BotRun.Talk talk(String m, Bot b) { return new Mind(); } public BotRun.Page page(BotRun r) { return page = new Portal(); } public void over(BotRun r) { } public boolean claude() { return claude; } public void tell(Bot b, String t, boolean q) { told.add((q ? "? " : "") + t); } public void begin() { } public String read(String a) { try { return Files.readString(Path.of("app/src/main/assets/" + a)); } catch (java.io.IOException e) { return "[]"; } }
     }
     static String last(Bot b) { String s = ""; for (Bot.Line l : b.lines()) if (l.who().equals("bot")) s = l.text(); return s; }

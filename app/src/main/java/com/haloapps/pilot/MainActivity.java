@@ -271,20 +271,21 @@ public final class MainActivity extends Activity {
     /** First the permission to start Termux later, then the line, then Termux itself. */
     private void connect() { if (Helper.mayStart(this)) copy(); else requestPermissions(new String[] {Helper.MAY_START}, 2); }
 
-    private void copy() {
+    private void copy() { if (copy(this, store)) { opened = true; setup(); } }
+    /** Copies the line for Termux, and opens it. */
+    static boolean copy(Activity a, Store store) {
         try {
-            String all = Helper.setup(this, store);
-            if (BuildConfig.DEBUG) java.nio.file.Files.write(new java.io.File(getFilesDir(), "setup.txt").toPath(), all.getBytes());
+            String all = Helper.setup(a, store);
+            if (BuildConfig.DEBUG) java.nio.file.Files.write(new java.io.File(a.getFilesDir(), "setup.txt").toPath(), all.getBytes());
             ClipData d = ClipData.newPlainText("" + App.NAME + " setup", all);
             PersistableBundle x = new PersistableBundle();
             x.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true);
             d.getDescription().setExtras(x);
-            getSystemService(ClipboardManager.class).setPrimaryClip(d);
-            opened = true;
-            Intent i = getPackageManager().getLaunchIntentForPackage(Helper.TERMUX);
-            if (i != null) startActivity(i);
-            setup();
-        } catch (IOException e) { android.util.Log.e("halo", "no setup line", e); }
+            a.getSystemService(ClipboardManager.class).setPrimaryClip(d);
+            Intent i = a.getPackageManager().getLaunchIntentForPackage(Helper.TERMUX);
+            if (i != null) a.startActivity(i);
+            return true;
+        } catch (IOException e) { android.util.Log.e("halo", "no setup line", e); return false; }
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] what, int[] got) {

@@ -27,6 +27,10 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import androidx.webkit.Profile;
+import androidx.webkit.ProfileStore;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -57,7 +61,17 @@ public final class RunService extends Service implements BotRun.Page {
     volatile BotRun bot; private volatile boolean bots; private volatile String said = ""; private final Runnable rest = () -> { if (bots && Bot.run() == null) { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); } };
     static void bots(Context c) { c.startForegroundService(new Intent(c, RunService.class).putExtra("bots", true)); }
     /** Waits for the page, and gives it to this bot. */
-    static BotRun.Page of(Context c, BotRun r) throws InterruptedException { for (int i = 0; ; i++) { RunService s = on; if (s != null && s.bots && s.web != null) { s.bot = r; s.name = r.bot.name(); s.began = System.currentTimeMillis(); s.trouble = s.said = ""; s.main.removeCallbacks(s.rest); s.clear(); return s; } if (i % 40 == 5) { if (s != null && !s.bots) r.show("Waits for the routine " + s.name); try { bots(c); } catch (RuntimeException e) { if (i > 100) throw new Player.Ends("Android does not let me work in the background. Open Halo Bot, and allow it to run without limits."); } } Thread.sleep(250); } }
+    static BotRun.Page of(Context c, BotRun r) throws InterruptedException { for (int i = 0; ; i++) { RunService s = on; if (s != null && s.bots && s.web != null) { s.bot = r; s.name = r.bot.name(); s.began = System.currentTimeMillis(); s.trouble = s.said = ""; s.main.removeCallbacks(s.rest); s.become(r.bot.profile()); s.clear(); return s; } if (i % 40 == 5) { if (s != null && !s.bots) r.show("Waits for the routine " + s.name); try { bots(c); } catch (RuntimeException e) { if (i > 100) throw new Player.Ends("Android does not let me work in the background. Open Halo Bot, and allow it to run without limits."); } } Thread.sleep(250); } }
+    private volatile String whose = "shared"; private volatile CookieManager cookies;
+    /** The browser of the bot whose turn it is: each has its own sign-ins, so that two can be in two accounts of the same site. */
+    private void become(String profile) throws InterruptedException {
+        if (profile.equals(whose)) return; CountDownLatch l = new CountDownLatch(1); main.post(() -> { try { WebView old = web; if (old != null) { if (old.getParent() instanceof android.view.ViewGroup g) g.removeView(old); old.destroy(); } whose = profile; make(); changed.run(); } finally { l.countDown(); } }); if (!l.await(20, TimeUnit.SECONDS)) throw new Player.Ends("The browser did not open."); Brain.log("bot: browser of " + whose);
+    }
+    /** Deletes the sign-ins of bots that are gone. What is still open is emptied now, and deleted the next time. */
+    static void tidy(Context c) {
+        File mark = new File(c.getFilesDir(), "tidy"); if (!mark.exists() || !WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) return; java.util.Set<String> used = new java.util.HashSet<>(); for (Bot b : Bot.all()) { used.add(b.profile()); } boolean all = true; ProfileStore s = ProfileStore.getInstance();
+        for (String n : s.getAllProfileNames()) { if (n.equals(Profile.DEFAULT_PROFILE_NAME) || used.contains(n)) continue; try { s.deleteProfile(n); } catch (IllegalStateException e) { all = false; Profile p = s.getProfile(n); if (p != null) { p.getCookieManager().removeAllCookies(null); p.getCookieManager().flush(); p.getWebStorage().deleteAllData(); } } Brain.log("bot: sign-ins of " + n + " deleted"); } if (all) mark.delete();
+    }
     private void clear() throws InterruptedException { loading = true; url = ""; main.post(() -> { if (web != null) web.loadUrl("about:blank"); }); for (int i = 0; i < 40 && loading; i++) Thread.sleep(50); url = title = ""; }
     void free(BotRun r) { if (bot != r) return; bot = null; question = null; state = ""; main.post(changed::run); main.postDelayed(rest, 15_000); }
     @Override public boolean opened() { return !url.isEmpty() && !url.equals("about:blank"); } @Override public String says() { String s = said; said = ""; return s; }
@@ -108,9 +122,9 @@ public final class RunService extends Service implements BotRun.Page {
 
     @SuppressLint("SetJavaScriptEnabled") private void make() {
         try (InputStream in = getAssets().open("page.js")) { script = new String(in.readAllBytes(), StandardCharsets.UTF_8); } catch (IOException e) { throw new IllegalStateException(e); }
-        wrap = new MutableContextWrapper(this); web = new WebView(wrap); WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setUseWideViewPort(true); s.setLoadWithOverviewMode(true); s.setBuiltInZoomControls(true); s.setDisplayZoomControls(false); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setSupportMultipleWindows(false);
+        wrap = new MutableContextWrapper(this); web = new WebView(wrap); cookies = CookieManager.getInstance(); if (!whose.equals("shared")) if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) { WebViewCompat.setProfile(web, whose); cookies = ProfileStore.getInstance().getOrCreateProfile(whose).getCookieManager(); } else Brain.log("bot: this Android System WebView is too old for a browser of its own"); WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setUseWideViewPort(true); s.setLoadWithOverviewMode(true); s.setBuiltInZoomControls(true); s.setDisplayZoomControls(false); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setSupportMultipleWindows(false);
         // The page as on the laptop, where the routine was learned: "Desktop site" in other browsers.
-        s.setUserAgentString(s.getUserAgentString().replaceFirst("\\(Linux; Android[^)]*\\)", "(X11; Linux x86_64)").replace(" Mobile", "").replaceAll("Version/[\\d.]+ ", "")); CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
+        s.setUserAgentString(s.getUserAgentString().replaceFirst("\\(Linux; Android[^)]*\\)", "(X11; Linux x86_64)").replace(" Mobile", "").replaceAll("Version/[\\d.]+ ", "")); cookies.setAcceptThirdPartyCookies(web, true);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) { String k = String.valueOf(q.getUrl().getScheme()); if (!k.matches("https?")) return true; if (q.isForMainFrame() && Web.never(q.getUrl().toString())) { trouble = "That page is off limits for Halo."; return true; } return false; }
             @Override public void onPageStarted(WebView v, String u, Bitmap i) { loading = true; url = u; moved = SystemClock.uptimeMillis(); changed.run(); } @Override public void onPageFinished(WebView v, String u) { loading = false; url = u; title = String.valueOf(v.getTitle()); moved = SystemClock.uptimeMillis(); changed.run(); }
@@ -120,7 +134,7 @@ public final class RunService extends Service implements BotRun.Page {
             @Override public boolean onJsAlert(WebView v, String u, String t, JsResult q) { said = Eyes.clean(t, 300); Brain.log("routine: the page says: " + Eyes.clean(t, 200)); q.confirm(); return true; } @Override public boolean onJsBeforeUnload(WebView v, String u, String t, JsResult q) { q.confirm(); return true; }
             @Override public boolean onJsConfirm(WebView v, String u, String t, JsResult q) { if (SystemClock.uptimeMillis() < sure && Rules.same(t, why)) { q.confirm(); return true; } new Thread(() -> { boolean yes = false; BotRun b = bot; if (b != null) yes = b.confirm(Eyes.clean(t, 300)); else try { yes = "yes".equals(RunService.this.wait(new Question("Say yes to the page?", Eyes.clean(t, 300), "Yes", null, "No", false))); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } boolean y = yes; main.post(() -> { if (y) q.confirm(); else q.cancel(); }); }).start(); return true; }
         });
-        web.setDownloadListener((u, agent, how, type, length) -> { String cookie = CookieManager.getInstance().getCookie(u), ref = url; new Thread(() -> fetch(u, agent, how, type, cookie, ref), "download").start(); }); away();
+        web.setDownloadListener((u, agent, how, type, length) -> { String cookie = cookies.getCookie(u), ref = url; new Thread(() -> fetch(u, agent, how, type, cookie, ref), "download").start(); }); away();
     }
     /** Nobody looks: it still needs a size, or the page would have none. */
     void away() { if (web == null) return; if (web.getParent() instanceof android.view.ViewGroup g) g.removeView(web); wrap.setBaseContext(this); web.measure(View.MeasureSpec.makeMeasureSpec(1280, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1800, View.MeasureSpec.EXACTLY)); web.layout(0, 0, 1280, 1800); web.setVisibility(android.view.View.VISIBLE); web.onResume(); web.resumeTimers(); }

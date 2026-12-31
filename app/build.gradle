@@ -44,6 +44,8 @@ dependencies {
     implementation "org.jsoup:jsoup:1.18.3"
     // Unpacks the large speech model.
     implementation "org.apache.commons:commons-compress:1.26.2"
+    // A browser of its own, with its own sign-ins, for each bot.
+    implementation "androidx.webkit:webkit:1.12.1"
     // Plays films from Halo TV's service, as Halo TV does.
     implementation "androidx.media3:media3-exoplayer:1.4.1"
     implementation "androidx.media3:media3-exoplayer-hls:1.4.1"

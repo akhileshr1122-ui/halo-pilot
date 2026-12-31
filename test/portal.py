@@ -3,6 +3,7 @@ import json, re, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
 POS = {n: {"qty": q, "status": s, "by": b, "times": 0, "got": "", "carrier": ""} for n, q, s, b in [(4501, 12, "Shipped", "12/20/2026"), (4502, 19, "New", "12/20/2026"), (4503, 26, "On hold", "12/20/2026"), *[(4504 + i, 30 + i, "Shipped", "12/20/2026") for i in range(20)], (4530, 243, "New", "1/15/2040")]}
+VISITS = []
 S = {"in": False, "files": []}
 def state(): open(sys.argv[1], "w").write(" ".join(f"{n}:{p['got']}:{p['carrier']}:{p['times']}" for n, p in POS.items() if p["times"]) + f" files={len(S['files'])}:{any(b'INVOICE-7-TOTAL' in f for f in S['files'])}")
 class H(BaseHTTPRequestHandler):
@@ -18,6 +19,10 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         w = lambda t, h: self.out(f"<!doctype html><html lang=en><title>{t}</title><style>body{{font:16px sans-serif;margin:24px}}</style>{h}")
         if self.path == "/orders.csv": return self.out("PO,Units\r\n7,3\r\n8,0\r\n", kind="text/csv", Content_Disposition="attachment; filename=orders.csv")
+        if self.path == "/account":
+            m = re.search(r"account=(\d+)", self.headers.get("Cookie", ""))
+            if m: return w("Account", f"<h1>Welcome back in account {m[1]}</h1>")
+            VISITS.append(1); return self.out(f"<!doctype html><title>Account</title><h1>New here, account {len(VISITS)}</h1>", Set_Cookie=f"account={len(VISITS)}; Max-Age=99999; Path=/")
         if not S["in"]: return w("Vendor Portal", "<h1>Sign in</h1><form method=post action=/login><p><label>Password <input type=password name=pw autofocus></label><p><button>Sign in</button></form>")
         if self.path.startswith("/po/"): n = int(self.path[4:]); return w(f"PO {n}", f"<h1>Purchase order {n}</h1><table><tr><td>Quantity ordered<td>{POS[n]['qty']} units</table><form method=post><p>Quantity shipped <input name=q><p><label>Carrier <select name=c><option>Choose<option>FedEx<option>UPS Ground</select></label><p><button>Submit shipment</button></form>")
         if self.path.startswith("/sent/"): return w("Sent", f"<h1>Shipment sent for {self.path[6:]}</h1><a href=/orders>All orders</a>")

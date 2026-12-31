@@ -43,7 +43,7 @@ public final class BotLink extends Service {
 
     static synchronized void open(Context c) {
         if (app != null) return; app = c.getApplicationContext(); Bot.home = new File(app.getFilesDir(), "bots"); Bot.home.mkdirs(); Bot.host = new Host(); if (BuildConfig.DEBUG) { String t = Settings.Global.getString(app.getContentResolver(), "halo_cloud"); if (t != null && !t.isEmpty() && !t.equals("null")) { Sync.url = t; Sync.fast = true; } }
-        thread = new HandlerThread("bots"); thread.start(); hand = new Handler(thread.getLooper()); Sync.soon = () -> soon(300); hand.post(() -> { Bot.resume(); beat.run(); });
+        thread = new HandlerThread("bots"); thread.start(); hand = new Handler(thread.getLooper()); Sync.soon = () -> soon(300); hand.post(() -> { Bot.resume(); beat.run(); }); main.postDelayed(() -> RunService.tidy(app), 4000);
     }
     static void soon(long ms) { if (hand == null) return; hand.removeCallbacks(beat); hand.postDelayed(beat, ms); }
     /** One round: what is due begins, and the devices tell each other what is new. */
@@ -71,6 +71,7 @@ public final class BotLink extends Service {
         private SecretKey key() throws GeneralSecurityException, IOException { KeyStore k = KeyStore.getInstance("AndroidKeyStore"); k.load(null); if (k.getKey("halo bot", null) instanceof SecretKey s) return s; KeyGenerator g = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore"); g.init(new KeyGenParameterSpec.Builder("halo bot", KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT).setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build()); return g.generateKey(); }
         @Override public String lock(String t) { try { Cipher c = Cipher.getInstance("AES/GCM/NoPadding"); c.init(Cipher.ENCRYPT_MODE, key()); return Base64.getEncoder().encodeToString(c.getIV()) + " " + Base64.getEncoder().encodeToString(c.doFinal(t.getBytes(StandardCharsets.UTF_8))); } catch (GeneralSecurityException | IOException e) { throw new IllegalStateException(e); } }
         @Override public String open(String t) { try { String[] p = t.trim().split(" "); Cipher c = Cipher.getInstance("AES/GCM/NoPadding"); c.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, Base64.getDecoder().decode(p[0]))); return new String(c.doFinal(Base64.getDecoder().decode(p[1])), StandardCharsets.UTF_8); } catch (GeneralSecurityException | IOException | RuntimeException e) { Brain.log("bots: the sign-in can't be opened: " + e); return null; } }
+        @Override public void forget() { try { new File(app.getFilesDir(), "tidy").createNewFile(); } catch (IOException e) { Brain.log("bots: " + e); } main.postDelayed(() -> RunService.tidy(app), 1500); }
         @Override public String read(String asset) { try { return Helper.read(app, asset); } catch (IOException e) { throw new IllegalStateException(e); } }
         @Override public boolean claude() { return new Store(app).connected(); }
         @Override public void begin() { try { RunService.bots(app); } catch (RuntimeException e) { Brain.log("bots: " + e); } } @Override public BotRun.Page page(BotRun r) throws InterruptedException { return RunService.of(app, r); } @Override public void over(BotRun r) { RunService s = RunService.on; if (s != null) s.free(r); }

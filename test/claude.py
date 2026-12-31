@@ -42,6 +42,7 @@ def bot(users):
         if n == 1: return step("web", "Opening the portal", url="http://10.0.2.2:8093/orders")
         if "password box" in last and n < 5: return step("type", "Typing", id=find("Password"), text="hunter2zz") if n == 2 else step("signin", "It wants a sign-in")
         return step("done", f"{len(re.findall(r'PO ' + chr(92) + 'd+', last))} orders are there") if "Open purchase orders" in last else step("stop", "No orders: " + last[-200:])
+    if "account" in task: return step("web", "Opening the account", url="http://10.0.2.2:8093/account") if n == 1 else step("done", (re.search(r"(New here,|Welcome back in) account \d+", last) or ["No account"])[0])
     if "which box" in task: return step("question", "Small or large?") if n == 1 else step("done", "The small box it is" if "USER: small" in last else last[-100:])
     return step("done", "Hello")
 

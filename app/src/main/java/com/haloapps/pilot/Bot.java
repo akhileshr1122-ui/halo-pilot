@@ -38,6 +38,8 @@ final class Bot {
         /** The user should know: something ended, or an answer is needed. */
         void tell(Bot b, String text, boolean needs); void begin();
         String read(String asset);
+        /** A bot is gone. Sign-ins that no other bot uses go too. */
+        void forget();
     }
 
     static Host host; static File home; private static Map<String, Map<String, Object>> things; private static final Map<String, Bot> bots = new LinkedHashMap<>();
@@ -53,7 +55,7 @@ final class Bot {
     private static void write(File f, String text) { try { f.getParentFile().mkdirs(); File n = new File(f.getPath() + ".new"); Json.text(n.toPath(), text); Files.move(n.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); } catch (IOException e) { host.log("bots: not saved: " + e.getMessage()); } }
     static synchronized void keep() { write(new File(home, "things.json"), Json.write(things())); }
     static synchronized void put(String key, Map<String, Object> d) { things().put(key, d); if (key.startsWith("bot/") && !bots.containsKey(key.substring(4))) load(key.substring(4)); }
-    static synchronized void drop(String key) { things().remove(key); if (key.startsWith("bot/")) { Bot b = bots.remove(key.substring(4)); if (b != null) { b.stop(); b.file().delete(); } } }
+    static synchronized void drop(String key) { things().remove(key); if (key.startsWith("bot/")) { Bot b = bots.remove(key.substring(4)); if (b != null) { b.stop(); b.file().delete(); host.forget(); } } }
     static synchronized List<Bot> all() { things(); return new ArrayList<>(bots.values()); }
     static Bot of(String id) { for (Bot b : all()) if (b.id.equals(id)) return b; return null; }
     static Bot find(String name) { for (Bot b : all()) if (b.name().equalsIgnoreCase(name.trim())) return b; return null; }
@@ -69,6 +71,8 @@ final class Bot {
 
     Map<String, Object> d() { Map<String, Object> m = things().get("bot/" + id); return m == null ? new LinkedHashMap<>() : m; }
     String name() { return Json.s(d(), "Name"); } String job() { return Json.s(d(), "Job"); } String model() { return Json.s(d(), "Model"); } int shape() { return num("Shape"); } int tint() { return num("Tint"); }
+    /** Whose sign-ins its browser has: its own, "shared", or those of another bot, by its id. */
+    String profile() { String s = Json.s(d(), "Browser"); s = (s.isEmpty() ? id : s).replaceAll("[^0-9A-Za-z]", ""); return s.isEmpty() ? "shared" : s; }
     private int num(String k) { String s = Json.s(d(), k); return s.matches("\\d{1,4}") ? Integer.parseInt(s) : 0; }
     List<String> texts(String k) { List<String> o = new ArrayList<>(); List<Object> l = Json.list(Json.get(d(), k)); if (l != null) synchronized (Bot.class) { for (Object x : l) o.add(String.valueOf(x)); } return o; }
     void set(String k, Object v) { synchronized (Bot.class) { Map<String, Object> m = d(); m.put(k, v); keep(); } Sync.soon(); host.changed(); }
@@ -81,7 +85,7 @@ final class Bot {
     static LocalDateTime time(String s) { try { return OffsetDateTime.parse(s).atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime(); } catch (DateTimeParseException e) { try { return LocalDateTime.parse(s); } catch (DateTimeParseException f) { return null; } } }
     static Bot make(String name, String job) {
         String n = name.trim().isEmpty() ? "Bot" : name.trim(); if (n.length() > 40) n = n.substring(0, 40); String m = n; for (int i = 2; find(m) != null; i++) m = n + " " + i; int[] s = new int[8], t = new int[8]; for (Bot b : all()) { s[b.shape() % 8]++; t[b.tint() % 8]++; } int a = 0, c = 0; for (int i = 1; i < 8; i++) { if (s[i] < s[a]) a = i; if (t[i] < t[c]) c = i; }
-        Map<String, Object> d = new LinkedHashMap<>(); String id = UUID.randomUUID().toString().substring(0, 8); d.put("Autos", new ArrayList<>()); d.put("Model", ""); d.put("Id", id); d.put("Name", m); d.put("Job", job.trim()); d.put("Knows", new ArrayList<>()); d.put("Plans", new ArrayList<>()); d.put("Allow", new ArrayList<>()); d.put("Shape", (long) a); d.put("Tint", (long) c); synchronized (Bot.class) { put("bot/" + id, d); keep(); } Bot b = of(id); b.say("bot", "Hi, I'm " + m + ". Tell me what to do first. I ask you before anything is sent, paid or deleted.", false); b.seen = true; Sync.soon(); return b;
+        Map<String, Object> d = new LinkedHashMap<>(); String id = UUID.randomUUID().toString().substring(0, 8); d.put("Autos", new ArrayList<>()); d.put("Model", ""); d.put("Browser", ""); d.put("Id", id); d.put("Name", m); d.put("Job", job.trim()); d.put("Knows", new ArrayList<>()); d.put("Plans", new ArrayList<>()); d.put("Allow", new ArrayList<>()); d.put("Shape", (long) a); d.put("Tint", (long) c); synchronized (Bot.class) { put("bot/" + id, d); keep(); } Bot b = of(id); b.say("bot", "Hi, I'm " + m + ". Tell me what to do first. I ask you before anything is sent, paid or deleted.", false); b.seen = true; Sync.soon(); return b;
     }
     void delete() { drop("bot/" + id); keep(); Sync.soon(); host.changed(); }
     static Map<String, Object> routine(String name) { for (Map.Entry<String, Map<String, Object>> e : new TreeMap<>(things()).entrySet()) if (e.getKey().startsWith("routine/") && Json.s(e.getValue(), "Name").equalsIgnoreCase(name.trim())) return e.getValue(); return null; }
