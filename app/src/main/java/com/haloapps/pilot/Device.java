@@ -42,7 +42,7 @@ final class Device {
     Device(Context c) { this.c = c; }
 
     private boolean may(String p) { return c.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
-    private static Reply need(String what) { return new Reply("I may not use " + what + " yet. Open Halo Pilot, then Settings, and tap Allow."); }
+    private static Reply need(String what) { return new Reply("I may not use " + what + " yet. Open " + App.NAME + ", then Settings, and tap Allow."); }
 
     /** Null when Claude or the screen is needed after all. Not on the main thread. */
     Reply run(Parse.Act a) {

@@ -64,7 +64,7 @@ final class Work {
         return l;
     }
 
-    private static final String CLOSED = "Halo Pilot may not see the user's files yet. Use stop and say: Open Halo Pilot, then Settings, and tap Allow files.";
+    private static final String CLOSED = "" + App.NAME + " may not see the user's files yet. Use stop and say: Open " + App.NAME + ", then Settings, and tap Allow files.";
 
     /** For Claude: which files there are. */
     static String list(Context c, String words) {
@@ -80,7 +80,7 @@ final class Work {
 
     /** Does one thing with documents, without internet. `names`: file names, or "last pdf" with `many`. What is made goes to Download/Halo. */
     static Docs.Done document(Context c, String op, List<String> names, int many, String find, String to, String pages) {
-        if (!Environment.isExternalStorageManager()) return new Docs.Done(List.of(), "I may not see your files yet. Open Halo Pilot, then Settings, and tap Allow files.");
+        if (!Environment.isExternalStorageManager()) return new Docs.Done(List.of(), "I may not see your files yet. Open " + App.NAME + ", then Settings, and tap Allow files.");
         java.io.File in = new java.io.File(c.getCacheDir(), "docs-in"), out = new java.io.File(c.getCacheDir(), "docs-out");
         clear(in); clear(out);
         try {

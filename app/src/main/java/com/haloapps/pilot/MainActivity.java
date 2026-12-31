@@ -242,7 +242,7 @@ public final class MainActivity extends Activity {
         l.addView(line());
         step(l, 2, "Connect Claude", two ? "On" : !here ? "This needs Termux with Ubuntu and Claude Code, the same ones Optimus AI uses. Install Termux first." : opened ? "Paste the line in Termux where it starts with ~ $ and press Enter. Come back when it says READY." : "Copy one line, paste it in Termux and press Enter. It uses your Claude plan.", two, one, !here ? "" : opened ? "Copy it again" : "Copy and open Termux", this::connect);
         l.addView(line());
-        step(l, 3, "Phone control", three ? "On" : "Turn on Halo Pilot under Accessibility, Installed apps. This lets it see the screen and tap." + (one && two ? "\n\nIf Android says it is restricted: open App info, tap the three dots at the top, then Allow restricted settings." : ""), three, one && two, "Open Accessibility", () -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+        step(l, 3, "Phone control", three ? "On" : "Turn on " + App.NAME + " under Accessibility, Installed apps. This lets it see the screen and tap." + (one && two ? "\n\nIf Android says it is restricted: open App info, tap the three dots at the top, then Allow restricted settings." : ""), three, one && two, "Open Accessibility", () -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         if (!three && one && two) l.addView(ui.button("Open App info", Ui.FIELD, Ui.INK, 24, this::details), ui.at(Ui.WRAP, 48, 48, 0, 0, 0));
         l.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
         TextView note = ui.text("During a task, what's on your screen is sent to Claude. Nothing is sent when no task is running.", 15, 22, 400, 0xFF343A46);
@@ -275,7 +275,7 @@ public final class MainActivity extends Activity {
         try {
             String all = Helper.setup(this, store);
             if (BuildConfig.DEBUG) java.nio.file.Files.write(new java.io.File(getFilesDir(), "setup.txt").toPath(), all.getBytes());
-            ClipData d = ClipData.newPlainText("Halo Pilot setup", all);
+            ClipData d = ClipData.newPlainText("" + App.NAME + " setup", all);
             PersistableBundle x = new PersistableBundle();
             x.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true);
             d.getDescription().setExtras(x);
@@ -677,7 +677,7 @@ public final class MainActivity extends Activity {
             b.addView(ui.button("Try again", Ui.BLUE, Ui.WHITE, 22, () -> { if (PilotService.on == null) { status2("Phone control is off"); return; } PilotService.on.start(task); }), ui.rest(44));
             LinearLayout.LayoutParams p1 = ui.rest(44), p2 = ui.rest(44); p1.leftMargin = p2.leftMargin = ui.dp(8);
             b.addView(ui.button("Log", Ui.FIELD, Ui.INK, 22, () -> full.setVisibility(full.getVisibility() == View.GONE ? View.VISIBLE : View.GONE)), p1);
-            b.addView(ui.button("Copy", Ui.FIELD, Ui.INK, 22, () -> { getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Halo Pilot " + BuildConfig.VERSION_NAME, "Halo Pilot " + BuildConfig.VERSION_NAME + ", Android " + android.os.Build.VERSION.RELEASE + ", " + android.os.Build.MODEL + "\nTask: " + task + "\nProblem: " + o.optString("why") + "\n\n" + log)); status2("Copied. You can paste it to Claude."); }), p2);
+            b.addView(ui.button("Copy", Ui.FIELD, Ui.INK, 22, () -> { getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("" + App.NAME + " " + BuildConfig.VERSION_NAME, "" + App.NAME + " " + BuildConfig.VERSION_NAME + ", Android " + android.os.Build.VERSION.RELEASE + ", " + android.os.Build.MODEL + "\nTask: " + task + "\nProblem: " + o.optString("why") + "\n\n" + log)); status2("Copied. You can paste it to Claude."); }), p2);
             for (int k = 0; k < b.getChildCount(); k++) { TextView x = (TextView) b.getChildAt(k); x.setPadding(ui.dp(4), 0, ui.dp(4), 0); x.setMaxLines(1); x.setAutoSizeTextTypeUniformWithConfiguration(11, 16, 1, android.util.TypedValue.COMPLEX_UNIT_SP); }
             r.addView(b, ui.at(Ui.FILL, Ui.WRAP, 0, 12, 0, 0));
             r.addView(full, ui.at(Ui.FILL, Ui.WRAP, 0, 10, 0, 0));
@@ -742,7 +742,7 @@ public final class MainActivity extends Activity {
     private void apps() {
         LinearLayout l = page(Page.APPS, true);
         head(l, "Blocked apps", this::safety);
-        l.addView(ui.text("Halo Pilot never opens or reads these. Money and password apps are always blocked.", 15, 22, 400, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, -10, 0, 14));
+        l.addView(ui.text("" + App.NAME + " never opens or reads these. Money and password apps are always blocked.", 15, 22, 400, Ui.SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, -10, 0, 14));
         new Thread(() -> {
             PackageManager m = getPackageManager();
             TreeMap<String, String> all = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);

@@ -8,9 +8,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = 8378
 HOME = os.path.dirname(os.path.abspath(__file__))
-TOKEN = open(os.path.join(HOME, "token")).read().strip()
+# One line for each app of the user that may ask: Halo Pilot, Halo Bot.
+def tokens(): return [t for t in open(os.path.join(HOME, "token")).read().split() if t]
+TOKENS = tokens(); TOKEN = TOKENS[0]
 MODELS = ("claude-sonnet-5-6", "claude-haiku-5-5", "claude-opus-5-6")
-VERSION = 5
+VERSION = 6
 WORK = os.path.join(HOME, "..", "halo-work"); WORK = os.path.abspath(WORK)
 PROOF = os.path.join(HOME, "answered")  # Claude has answered on this phone at least once.
 SPARE_S, TASK_S, LIFE_S, SILENCE_S, MOST = 600, 900, 3600, 60, 8_000_000
@@ -56,7 +58,7 @@ class Problem(Exception): pass
 class Claude:
     def __init__(self, model, system, effort="low"):
         self.key, self.born, self.used, self.err, self.turn, self.soft = (model, system, effort), time.time(), time.time(), [], threading.Lock(), ""
-        self.aside = self.cutting = False
+        self.lane, self.cutting, self.sum, self.last = "main", False, [0, 0, 0], [0, 0, 0]
         data = system.encode()
         self.p = subprocess.Popen(["proot-distro", "login", "ubuntu", "--", "bash", "-c", RUN, "halopilot", model, str(len(data)), hashlib.sha256(data).hexdigest()[:12], effort],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
@@ -89,11 +91,17 @@ class Claude:
                     if d.get("type") == "text_delta": self.soft += d.get("text", "")
                     continue
                 if e.get("type") == "result":
-                    self.used = time.time()
+                    self.used = time.time(); self.count(e)
                     # The user said something else meanwhile. What was there so far is of no use any more.
                     if self.cutting and (e.get("is_error") or e.get("subtype") != "success"): return ""
                     if e.get("is_error"): raise Problem(explain(str(e.get("result") or e.get("errors") or "")))
                     return e.get("result") or ""
+
+    def count(self, e):
+        """How much this answer used: read, read again, written. Claude Code counts for the whole conversation."""
+        now = [0, 0, 0]
+        for m in (e.get("modelUsage") or {}).values(): now = [now[0] + m.get("inputTokens", 0) + m.get("cacheCreationInputTokens", 0), now[1] + m.get("cacheReadInputTokens", 0), now[2] + m.get("outputTokens", 0)]
+        self.last = [max(0, a - b) for a, b in zip(now, self.sum)]; self.sum = now
 
     def cut(self):
         """Ends the answer it is working on, but not the conversation."""
@@ -134,15 +142,15 @@ def ready(model, system, effort):
     for o in old: o.stop()
 
 
-def begin(model, system, effort, aside=False):
-    """A new task. The one before is over: only one thing may steer the phone. `aside`: one that only looks or answers, beside it."""
+def begin(model, system, effort, lane="main"):
+    """A new task. The one before in its lane is over: only one thing may steer the phone. "aside" only looks or answers beside it, "bot" works in a browser of its own."""
     with lock:
         k = (model, system, effort); c = spares.pop(k, None)
-        gone = [n for n, x in tasks.items() if x.aside == aside]; old = [tasks.pop(n) for n in gone]
+        gone = [n for n, x in tasks.items() if x.lane == lane]; old = [tasks.pop(n) for n in gone]
         if not (c and c.alive()):
             if c: old.append(c)
             c = Claude(*k)
-        c.aside = aside; name = secrets.token_hex(8); tasks[name] = c
+        c.lane = lane; name = secrets.token_hex(8); tasks[name] = c
     for o in old: o.stop()
     return name
 
@@ -216,7 +224,11 @@ class Web(BaseHTTPRequestHandler):
 
     def ok(self):
         # Other apps and web pages could reach this address too, so the token is checked on everything.
-        if hmac.compare_digest(self.headers.get("x-halo", "").encode(), TOKEN.encode()): return True
+        global TOKENS
+        said = self.headers.get("x-halo", "").encode(); fits = lambda: any(hmac.compare_digest(said, t.encode()) for t in TOKENS)
+        if fits(): return True
+        TOKENS = tokens()  # An app that was set up since.
+        if fits(): return True
         self.say(403, {"error": "token"})
 
     def do_GET(self):
@@ -245,7 +257,7 @@ class Web(BaseHTTPRequestHandler):
                 if q["model"] not in MODELS: self.say(400, {"error": "model"}); return
                 k = (q["model"], q["system"], "medium" if q.get("effort") == "medium" else "low")
                 if self.path == "/ready": ready(*k); self.say(200, {})
-                else: self.say(200, {"task": begin(*k, aside=bool(q.get("aside")))})
+                else: self.say(200, {"task": begin(*k, lane="aside" if q.get("aside") else "bot" if q.get("lane") == "bot" else "main")})
             elif self.path == "/work":
                 if q["model"] not in MODELS: self.say(400, {"error": "model"}); return
                 if job and not job.end: self.say(502, {"say": f"I am still working on {job.project}. Ask me to stop that first."}); return
@@ -262,7 +274,7 @@ class Web(BaseHTTPRequestHandler):
             elif self.path == "/step":
                 with lock: c = tasks.get(q["task"])
                 if not c: self.say(410, {"error": "over"}); return
-                text = c.ask(q["content"], max(SILENCE_S, min(420, int(q.get("wait", 0))))); open(PROOF, "w").close(); self.say(200, {"text": text})
+                text = c.ask(q["content"], max(SILENCE_S, min(420, int(q.get("wait", 0))))); open(PROOF, "w").close(); self.say(200, {"text": text, "used": c.last})
             elif self.path == "/sofar":
                 with lock: c = tasks.get(q["task"])
                 self.say(200, {"text": c.soft if c else ""})

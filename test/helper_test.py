@@ -88,7 +88,7 @@ M, S = "claude-sonnet-5-6", "You steer a phone. é" * 900
 try:
     out = subprocess.run([sys.executable, d + "/helper.py", "setup"], env=env, capture_output=True, text=True, timeout=90).stdout
     ok("the setup line ends with READY", "READY (" in out and "NOT READY" not in out, out)
-    ok("health", call("/health") == (200, {"ok": True, "version": 5, "tested": True}))
+    ok("health", call("/health") == (200, {"ok": True, "version": 6, "tested": True}))
     ok("a stranger is refused", all(call(p, x, t)[0] == 403 for t in ("", "wrong") for p, x in (("/health", None), ("/begin", {"model": M, "system": S}), ("/quit", {}))))
     ok("unknown model is refused", call("/begin", {"model": "x", "system": S})[0] == 400)
     ok("broken request is refused", call("/begin", {})[0] == 400 and call("/step", {"task": "x"})[0] == 410)
