@@ -75,7 +75,7 @@ public sealed class Bot
     {
         var n = d.Deserialize<Bot>(Shelf.O)!; if (n.Name.Length == 0) return; var b = All.FirstOrDefault(b => b.Id == id); if (b == null) { n.Id = id; n.Chat = new(); lock (gate) all!.Add(n); b = n; }
         else lock (b) { b.Name = n.Name; b.Job = n.Job; b.Knows = n.Knows; b.Allow = n.Allow; b.Autos = n.Autos; b.Model = n.Model; b.Shape = n.Shape; b.Tint = n.Tint; var old = b.Plans; b.Plans = n.Plans; foreach (var p in b.Plans) if (old.FirstOrDefault(o => o.What == p.What && o.When == p.When) is { } o) { p.Due = o.Due; p.Was = o.Was; } }
-        foreach (var p in b.Plans) if (p.Due != default && p.Due < DateTime.Now.AddMinutes(-20)) p.Due = Times.Next(p.When, DateTime.Now) ?? default; b.Allow.RemoveWhere(a => !a.StartsWith("send:")); b.Save();
+        foreach (var p in b.Plans) if (p.Due != default && p.Due < DateTime.Now.AddMinutes(-20)) p.Due = Times.Next(p.When, DateTime.Now, p.Due) ?? default; b.Allow.RemoveWhere(a => !a.StartsWith("send:")); b.Save();
     }
     /// <summary>A line from another device, at its place in time. False when it is here already.</summary>
     internal bool Hear(Line l) { lock (this) { if (Chat.Any(x => x.Id == l.Id)) return false; int i = Chat.Count; while (i > 0 && Chat[i - 1].At > l.At) i--; Chat.Insert(i, l); if (l.Who == "bot" && DateTime.Now - l.At < TimeSpan.FromHours(20)) Seen = false; } Save(); return true; }
