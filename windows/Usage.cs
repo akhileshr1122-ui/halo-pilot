@@ -45,5 +45,5 @@ public static class Usage
         lock (Limits) Limits[kind] = (full, anew, i["status"]?.ToString() ?? ""); Changed?.Invoke();
     }
     public static string Short(long n) => n >= 1_000_000 ? (n / 1e6).ToString("0.0", CultureInfo.InvariantCulture) + " M" : n >= 1000 ? (n / 1e3).ToString(n >= 100_000 ? "0" : "0.0", CultureInfo.InvariantCulture) + " K" : n.ToString();
-    public static string Model(string id) => id == Claude.Fast ? "Haiku 5.5, fast" : id == Claude.Careful ? "Sonnet 5.6, careful" : id == Claude.Strong ? "Opus 5.6, strongest" : id;
+    public static string Model(string id) => id == Claude.Fast ? "Haiku 5.5, fast" : id == Claude.Careful ? "Sonnet 5.6, careful" : id == Claude.Strong ? "Opus 5.6, strongest" : Brains.Say(id);
 }

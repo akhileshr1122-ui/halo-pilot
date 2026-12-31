@@ -116,4 +116,30 @@ def play(users):
     return step("stop", "I do not know this one.")
 
 claude.play = play
-claude.ThreadingHTTPServer(("127.0.0.1", 8080), claude.H).serve_forever()
+class Others(claude.H):
+    """Other AIs, too: one that speaks like OpenAI and Gemini, with a key, and what Codex talks to."""
+    busy = 0
+    def do_GET(self):
+        if not self.path.startswith("/oai/"): return super().do_GET()
+        if self.headers.get("authorization") != "Bearer good-key": return self.no(401, "Incorrect API key provided")
+        self.give(json.dumps({"object": "list", "data": [{"id": "models/tiny-2-flash", "created": 5}, {"id": "models/tiny-embedding", "created": 9}, {"id": "tiny-1", "created": 1}]}).encode())
+    def no(self, code, why, **h):
+        b = json.dumps([{"error": {"code": code, "message": why}}]).encode(); self.send_response(code); [self.send_header(k.replace("_", "-"), v) for k, v in h.items()]; self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    def do_POST(self):
+        if not self.path.startswith(("/oai/", "/codex/")): return super().do_POST()
+        raw = self.rfile.read(int(self.headers["content-length"])); q = json.loads(raw)
+        with open(sys.argv[1], "a") as f: f.write(json.dumps({"at": time.time(), "other": self.path, "body": raw.decode()[-1500:]}) + "\n")
+        def text(c): return (c, False) if isinstance(c, str) else ("\n".join(b.get("text", "") for b in c), any("image" in b["type"] for b in c))
+        if self.path.startswith("/oai/"):
+            if self.headers.get("authorization") != "Bearer good-key": return self.no(401, "Incorrect API key provided")
+            Others.busy += 1
+            if Others.busy == 1: return self.no(429, "Too many requests", retry_after="1")
+            m = q["messages"]; assert m[0]["role"] == "system" and "schedule" in m[0]["content"] and q["model"] == "tiny-2-flash"
+            a = play([text(x["content"]) for x in m if x["role"] == "user"]); a = a if isinstance(a, str) else json.dumps(a)
+            return self.give(json.dumps({"choices": [{"message": {"role": "assistant", "content": a}}], "usage": {"prompt_tokens": 120, "completion_tokens": 9, "prompt_tokens_details": {"cached_tokens": 20}}}).encode())
+        users = [text(x["content"]) for x in q["input"] if x.get("role") == "user"]; users = [u for u in users if not u[0].startswith("<")]; mine = "schedule" in json.dumps([x for x in q["input"] if x.get("role") == "developer"]) + (q.get("instructions") or "")
+        a = play(users) if mine else {"do": "stop", "say": "My instructions are missing"}; a = a if isinstance(a, str) else json.dumps(a); self.send_response(200); self.send_header("content-type", "text/event-stream"); self.send_header("connection", "close"); self.end_headers()
+        for e in [{"type": "response.created", "response": {"id": "r1"}}, {"type": "response.output_item.done", "output_index": 0, "item": {"type": "message", "role": "assistant", "id": "m1", "content": [{"type": "output_text", "text": a}]}}, {"type": "response.completed", "response": {"id": "r1", "usage": {"input_tokens": 100, "input_tokens_details": {"cached_tokens": 20}, "output_tokens": 7, "output_tokens_details": {"reasoning_tokens": 0}, "total_tokens": 107}}}]:
+            self.wfile.write(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n".encode())
+        self.close_connection = True
+claude.ThreadingHTTPServer(("127.0.0.1", 8080), Others).serve_forever()

@@ -174,23 +174,24 @@ public sealed class BotRun
     string? Without()
     {
         var name = auto.Length > 0 ? auto : planned?.Auto ?? ""; var r = name.Length > 0 ? Routine.All.FirstOrDefault(r => r.Name == name) : who == "you" ? Routine.All.FirstOrDefault(r => (bot.Autos.Contains(r.Name) || r.Own) && r.Called(task)) : null; if (r == null) { if (auto.Length > 0) throw new End("I don't have that automation any more."); return null; }
-        if (from != null && under.Sending.Length > 0 && !r.Steps.ToJsonString().Contains("\"once\":true")) { stuckAt = "it was interrupted while sending"; return Claude.Where() == null ? throw new End($"I was stopped while I sent “{under.Sending}”. Please look whether it went out, then start me again.") : null; }
+        if (from != null && under.Sending.Length > 0 && !r.Steps.ToJsonString().Contains("\"once\":true")) { stuckAt = "it was interrupted while sending"; return !Claude.Ready(Mind) ? throw new End($"I was stopped while I sent “{under.Sending}”. Please look whether it went out, then start me again.") : null; }
         var p = new Player(r, world!); string end; Is(Bot.Is.Works, "Runs without Claude");
         try { end = p.Run(); }
         catch (Player.Stuck e)
         {
-            Log.Write($"bot: {bot.Name}: {r.Name} got stuck: {e.Message}"); r.Last = "Stopped. " + e.Message; r.Save(); if (planned != null) { planned.Good = 0; bot.Save(); } stuckAt = e.Message; if (Claude.Where() == null) throw new End("The automation got stuck: " + e.Message);
+            Log.Write($"bot: {bot.Name}: {r.Name} got stuck: {e.Message}"); r.Last = "Stopped. " + e.Message; r.Save(); if (planned != null) { planned.Good = 0; bot.Save(); } stuckAt = e.Message; if (!Claude.Ready(Mind)) throw new End("The automation got stuck: " + e.Message);
             bot.Add("step", "Without Claude I got stuck: " + Eyes.Clean(e.Message, 160)); if (p.Did > 0) under.Did.Add($"The automation “{r.Name}” finished {p.Did} of them before it got stuck. Those are done."); return null;
         }
         r.Runs++; r.Ran = DateTime.Now; r.Last = end; r.Notes = p.Look.Concat(p.Failed).Take(60).ToList(); r.Save(); if (planned != null) { planned.Good++; bot.Save(); }
         Log.Write($"bot: {bot.Name}: {r.Name} went without Claude"); return end + (p.Failed.Count > 0 ? "\nDid not work:\n- " + string.Join("\n- ", p.Failed.Take(20)) : "") + (p.Look.Count > 0 ? "\nLeft for you:\n- " + string.Join("\n- ", p.Look.Take(20)) : "");
     }
+    string Mind => bot.Model.Length > 0 ? bot.Model : Claude.Careful;
     string With()
     {
-        if (Claude.Where() == null) throw new End("I need Claude Code on this computer for this. Open Halo to set it up."); claude = true;
+        if (!Claude.Ready(Mind)) throw new End(Mind.StartsWith('@') ? "The AI of this bot was removed. Choose another one in its details." : "I need Claude Code on this computer for this, or another AI. Open AI connections to set one up."); claude = true;
         while (true)
         {
-            Online(); with?.Dispose(); with = Claude.New(bot.Model.Length > 0 ? bot.Model : Claude.Careful, "medium", "bot.txt"); with.Who = bot.Name;
+            Online(); with?.Dispose(); with = Claude.New(Mind, "medium", "bot.txt"); with.Who = bot.Name;
             try { return Loop(with); } catch (Claude.Problem e) when (!Net.Up()) { Log.Write($"bot: {bot.Name}: no internet: {e.Message}"); under.At = world!.Opened ? world.At() : under.At; again = true; }
         }
     }
@@ -242,7 +243,7 @@ public sealed class BotRun
                 string text; var w = System.Diagnostics.Stopwatch.StartNew(); thinking = true; try { text = said.IsEmpty ? c.Ask(q, stop.Token) : ""; } finally { thinking = false; } Log.Write($"bot: {bot.Name} step {step} after {w.ElapsedMilliseconds} ms: {text}");
                 if (!said.IsEmpty) { if (told || text.Length > 0) { told = true; result = "RESULT: Not done, because the user said something in between."; } continue; } told = true; result = "RESULT:";
                 try { a = Lesson.Json(text) ?? throw new JsonException(); if (a["steps"] is JsonArray all) { foreach (var x in all.Take(6)) plan.Enqueue(x!.DeepClone().AsObject()); a = plan.Dequeue(); } if (S(a, "do").Length == 0) throw new JsonException(); garbled = 0; }
-                catch (Exception e) when (e is JsonException or InvalidOperationException or NullReferenceException) { plan.Clear(); if (++garbled >= 3) throw new End("Claude's answers could not be understood. Nothing more was done."); result = "RESULT: That was not one JSON object with \"do\" and \"say\", or with \"steps\". Answer again in that form."; continue; }
+                catch (Exception e) when (e is JsonException or InvalidOperationException or NullReferenceException) { plan.Clear(); if (++garbled >= 3) throw new End("The AI's answers could not be understood. Nothing more was done."); result = "RESULT: That was not one JSON object with \"do\" and \"say\", or with \"steps\". Answer again in that form."; continue; }
                 if (!Ready(a, l)) { plan.Clear(); result = "RESULT: Not done. There is not exactly one item called \"" + Eyes.Clean(S(a, "find"), 60) + "\"."; continue; }
             }
             if (Eyes.Clean(S(a, "remember"), 220) is { Length: > 3 } fact && !Rules.TooPrivate(fact) && !bot.Knows.Contains(fact)) { lock (bot) { bot.Knows.Add(fact); while (bot.Knows.Count > 60) bot.Knows.RemoveAt(0); } Log.Write($"bot: {bot.Name} remembers: {fact}"); bot.Save(); }

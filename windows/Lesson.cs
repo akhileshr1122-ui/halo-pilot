@@ -216,7 +216,7 @@ public sealed class Lesson : IDisposable
 
     static Routine Make(string first, Copies? copies, Routine? was, Hub hub, CancellationToken stop, string? bot = null)
     {
-        using var c = Claude.New(Claude.Careful, "medium", "teach.txt"); if (bot != null) c.Who = bot; string say = first, before = ""; int asked = 0, dry = 0;
+        using var c = Claude.New(bot != null && Bot.Find(bot) is { } own && own.Model.StartsWith('@') ? own.Model : Claude.Careful, "medium", "teach.txt"); if (bot != null) c.Who = bot; string say = first, before = ""; int asked = 0, dry = 0;
         for (int i = 0; i < 12; i++)
         {
             var text = c.Ask(JsonValue.Create(say)!, stop); JsonObject? a; try { a = Json(text); } catch (JsonException e) { a = null; Log.Write("lesson: " + e.Message); }

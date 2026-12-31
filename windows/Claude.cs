@@ -29,12 +29,16 @@ public sealed class Claude : IDisposable
 
     readonly Process p; readonly BlockingCollection<string?> lines = new(); readonly StringBuilder err = new(); readonly SemaphoreSlim turn = new(1);
     readonly DateTime born = DateTime.UtcNow; readonly string model; readonly object pen = new(); volatile bool cutting; int owed;
+    /// <summary>Another AI that the user connected, in Claude's place.</summary>
+    readonly Brains.Talk? other;
+    /// <summary>Whether this can think now: Claude Code is here, or the other AI is connected.</summary>
+    public static bool Ready(string model) => model.StartsWith('@') ? Brains.Of(model) != null : Where() != null;
     /// <summary>Whether anything was said in it yet.</summary>
     public bool Used { get; private set; }
 
     Claude(string model, string? effort = null, string prompt = "pilot.txt")
     {
-        this.model = model;
+        this.model = model; if (model.StartsWith('@')) { other = new Brains.Talk(model, prompt); p = null!; return; }
         var exe = Where() ?? throw new Problem("Claude Code is not on this computer yet. Open Halo to set it up.");
         var text = Program.Read(prompt);
         Directory.CreateDirectory(Path.Combine(Log.Home, "empty"));
@@ -50,7 +54,7 @@ public sealed class Claude : IDisposable
     }
 
     static readonly object gate = new(); static Claude? spare;
-    public bool Alive { get { try { return !p.HasExited; } catch (InvalidOperationException) { return false; } } }
+    public bool Alive { get { if (other != null) return !other.Over; try { return !p.HasExited; } catch (InvalidOperationException) { return false; } } }
     /// <summary>Keeps one started ahead, so that an order never waits for that.</summary>
     public static void Warm(string model) => Task.Run(() => { lock (gate) { if (spare is { Alive: true } && spare.model == model && DateTime.UtcNow - spare.born < TimeSpan.FromMinutes(40)) return; spare?.Dispose(); spare = null; try { spare = new Claude(model); } catch (Problem e) { Log.Write("claude: " + e.Message); } } });
     public static Claude Begin(string model) { lock (gate) { var c = spare; spare = null; if (c is { Alive: true } && c.model == model) return c; c?.Dispose(); return new Claude(model); } }
@@ -60,7 +64,7 @@ public sealed class Claude : IDisposable
 
     void Send(JsonNode m) { lock (pen) try { p.StandardInput.WriteLine(m.ToJsonString()); p.StandardInput.Flush(); } catch (Exception e) when (e is IOException or InvalidOperationException) { } }
     /// <summary>Ends the answer it is working on, but not the conversation.</summary>
-    public void Cut() { if (turn.CurrentCount > 0) return; cutting = true; Interrupt(); }
+    public void Cut() { if (turn.CurrentCount > 0) return; if (other != null) { other.Cut(); return; } cutting = true; Interrupt(); }
     void Interrupt() => Send(new JsonObject { ["type"] = "control_request", ["request_id"] = Guid.NewGuid().ToString("N"), ["request"] = new JsonObject { ["subtype"] = "interrupt" } });
 
     /// <summary>One step: what the computer shows goes in, Claude's text comes out.</summary>
@@ -69,6 +73,7 @@ public sealed class Claude : IDisposable
         turn.Wait(stop); bool waits = false;
         try
         {
+            if (other != null) { Used = true; var t = other.Ask(content, stop, out var used); if (used.Asks > 0) Usage.Add(Who, model, used); return t; }
             // An answer that nobody waited for any more comes first.
             for (; owed > 0; owed--) for (var until = Environment.TickCount64 + 20_000; ;) { if (Environment.TickCount64 > until || !lines.TryTake(out var o, 20_000, stop) || o == null) { Dispose(); throw new Problem("Claude did not come back. Try again."); } if (o.Contains("\"type\":\"result\"")) { try { if (JsonNode.Parse(o) is { } late) Usage.Add(Who, model, Usage.Read(late, ref counted)); } catch (JsonException) { } break; } }
             cutting = false; Used = true;
@@ -103,5 +108,5 @@ public sealed class Claude : IDisposable
         return "Claude Code said: " + (t.Length > 0 ? t : "nothing, and stopped. Try again.");
     }
 
-    public void Dispose() { try { if (!p.HasExited) p.Kill(true); } catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or AggregateException) { } }
+    public void Dispose() { if (other != null) { other.Dispose(); return; } try { if (!p.HasExited) p.Kill(true); } catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or AggregateException) { } }
 }
