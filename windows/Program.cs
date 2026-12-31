@@ -36,12 +36,12 @@ public static class Program
             var m = new System.Windows.Forms.ContextMenuStrip(); m.Items.Add("Open " + App.Name, null, (_, _) => Open(false)); var see = new System.Windows.Forms.ToolStripMenuItem("Live view", null, (_, _) => Eye(hub)); m.Items.Add(see); m.Opening += (_, _) => see.Checked = hub.Sees; if (App.IsBot) m.Items.Add("My bots", null, (_, _) => Bots(null)); m.Items.Add("My routines", null, (_, _) => Routines(null)); m.Items.Add("What can I say?", null, (_, _) => Open(true)); m.Items.Add("Quit", null, (_, _) => Quit()); tray.ContextMenuStrip = m;
             new Thread(() => { while (wake.WaitOne()) app.Dispatcher.BeginInvoke(() => Open(false)); }) { IsBackground = true }.Start();
             new Thread(() => { leave.WaitOne(); app.Dispatcher.BeginInvoke(Quit); }) { IsBackground = true }.Start();
-            if (!args.Contains("--quiet")) Open(false); if (App.IsBot && !Testing) { if (App.OldStart()) WithWindows = true; Bot.Resume(); }
+            if (!args.Contains("--quiet")) Open(false); if (App.IsBot && !Testing) { if (App.OldStart()) WithWindows = true; Bot.Resume(); Sync.Start(); }
             if (Testing) new Thread(() => { int bad; try { bad = Test.Run(hub, app.Dispatcher); } catch (Exception e) { Test.Say("CRASH " + e); bad = 99; } Environment.Exit(bad > 0 ? 1 : 0); }) { IsBackground = true }.Start();
         };
         return app.Run();
     }
-    public static void Quit() { if (tray != null) tray.Visible = false; Hub.On?.EndLive("Halo closes"); HaloBrowser.Leave(); Claude.Cool(); if (Hub.On?.Listening == true) Hub.On.Ears!.Dispose(); Application.Current.Shutdown(); }
+    public static void Quit() { if (tray != null) tray.Visible = false; if (App.IsBot) Sync.Leave(); Hub.On?.EndLive("Halo closes"); HaloBrowser.Leave(); Claude.Cool(); if (Hub.On?.Listening == true) Hub.On.Ears!.Dispose(); Application.Current.Shutdown(); }
     public static void Open(bool learn)
     {
         if (!App.IsBot) { Main_ ??= new MainWindow(Hub.On!); Main_.Show(); if (Main_.WindowState == WindowState.Minimized) Main_.WindowState = WindowState.Normal; Main_.Activate(); if (learn) { Main_.Tab(false); Main_.Learn(); } return; }

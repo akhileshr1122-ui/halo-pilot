@@ -74,6 +74,12 @@ public sealed class Routine
             var t = file + ".new"; File.WriteAllText(t, JsonSerializer.Serialize(this, O)); File.Move(t, file, true); if (!all!.Contains(this)) all.Add(this);
         }
     }
+    /// <summary>From another device. Only steps that are known here are taken; when it ran and its times stay as they are here.</summary>
+    internal static void Put(string name, JsonObject d)
+    {
+        var n = d.Deserialize<Routine>(O)!; if (n.Name != name || name.Trim().Length == 0 || n.Steps.Count == 0) return; if (Check(n.Steps) is { Count: > 0 } bad) { Log.Write($"sync: routine {name} is not taken: {bad[0]}"); return; }
+        n.Allow.RemoveWhere(a => !a.StartsWith("send:")); if (All.FirstOrDefault(r => r.Name == name) is { } r) { r.Sum = n.Sum; r.Says = n.Says; r.Steps = n.Steps; r.Allow = n.Allow; r.Done.UnionWith(n.Done); r.Own = n.Own; r.Save(); } else { n.When = ""; n.Save(); }
+    }
     /// <summary>Everything the phone needs for it, in one text: the steps, its rule lists and its tables. No keys of shops and no copies of pages.</summary>
     public string Pack()
     {

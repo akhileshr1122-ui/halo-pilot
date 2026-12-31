@@ -11,14 +11,15 @@ namespace HaloPilot;
 public sealed class Bot
 {
     /// <summary>Who: "you", "bot", "step", "file", or the name of another bot after a "@".</summary>
-    public sealed class Line { public string Who { get; set; } = "bot"; public string Text { get; set; } = ""; public DateTime At { get; set; } = DateTime.Now; public bool Bad { get; set; } }
+    public sealed class Line { public string Id { get; set; } = Guid.NewGuid().ToString("N"); public string Who { get; set; } = "bot"; public string Text { get; set; } = ""; public DateTime At { get; set; } = DateTime.Now; public bool Bad { get; set; } }
     /// <summary>Work it does by itself. The first time with Claude; from what was done then come plain steps (Auto, the name of a routine), and after that it needs no Claude.</summary>
     public sealed class Plan { public string What { get; set; } = ""; public string When { get; set; } = ""; public DateTime Due { get; set; } public string Auto { get; set; } = ""; /// <summary>Whether steps are to be made from it; no longer when it turned out to need Claude, with why.</summary>
-        public bool Learn { get; set; } = true; public string Why { get; set; } = ""; /// <summary>How often in a row it went well without Claude.</summary>
+        [JsonIgnore] public DateTime Was { get; set; } public bool Learn { get; set; } = true; public string Why { get; set; } = ""; /// <summary>How often in a row it went well without Claude.</summary>
         public int Good { get; set; } }
     /// <summary>Work that is under way, step by step, so that it goes on after the computer was off.</summary>
     public sealed class Work { public string Who { get; set; } = ""; public string Text { get; set; } = ""; public int Deep { get; set; } public string Plan { get; set; } = ""; public string Auto { get; set; } = ""; public List<string> Did { get; set; } = new(); public string At { get; set; } = ""; /// <summary>What was just being sent when it stopped: nobody knows whether it went out.</summary>
-        public string Sending { get; set; } = ""; }
+        public string Sending { get; set; } = ""; /// <summary>What it is called on the server, when several devices share the work.</summary>
+        public string Job { get; set; } = ""; }
     public Work? Under { get; set; } /// <summary>Its automations: routines that it runs in its browser, without Claude.</summary>
     public List<string> Autos { get; set; } = new(); /// <summary>"" lets Halo choose.</summary>
     public string Model { get; set; } = "";
@@ -67,7 +68,32 @@ public sealed class Bot
     }
     void Begin(Order o) { Busy = true; State = Is.Works; Now = "Starting"; run = new BotRun(this, o); run.Start(); }
     internal void Over(BotRun r) { lock (next) { if (run != r) return; run = null; Busy = false; Under = null; Needs = null; State = Is.Ready; Now = ""; Save(); if (next.Count > 0) Begin(next.Dequeue()); } Tell(); }
-    public void Stop() { lock (next) next.Clear(); Needs?.Answer.TrySetResult("no"); run?.Stop(); }
+    // ---- With other devices
+
+    /// <summary>What another device changed. The conversation, and when plans are due next, stay as they are here.</summary>
+    internal static void Put(string id, JsonObject d)
+    {
+        var n = d.Deserialize<Bot>(Shelf.O)!; if (n.Name.Length == 0) return; var b = All.FirstOrDefault(b => b.Id == id); if (b == null) { n.Id = id; n.Chat = new(); lock (gate) all!.Add(n); b = n; }
+        else lock (b) { b.Name = n.Name; b.Job = n.Job; b.Knows = n.Knows; b.Allow = n.Allow; b.Autos = n.Autos; b.Model = n.Model; b.Shape = n.Shape; b.Tint = n.Tint; var old = b.Plans; b.Plans = n.Plans; foreach (var p in b.Plans) if (old.FirstOrDefault(o => o.What == p.What && o.When == p.When) is { } o) { p.Due = o.Due; p.Was = o.Was; } }
+        foreach (var p in b.Plans) if (p.Due != default && p.Due < DateTime.Now.AddMinutes(-20)) p.Due = Times.Next(p.When, DateTime.Now) ?? default; b.Allow.RemoveWhere(a => !a.StartsWith("send:")); b.Save();
+    }
+    /// <summary>A line from another device, at its place in time. False when it is here already.</summary>
+    internal bool Hear(Line l) { lock (this) { if (Chat.Any(x => x.Id == l.Id)) return false; int i = Chat.Count; while (i > 0 && Chat[i - 1].At > l.At) i--; Chat.Insert(i, l); if (l.Who == "bot" && DateTime.Now - l.At < TimeSpan.FromHours(20)) Seen = false; } Save(); return true; }
+    internal static bool Room => All.Count(b => b.run != null) < 3; string away = "", awayJob = "";
+    /// <summary>It works on another device just now, or no longer. A question from there can be answered here.</summary>
+    internal void Away(string? where, JsonNode? job, Action<string> answer)
+    {
+        if (run != null) { away = awayJob = ""; return; } if (where == null) { if (away.Length == 0) return; away = awayJob = ""; State = Is.Ready; Now = ""; Needs = null; Tell(); return; }
+        var id = job!["id"]!.ToString(); var ask = job["question"]?.ToString() ?? ""; bool asks = job["state"]?.ToString() == "asks" && job["answer"] == null; var print = $"{id}|{asks}|{ask}"; if (print == away) return; away = print; awayJob = id;
+        if (!asks) { Needs = null; State = Is.Works; Now = "Working on " + where; Tell(); return; }
+        var c = job["work"]?["Card"]; bool B(string k) => c?[k]?.ToString() == "true"; var card = new Card { Ask = ask, Risk = c?["Risk"]?.ToString() ?? "", Detail = (B("SignIn") ? $"Sign in on {where}." : c?["Detail"]?.ToString() + $"\nOn {where}").Trim(), Words = B("Words"), SignIn = B("SignIn"), CanAlways = B("CanAlways") };
+        Needs = card; State = Is.Needs; Now = ask; Seen = false; card.Answer.Task.ContinueWith(t => { Needs = null; State = Is.Works; Now = "Working on " + where; Tell(); answer(t.Result); }); Tell(); Hub.On?.Told(this, "needs you", ask);
+    }
+    internal bool Has(string job) => Under?.Job == job && run != null;
+    /// <summary>Work that another device could not go on with. What was done there stays done.</summary>
+    internal void Take(Work w, string? answer) { if (Has(w.Job)) return; if (answer is { Length: > 0 }) w.Did.Add("The question to the user was answered: " + Eyes.Clean(answer, 300)); Add("step", w.Did.Count > 0 || w.Sending.Length > 0 ? "This computer goes on with it" : "This computer does it"); lock (next) { var o = new Order(w.Who, w.Text, w.Deep, Plans.FirstOrDefault(p => p.What == w.Plan), w, w.Auto); if (run != null) next.Enqueue(o); else Begin(o); } }
+
+    public void Stop() { if (run == null && awayJob.Length > 0) { Sync.Halt(awayJob); Needs = null; } lock (next) next.Clear(); Needs?.Answer.TrySetResult("no"); run?.Stop(); }
     /// <summary>A page asks "Are you sure?" by itself.</summary>
     internal bool? Page(string risk, string text) => run is { } r ? r.May(risk, "Say yes to the page?", text, "page", "") : false;
     public void Answer(string a) => Needs?.Answer.TrySetResult(a);
@@ -78,7 +104,7 @@ public sealed class Bot
         foreach (var b in All) foreach (var p in b.Plans.ToList())
         {
             if (p.Due == default) { p.Due = Times.Next(p.When, now) ?? default; b.Save(); continue; }
-            if (p.Due > now) continue; if (b.Busy && b.Under?.Plan == p.What) continue; var due = p.Due; p.Due = Times.Next(p.When, now, due) ?? default; if (p.Due == default) lock (b) b.Plans.Remove(p); b.Save(); Log.Write($"bot: {b.Name}: due since {due:HH:mm}: {p.What}");
+            if (p.Due > now) continue; if (b.Busy && b.Under?.Plan == p.What) continue; var due = p.Due; p.Was = due; p.Due = Times.Next(p.When, now, due) ?? default; if (p.Due == default) lock (b) b.Plans.Remove(p); b.Save(); Log.Write($"bot: {b.Name}: due since {due:HH:mm}: {p.What}");
             b.Give(p.What + (now - due > TimeSpan.FromMinutes(20) ? $" (This was due {due:dddd h:mm tt}; the computer was off.)" : ""), "plan", 0, p);
         }
     }
@@ -146,9 +172,15 @@ public sealed class BotRun
     const int Most = 120; readonly Bot bot; readonly string who, task; readonly int deep; readonly CancellationTokenSource stop = new(); readonly ConcurrentQueue<string> said = new(); readonly Queue<JsonObject> plan = new(); bool closed, desk; volatile bool thinking; Claude? with; BotWorld? world; HaloBrowser? b;
     readonly Bot.Plan? planned; readonly Bot.Work? from; readonly string auto; readonly Bot.Work under; readonly Trail trail = new(); /// <summary>What went out in this piece of work. It is never sent again.</summary>
     readonly List<string> sent = new();
-    internal BotRun(Bot bot, Bot.Order o) { this.bot = bot; who = o.Who; task = o.Text; deep = o.Deep; planned = o.Plan; from = o.From; auto = o.Auto; under = new Bot.Work { Who = who, Text = task, Deep = deep, Plan = planned?.What ?? "", Auto = auto, Did = from?.Did.ToList() ?? new(), At = from?.At ?? "", Sending = from?.Sending ?? "" }; }
+    internal BotRun(Bot bot, Bot.Order o) { this.bot = bot; who = o.Who; task = o.Text; deep = o.Deep; planned = o.Plan; from = o.From; auto = o.Auto; under = new Bot.Work { Who = who, Text = task, Deep = deep, Plan = planned?.What ?? "", Auto = auto, Did = from?.Did.ToList() ?? new(), At = from?.At ?? "", Sending = from?.Sending ?? "", Job = from?.Job ?? "" }; }
     public void Start() => new Thread(Run) { IsBackground = true, Name = "bot " + bot.Name }.Start();
     public void Stop() => stop.Cancel();
+    volatile bool gone; void Lost() { gone = true; stop.Cancel(); }
+    /// <summary>Whether this device does it. Planned work is done by one device only.</summary>
+    bool Own()
+    {
+        while (true) { stop.Token.ThrowIfCancellationRequested(); if (Sync.Begin(bot, under, planned?.Was ?? default, Lost) is { } mine) return mine; if (!Net.Up()) { Online(); continue; } if (!Sync.Others) return true; stop.Token.WaitHandle.WaitOne(3000); }
+    }
     public bool Say(string t) { lock (said) { if (closed) return false; said.Enqueue(t); } if (thinking) with?.Cut(); return true; }
     [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint f);
 
@@ -159,12 +191,13 @@ public sealed class BotRun
     void Run()
     {
         string say; bool bad = true; Log.Write($"bot: {bot.Name} begins: {task}"); SetThreadExecutionState(0x80000001);
-        try { Is(Bot.Is.Works, "Starting"); Desk(); bot.Under = under; bot.Save(); world = new BotWorld(Hub.On!, bot, this, stop.Token); say = Without() ?? With(); bad = false; }
+        try { Is(Bot.Is.Works, "Starting"); Desk(); if (!Own()) { gone = true; if (planned != null && from == null) lock (bot) { var i = bot.Chat.FindLastIndex(l => l.Who == "plan"); if (i >= 0) bot.Chat.RemoveAt(i); } throw new OperationCanceledException(); } bot.Under = under; bot.Save(); world = new BotWorld(Hub.On!, bot, this, stop.Token); say = Without() ?? With(); bad = false; }
         catch (OperationCanceledException) { say = "Stopped. Nothing more was done."; bad = false; }
         catch (Exception e) when (e is End or Claude.Problem or Player.Ends or Player.Stuck) { say = e.Message; }
         catch (Exception e) { Log.Write("crash: " + e); say = "Something went wrong in Halo. Nothing more was done."; }
         finally { with?.Dispose(); Leave(); SetThreadExecutionState(0x80000000); }
-        lock (said) closed = true; Log.Write($"bot: {bot.Name} {(bad ? "gave up" : "ends")}: {say.Replace("\n", " / ")}"); bot.Last = !bad && claude && !stop.IsCancellationRequested && trail.Steps > 0 ? trail : null; if (bot.Last != null) { trail.Task = Regex.Replace(task, @" \(This was due .*\)$", ""); trail.Answer = say; } if (!stop.IsCancellationRequested) Usage.Did(bot.Name, claude); bot.Add("bot", say, bad); var left = said.ToList(); bot.Over(this);
+        if (gone) { lock (said) closed = true; Log.Write($"bot: {bot.Name}: another device has it: {task}"); bot.Last = null; bot.Over(this); Sync.Soon(); return; }
+        lock (said) closed = true; Log.Write($"bot: {bot.Name} {(bad ? "gave up" : "ends")}: {say.Replace("\n", " / ")}"); bot.Last = !bad && claude && !stop.IsCancellationRequested && trail.Steps > 0 ? trail : null; if (bot.Last != null) { trail.Task = Regex.Replace(task, @" \(This was due .*\)$", ""); trail.Answer = say; } if (!stop.IsCancellationRequested) Usage.Did(bot.Name, claude); bot.Add("bot", say, bad); Sync.End(under, stop.IsCancellationRequested ? "stopped" : bad ? "failed" : "done", say); var left = said.ToList(); bot.Over(this);
         if (!stop.IsCancellationRequested) { Hub.On?.Told(bot, bad ? "could not finish" : "is done", say); if (left.Count > 0) bot.Give(string.Join(". ", left), "again"); }
         // Planned work is learned after its first good time, so that Claude is needed once.
         if (bot.Last != null && planned is { Learn: true } p && bot.Plans.Contains(p)) bot.Learn(p, stuckAt);
@@ -189,7 +222,7 @@ public sealed class BotRun
     string Mind => bot.Model.Length > 0 ? bot.Model : Claude.Careful;
     string With()
     {
-        if (!Claude.Ready(Mind)) throw new End(Mind.StartsWith('@') ? "The AI of this bot was removed. Choose another one in its details." : "I need Claude Code on this computer for this, or another AI. Open AI connections to set one up."); claude = true;
+        if (!Claude.Ready(Mind)) throw new End(Mind.StartsWith('@') ? "The AI of this bot is not connected on this computer. Connect it, or choose another one in its details." : "I need Claude Code on this computer for this, or another AI. Open AI connections to set one up."); claude = true;
         while (true)
         {
             Online(); with?.Dispose(); with = Claude.New(Mind, "medium", "bot.txt"); with.Who = bot.Name;
@@ -267,7 +300,7 @@ public sealed class BotRun
     /// <summary>Asks the user in the bot's conversation. Waits as long as it takes; meanwhile others may work.</summary>
     internal string Ask(Bot.Card c)
     {
-        Leave(); bot.Needs = c; bot.Seen = false; Is(Bot.Is.Needs, c.Ask); Log.Write($"bot: {bot.Name} needs: {c.Ask} | {c.Detail.Replace("\n", " / ")}"); Hub.On?.Told(bot, "needs you", c.Ask);
+        Leave(); bot.Needs = c; bot.Seen = false; Is(Bot.Is.Needs, c.Ask); Log.Write($"bot: {bot.Name} needs: {c.Ask} | {c.Detail.Replace("\n", " / ")}"); Hub.On?.Told(bot, "needs you", c.Ask); Sync.Asks(under, c);
         string a; try { c.Answer.Task.Wait(stop.Token); a = c.Answer.Task.Result; } finally { bot.Needs = null; Bot.Tell(); }
         Log.Write($"bot: {bot.Name} was told: {(c.Words ? "(words)" : a)}"); if (!c.Words) bot.Add("step", (a is "yes" or "always" ? c.SignIn ? "You signed in" : a == "always" ? "You always allow: " : "You allowed: " : a == "words" ? "Not yet: " : "You said no: ") + (c.SignIn && a != "no" ? "" : c.Ask)); Desk(); return a;
     }
@@ -289,7 +322,7 @@ public sealed class BotRun
     }
 
     /// <summary>Kept before it goes out, so that it is never sent twice when the computer stops in that moment.</summary>
-    internal void Sending(string what) { under.Sending = Eyes.Clean(what, 400); bot.Save(); } internal void Went() { if (under.Sending.Length == 0) return; sent.Add(under.Sending); under.Sending = ""; bot.Save(); }
+    internal void Sending(string what) { under.Sending = Eyes.Clean(what, 400); bot.Save(); while (true) { stop.Token.ThrowIfCancellationRequested(); var mine = Sync.Mine(under); if (mine == true || mine == null && Net.Up() && !Sync.Others) return; if (mine == false) { Lost(); throw new OperationCanceledException(); } stop.Token.WaitHandle.WaitOne(2000); } } internal void Went() { if (under.Sending.Length == 0) return; sent.Add(under.Sending); under.Sending = ""; bot.Save(); }
     static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Halo");
     /// <summary>A file of the user's own: by its full path, or by its name in Documents\Halo, its Downloads or Windows' Downloads.</summary>
     static string Path_(string f)
