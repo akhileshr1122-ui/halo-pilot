@@ -20,6 +20,13 @@ public static class Look
     /// <summary>The same in both: for the ring, which is always on black.</summary>
     public static readonly Brush Night = B(0xFF07080D), Mist = B(0xFFB4BAC8), Dusk = B(0xFF1D2029), Go = B(0xFF2347F5), Alarm = B(0xFFC62F2F);
     public static readonly FontFamily Font = new("Segoe UI Variable Text, Segoe UI"), Big = new("Segoe UI Variable Display, Segoe UI");
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ScrollViewer, double[]> going = new();
+    /// <summary>A touchpad sends many small movements, and Windows' own scrolling takes each of them for a whole turn of the wheel. Here each one moves the page as far as it says.</summary>
+    public static void Scrolling() => EventManager.RegisterClassHandler(typeof(ScrollViewer), UIElement.MouseWheelEvent, new System.Windows.Input.MouseWheelEventHandler((o, e) =>
+    {
+        if (e.Handled || o is not ScrollViewer s || s.CanContentScroll || s.ScrollableHeight <= 0) return; if (!going.TryGetValue(s, out var at)) { going.Add(s, at = new[] { double.NaN }); var mine = at; s.ScrollChanged += (_, _) => mine[0] = double.NaN; }
+        int lines = SystemParameters.WheelScrollLines; double turn = lines < 0 ? s.ViewportHeight * .9 : Math.Min(lines * 24, s.ViewportHeight), to = Math.Clamp((double.IsNaN(at[0]) ? s.VerticalOffset : at[0]) - e.Delta / 120.0 * turn, 0, s.ScrollableHeight); at[0] = to; s.ScrollToVerticalOffset(to); e.Handled = true;
+    }));
     public static TextBlock Text(string s, double size, Brush c, bool bold = false, bool wrap = true) => new() { Text = s, FontSize = size, Foreground = c, FontFamily = size > 20 ? Big : Font, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal, TextWrapping = wrap ? TextWrapping.Wrap : TextWrapping.NoWrap, TextTrimming = wrap ? TextTrimming.None : TextTrimming.CharacterEllipsis, LineHeight = size * 1.4, LineStackingStrategy = LineStackingStrategy.BlockLineHeight };
     public static ImageSource Image(string name) { var i = new BitmapImage(); i.BeginInit(); i.UriSource = new Uri("pack://application:,,,/assets/" + name); i.CacheOption = BitmapCacheOption.OnLoad; i.EndInit(); i.Freeze(); return i; }
 

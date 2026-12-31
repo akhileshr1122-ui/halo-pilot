@@ -23,6 +23,8 @@ public sealed class Bot
     public Work? Under { get; set; } /// <summary>Its automations: routines that it runs in its browser, without Claude.</summary>
     public List<string> Autos { get; set; } = new(); /// <summary>"" lets Halo choose.</summary>
     public string Model { get; set; } = "";
+    /// <summary>Whose sign-ins its browser has: "" its own, "shared" those of Halo's browser, or the id of another bot.</summary>
+    public string Browser { get; set; } = ""; [JsonIgnore] public string Profile => Regex.Replace(Browser.Length > 0 ? Browser : Id, "[^0-9A-Za-z]", "") is { Length: > 0 } p ? p : "shared";
     /// <summary>What it did last with Claude, from which steps can be made.</summary>
     [JsonIgnore] public Trail? Last { get; internal set; }
     public enum Is { Ready, Waits, Works, Needs }
@@ -42,10 +44,10 @@ public sealed class Bot
     public static Bot? Find(string name) => All.FirstOrDefault(b => b.Name.Equals(name.Trim(), StringComparison.OrdinalIgnoreCase));
     /// <summary>A movement and colours that no other bot has, as long as there are any.</summary>
     public static (int Shape, int Tint) Fresh() { var l = All; int Least(Func<Bot, int> f, int from) => Enumerable.Range(0, 8).Select(i => (i + from) % 8).OrderBy(i => l.Count(b => f(b) == i)).First(); return (Least(b => b.Shape, 0), Least(b => b.Tint, 0)); }
-    public static Bot New(string name, string job, int shape = -1, int tint = -1) { var fresh = Fresh(); var b = new Bot { Name = Free(name), Job = job.Trim(), Shape = shape < 0 ? fresh.Shape : shape, Tint = tint < 0 ? fresh.Tint : tint }; b.Chat.Add(new Line { Text = $"Hi, I'm {b.Name}. Tell me what to do first. I work in my own browser, so you can go on with your things, and I ask you before anything is sent, paid or deleted." }); _ = All; lock (gate) all!.Add(b); b.Save(); Tell(); return b; }
+    public static Bot New(string name, string job, int shape = -1, int tint = -1) { var fresh = Fresh(); var b = new Bot { Name = Free(name), Job = job.Trim(), Shape = shape < 0 ? fresh.Shape : shape, Tint = tint < 0 ? fresh.Tint : tint, Model = Claude.Where() == null && Brains.All.FirstOrDefault() is { } ai ? ai.Full() : "" }; b.Chat.Add(new Line { Text = $"Hi, I'm {b.Name}. Tell me what to do first. I work in my own browser, so you can go on with your things, and I ask you before anything is sent, paid or deleted." }); _ = All; lock (gate) all!.Add(b); b.Save(); Tell(); return b; }
     public static string Free(string name, Bot? but = null) { name = Eyes.Clean(name, 40); if (name.Length == 0) name = "Bot"; var n = name; for (int i = 2; All.Any(b => b != but && b.Name.Equals(n, StringComparison.OrdinalIgnoreCase)); i++) n = name + " " + i; return n; }
     public void Save() { lock (this) { while (Chat.Count > 300) Chat.RemoveAt(0); try { Shelf.Save("bots", Id, this); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Log.Write("bot: not saved: " + e.Message); } } }
-    public void Delete() { Stop(); _ = All; lock (gate) all!.Remove(this); Shelf.Delete("bots", Id); Tell(); }
+    public void Delete() { Stop(); _ = All; lock (gate) all!.Remove(this); Shelf.Delete("bots", Id); HaloBrowser.Forget(this); Tell(); }
     public List<Line> Lines { get { lock (this) return Chat.ToList(); } }
     internal void Add(string who, string text, bool bad = false) { lock (this) Chat.Add(new Line { Who = who, Text = text, Bad = bad }); if (who != "step") { if (who != "you") Seen = false; Save(); } Tell(); }
 
@@ -73,9 +75,9 @@ public sealed class Bot
     /// <summary>What another device changed. The conversation, and when plans are due next, stay as they are here.</summary>
     internal static void Put(string id, JsonObject d)
     {
-        var n = d.Deserialize<Bot>(Shelf.O)!; if (n.Name.Length == 0) return; var b = All.FirstOrDefault(b => b.Id == id); if (b == null) { n.Id = id; n.Chat = new(); lock (gate) all!.Add(n); b = n; }
-        else lock (b) { b.Name = n.Name; b.Job = n.Job; b.Knows = n.Knows; b.Allow = n.Allow; b.Autos = n.Autos; b.Model = n.Model; b.Shape = n.Shape; b.Tint = n.Tint; var old = b.Plans; b.Plans = n.Plans; foreach (var p in b.Plans) if (old.FirstOrDefault(o => o.What == p.What && o.When == p.When) is { } o) { p.Due = o.Due; p.Was = o.Was; } }
-        foreach (var p in b.Plans) if (p.Due != default && p.Due < DateTime.Now.AddMinutes(-20)) p.Due = Times.Next(p.When, DateTime.Now, p.Due) ?? default; b.Allow.RemoveWhere(a => !a.StartsWith("send:")); b.Save();
+        var n = d.Deserialize<Bot>(Shelf.O)!; if (n.Name.Length == 0) return; bool moved = false; var b = All.FirstOrDefault(b => b.Id == id); if (b == null) { n.Id = id; n.Chat = new(); lock (gate) all!.Add(n); b = n; }
+        else lock (b) { b.Name = n.Name; b.Job = n.Job; b.Knows = n.Knows; b.Allow = n.Allow; b.Autos = n.Autos; b.Model = n.Model; moved = b.Browser != n.Browser; b.Browser = n.Browser; b.Shape = n.Shape; b.Tint = n.Tint; var old = b.Plans; b.Plans = n.Plans; foreach (var p in b.Plans) if (old.FirstOrDefault(o => o.What == p.What && o.When == p.When) is { } o) { p.Due = o.Due; p.Was = o.Was; } }
+        foreach (var p in b.Plans) if (p.Due != default && p.Due < DateTime.Now.AddMinutes(-20)) p.Due = Times.Next(p.When, DateTime.Now, p.Due) ?? default; b.Allow.RemoveWhere(a => !a.StartsWith("send:")); b.Save(); if (moved) System.Windows.Application.Current?.Dispatcher.BeginInvoke(() => { if (b.run == null) HaloBrowser.Drop(b); });
     }
     /// <summary>A line from another device, at its place in time. False when it is here already.</summary>
     internal bool Hear(Line l) { lock (this) { if (Chat.Any(x => x.Id == l.Id)) return false; int i = Chat.Count; while (i > 0 && Chat[i - 1].At > l.At) i--; Chat.Insert(i, l); if (l.Who == "bot" && DateTime.Now - l.At < TimeSpan.FromHours(20)) Seen = false; } Save(); return true; }
