@@ -14,11 +14,13 @@ public sealed class Claude : IDisposable
     public const string Fast = "claude-haiku-5-5", Careful = "claude-sonnet-5-6", Strong = "claude-opus-5-6";
     /// <summary>For whom it works: that is how its use is counted.</summary>
     public string Who = App.IsBot ? "This computer" : "Halo Pilot"; Usage.Sum counted = new(); static bool shown;
-    static string? found;
+    static string? found; /// <summary>For the tests: as if it was not on this computer.</summary>
+    internal static bool Missing;
 
     /// <summary>Where Claude Code is, or null.</summary>
     public static string? Where()
     {
+        if (Missing) return null;
         if (found != null && File.Exists(found)) return found;
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var dirs = new[] { Path.Combine(home, ".local", "bin"), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "npm"), Path.Combine(home, ".claude", "local") }
@@ -26,6 +28,16 @@ public sealed class Claude : IDisposable
         foreach (var d in dirs) foreach (var n in new[] { "claude.exe", "claude.cmd" }) try { var f = Path.Combine(d, n); if (File.Exists(f)) return found = f; } catch (ArgumentException) { }
         return null;
     }
+
+    /// <summary>Whether Claude Code is signed in. Only a clear no counts as one.</summary>
+    public static bool Signed()
+    {
+        if (Where() is not { } exe) return false; try { using var q = Process.Start(Line(exe, "auth status", false))!; var t = q.StandardOutput.ReadToEndAsync(); if (!q.WaitForExit(15_000)) { q.Kill(true); return true; } return !(q.ExitCode != 0 && System.Text.RegularExpressions.Regex.IsMatch(t.Result, "\"loggedIn\"\\s*:\\s*false")); }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or AggregateException) { return true; }
+    }
+    static ProcessStartInfo Line(string exe, string args, bool seen) { bool cmd = exe.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase); return new(cmd ? "cmd.exe" : exe, cmd ? $"/d /s /c \"\"{exe}\" {args}\"" : args) { UseShellExecute = false, CreateNoWindow = !seen, RedirectStandardOutput = !seen }; }
+    /// <summary>The user signs in on Anthropic's own page. Halo sees nothing of it.</summary>
+    public static void SignIn() { if (Where() is not { } exe) return; Process.Start(Line(exe, "auth login", true))?.Dispose(); }
 
     readonly Process p; readonly BlockingCollection<string?> lines = new(); readonly StringBuilder err = new(); readonly SemaphoreSlim turn = new(1);
     readonly DateTime born = DateTime.UtcNow; readonly string model; readonly object pen = new(); volatile bool cutting; int owed;

@@ -11,7 +11,7 @@ namespace HaloPilot;
 
 /// <summary>
 /// Halo's own browser. Routines run in it while the user goes on working in other windows. It keeps its sign-ins to itself, apart from
-/// Edge and Chrome. It has no tricks against sites: what asks for a person waits for the user.
+/// Edge and Chrome, and each bot has its own. It has no tricks against sites: what asks for a person waits for the user.
 /// </summary>
 public sealed class HaloBrowser : Window
 {
@@ -21,7 +21,7 @@ public sealed class HaloBrowser : Window
     public Action<JsonObject>? Tells; public Action<string>? Got; volatile bool loading; public bool Loading => loading; string script = Program.Read("page.js");
 
     public static HaloBrowser Get(Hub hub) => Application.Current.Dispatcher.Invoke(() => { one ??= new HaloBrowser(hub); if (!one.IsVisible) { one.ShowActivated = false; one.Show(); } return one; });
-    /// <summary>The browser of a bot: a window of its own that stays out of sight until the user wants to see it. All of them share the sign-ins.</summary>
+    /// <summary>The browser of a bot: a window of its own that stays out of sight until the user wants to see it. It has its own sign-ins, so that each bot can work in another account of the same site.</summary>
     public static HaloBrowser For(Hub hub, Bot bot) => Application.Current.Dispatcher.Invoke(() => { if (!bots.TryGetValue(bot.Id, out var b)) { bots[bot.Id] = b = new HaloBrowser(hub, bot); b.Hidden(); b.Show(); } return b; });
     public static bool Has(Bot bot) => bots.ContainsKey(bot.Id);
     void Hidden() { ShowActivated = false; ShowInTaskbar = false; WindowState = WindowState.Normal; Left = -30_000; Top = 0; Width = 1180; Height = 820; }
@@ -30,6 +30,14 @@ public sealed class HaloBrowser : Window
     /// <summary>Whether the user can see it now.</summary>
     public bool Shown => Dispatcher.Invoke(() => bot == null ? IsVisible : Left > -20_000);
     public static void Drop(Bot bot) => Application.Current.Dispatcher.Invoke(() => { if (bots.Remove(bot.Id, out var b)) { foreach (var v in b.tabs.All.ToList()) b.Close(v); b.quit = true; b.Close(); } });
+    static string Folder(string profile) => Path.Combine(Log.Home, "browser", "EBWebView", profile);
+    /// <summary>The bot is gone: its sign-ins go too, unless another bot works with them.</summary>
+    public static void Forget(Bot bot) => Application.Current?.Dispatcher.BeginInvoke(() =>
+    {
+        var web = bots.GetValueOrDefault(bot.Id)?.Now?.CoreWebView2; var over = new[] { bot.Profile, Regex.Replace(bot.Id, "[^0-9A-Za-z]", "") }.Distinct().Where(p => p.Length >= 4 && p != "shared" && !Bot.All.Any(b => b != bot && b.Profile == p)).ToList();
+        try { if (web != null && over.Contains(web.Profile.ProfileName)) { over.Remove(web.Profile.ProfileName); web.Profile.Delete(); } } catch (Exception e) when (e is System.Runtime.InteropServices.COMException or InvalidOperationException or NotImplementedException) { Log.Write("browser: sign-ins not deleted: " + e.Message); }
+        Drop(bot); foreach (var p in over) try { if (Directory.Exists(Folder(p))) Directory.Delete(Folder(p), true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Log.Write("browser: sign-ins not deleted: " + e.Message); }
+    });
     /// <summary>A picture of the page.</summary>
     public string? Shoot() => On<string?>(async () => { if (Now?.CoreWebView2 is not { } c) return null; using var m = new MemoryStream(); try { await c.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Jpeg, m).WaitAsync(TimeSpan.FromSeconds(10)); } catch (Exception e) when (e is TimeoutException or System.Runtime.InteropServices.COMException or InvalidOperationException) { return null; } return Convert.ToBase64String(m.ToArray()); });
 
@@ -64,7 +72,8 @@ public sealed class HaloBrowser : Window
     async Task<WebView2> Tab()
     {
         CoreWebView2Environment here; { Directory.CreateDirectory(Downloads); try { here = await (env ??= CoreWebView2Environment.CreateAsync(null, Path.Combine(Log.Home, "browser"), new CoreWebView2EnvironmentOptions("--disable-features=CalculateNativeWinOcclusion --disable-background-timer-throttling --disable-renderer-backgrounding"))); } catch (Exception e) when (e is WebView2RuntimeNotFoundException or System.Runtime.InteropServices.COMException) { env = null; note.Text = "This needs Microsoft Edge WebView2, which Windows 11 has. It can be installed from Microsoft."; throw new Player.Stuck("Halo's browser needs Microsoft Edge WebView2, and it is not on this computer."); } }
-        var v = new WebView2(); pages.Children.Add(v); await v.EnsureCoreWebView2Async(here); var c = v.CoreWebView2; c.Settings.AreDefaultScriptDialogsEnabled = false; c.Settings.IsPasswordAutosaveEnabled = false; c.Settings.IsGeneralAutofillEnabled = false; c.Settings.IsStatusBarEnabled = false; c.Profile.DefaultDownloadFolderPath = Downloads;
+        var v = new WebView2(); pages.Children.Add(v); CoreWebView2ControllerOptions? own = null; if (bot != null && bot.Profile != "shared") { own = here.CreateCoreWebView2ControllerOptions(); own.ProfileName = bot.Profile; }
+        if (own == null) await v.EnsureCoreWebView2Async(here); else await v.EnsureCoreWebView2Async(here, own); var c = v.CoreWebView2; c.Settings.AreDefaultScriptDialogsEnabled = false; c.Settings.IsPasswordAutosaveEnabled = false; c.Settings.IsGeneralAutofillEnabled = false; c.Settings.IsStatusBarEnabled = false; c.Profile.DefaultDownloadFolderPath = Downloads;
         await c.AddScriptToExecuteOnDocumentCreatedAsync("if (window === window.top) {\n" + script + "\nif (window.chrome && chrome.webview) document.addEventListener('DOMContentLoaded', function () { chrome.webview.postMessage({ what: 'hello' }); });\n}");
         c.NavigationStarting += (_, e) => { loading = true; var u = e.Uri; if (Uri.TryCreate(u, UriKind.Absolute, out var x) && (x.Scheme is not ("http" or "https" or "about" or "data" or "blob") || Rules.Never("", x.Host.Replace('.', ' ')))) { e.Cancel = true; loading = false; Log.Write("browser: not opened, " + x.Host); if (bot == null) hub.Finish(null, "That address is off limits for Halo.", true, false); else Says = "That address is off limits for Halo."; } };
         c.NavigationCompleted += (_, e) => { loading = false; if (v == Now) Failed = !e.IsSuccess && e.WebErrorStatus is CoreWebView2WebErrorStatus.HostNameNotResolved or CoreWebView2WebErrorStatus.Disconnected or CoreWebView2WebErrorStatus.CannotConnect or CoreWebView2WebErrorStatus.ServerUnreachable or CoreWebView2WebErrorStatus.Timeout or CoreWebView2WebErrorStatus.ConnectionReset or CoreWebView2WebErrorStatus.ConnectionAborted; if (v == Now) Show(v); if (Tells != null) Watch(v); }; c.DocumentTitleChanged += (_, _) => { tabs.Name_(v, c.DocumentTitle); if (v == Now) Show(v); }; c.SourceChanged += (_, _) => { if (v == Now) address.Text = c.Source; };

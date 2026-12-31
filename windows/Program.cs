@@ -26,7 +26,7 @@ public static class Program
         App.Alone(); App.Import(); using var leave = new EventWaitHandle(false, EventResetMode.AutoReset, App.Key + "-leave" + (Testing ? "-test" : ""));
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write("crash: " + e.ExceptionObject);
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-        app.DispatcherUnhandledException += (_, e) => { Log.Write("crash: " + e.Exception); e.Handled = !Testing; };
+        Look.Scrolling(); app.DispatcherUnhandledException += (_, e) => { Log.Write("crash: " + e.Exception); e.Handled = !Testing; };
         app.Startup += (_, _) =>
         {
             Logic.Source = () => Read("logic.json"); Log.Write(App.Name + " " + Version + ", " + Environment.OSVersion.VersionString);
@@ -45,7 +45,7 @@ public static class Program
     public static void Open(bool learn)
     {
         if (!App.IsBot) { Main_ ??= new MainWindow(Hub.On!); Main_.Show(); if (Main_.WindowState == WindowState.Minimized) Main_.WindowState = WindowState.Normal; Main_.Activate(); if (learn) { Main_.Tab(false); Main_.Learn(); } return; }
-        Main_ ??= new MainWindow(Hub.On!); if (Team == null) { Team = new BotWindow(Hub.On!); Team.Open(null); } else Team.Front(); if (learn) { Main_.Tab(false); Main_.Learn(); }
+        Main_ ??= new MainWindow(Hub.On!); if (Team == null) { Team = new BotWindow(Hub.On!); Team.Open(null); if (!Testing && !Store.D.Welcomed) Team.Welcome(); } else Team.Front(); if (learn) { Main_.Tab(false); Main_.Learn(); }
     }
 
     /// <summary>The bots, one of them, or the form for a new one.</summary>
