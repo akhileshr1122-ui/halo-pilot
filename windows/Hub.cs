@@ -17,7 +17,8 @@ public sealed class Hub : Ear.ITo
     volatile string saying = ""; long session, called, fresh, wasSaying; string wasSaid = "";
     volatile Action<string>? asked; volatile bool onlyClick, wide;
     public event Action? Changed; public event Action<string, string>? Heard_;
-    public string Last { get; private set; } = "";
+    public string Last { get; private set; } = ""; /// <summary>What a bot is being told right now, word by word.</summary>
+    public event Action<Bot, string>? Hears;
 
     public Hub(Dispatcher ui)
     {
@@ -38,7 +39,7 @@ public sealed class Hub : Ear.ITo
     public void GoLive()
     {
         if (live is { } l) { l.Touch(); return; }
-        if (Claude.Where() == null) throw new Device.No("The live view needs Claude Code on this computer. Open Halo Pilot to set it up.");
+        if (Claude.Where() == null) throw new Device.No("The live view needs Claude Code on this computer. Open Halo to set it up.");
         Log.Write("live: on"); live = new Live(this); Looks();
         if (ear == null && !Program.Testing) ui.BeginInvoke(() => Listen(true));
     }
@@ -67,13 +68,15 @@ public sealed class Hub : Ear.ITo
         if (!deaf) { Store.D.Listen = on; Store.Save(); }
         Changed?.Invoke();
     }
-    public void Broken(string why) { ui.BeginInvoke(() => { var e = ear; ear = null; if (e != null) Task.Run(e.Dispose); Store.D.Listen = false; Store.Save(); Changed?.Invoke(); }); Finish(null, why, true, false); }
+    /// <summary>The ear can't hear. It goes on trying by itself; the switch stays as the user set it.</summary>
+    public void Broken(string why, bool ends) { if (ends) ui.BeginInvoke(() => { var e = ear; ear = null; if (e != null) Task.Run(e.Dispose); Changed?.Invoke(); }); Finish(null, "I can't hear you. " + why + ".", true, false); }
     public void Level(float v) { if (asked != null || Now - called < 8000 || Now < session) orb.Voice(v); }
     /// <summary>Whether the large model should hear it once more. Not for talk and videos that have nothing to do with Halo: that only costs time.</summary>
-    public bool Wants(string small, bool music, float seconds) => asked != null || Now < session + 3000 || Now - called < 12_000 || live != null || HaloPilot.Voice.Perhaps(small) || !music && seconds < 5;
+    public bool Wants(string small, bool music, float seconds) => TalksTo != null || asked != null || Now < session + 3000 || Now - called < 12_000 || live != null || HaloPilot.Voice.Perhaps(small) || !music && seconds < 5;
 
     public void Partly(string text, bool music, float loud)
     {
+        if (TalksTo is { } tb) { if (saying.Length > 0 && HaloPilot.Voice.Echo(text, saying)) return; if (saying.Length > 0) Quiet(); Hears?.Invoke(tb, text); return; }
         if (saying.Length > 0) { if (HaloPilot.Voice.Echo(text, saying)) return; if (HaloPilot.Voice.Wake(text, music) != null || HaloPilot.Voice.Stop(text)) Quiet(); }
         var w = HaloPilot.Voice.Wake(text, music);
         // Only the name turns other sound down. Voices in a video never do.
@@ -83,11 +86,23 @@ public sealed class Hub : Ear.ITo
         Show(Mode.Listening, w == "" ? "Listening" : w ?? text);
     }
 
-    bool Known(string x) => Skills.Understand(x).Count > 0 || Skills.Sum(x) != null || Routine.Wants(x).W != Routine.Wish.None || lesson != null && Routine.Over(x) != null;
+    /// <summary>The bot that hears everything the user says now.</summary>
+    public Bot? TalksTo { get; private set; }
+    public void TalkTo(Bot? b) { if (b != null && ear == null && !Program.Testing) Listen(true); if (b == null) Quiet(); TalksTo = b; Log.Write("talks to " + (b?.Name ?? "nobody")); Changed?.Invoke(); }
+    /// <summary>A bot is done or needs the user. Said once, and only when its conversation is not open already.</summary>
+    public void Told(Bot b, string what, string text)
+    {
+        if (TalksTo == b) { if (Store.D.Speak) Aloud(text.Length > 420 ? text[..text.LastIndexOfAny(new[] { '.', '\n', ' ' }, 420)] : text, () => { }); return; }
+        if (Program.Watching(b)) return; bool need = what == "needs you"; var first = Regex.Split(text.Trim(), @"\n|(?<=[.!?]) ")[0]; if (first.Length > 160) first = first[..160] + "…";
+        if (Busy || asked != null || lesson != null) { Log.Write($"bot: told later: {b.Name} {what}"); Program.Mark(); return; } Finish(null, $"{b.Name} {what}{(first.Length > 0 ? ": " + first : "")}", what == "could not finish", need || Listening); Program.Mark();
+    }
+    bool Known(string x) => (App.IsBot || Program.Testing) && Bot.Wants(x).W != Bot.Wish.None || Skills.Understand(x).Count > 0 || Skills.Sum(x) != null || Routine.Wants(x).W != Routine.Wish.None || lesson != null && Routine.Over(x) != null;
     const string Aside = "Not for me, you were talking to someone";
 
     public void Heard(string text, string small, bool music)
     {
+        // The microphone in a bot's conversation: all words go there, without the name.
+        if (TalksTo is { } tb && asked == null) { if (!(saying.Length > 0 ? HaloPilot.Voice.Mostly(text, saying) : Now - wasSaying < 1500 && HaloPilot.Voice.Tail(text, wasSaid))) { Quiet(); var said = HaloPilot.Voice.Tidy(text); Log.Write($"ear: \"{text}\" -> {tb.Name}"); if (said.Length > 1) tb.Give(said); } return; }
         bool unsure = false;
         var own = saying.Length > 0 ? saying : Now - wasSaying < 1500 ? wasSaid : "";
         string Judge(string t, out string? order)
@@ -136,6 +151,20 @@ public sealed class Hub : Ear.ITo
     public void Locked(bool is_) => locked = is_;
     [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint f);
 
+    /// <summary>What was said to a bot, or about them. False when it was something else.</summary>
+    bool Bots(string text, bool spoken)
+    {
+        if (!App.IsBot && !Program.Testing) return false;
+        var (w, b, x) = Bot.Wants(text); switch (w)
+        {
+            case Bot.Wish.None: return false;
+            case Bot.Wish.Give: b!.Give(x); Finish(null, $"{b.Name} is on it.", false, spoken); break;
+            case Bot.Wish.Status: Finish(null, Bot.Status(), false, spoken); break;
+            case Bot.Wish.New: ui.BeginInvoke(() => Program.Bots(null, true)); Finish(null, "Give it a name and a job", false, spoken); break;
+            default: ui.BeginInvoke(() => Program.Bots(b)); Finish(null, "", false, false); break;
+        }
+        return true;
+    }
     /// <summary>What was said about routines. False when it was something else.</summary>
     bool Routines(string text, bool spoken)
     {
@@ -157,7 +186,7 @@ public sealed class Hub : Ear.ITo
     public void Teach(string what, bool own = false)
     {
         if (lesson != null) return; if (job != null || runner != null) { Finish(null, "Let me finish this first.", true, false); return; }
-        if (Claude.Where() == null) { Finish(null, "To learn something new I need Claude Code once. Open Halo Pilot to set it up.", true, true); return; }
+        if (Claude.Where() == null) { Finish(null, "To learn something new I need Claude Code once. Open Halo to set it up.", true, true); return; }
         about = what; EndLive("a lesson begins"); if (ear == null && !Program.Testing) ui.BeginInvoke(() => Listen(true));
         ui.Invoke(() => { Program.Main_?.Aside(); orb.Teach(() => EndLesson(true), () => EndLesson(false)); }); if (own)
         {
@@ -209,8 +238,9 @@ public sealed class Hub : Ear.ITo
     /// <summary>Whether a routine is due.</summary>
     void Tick()
     {
+        if (App.IsBot || Program.Testing) Bot.Tick(DateTime.Now);
         if (job != null || runner != null || lesson != null || asked != null) return; var now = DateTime.Now; var r = Routine.All.FirstOrDefault(r => (!locked || r.Own) && r.When.Length > 0 && r.Due != default && r.Due <= now); if (r == null) return;
-        var due = r.Due; r.Due = Times.Next(r.When, now) ?? default; r.Save(); Changed?.Invoke(); Log.Write($"routine: {r.Name} is due since {due:HH:mm}");
+        var due = r.Due; r.Due = Times.Next(r.When, now, due) ?? default; if (r.Due == default) r.When = ""; r.Save(); Changed?.Invoke(); Log.Write($"routine: {r.Name} is due since {due:HH:mm}");
         if (now - due > TimeSpan.FromMinutes(15)) { if (Approve("", $"Do “{r.Name}” now?", $"It was due {due:dddd h:mm tt}, and the computer was off or busy.", CancellationToken.None) == true) Play(r, false); else Finish(null, "Okay, next time.", false, false); return; }
         var stop = new CancellationTokenSource(); job = stop; for (int i = 10; i > 0; i--) { Show(Mode.Working, $"{r.Name} starts in {i}. Click me to stop it"); if (stop.Token.WaitHandle.WaitOne(1000)) { job = null; Finish(null, "Okay, not now.", false, false); return; } } job = null; Play(r, false);
     }
@@ -229,7 +259,7 @@ public sealed class Hub : Ear.ITo
         if (!Known(text) && runner is { } r && r.Say(text)) { if (!unsure) Show(Mode.Thinking, text); return; }
         work.Add(() =>
         {
-            if (Routines(text, spoken)) return;
+            if (Bots(text, spoken) || Routines(text, spoken)) return;
             if (Skills.Teach(text) is { } how) { Finish(null, how, false, spoken); return; }
             if (Skills.Sum(text) is { } sum) { Finish(null, "That's " + sum + ".", false, spoken); return; }
             var l = Skills.Understand(text);
@@ -255,7 +285,7 @@ public sealed class Hub : Ear.ITo
 
     void Think(string text, bool spoken, bool unsure = false)
     {
-        if (Claude.Where() == null) { Finish(null, "That needs Claude Code on this computer. Open Halo Pilot to set it up.", true, spoken); return; }
+        if (Claude.Where() == null) { Finish(null, "That needs Claude Code on this computer. Open Halo to set it up.", true, spoken); return; }
         if (runner is { } old && old.Say(text)) return;
         var r = new Runner(this, text, spoken, unsure); runner = r; Changed?.Invoke(); r.Start();
     }
