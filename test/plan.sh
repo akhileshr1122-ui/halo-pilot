@@ -24,7 +24,7 @@ printf "#!/bin/bash\nexport ANTHROPIC_BASE_URL=http://10.0.2.2:8080 ANTHROPIC_AP
 X
 tail -3 $O/termux-2.txt
 # As new, installed after Termux so that Android knows Termux's permission.
-adb uninstall $P >/dev/null; adb install -r app/build/outputs/apk/debug/app-debug.apk >/dev/null; adb shell pm grant $P android.permission.RECORD_AUDIO
+adb uninstall $P >/dev/null; adb install -r app/build/outputs/apk/pilot/debug/app-pilot-debug.apk >/dev/null; adb shell pm grant $P android.permission.RECORD_AUDIO
 adb shell pm grant $P $T.permission.RUN_COMMAND; ok $? "Termux knows the permission"
 clear; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 4; shot 30-connect; press "Copy and open Termux"; sleep 4; shot 31-termux
 adb exec-out run-as $P cat files/setup.txt > /tmp/setup.sh; [ -s /tmp/setup.sh ]; ok $? "the button gives a setup line"

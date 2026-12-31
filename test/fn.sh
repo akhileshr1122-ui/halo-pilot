@@ -1,4 +1,4 @@
-P=com.haloapps.pilot; fails=0
+P=${P:-com.haloapps.pilot}; fails=0
 ok() { if [ "$1" = 0 ]; then echo "PASS $2"; else echo "FAIL $2"; fails=$((fails+1)); fi | tee -a $O/result.txt; [ "$1" = 0 ]; }
 # Everything the two apps say goes to one file; clear() only moves the starting point.
 L=$O/all-$(basename $0 .sh).txt; : > $L; MARK=0

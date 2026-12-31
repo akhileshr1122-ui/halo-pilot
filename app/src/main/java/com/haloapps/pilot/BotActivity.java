@@ -140,7 +140,7 @@ public final class BotActivity extends Activity {
 
     // ---- The user's devices
 
-    private void sign(String provider) { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Sync.page(provider)))); } catch (android.content.ActivityNotFoundException e) { Sync.problem = "There is no browser on this phone."; } drawn = ""; fresh(); }
+    private void sign(String provider) { try { String u = Sync.page(provider); if (BuildConfig.DEBUG) Brain.log("sign-in page " + u); startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (android.content.ActivityNotFoundException e) { Sync.problem = "There is no browser on this phone."; } drawn = ""; fresh(); }
     private void devices() {
         LinearLayout l = page("Your devices"); l.addView(t("Signed in, your phone and your laptop have the same bots, automations, rules and conversations. When one goes off in the middle of a job, the other goes on with it.", 15, 400, SOFT), ui.at(Ui.FILL, Ui.WRAP, 2, 0, 0, 14));
         if (!Sync.on()) { LinearLayout k = card(l); k.addView(t("Sign in", 18, 600, INK)); k.addView(t("Use the same account as on your laptop. Halo Bot sees no password, only your email address.", 14, 400, SOFT), ui.at(Ui.FILL, Ui.WRAP, 0, 3, 0, 8)); if (!Sync.problem.isEmpty()) k.addView(t(Sync.problem, 14, 400, RED)); k.addView(pill("Continue with Google", BLUE, INK, () -> sign("google")), ui.at(Ui.FILL, 50, 0, 8, 0, 8)); k.addView(pill("Continue with Microsoft", HIGH, INK, () -> sign("azure")), ui.at(Ui.FILL, 50, 0, 0, 0, 0)); return; }

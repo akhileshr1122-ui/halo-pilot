@@ -9,21 +9,27 @@ jobs:
   app:
     runs-on: ubuntu-latest
     timeout-minutes: 65
-    strategy: { fail-fast: false, matrix: { part: [run, plan, hands, web, ears, live] } }
+    strategy: { fail-fast: false, matrix: { part: [run, plan, hands, web, ears, live, bots] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - name: Safety rules
         run: javac -encoding UTF-8 -d /tmp/t app/src/main/java/com/haloapps/pilot/Rules.java app/src/main/java/com/haloapps/pilot/Voice.java app/src/main/java/com/haloapps/pilot/Parse.java app/src/main/java/com/haloapps/pilot/Titles.java app/src/main/java/com/haloapps/pilot/Strip.java test/LiveTest.java test/RulesTest.java test/VoiceTest.java test/ParseTest.java test/TitlesTest.java && java -cp /tmp/t com.haloapps.pilot.RulesTest && java -cp /tmp/t com.haloapps.pilot.LiveTest && java -cp /tmp/t com.haloapps.pilot.VoiceTest && java -cp /tmp/t com.haloapps.pilot.ParseTest && java -cp /tmp/t com.haloapps.pilot.TitlesTest && P=app/src/main/java/com/haloapps/pilot && javac -encoding UTF-8 -cp /tmp/t -d /tmp/t $P/Json.java $P/Expr.java $P/Logic.java $P/Sheets.java $P/Player.java test/RoutineTest.java && java -cp /tmp/t com.haloapps.pilot.RoutineTest app/src/main/assets/logic.json
+      - name: The bots by themselves
+        if: matrix.part == 'bots'
+        run: |
+          mkdir -p /tmp/pg out; (cd /tmp/pg && npm i --silent @electric-sql/pglite > /dev/null 2>&1); P=app/src/main/java/com/haloapps/pilot
+          javac -encoding UTF-8 -d /tmp/b $P/{Json,Expr,Logic,Sheets,Player,Rules,Times,Bot,Sync,BotRun,Uses}.java test/BotTest.java; node test/cloud.mjs /tmp/pg cloud/setup.sql & N=$!; sleep 6; R=0; java -cp /tmp/b com.haloapps.pilot.BotTest http://127.0.0.1:8096 || R=1; kill $N; exit $R
       - name: Build
         run: |
           mkdir -p out; bash .github/get-ear.sh
           curl -sSfL -o /tmp/g.zip https://services.gradle.org/distributions/gradle-8.11.1-bin.zip && unzip -q /tmp/g.zip -d /tmp
           set -o pipefail
           # The library server sometimes refuses for a moment; then it is worth another try.
+          case ${{ matrix.part }} in bots) T=':app:assembleBotRelease :app:assembleBotDebug';; run) T=':app:assemblePilotRelease :app:assemblePilotDebug';; *) T=':app:assemblePilotDebug';; esac
           for i in 1 2 3; do
-            /tmp/gradle-8.11.1/bin/gradle --no-daemon -q :app:assembleRelease :app:assembleDebug :fake:assembleDebug 2>&1 | tee out/build.txt && exit 0
+            /tmp/gradle-8.11.1/bin/gradle --no-daemon -q $T :fake:assembleDebug 2>&1 | tee out/build.txt && exit 0
             grep -qE "429|Too Many Requests|timed out|Connection reset|50[234]" out/build.txt || exit 1; sleep 60
           done; exit 1
       - name: Helper with the real Claude Code
@@ -50,6 +56,6 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/o && cp -r out/* /tmp/o/ || true
-          rm -f /tmp/o/emulator.txt; split -b 45M app/build/outputs/apk/release/app-release.apk /tmp/o/Halo-Pilot.apk.part- || true  # GitHub takes files up to 100 MB; put together again: cat Halo-Pilot.apk.part-* > Halo-Pilot.apk
+          rm -f /tmp/o/emulator.txt; for x in pilot:Halo-Pilot bot:Halo-Bot; do f=app/build/outputs/apk/${x%:*}/release/app-${x%:*}-release.apk; [ -f $f ] && split -b 45M $f /tmp/o/${x#*:}.apk.part-; done || true  # GitHub takes files up to 100 MB; put together again: cat Halo-Pilot.apk.part-* > Halo-Pilot.apk
           cd /tmp/o && git init -q -b builds-${{ matrix.part }} && git add -A && git -c user.name="Halo Pilot" -c user.email="noreply@anthropic.com" commit -qm "Build $GITHUB_RUN_NUMBER"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" builds-${{ matrix.part }}

@@ -28,8 +28,26 @@ def live(users):
     if "where" in task: return {"steps": [{"do": "show", "find": "Send", "say": "Here"}, {"do": "done", "if": "Sam", "say": "Press the arrow at the bottom right", "tell": True}]}
     if "Said without your name" in last: return {"do": "ignore", "say": ""}
 
+def bot(users):
+    """A bot of the phone, in a browser of its own."""
+    first = users[0][0]; task = re.search(r"\n(?:TASK[^:\n]*|FROM BOT \w+): (.*)", first.split("It is ")[-1])[1].lower(); last, pic = users[-1]; n = len(users); step = lambda do, say, **k: {"do": do, "say": say, **k}
+    find = lambda name: next((int(m[1]) for m in re.finditer(r'\[(\d+)\] [a-z -]+ "([^"]*)"', last) if m[2].lower().startswith(name.lower())), 999)
+    if "YOU BEGAN THIS TASK ALREADY" in first and "never send it again on a guess" in first: return step("done", "Went on, and looked for 4502 first" if "Filled in the form" in first else "Something is missing")
+    if "form" in task:
+        if n == 1: return step("web", "Opening the form", url="http://10.0.2.2:8090/form")
+        if n == 2: return {"steps": [step("type", "Writing the name", id=find("Your name"), text="Asha"), step("tap", "Sending it", find="Apply now", ask="Send this application?")]}
+        return step("done", "The form is sent.\n- Name: Asha" if "Thank you Asha" in last else "It was not sent: " + last[-300:])
+    if "picture" in task: return step("web", "Opening the page", url="http://10.0.2.2:8090/") if n == 1 else step("look", "Looking at it") if n == 2 else step("done", "I see it" if pic and colours()[0][0] > 600 else f"I see nothing {colours()}")
+    if "orders" in task:
+        if n == 1: return step("web", "Opening the portal", url="http://10.0.2.2:8093/orders")
+        if "password box" in last and n < 5: return step("type", "Typing", id=find("Password"), text="hunter2zz") if n == 2 else step("signin", "It wants a sign-in")
+        return step("done", f"{len(re.findall(r'PO ' + chr(92) + 'd+', last))} orders are there") if "Open purchase orders" in last else step("stop", "No orders: " + last[-200:])
+    if "which box" in task: return step("question", "Small or large?") if n == 1 else step("done", "The small box it is" if "USER: small" in last else last[-100:])
+    return step("done", "Hello")
+
 def play(users):
     """users: what the phone sent, oldest first."""
+    if users[0][0].startswith("YOUR NAME: "): return bot(users)
     a = live(users) if any(w in users[-1][0] for w in ("WATCHING FOR", "TASK", "USER (said while")) else None
     if a: return a
     if "TITLE HEARD" in users[-1][0]: return {"title": re.search(r'channel: "(.*)"', users[-1][0])[1]}
