@@ -65,7 +65,7 @@ public sealed class Bot
         if (who == "you" && Needs is { Words: false } q) { var y = Voice.Answer(text); if (y == false || y == true && q.Risk is Rules.Send or "" && y == true && !q.SignIn) { q.Answer.TrySetResult(y == true ? "yes" : "no"); return; } if (y == null && run?.Say(text) == true) q.Answer.TrySetResult("words"); return; }
         lock (next) { if (run is { } r) { if (who == "you" && r.Say(text)) return; next.Enqueue(new(who, text, deep, plan)); return; } Begin(new(who, text, deep, plan)); }
     }
-    void Begin(Order o) { Busy = true; run = new BotRun(this, o); run.Start(); }
+    void Begin(Order o) { Busy = true; State = Is.Works; Now = "Starting"; run = new BotRun(this, o); run.Start(); }
     internal void Over(BotRun r) { lock (next) { if (run != r) return; run = null; Busy = false; Under = null; Needs = null; State = Is.Ready; Now = ""; Save(); if (next.Count > 0) Begin(next.Dequeue()); } Tell(); }
     public void Stop() { lock (next) next.Clear(); Needs?.Answer.TrySetResult("no"); run?.Stop(); }
     /// <summary>A page asks "Are you sure?" by itself.</summary>
@@ -89,10 +89,11 @@ public sealed class Bot
         if (Last is not { } t || Learning) return; Learning = true; Tell(); new Thread(() =>
         {
             Routine? r = null; string why = ""; try { r = Lesson.FromBot(t.Text, t.Copies, t.Task, t.Answer, Name, got, Hub.On!, CancellationToken.None); } catch (Claude.Problem e) { why = e.Message; } catch (Exception e) { Log.Write("crash: " + e); why = "Something went wrong in Halo."; }
-            if (r != null)
+            if (r != null && Routine.All.FirstOrDefault(x => Autos.Contains(x.Name) && x.Name != p?.Auto && JsonNode.DeepEquals(x.Steps, r.Steps)) is { } same) { if (p != null) { p.Auto = same.Name; p.Good = 0; p.Why = ""; } Last = null; Log.Write($"bot: {Name} knows this already as {same.Name}"); Add("step", $"That is my automation “{same.Name}”. The next time I do it without Claude"); }
+            else if (r != null)
             {
                 var old = p?.Auto is { Length: > 0 } was ? Routine.All.FirstOrDefault(x => x.Name == was) : null; r.Own = true; var n = r.Name; for (int i = 2; Routine.All.Any(x => x != old && x.Name.Equals(n, StringComparison.OrdinalIgnoreCase)); i++) n = $"{r.Name} {i}"; if (old != null) { r.Done.UnionWith(old.Done); r.Allow.UnionWith(old.Allow); lock (this) Autos.Remove(old.Name); old.Delete(); } r.Name = n;
-                foreach (var a in Allow.Where(a => a.StartsWith("send:"))) r.Allow.Add(a.Split('@')[0]); r.Save(); t.Copies.Save(r.Name); lock (this) { if (!Autos.Contains(r.Name)) Autos.Add(r.Name); } if (p != null) { p.Auto = r.Name; p.Good = 0; p.Why = ""; } Last = null; Log.Write($"bot: {Name} learned {r.Name}: {Routine.Tell(r.Steps).Count} steps"); Add("step", $"Learned as “{r.Name}”. The next time I do it without Claude");
+                foreach (var a in Allow.Where(a => a.StartsWith("send:") && r.Steps.ToJsonString(Shelf.O).Contains(a[5..].Split('@')[0], StringComparison.OrdinalIgnoreCase))) r.Allow.Add(a.Split('@')[0]); r.Save(); t.Copies.Save(r.Name); lock (this) { if (!Autos.Contains(r.Name)) Autos.Add(r.Name); } if (p != null) { p.Auto = r.Name; p.Good = 0; p.Why = ""; } Last = null; Log.Write($"bot: {Name} learned {r.Name}: {Routine.Tell(r.Steps).Count} steps"); Add("step", $"Learned as “{r.Name}”. The next time I do it without Claude");
             }
             else { Log.Write($"bot: {Name} did not learn: {why}"); if (p != null) { p.Learn = false; p.Why = why; } else Add("step", "This can't be done without Claude: " + why); }
             Learning = false; Save(); Tell();
@@ -166,7 +167,7 @@ public sealed class BotRun
         lock (said) closed = true; Log.Write($"bot: {bot.Name} {(bad ? "gave up" : "ends")}: {say.Replace("\n", " / ")}"); bot.Last = !bad && claude && !stop.IsCancellationRequested && trail.Steps > 0 ? trail : null; if (bot.Last != null) { trail.Task = Regex.Replace(task, @" \(This was due .*\)$", ""); trail.Answer = say; } if (!stop.IsCancellationRequested) Usage.Did(bot.Name, claude); bot.Add("bot", say, bad); var left = said.ToList(); bot.Over(this);
         if (!stop.IsCancellationRequested) { Hub.On?.Told(bot, bad ? "could not finish" : "is done", say); if (left.Count > 0) bot.Give(string.Join(". ", left), "again"); }
         // Planned work is learned after its first good time, so that Claude is needed once.
-        if (bot.Last != null && planned is { Learn: true } p) bot.Learn(p, stuckAt);
+        if (bot.Last != null && planned is { Learn: true } p && bot.Plans.Contains(p)) bot.Learn(p, stuckAt);
     }
     bool claude; string stuckAt = "";
 
