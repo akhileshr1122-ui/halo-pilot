@@ -43,7 +43,7 @@ public final class BotActivity extends Activity {
         Bot b = i.getStringExtra("bot") == null ? null : Bot.of(i.getStringExtra("bot")); if (b != null) go(Page.CHAT, b); else go(page, bot);
         if (BuildConfig.DEBUG && i.getStringExtra("say") != null && bot != null) bot.give(i.getStringExtra("say"), "you", 0);
     }
-    @Override protected void onStart() { super.onStart(); BotLink.seen = true; BotLink.watch.add(fresh); BotLink.run(this); BotLink.soon(0); fresh(); } @Override protected void onStop() { super.onStop(); BotLink.seen = false; BotLink.watch.remove(fresh); }
+    @Override protected void onStart() { super.onStart(); BotLink.seen = true; BotLink.watch.add(fresh); BotLink.run(this); BotLink.soon(0); fresh(); } @Override protected void onStop() { super.onStop(); BotLink.seen = false; BotLink.watch.remove(fresh); for (Bot b : Bot.all()) if (b.needs != null) Bot.host.tell(b, b.needs.ask, true); }
     private void back() { switch (page) { case LIST -> finish(); case ABOUT -> go(Page.CHAT, bot); default -> go(Page.LIST, null); } }
     private void go(Page p, Bot b) { if (p != page || b != bot) draft = ""; page = p; bot = b; drawn = ""; fresh(); }
     /** Without this Android stops the link after a while with the screen off. */

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Halo Bot: bots with a browser of their own, and the same ones on the laptop.
-cd "$(dirname "$0")/.."; O=$PWD/out; mkdir -p $O; P=com.haloapps.bot; C=com.haloapps.pilot; . test/fn.sh
+cd "$(dirname "$0")/.."; O=$PWD/out; mkdir -p $O; P=com.haloapps.bot; C=com.haloapps.pilot; . test/fn.sh; python3 -c "import PIL" 2>/dev/null || pip install -q --break-system-packages pillow >/dev/null 2>&1
 python3 test/claude.py $O/requests.jsonl > $O/claude.txt 2>&1 & S=$!; python3 test/web.py > $O/web-server.txt 2>&1 & W=$!; python3 test/portal.py /tmp/portal.txt > $O/portal.txt 2>&1 & PO=$!; node test/cloud.mjs /tmp/pg cloud/setup.sql > $O/cloud.txt 2>&1 & N=$!
-python3 -c "import PIL" 2>/dev/null || pip install -q --break-system-packages pillow >/dev/null 2>&1; follow; trap "kill $S $W $PO $N $LC; pkill -f /tmp/host/helper.py" EXIT; adb logcat -G 8M; sleep 2
+follow; trap "kill $S $W $PO $N $LC; pkill -f /tmp/host/helper.py" EXIT; adb logcat -G 8M; sleep 2
 sql() { curl -s http://127.0.0.1:8096/test/sql --data-binary "$1"; }
 say() { adb shell am start -W -n $P/$C.BotActivity --es say "'$1'" >/dev/null; }
 adb reverse tcp:8096 tcp:8096; adb reverse tcp:8378 tcp:8378; adb shell settings put global halo_cloud http://127.0.0.1:8096
