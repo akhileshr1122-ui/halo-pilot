@@ -13,10 +13,10 @@ final class Uses {
     private static Map<String, Object> all; private Uses() { }
     static final class Sum { long in, again, out, with, without; long all() { return in + again + out; } }
     private static File file() { return new File(Bot.home, "uses.json"); }
-    private static synchronized Map<String, Object> open() { if (all == null) try { all = Json.map(Json.read(Files.readString(file().toPath()))); } catch (IOException | Json.Bad e) { all = new TreeMap<>(); } return all; }
+    private static synchronized Map<String, Object> open() { if (all == null) try { all = Json.map(Json.read(Json.text(file().toPath()))); } catch (IOException | Json.Bad e) { all = new TreeMap<>(); } return all; }
     private static synchronized void put(String who, long in, long again, long out, long with, long without) {
         Map<String, Object> d = open(); @SuppressWarnings("unchecked") Map<String, Object> day = (Map<String, Object>) d.computeIfAbsent(LocalDate.now().toString(), k -> new LinkedHashMap<String, Object>()), m = (Map<String, Object>) day.computeIfAbsent(who, k -> new LinkedHashMap<String, Object>()); long[] v = {in, again, out, with, without}; String[] n = {"in", "again", "out", "with", "without"}; for (int i = 0; i < 5; i++) m.put(n[i], v[i] + num(m, n[i]));
-        while (d.size() > 90) d.remove(new TreeMap<>(d).firstKey()); try { Files.writeString(file().toPath(), Json.write(d)); } catch (IOException e) { Bot.host.log("uses: " + e.getMessage()); }
+        while (d.size() > 90) d.remove(new TreeMap<>(d).firstKey()); try { Json.text(file().toPath(), Json.write(d)); } catch (IOException e) { Bot.host.log("uses: " + e.getMessage()); }
     }
     private static long num(Map<String, Object> m, String k) { String s = Json.s(m, k); return s.matches("\\d{1,15}") ? Long.parseLong(s) : 0; }
     static void add(String who, BotRun.Said s) { put(who, s.in(), s.again(), s.out(), 0, 0); } static void did(String who, boolean claude) { put(who, 0, 0, 0, claude ? 1 : 0, claude ? 0 : 1); }

@@ -47,10 +47,10 @@ final class Bot {
     // ---- What is shared: "bot/ab12", "routine/Ship orders", "logic/Orders to ship", "setting/table:Prices"
 
     static synchronized Map<String, Map<String, Object>> things() {
-        if (things != null) return things; things = new TreeMap<>(); try { Map<String, Object> m = Json.map(Json.read(Files.readString(new File(home, "things.json").toPath()))); if (m != null) m.forEach((k, v) -> { Map<String, Object> d = Json.map(v); if (d != null) things.put(k, d); }); } catch (IOException | Json.Bad e) { if (new File(home, "things.json").exists()) host.log("bots: unreadable: " + e.getMessage()); }
+        if (things != null) return things; things = new TreeMap<>(); try { Map<String, Object> m = Json.map(Json.read(Json.text(new File(home, "things.json").toPath()))); if (m != null) m.forEach((k, v) -> { Map<String, Object> d = Json.map(v); if (d != null) things.put(k, d); }); } catch (IOException | Json.Bad e) { if (new File(home, "things.json").exists()) host.log("bots: unreadable: " + e.getMessage()); }
         for (String k : things.keySet()) if (k.startsWith("bot/")) load(k.substring(4)); return things;
     }
-    private static void write(File f, String text) { try { f.getParentFile().mkdirs(); File n = new File(f.getPath() + ".new"); Files.writeString(n.toPath(), text); Files.move(n.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); } catch (IOException e) { host.log("bots: not saved: " + e.getMessage()); } }
+    private static void write(File f, String text) { try { f.getParentFile().mkdirs(); File n = new File(f.getPath() + ".new"); Json.text(n.toPath(), text); Files.move(n.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); } catch (IOException e) { host.log("bots: not saved: " + e.getMessage()); } }
     static synchronized void keep() { write(new File(home, "things.json"), Json.write(things())); }
     static synchronized void put(String key, Map<String, Object> d) { things().put(key, d); if (key.startsWith("bot/") && !bots.containsKey(key.substring(4))) load(key.substring(4)); }
     static synchronized void drop(String key) { things().remove(key); if (key.startsWith("bot/")) { Bot b = bots.remove(key.substring(4)); if (b != null) { b.stop(); b.file().delete(); } } }
@@ -59,7 +59,7 @@ final class Bot {
     static Bot find(String name) { for (Bot b : all()) if (b.name().equalsIgnoreCase(name.trim())) return b; return null; }
     private File file() { return new File(home, "chat-" + id.replaceAll("[^\\w-]", "") + ".json"); }
     private static void load(String id) {
-        Bot b = new Bot(id); bots.put(id, b); try { Map<String, Object> m = Json.map(Json.read(Files.readString(b.file().toPath()))); b.seen = !"false".equals(Json.s(m, "seen")); List<Object> l = Json.list(m.get("chat")); if (l != null) for (Object o : l) { Map<String, Object> x = Json.map(o); b.chat.add(new Line(Json.s(x, "id"), Json.s(x, "who"), Json.s(x, "text"), Long.parseLong(Json.s(x, "at")), "true".equals(Json.s(x, "bad")))); } Map<String, Object> u = Json.map(m.get("under")); if (u != null) b.under = u; } catch (IOException | RuntimeException e) { if (b.file().exists()) host.log("bots: conversation unreadable: " + e); }
+        Bot b = new Bot(id); bots.put(id, b); try { Map<String, Object> m = Json.map(Json.read(Json.text(b.file().toPath()))); b.seen = !"false".equals(Json.s(m, "seen")); List<Object> l = Json.list(m.get("chat")); if (l != null) for (Object o : l) { Map<String, Object> x = Json.map(o); b.chat.add(new Line(Json.s(x, "id"), Json.s(x, "who"), Json.s(x, "text"), Long.parseLong(Json.s(x, "at")), "true".equals(Json.s(x, "bad")))); } Map<String, Object> u = Json.map(m.get("under")); if (u != null) b.under = u; } catch (IOException | RuntimeException e) { if (b.file().exists()) host.log("bots: conversation unreadable: " + e); }
     }
     void save() {
         List<Object> l = new ArrayList<>(); Map<String, Object> m = new LinkedHashMap<>(); synchronized (this) { while (chat.size() > 300) chat.remove(0); for (Line x : chat) { Map<String, Object> o = new LinkedHashMap<>(); o.put("id", x.id); o.put("who", x.who); o.put("text", x.text); o.put("at", x.at); if (x.bad) o.put("bad", true); l.add(o); } m.put("seen", seen); m.put("chat", l); if (under != null) m.put("under", under); write(file(), Json.write(m)); }
