@@ -80,7 +80,7 @@ object Films {
     @JvmStatic
     @Synchronized
     fun find(c: Context, title: String, season: Int, episode: Int): Found {
-        val a = account(c) ?: return Found(null, "You are not signed in to Halo TV on this phone yet. Open Halo Pilot, then Settings, and tap Halo TV.")
+        val a = account(c) ?: return Found(null, "You are not signed in to Halo TV on this phone yet. Open ${App.NAME}, then Settings, and tap Halo TV.")
         try {
             // The library changes; twice a day is enough.
             if (System.currentTimeMillis() - at > 12 * 3600_000L) drop()

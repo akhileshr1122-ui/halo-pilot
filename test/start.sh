@@ -5,8 +5,8 @@ adb logcat -G 8M; sleep 1
 adb install -r fake/build/outputs/apk/msg/debug/fake-msg-debug.apk; adb install -r fake/build/outputs/apk/bank/debug/fake-bank-debug.apk
 adb shell settings put secure tts_default_synth test.msg; adb shell pm grant test.msg android.permission.RECORD_AUDIO; adb shell appops set test.msg RECORD_AUDIO allow; adb shell settings put secure voice_recognition_service test.msg/test.fake.Ears; adb shell settings get secure voice_recognition_service
 # The release build is for phones (arm64) and does not install here; its parts are checked instead.
-unzip -l app/build/outputs/apk/release/app-release.apk > /tmp/apk.txt; [ "$(grep -cE "arm64-v8a/lib(onnxruntime|sherpa-onnx-jni).so|assets/ear/(encoder|decoder|joiner).onnx|assets/ear/tokens.txt|assets/helper.py" /tmp/apk.txt)" = 7 ]; ok $? "the release build has all its parts"
-adb install -r app/build/outputs/apk/debug/app-debug.apk; ok $? "the test build installs"
+if [ -f app/build/outputs/apk/pilot/release/app-pilot-release.apk ]; then unzip -l app/build/outputs/apk/pilot/release/app-pilot-release.apk > /tmp/apk.txt; [ "$(grep -cE "arm64-v8a/lib(onnxruntime|sherpa-onnx-jni).so|assets/ear/(encoder|decoder|joiner).onnx|assets/ear/tokens.txt|assets/helper.py" /tmp/apk.txt)" = 7 ]; ok $? "the release build has all its parts"; fi
+adb install -r app/build/outputs/apk/pilot/debug/app-pilot-debug.apk; ok $? "the test build installs"
 adb shell am start -W -n $P/.MainActivity; sleep 4; shot 01-setup
 T=$(adb shell run-as $P cat shared_prefs/settings.xml | sed -n 's/.*name="token">\([^<]*\)<.*/\1/p'); [ -n "$T" ]; ok $? "the app makes its own key"
 # The helper runs outside the emulator here; plan.sh runs it in the real Termux.

@@ -75,7 +75,7 @@ public final class ListenActivity extends Activity implements RecognitionListene
         if (PilotService.on == null) { startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish(); return; }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             if (!asked) { asked = true; requestPermissions(new String[] {Manifest.permission.RECORD_AUDIO}, 1); }
-            else quiet("Halo Pilot may not use the microphone. Allow it in Android's settings, or type the task in the app.");
+            else quiet("" + App.NAME + " may not use the microphone. Allow it in Android's settings, or type the task in the app.");
         } else if (!listening && heard.isEmpty()) listen();
     }
 

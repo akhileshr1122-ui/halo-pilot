@@ -18,11 +18,11 @@ import org.json.JSONObject;
 /** The way to the user's own Claude Code, which runs in Termux on this phone. See assets/helper.py. */
 final class Helper {
     static final String TERMUX = "com.termux", MAY_START = "com.termux.permission.RUN_COMMAND", CAREFUL = "claude-sonnet-5-6", FAST = "claude-haiku-5-5", BEST = "claude-opus-5-6";
-    static final int VERSION = 5;
+    static final int VERSION = 6;
     private static final String FILES = "/data/data/com.termux/files/";
 
     /** Something went wrong, in words the user can act on. */
-    static final class Problem extends Exception { Problem(String say) { super(say); } }
+    static final class Problem extends Exception { boolean over; Problem(String say) { super(say); } }
 
     static boolean termux(Context c) {
         try { c.getPackageManager().getPackageInfo(TERMUX, 0); return true; } catch (PackageManager.NameNotFoundException e) { return false; }
@@ -44,7 +44,7 @@ final class Helper {
     static String setup(Context c, Store s) throws IOException {
         return "if [ \"$(id -u)\" = 0 ]; then echo 'You are inside Ubuntu. Type exit, press Enter, then paste this again.'; else "
             + "mkdir -p ~/.halopilot ~/.termux && echo " + packed(c) + " | base64 -d | gzip -d > ~/.halopilot/helper.py && "
-            + "(umask 077; echo " + s.token() + " > ~/.halopilot/token) && "
+            + "(umask 077; touch ~/.halopilot/token; grep -qxF -e " + s.token() + " ~/.halopilot/token || echo " + s.token() + " >> ~/.halopilot/token) && "
             + "(command -v python >/dev/null || pkg install -y python) && "
             + "(grep -qE '^ *allow-external-apps *= *true' ~/.termux/termux.properties 2>/dev/null || printf '\\nallow-external-apps = true\\n' >> ~/.termux/termux.properties) && "
             + "python ~/.halopilot/helper.py setup; fi\n";
@@ -103,6 +103,7 @@ final class Helper {
             int code = c.getResponseCode();
             JSONObject r = new JSONObject(all(code == 200 ? c.getInputStream() : c.getErrorStream()));
             if (code == 200) return r;
+            if (code == 410) { Problem p = new Problem("That conversation is over."); p.over = true; throw p; }
             throw new Problem(r.optString("say", "The helper in Termux did not accept this (" + code + ")."));
         } catch (java.net.ConnectException e) {
             if (again) throw new Problem("Claude stopped answering. Check that Termux is still open, then try again.");
@@ -118,7 +119,7 @@ final class Helper {
     static void wake(Context c, Store s) throws Problem {
         JSONObject is = health(s);
         // Before the setup line has run, Termux would refuse and show an error of its own.
-        if (!s.connected() && is == null) throw new Problem("Claude is not connected yet. Open Halo Pilot and follow step 2.");
+        if (!s.connected() && is == null) throw new Problem("Claude is not connected yet. Open " + App.NAME + " and follow step 2.");
         if (is != null && !is.optBoolean("stranger") && is.optInt("version") < VERSION && mayStart(c)) {
             post(s, "/quit", new JSONObject());
             pause(1200);
@@ -136,7 +137,7 @@ final class Helper {
             } catch (IOException | RuntimeException e) { Log.w("halo", "Termux did not take the start request", e); }
         }
         if (is == null) throw new Problem("Claude is asleep. Open Termux once, then try again.");
-        if (is.optBoolean("stranger")) throw new Problem("The helper in Termux belongs to another setup. Open Halo Pilot and copy the setup line again.");
+        if (is.optBoolean("stranger")) throw new Problem("The helper in Termux belongs to another setup. Open " + App.NAME + " and copy the setup line again.");
     }
 
     private static void pause(int ms) { try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
@@ -144,6 +145,6 @@ final class Helper {
     /** Quick things go to a quick model, everything that needs thinking to a better one. */
     static JSONObject who(Context c, Store s, boolean simple) throws Problem {
         try { return new JSONObject().put("model", simple ? s.fast() ? FAST : CAREFUL : s.fast() ? CAREFUL : BEST).put("effort", simple ? "low" : "medium").put("system", read(c, "pilot.txt")); }
-        catch (IOException | JSONException e) { throw new Problem("Halo Pilot is damaged. Install it again."); }
+        catch (IOException | JSONException e) { throw new Problem("" + App.NAME + " is damaged. Install it again."); }
     }
 }

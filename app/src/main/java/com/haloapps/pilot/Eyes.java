@@ -75,7 +75,7 @@ final class Eyes {
             if (root == null || root.getPackageName() == null) continue;
             String app = root.getPackageName().toString();
             if (store.offLimits(app) || Rules.yours(app)) { r.items.clear(); r.is = store.offLimits(app) ? Is.BLOCKED : Is.YOURS; r.app = app; r.name = store.name(app); return r; }
-            if (app.equals(s.getPackageName())) { out.append("(Halo Pilot's own screen. Open the app you need.)\n"); continue; }
+            if (app.equals(s.getPackageName())) { out.append("(" + App.NAME + "'s own screen. Open the app you need.)\n"); continue; }
             if (w.getId() != r.window) out.append("Also on the screen: ").append(clean(store.name(app), 60)).append('\n');
             visit(root, app, r, out, 0);
         }

@@ -161,7 +161,7 @@ final class Brain implements Runnable {
             }
         } catch (Over e) { // The user stopped it.
         } catch (End | Helper.Problem e) { if (!stopped && hush) log("ignored: " + e.getMessage()); else if (!stopped) { log("ended: " + e.getMessage()); store.did(task, "stopped: " + e.getMessage()); if (!refused) Store.trouble(s, task, e.getMessage()); s.pill(p -> p.failed(e.getMessage())); tell(e.getMessage()); }
-        } catch (Exception e) { if (!stopped) { Log.e("halo", "task failed", e); log("crash: " + Log.getStackTraceString(e)); Store.trouble(s, task, String.valueOf(e)); s.pill(p -> p.failed("Something went wrong in Halo Pilot. Nothing more was done.")); tell("Something went wrong. Nothing more was done."); }
+        } catch (Exception e) { if (!stopped) { Log.e("halo", "task failed", e); log("crash: " + Log.getStackTraceString(e)); Store.trouble(s, task, String.valueOf(e)); s.pill(p -> p.failed("Something went wrong in " + App.NAME + ". Nothing more was done.")); tell("Something went wrong. Nothing more was done."); }
         } finally { left(); stop(); s.finished(this); warm(s, store); }
     }
 
@@ -565,7 +565,7 @@ final class Brain implements Runnable {
             Eyes.Screen r = eyes.read();
             if (stopped) throw new Over();
             switch (r.is) {
-                case BLOCKED -> throw new End(r.name + " is off limits for Halo Pilot. I stopped, and read nothing there.");
+                case BLOCKED -> throw new End(r.name + " is off limits for " + App.NAME + ". I stopped, and read nothing there.");
                 case LOCKED -> { if (!spoken) throw new End("The phone was locked, so I stopped."); unlock(); settle(300); }
                 case YOURS -> { pause("This one is yours to answer", "Then tap to continue"); held(); settle(300); }
                 case NOTHING -> throw new End("I cannot see this screen, so I stopped.");
@@ -598,7 +598,7 @@ final class Brain implements Runnable {
         switch (what) {
             case "open": {
                 String no = hands.open(store, a.optString("app"));
-                if (no != null && no.startsWith("!")) throw new End(no.substring(1) + " is off limits for Halo Pilot, so I did not open it.");
+                if (no != null && no.startsWith("!")) throw new End(no.substring(1) + " is off limits for " + App.NAME + ", so I did not open it.");
                 return no == null ? "Opened." : no;
             }
             case "tap": case "hold": {

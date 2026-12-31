@@ -392,7 +392,7 @@ public final class WakeService extends Service implements Ear.To {
         Voice.Quick q = Voice.quick(t);
         Boolean view = Voice.live(t);
         if (view != null) {
-            if (p == null) { say("Phone control is off. Turn on Halo Pilot in Accessibility.", this::more); return; }
+            if (p == null) { say("Phone control is off. Turn on " + App.NAME + " in Accessibility.", this::more); return; }
             if (view) unlocked(() -> { boolean was = sees(); p.goLive(false); named(); say(was ? "I still see your screen" : "I see your screen. Just talk to me.", this::more); });
             else { boolean was = sees(); p.endLive("by voice"); say(was ? "I stopped looking" : "I'm not looking at your screen", () -> { }); }
             return;
@@ -414,7 +414,7 @@ public final class WakeService extends Service implements Ear.To {
         // In front of the easel, everything that is not clearly meant for something else is about the painting.
         if (paints != null && q == null && (a == null && !low.matches("(?:open|call|text|send|message|search|google|look up|remind|play|go to|what|who|when|where|how|why|is|are|do|does|can|tell me)\\b.*") || a != null && a.kind().equals("paint") && !a.name().isEmpty())) { session = true; if (p != null) p.unhear(); paints.wish(a == null ? low : a.name()); return; }
         if (a != null) { act(t, a); return; }
-        if (p == null) { say("Phone control is off. Turn on Halo Pilot in Accessibility.", this::more); return; }
+        if (p == null) { say("Phone control is off. Turn on " + App.NAME + " in Accessibility.", this::more); return; }
         if (q != null && (!q.what().equals("open") || p.hasApp(q.name()))) { Voice.Quick does = q; unlocked(() -> p.quick(does)); return; }
         p.start(t, true, locked || Voice.question(t) && !sees(), unsure);
     }

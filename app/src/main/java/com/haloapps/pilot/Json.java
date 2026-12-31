@@ -22,6 +22,8 @@ final class Json {
     private String string() {
         StringBuilder b = new StringBuilder(); i++; while (true) { if (i >= t.length()) throw new Bad("A text has no end."); char c = t.charAt(i++); if (c == '"') return b.toString(); if (c != '\\') { b.append(c); continue; } char e = t.charAt(i++); switch (e) { case 'n' -> b.append('\n'); case 't' -> b.append('\t'); case 'r' -> b.append('\r'); case 'b' -> b.append('\b'); case 'f' -> b.append('\f'); case 'u' -> { b.append((char) Integer.parseInt(t.substring(i, i + 4), 16)); i += 4; } default -> b.append(e); } }
     }
+    static String text(java.nio.file.Path f) throws java.io.IOException { return new String(java.nio.file.Files.readAllBytes(f), java.nio.charset.StandardCharsets.UTF_8); }
+    static void text(java.nio.file.Path f, String t) throws java.io.IOException { java.nio.file.Files.write(f, t.getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
     static String write(Object v) { StringBuilder b = new StringBuilder(); put(b, v); return b.toString(); }
     private static void put(StringBuilder b, Object v) {
         if (v == null) b.append("null"); else if (v instanceof Map<?, ?> m) { b.append('{'); String s = ""; for (Map.Entry<?, ?> e : m.entrySet()) { b.append(s); put(b, String.valueOf(e.getKey())); b.append(':'); put(b, e.getValue()); s = ","; } b.append('}'); } else if (v instanceof Iterable<?> l) { b.append('['); String s = ""; for (Object x : l) { b.append(s); put(b, x); s = ","; } b.append(']'); } else if (v instanceof Number || v instanceof Boolean) b.append(v);
