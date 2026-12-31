@@ -122,7 +122,8 @@ public sealed class Lesson : IDisposable
     static string One(Thing t) => (t.Secret ? "password box" : t.Kind == "text" ? "" : t.Kind + " ") + "\"" + Eyes.Clean(t.Name, 90) + "\"" + (t.Value.Length > 0 ? "=\"" + Eyes.Clean(t.Value, 60) + "\"" : "") + (t.Enabled ? "" : " (greyed out)");
 
     /// <summary>A thing as a routine can find it again.</summary>
-    string Tell(Thing t)
+    string Tell(Thing t) => Tell(t, latest);
+    internal static string Tell(Thing t, List<Thing> latest)
     {
         var x = latest.FirstOrDefault(o => o.Kind == t.Kind && o.Name == t.Name && Math.Abs(o.X - t.X) < 6 && Math.Abs(o.Y - t.Y) < 6) ?? t; int same = latest.Count(o => o.Kind == t.Kind && o.Name == t.Name);
         var s = $"{t.Kind} \"{t.Name}\"" + (t.Id.Length is > 0 and < 60 ? $" id={t.Id}" : ""); var near = t.Text || t.Kind == "drop-down" ? Player.Near(x, latest) : ""; if (near.Length > 0 && near != t.Name) s += $" near \"{near}\"";
@@ -210,14 +211,17 @@ public sealed class Lesson : IDisposable
     /// <summary>The user wants something different in a routine.</summary>
     public static Routine Change(Routine r, string wish, Hub hub, CancellationToken stop) => Make($"CHANGE\n{Head}THE USER WANTS: {wish}\nThe routine: {new JsonObject { ["name"] = r.Name, ["sum"] = r.Sum, ["says"] = new JsonArray(r.Says.Select(x => (JsonNode)x).ToArray()), ["steps"] = r.Steps.DeepClone() }.ToJsonString()}" + (Copies.Load(r.Name) is { Pages.Count: > 0 } c ? "\nThe pages it works on:\n" + string.Join("\n", c.Pages.Take(8).Select(p => $"<screen> {p.Title} {p.Url}\n{Lines(p.Things, 3000)}\n</screen>")) : ""), Copies.Load(r.Name), r, hub, stop);
 
-    static Routine Make(string first, Copies? copies, Routine? was, Hub hub, CancellationToken stop)
+    /// <summary>From what a bot did with Claude: the same work as plain steps, for all the next times. Throws when it needs Claude's judgement each time.</summary>
+    public static Routine FromBot(string trace, Copies copies, string task, string answer, string who, string got, Hub hub, CancellationToken stop) => Make($"BOT\n{Head}THE TASK: {task}\n{(got.Length > 0 ? "The automation there was got stuck: " + got + "\n" : "")}What was told to the user at the end:\n<answer>\n{answer}\n</answer>\n<trace>\n{trace}\n</trace>", copies, null, hub, stop, who);
+
+    static Routine Make(string first, Copies? copies, Routine? was, Hub hub, CancellationToken stop, string? bot = null)
     {
-        using var c = Claude.New(Claude.Careful, "medium", "teach.txt"); string say = first, before = ""; int asked = 0, dry = 0;
+        using var c = Claude.New(Claude.Careful, "medium", "teach.txt"); if (bot != null) c.Who = bot; string say = first, before = ""; int asked = 0, dry = 0;
         for (int i = 0; i < 12; i++)
         {
             var text = c.Ask(JsonValue.Create(say)!, stop); JsonObject? a; try { a = Json(text); } catch (JsonException e) { a = null; Log.Write("lesson: " + e.Message); }
             if (a == null) { say = "That was not JSON. Answer with one JSON object only."; continue; }
-            if (a["question"] is { } q && asked++ < 4) { var x = hub.Question(Eyes.Clean(q.ToString(), 300), stop); say = x.Length > 0 ? "USER: " + x : "The user gave no answer. Take what is most sensible, or use an ask step."; continue; }
+            if (a["question"] is { } q && asked++ < 4) { var x = bot != null ? "" : hub.Question(Eyes.Clean(q.ToString(), 300), stop); say = x.Length > 0 ? "USER: " + x : "The user gave no answer. Take what is most sensible, or use an ask step."; continue; }
             if (a["stop"] is { } no) throw new Claude.Problem(Eyes.Clean(no.ToString(), 300));
             // Its own rule lists come first: the steps name them.
             var bad = new List<string>(); var lists = new List<Logic>(); foreach (var l in a["logic"] as JsonArray ?? new()) try { if (l.Deserialize<Logic>(Shelf.O) is { } g) { g = g.Copy(); var b = g.Check().Concat(g.Wrong(DateTime.Now)).ToList(); bad.AddRange(b.Select(x => $"Rule list \"{g.Name}\": {x}")); if (b.Count == 0) lists.Add(g); } } catch (JsonException e) { bad.Add("A rule list is wrong: " + e.Message); }
@@ -227,7 +231,7 @@ public sealed class Lesson : IDisposable
             var r = was ?? new Routine(); if (was == null) { r.Name = name; r.Done = did; }
             if (copies is { Pages.Count: > 0 } && dry < 2 && steps.ToJsonString() != before)
             {
-                hub.Show(Mode.Thinking, "Trying it on copies of the pages"); before = steps.ToJsonString(); var o = Paper.Try(new Routine { Name = name, Steps = steps }, copies, DateTime.Now); Log.Write($"lesson: dry run {(o.Good ? "good" : "stuck")}: {o.End}");
+                if (bot == null) hub.Show(Mode.Thinking, "Trying it on copies of the pages"); before = steps.ToJsonString(); var o = Paper.Try(new Routine { Name = name, Steps = steps }, copies, DateTime.Now); Log.Write($"lesson: dry run {(o.Good ? "good" : "stuck")}: {o.End}");
                 if (!o.Good) { dry++; say = $"Tried on the copies of the pages, it got stuck: {o.End}{(o.Lost.Length > 0 ? $" The page after {o.Lost} was never shown." : "")}\nWhat it did:\n{string.Join("\n", o.Lines.TakeLast(25))}\nCorrect it, or give the same answer again when only a page is missing."; continue; }
             }
             foreach (var l in lists) l.Save(); r.Sum = Eyes.Clean(Routine.S(a, "sum"), 300); r.Says = (a["says"] as JsonArray)?.Select(x => Eyes.Clean(x?.ToString(), 80)).Where(x => x.Length > 3).Take(6).ToList() ?? r.Says; r.Steps = steps; return r;

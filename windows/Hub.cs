@@ -39,7 +39,7 @@ public sealed class Hub : Ear.ITo
     public void GoLive()
     {
         if (live is { } l) { l.Touch(); return; }
-        if (Claude.Where() == null) throw new Device.No("The live view needs Claude Code on this computer. Open Halo Pilot to set it up.");
+        if (Claude.Where() == null) throw new Device.No("The live view needs Claude Code on this computer. Open Halo to set it up.");
         Log.Write("live: on"); live = new Live(this); Looks();
         if (ear == null && !Program.Testing) ui.BeginInvoke(() => Listen(true));
     }
@@ -96,7 +96,7 @@ public sealed class Hub : Ear.ITo
         if (Program.Watching(b)) return; bool need = what == "needs you"; var first = Regex.Split(text.Trim(), @"\n|(?<=[.!?]) ")[0]; if (first.Length > 160) first = first[..160] + "…";
         if (Busy || asked != null || lesson != null) { Log.Write($"bot: told later: {b.Name} {what}"); Program.Mark(); return; } Finish(null, $"{b.Name} {what}{(first.Length > 0 ? ": " + first : "")}", what == "could not finish", need || Listening); Program.Mark();
     }
-    bool Known(string x) => Bot.Wants(x).W != Bot.Wish.None || Skills.Understand(x).Count > 0 || Skills.Sum(x) != null || Routine.Wants(x).W != Routine.Wish.None || lesson != null && Routine.Over(x) != null;
+    bool Known(string x) => (App.IsBot || Program.Testing) && Bot.Wants(x).W != Bot.Wish.None || Skills.Understand(x).Count > 0 || Skills.Sum(x) != null || Routine.Wants(x).W != Routine.Wish.None || lesson != null && Routine.Over(x) != null;
     const string Aside = "Not for me, you were talking to someone";
 
     public void Heard(string text, string small, bool music)
@@ -154,6 +154,7 @@ public sealed class Hub : Ear.ITo
     /// <summary>What was said to a bot, or about them. False when it was something else.</summary>
     bool Bots(string text, bool spoken)
     {
+        if (!App.IsBot && !Program.Testing) return false;
         var (w, b, x) = Bot.Wants(text); switch (w)
         {
             case Bot.Wish.None: return false;
@@ -185,7 +186,7 @@ public sealed class Hub : Ear.ITo
     public void Teach(string what, bool own = false)
     {
         if (lesson != null) return; if (job != null || runner != null) { Finish(null, "Let me finish this first.", true, false); return; }
-        if (Claude.Where() == null) { Finish(null, "To learn something new I need Claude Code once. Open Halo Pilot to set it up.", true, true); return; }
+        if (Claude.Where() == null) { Finish(null, "To learn something new I need Claude Code once. Open Halo to set it up.", true, true); return; }
         about = what; EndLive("a lesson begins"); if (ear == null && !Program.Testing) ui.BeginInvoke(() => Listen(true));
         ui.Invoke(() => { Program.Main_?.Aside(); orb.Teach(() => EndLesson(true), () => EndLesson(false)); }); if (own)
         {
@@ -237,9 +238,9 @@ public sealed class Hub : Ear.ITo
     /// <summary>Whether a routine is due.</summary>
     void Tick()
     {
-        Bot.Tick(DateTime.Now);
+        if (App.IsBot || Program.Testing) Bot.Tick(DateTime.Now);
         if (job != null || runner != null || lesson != null || asked != null) return; var now = DateTime.Now; var r = Routine.All.FirstOrDefault(r => (!locked || r.Own) && r.When.Length > 0 && r.Due != default && r.Due <= now); if (r == null) return;
-        var due = r.Due; r.Due = Times.Next(r.When, now) ?? default; r.Save(); Changed?.Invoke(); Log.Write($"routine: {r.Name} is due since {due:HH:mm}");
+        var due = r.Due; r.Due = Times.Next(r.When, now, due) ?? default; if (r.Due == default) r.When = ""; r.Save(); Changed?.Invoke(); Log.Write($"routine: {r.Name} is due since {due:HH:mm}");
         if (now - due > TimeSpan.FromMinutes(15)) { if (Approve("", $"Do “{r.Name}” now?", $"It was due {due:dddd h:mm tt}, and the computer was off or busy.", CancellationToken.None) == true) Play(r, false); else Finish(null, "Okay, next time.", false, false); return; }
         var stop = new CancellationTokenSource(); job = stop; for (int i = 10; i > 0; i--) { Show(Mode.Working, $"{r.Name} starts in {i}. Click me to stop it"); if (stop.Token.WaitHandle.WaitOne(1000)) { job = null; Finish(null, "Okay, not now.", false, false); return; } } job = null; Play(r, false);
     }
@@ -284,7 +285,7 @@ public sealed class Hub : Ear.ITo
 
     void Think(string text, bool spoken, bool unsure = false)
     {
-        if (Claude.Where() == null) { Finish(null, "That needs Claude Code on this computer. Open Halo Pilot to set it up.", true, spoken); return; }
+        if (Claude.Where() == null) { Finish(null, "That needs Claude Code on this computer. Open Halo to set it up.", true, spoken); return; }
         if (runner is { } old && old.Say(text)) return;
         var r = new Runner(this, text, spoken, unsure); runner = r; Changed?.Invoke(); r.Start();
     }

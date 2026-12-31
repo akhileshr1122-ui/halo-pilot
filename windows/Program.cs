@@ -19,34 +19,41 @@ public static class Program
     {
         if (args.Length > 1 && args[0] == "--fake") return Test.Fake(args[1]);
         Testing = args.Contains("--test");
-        using var one = new Mutex(true, "HaloPilot-one" + (Testing ? "-test" : ""), out var first);
-        using var wake = new EventWaitHandle(false, EventResetMode.AutoReset, "HaloPilot-show" + (Testing ? "-test" : ""));
+        if (!App.IsBot && !Testing && EventWaitHandle.TryOpenExisting("HaloBot-show", out var inside)) { using (inside) inside.Set(); return 0; }
+        using var one = new Mutex(true, App.Key + "-one" + (Testing ? "-test" : ""), out var first);
+        using var wake = new EventWaitHandle(false, EventResetMode.AutoReset, App.Key + "-show" + (Testing ? "-test" : ""));
         if (!first) { wake.Set(); return 0; }
+        App.Alone(); App.Import(); using var leave = new EventWaitHandle(false, EventResetMode.AutoReset, App.Key + "-leave" + (Testing ? "-test" : ""));
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write("crash: " + e.ExceptionObject);
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.DispatcherUnhandledException += (_, e) => { Log.Write("crash: " + e.Exception); e.Handled = !Testing; };
         app.Startup += (_, _) =>
         {
-            Logic.Source = () => Read("logic.json"); Log.Write("Halo Pilot " + Version + ", " + Environment.OSVersion.VersionString);
+            Logic.Source = () => Read("logic.json"); Log.Write(App.Name + " " + Version + ", " + Environment.OSVersion.VersionString);
             var hub = new Hub(app.Dispatcher); hub.Orb.Rest(); Keys(hub);
-            tray = new System.Windows.Forms.NotifyIcon { Text = "Halo Pilot", Visible = true, Icon = new System.Drawing.Icon(Application.GetResourceStream(new Uri("pack://application:,,,/assets/halo.ico")).Stream) };
+            tray = new System.Windows.Forms.NotifyIcon { Text = App.Name, Visible = true, Icon = new System.Drawing.Icon(Application.GetResourceStream(new Uri("pack://application:,,,/assets/" + App.Icon)).Stream) };
             tray.MouseClick += (_, e) => { if (e.Button == System.Windows.Forms.MouseButtons.Left) Open(false); };
-            var m = new System.Windows.Forms.ContextMenuStrip(); m.Items.Add("Open Halo Pilot", null, (_, _) => Open(false)); var see = new System.Windows.Forms.ToolStripMenuItem("Live view", null, (_, _) => Eye(hub)); m.Items.Add(see); m.Opening += (_, _) => see.Checked = hub.Sees; m.Items.Add("My bots", null, (_, _) => Bots(null)); m.Items.Add("My routines", null, (_, _) => Routines(null)); m.Items.Add("What can I say?", null, (_, _) => Open(true)); m.Items.Add("Quit", null, (_, _) => Quit()); tray.ContextMenuStrip = m;
+            var m = new System.Windows.Forms.ContextMenuStrip(); m.Items.Add("Open " + App.Name, null, (_, _) => Open(false)); var see = new System.Windows.Forms.ToolStripMenuItem("Live view", null, (_, _) => Eye(hub)); m.Items.Add(see); m.Opening += (_, _) => see.Checked = hub.Sees; if (App.IsBot) m.Items.Add("My bots", null, (_, _) => Bots(null)); m.Items.Add("My routines", null, (_, _) => Routines(null)); m.Items.Add("What can I say?", null, (_, _) => Open(true)); m.Items.Add("Quit", null, (_, _) => Quit()); tray.ContextMenuStrip = m;
             new Thread(() => { while (wake.WaitOne()) app.Dispatcher.BeginInvoke(() => Open(false)); }) { IsBackground = true }.Start();
-            if (!args.Contains("--quiet")) Open(false);
+            new Thread(() => { leave.WaitOne(); app.Dispatcher.BeginInvoke(Quit); }) { IsBackground = true }.Start();
+            if (!args.Contains("--quiet")) Open(false); if (App.IsBot && !Testing) { if (App.OldStart()) WithWindows = true; Bot.Resume(); }
             if (Testing) new Thread(() => { int bad; try { bad = Test.Run(hub, app.Dispatcher); } catch (Exception e) { Test.Say("CRASH " + e); bad = 99; } Environment.Exit(bad > 0 ? 1 : 0); }) { IsBackground = true }.Start();
         };
         return app.Run();
     }
     public static void Quit() { if (tray != null) tray.Visible = false; Hub.On?.EndLive("Halo closes"); HaloBrowser.Leave(); Claude.Cool(); if (Hub.On?.Listening == true) Hub.On.Ears!.Dispose(); Application.Current.Shutdown(); }
-    public static void Open(bool learn) { Main_ ??= new MainWindow(Hub.On!); Main_.Show(); if (Main_.WindowState == WindowState.Minimized) Main_.WindowState = WindowState.Normal; Main_.Activate(); if (learn) { Main_.Tab(false); Main_.Learn(); } }
+    public static void Open(bool learn)
+    {
+        if (!App.IsBot) { Main_ ??= new MainWindow(Hub.On!); Main_.Show(); if (Main_.WindowState == WindowState.Minimized) Main_.WindowState = WindowState.Normal; Main_.Activate(); if (learn) { Main_.Tab(false); Main_.Learn(); } return; }
+        Main_ ??= new MainWindow(Hub.On!); if (Team == null) { Team = new BotWindow(Hub.On!); Team.Open(null); } else Team.Front(); if (learn) { Main_.Tab(false); Main_.Learn(); }
+    }
 
     /// <summary>The bots, one of them, or the form for a new one.</summary>
-    public static void Bots(Bot? b, bool fresh = false) { Team ??= new BotWindow(Hub.On!); Team.Open(b, fresh); } public static BotWindow? Team;
+    public static void Bots(Bot? b, bool fresh = false) { Main_ ??= new MainWindow(Hub.On!); Team ??= new BotWindow(Hub.On!); Team.Open(b, fresh); } public static BotWindow? Team;
     /// <summary>Whether the user is looking at the conversation with this bot.</summary>
     public static bool Watching(Bot b) => Application.Current.Dispatcher.Invoke(() => Team is { IsVisible: true, IsActive: true } m && m.WindowState != WindowState.Minimized && m.Shows(b));
     /// <summary>How many bots have something for the user, on the tab and at the clock.</summary>
-    public static void Mark() => Application.Current.Dispatcher.BeginInvoke(() => { int n = Bot.All.Count(b => b.State == Bot.Is.Needs || !b.Seen); if (tray != null) tray.Text = n == 0 ? "Halo Pilot" : $"Halo Pilot: {n} {(n == 1 ? "bot has" : "bots have")} something for you"; Main_?.Mark(n); Team?.Mark(n); });
+    public static void Mark() => Application.Current.Dispatcher.BeginInvoke(() => { int n = Bot.All.Count(b => b.State == Bot.Is.Needs || !b.Seen); if (tray != null) tray.Text = n == 0 ? App.Name : $"{App.Name}: {n} {(n == 1 ? "bot has" : "bots have")} something for you"; Main_?.Mark(n); Team?.Mark(n); });
     public static void Routines(Routine? r) { Open(false); Main_!.Tab(true, r); }
     /// <summary>Turns the live view on, or off.</summary>
     public static void Eye(Hub hub) { if (hub.Sees) { hub.EndLive("by a click"); return; } try { hub.GoLive(); } catch (Device.No e) { hub.Finish(null, e.Message, true, false); } }
@@ -61,7 +68,7 @@ public static class Program
     }
     static HwndSource? keep;
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    public static bool WithWindows { get { using var k = Registry.CurrentUser.OpenSubKey(RunKey); return k?.GetValue("HaloPilot") != null; } set { using var k = Registry.CurrentUser.CreateSubKey(RunKey); if (value) k.SetValue("HaloPilot", $"\"{Environment.ProcessPath}\" --quiet"); else k.DeleteValue("HaloPilot", false); } }
+    public static bool WithWindows { get { using var k = Registry.CurrentUser.OpenSubKey(RunKey); return k?.GetValue(App.Key) != null; } set { using var k = Registry.CurrentUser.CreateSubKey(RunKey); if (value) k.SetValue(App.Key, $"\"{Environment.ProcessPath}\" --quiet"); else k.DeleteValue(App.Key, false); } }
 }
 
 /// <summary>The window: on the left what to do now, on the right everything that can be said.</summary>
@@ -70,8 +77,8 @@ public sealed class MainWindow : Window
     readonly Hub hub; readonly TextBox find, task; readonly StackPanel list = new(); readonly CheckBox listen, view; readonly TextBlock status, better; readonly Border dot; readonly StackPanel setup = new() { Visibility = Visibility.Collapsed }; bool quiet;
     public MainWindow(Hub hub)
     {
-        this.hub = hub; Title = "Halo Pilot"; Width = 1040; Height = 760; MinWidth = 820; MinHeight = 600; Background = Look.White; FontFamily = Look.Font; WindowStartupLocation = WindowStartupLocation.CenterScreen; UseLayoutRounding = true; Icon = Look.Image("halo.ico");
-        var g = new Grid(); g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(400) }); g.ColumnDefinitions.Add(new ColumnDefinition()); Content = g;
+        this.hub = hub; Title = App.Name; Width = 1040; Height = 760; MinWidth = 820; MinHeight = 600; Background = Look.White; FontFamily = Look.Font; WindowStartupLocation = WindowStartupLocation.CenterScreen; UseLayoutRounding = true; Icon = Look.Image(App.Icon);
+        var g = root = new Grid(); g.ColumnDefinitions.Add(leftCol = new ColumnDefinition { Width = new GridLength(400) }); g.ColumnDefinitions.Add(new ColumnDefinition()); Content = g;
         var left = new StackPanel { Margin = new Thickness(32, 22, 32, 20) };
         left.Children.Add(new HaloRing(196) { HorizontalAlignment = HorizontalAlignment.Center });
         var h = Look.Text("What should I do?", 27, Look.Ink, true); h.TextAlignment = TextAlignment.Center; h.Margin = new Thickness(0, 0, 0, 4); left.Children.Add(h);
@@ -85,7 +92,7 @@ public sealed class MainWindow : Window
         var bar = new Border { Background = Look.Blue, Height = 4, CornerRadius = new CornerRadius(2), HorizontalAlignment = HorizontalAlignment.Left, Width = 0, Margin = new Thickness(0, 6, 0, 0) }; var mic = Look.Text("", 12.5, Look.Soft); heard = Look.Text("", 12.5, Look.Soft); heard.MaxHeight = 54;
         var change = Look.Button("Change", Look.White, Look.Ink, 14, () => { var l = Ear.Mics(); if (l.Count == 0) { mic.Text = "Windows shows no microphone"; return; } int at = Store.D.Mic == null ? -1 : l.FindIndex(x => x.Id == Store.D.Mic); Store.D.Mic = at + 1 < l.Count ? l[at + 1].Id : null; Store.Save(); if (hub.Ears == null) hub.Listen(true); else hub.Ears.Change(); }, "Change microphone");
         more.Children.Add(Row("Microphone", null, change, mic)); more.Children.Add(bar); more.Children.Add(heard);
-        var beat = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) }; beat.Tick += (_, _) => { if (!IsVisible || WindowState == WindowState.Minimized) return; var e = hub.Ears; bar.Width = e == null ? 0 : Math.Min(300, 300 * Math.Sqrt(Math.Min(1, e.Level * 2.2))); var now = e == null ? "Off" : !e.Ready || e.Mic.Length == 0 ? "Starting" : (Store.D.Mic == null ? "Chosen by Windows: " : "Chosen by you: ") + e.Mic; if (mic.Text != now) mic.Text = now;
+        var beat = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) }; beat.Tick += (_, _) => { if (!root.IsVisible || WindowState == WindowState.Minimized) return; var e = hub.Ears; bar.Width = e == null ? 0 : Math.Min(300, 300 * Math.Sqrt(Math.Min(1, e.Level * 2.2))); var now = e == null ? "Off" : !e.Ready || e.Mic.Length == 0 ? "Starting" : (Store.D.Mic == null ? "Chosen by Windows: " : "Chosen by you: ") + e.Mic; if (mic.Text != now) mic.Text = now;
             bool bad = e == null || e.Trouble.Length > 0; var how = e == null ? "Off. I hear nothing until you turn this on" : e.Trouble.Length > 0 ? e.Trouble : !e.Ready || !e.Hears ? "Starting" : "Listening in every program. Speech stays on this computer."; if (ears.Text != how) { ears.Text = how; ears.Foreground = bad ? Look.Red : Look.Soft; } }; beat.Start();
         hub.Heard_ += (t, how) => Dispatcher.BeginInvoke(() => heard.Text = $"Heard “{t}”: {how}");
         more.Children.Add(Row("Lower other sound when I say Halo", null, Look.Switch(Store.D.Dip, "Lower other sound when I say Halo", on => { Store.D.Dip = on; Store.Save(); })));
@@ -98,7 +105,7 @@ public sealed class MainWindow : Window
         var log = Look.Button("Copy the log", Brushes.Transparent, Look.Soft, 14, () => { try { Clipboard.SetText(Log.Text); status.Text = "Copied. Paste it to Claude"; } catch (System.Runtime.InteropServices.COMException) { } }); log.HorizontalAlignment = HorizontalAlignment.Center; log.Margin = new Thickness(0, 4, 0, 0); left.Children.Add(log);
         g.Children.Add(new ScrollViewer { Content = left, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false });
         var right = new DockPanel { Background = Look.Field }; Grid.SetColumn(right, 1); g.Children.Add(right);
-        var tabs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(22, 24, 28, 0) }; DockPanel.SetDock(tabs, Dock.Top); say = Look.Button("What you can say", Brushes.Transparent, Look.Ink, 18, () => Tab(false)); mine = Look.Button("My routines", Brushes.Transparent, Look.Ink, 18, () => Tab(true)); rules = Look.Button("Rules", Brushes.Transparent, Look.Ink, 18, () => Rules()); bots = Look.Button("Bots", Brushes.Transparent, Look.Ink, 18, () => Program.Bots(null)); tabs.Children.Add(say); tabs.Children.Add(bots); tabs.Children.Add(mine); tabs.Children.Add(rules); shops = Look.Button("Shops", Brushes.Transparent, Look.Ink, 18, Shops); tabs.Children.Add(shops); foreach (var t in new[] { say, bots, mine, rules, shops }) t.Padding = new Thickness(12, 8, 12, 8); logic = new LogicPanel(hub, list); shop = new ShopPanel(hub, list); right.Children.Add(tabs);
+        var tabs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(22, 24, 28, 0) }; DockPanel.SetDock(tabs, Dock.Top); say = Look.Button("What you can say", Brushes.Transparent, Look.Ink, 18, () => Tab(false)); mine = Look.Button("My routines", Brushes.Transparent, Look.Ink, 18, () => Tab(true)); rules = Look.Button("Rules", Brushes.Transparent, Look.Ink, 18, () => Rules()); bots = Look.Button("Bots", Brushes.Transparent, Look.Ink, 18, () => Program.Bots(null)); if (App.IsBot) tabs.Visibility = Visibility.Collapsed; tabs.Children.Add(say); /* Halo Pilot by itself has no bots. */ tabs.Children.Add(mine); tabs.Children.Add(rules); shops = Look.Button("Shops", Brushes.Transparent, Look.Ink, 18, Shops); tabs.Children.Add(shops); foreach (var t in new[] { say, bots, mine, rules, shops }) t.Padding = new Thickness(12, 8, 12, 8); logic = new LogicPanel(hub, list); shop = new ShopPanel(hub, list); right.Children.Add(tabs);
         var top = new StackPanel { Margin = new Thickness(28, 6, 28, 8) }; DockPanel.SetDock(top, Dock.Top); head = top; find = Look.Box(Look.Ink, Look.Ink, "Search commands"); find.TextChanged += (_, _) => Fill();
         top.Children.Add(new Border { Background = Look.White, CornerRadius = new CornerRadius(20), Padding = new Thickness(16, 8, 16, 8), Margin = new Thickness(0, 10, 0, 0), Child = Look.Hint(find, $"Search {hub.Skills.All.Count} commands, such as brightness", Look.Soft) }); right.Children.Add(top);
         right.Children.Add(scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(28, 0, 28, 20), Focusable = false }); Tab(false); Now_(); Program.Mark();
@@ -107,17 +114,17 @@ public sealed class MainWindow : Window
     readonly Button getIt; readonly TextBlock heard;
     static Border Card(UIElement c, Thickness pad, double r) => new() { Background = Look.Field, CornerRadius = new CornerRadius(r), Padding = pad, Margin = new Thickness(0, 0, 0, 12), Child = c };
     static UIElement Row(string head, string? sub, FrameworkElement end, TextBlock? line = null) { var d = new DockPanel { Margin = new Thickness(0, 7, 0, 7) }; DockPanel.SetDock(end, Dock.Right); end.Margin = new Thickness(12, 0, 0, 0); d.Children.Add(end); var s = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; s.Children.Add(Look.Text(head, 14.5, Look.Ink, true)); if (sub != null) s.Children.Add(Look.Text(sub, 12.5, Look.Soft)); if (line != null) s.Children.Add(line); d.Children.Add(s); return d; }
-    void Go() { var t = task.Text.Trim(); if (t.Length == 0) return; task.Clear(); WindowState = WindowState.Minimized; hub.Do(t, false); }
+    void Go() { var t = task.Text.Trim(); if (t.Length == 0) return; task.Clear(); Aside(); hub.Do(t, false); }
     void Now_()
     {
         quiet = true; listen.IsChecked = hub.Listening; view.IsChecked = hub.Sees; quiet = false; var c = Claude.Where() != null; dot.Background = c ? Look.Green : Look.Red; status.Text = c ? "Claude Code is ready" : "Claude Code is not set up"; setup.Visibility = c ? Visibility.Collapsed : Visibility.Visible;
         better.Text = Sharp.There ? "On. A large speech model hears names better" : Sharp.State.Length > 0 ? Sharp.State : "A large speech model, 488 MB, once"; getIt.Visibility = Sharp.There || Sharp.Loading ? Visibility.Collapsed : Visibility.Visible;
     }
     readonly Button say, bots, mine, rules, shops; readonly LogicPanel logic; readonly ShopPanel shop; /// <summary>Amazon, Walmart and Shopify.</summary>
-    public void Shops() { routines = false; editing = false; Light(shops); head.Visibility = Visibility.Collapsed; shop.Fill(); scroll.ScrollToTop(); }
+    public void Shops() { routines = false; editing = false; Light(shops); head.Visibility = Visibility.Collapsed; shop.Fill(); scroll.ScrollToTop(); Now("shops"); }
     bool pasting; Routine? changing, tried; List<string> trial = new();
     /// <summary>The rule lists.</summary>
-    public void Rules(string? name = null) { routines = false; editing = false; if (name != null) logic.Open(name); Light(rules); head.Visibility = Visibility.Collapsed; logic.Fill(); scroll.ScrollToTop(); }
+    public void Rules(string? name = null) { routines = false; editing = false; if (name != null) logic.Open(name); Light(rules); head.Visibility = Visibility.Collapsed; logic.Fill(); scroll.ScrollToTop(); Now("rules"); }
     public void Down(double by) => scroll.ScrollToVerticalOffset(by);
     public void Mark(int n) => ((TextBlock)bots.Content).Text = n == 0 ? "Bots" : $"Bots ({n})";
     void Light(Button b) { foreach (var x in new[] { say, bots, mine, rules, shops }) { x.Background = x == b ? Look.White : Brushes.Transparent; ((TextBlock)x.Content).Foreground = x == b ? Look.Ink : Look.Soft; } }
@@ -128,11 +135,13 @@ public sealed class MainWindow : Window
         hub.Work("Trying it without doing anything", stop => { var o = Paper.Try(r, c, DateTime.Now, q => hub.Question(q, CancellationToken.None), f => new RealWorld(hub, r, stop).Rows(f), (of, get, with) => new RealWorld(hub, r, stop).Shop(of, get, with)); Dispatcher.Invoke(() => { trial = o.Lines.Append((o.Good ? "It ends: " : "It got stuck: ") + o.End).ToList(); Mine(); }); return o.Good ? "It would work. Nothing was really done." : "It got stuck in the trial. Look at the last line."; });
     } readonly StackPanel head; readonly ScrollViewer scroll; bool routines, editing; Routine? open; Routine? sure;
     /// <summary>Out of the way, so that the work can be seen.</summary>
-    public void Aside() { if (IsVisible) WindowState = WindowState.Minimized; }
+    public void Aside() { if (App.IsBot) { if (Program.Team is { IsVisible: true } t) t.WindowState = WindowState.Minimized; } else if (IsVisible) WindowState = WindowState.Minimized; }
+    readonly Grid root; readonly ColumnDefinition leftCol; /// <summary>In Halo Bot, what this window holds is shown inside that one, one part at a time.</summary>
+    public event Action<string>? Part; public Grid Lend() { Content = null; return root; } void Now(string part) { leftCol.Width = App.IsBot ? new GridLength(part == "pilot" ? 372 : 0) : new GridLength(400); Part?.Invoke(part); }
     public void Tab(bool r, Routine? show = null)
     {
         routines = r; editing = false; sure = null; if (show != null) open = show; pasting = false; changing = null; Light(r ? mine : say);
-        head.Visibility = r ? Visibility.Collapsed : Visibility.Visible; if (r) Mine(); else Fill(); scroll.ScrollToTop();
+        head.Visibility = r ? Visibility.Collapsed : Visibility.Visible; if (r) Mine(); else Fill(); scroll.ScrollToTop(); Now(r ? "routines" : "pilot");
     }
     /// <summary>What Halo has learned.</summary>
     void Mine()
@@ -149,7 +158,7 @@ public sealed class MainWindow : Window
             var row = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) }; void Add(string t, Brush b, Brush f, Action a) { var x = Look.Button(t, b, f, 16, a, t + " " + r.Name); x.Margin = new Thickness(0, 0, 8, 4); row.Children.Add(x); }
             if (now) Add("Stop", Look.Red, Look.White, hub.Stop); else Add("Run", Look.Blue, Look.White, () => hub.Play(r, false)); Add(open == r ? "Hide steps" : "Steps", Look.Field, Look.Ink, () => { open = open == r ? null : r; Mine(); });
             Add(r.Own ? "In Halo's browser" : "On your desktop", Look.Field, Look.Ink, () => { r.Own = !r.Own; r.Save(); Mine(); }); Add("Try without doing", Look.Field, Look.Ink, () => { if (tried == r) { tried = null; Mine(); } else Try(r); }); Add("Change", Look.Field, Look.Ink, () => { changing = changing == r ? null : r; editing = changing != null; Mine(); });
-            Add(r.When.Length > 0 ? "Change time" : "Schedule", Look.Field, Look.Ink, () => Time(r, s)); if (!now) Add("For the phone", Look.Field, Look.Ink, () => { if (r.Bound() is { Length: > 0 } no) { hub.Finish(null, no, true, false); return; } var d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Halo"); Directory.CreateDirectory(d); var f = Path.Combine(d, Shelf.Name(r.Name) + ".halo"); File.WriteAllText(f, r.Pack()); if (!Program.Testing) System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{f}\"")?.Dispose(); hub.Finish(null, "Saved. Send this file to your phone and open it with Halo Pilot.", false, false); }); if (r.Allow.Count > 0) Add("Ask me again", Look.Field, Look.Ink, () => { r.Allow.Clear(); r.Save(); Mine(); });
+            Add(r.When.Length > 0 ? "Change time" : "Schedule", Look.Field, Look.Ink, () => Time(r, s)); if (!now) Add("For the phone", Look.Field, Look.Ink, () => { if (r.Bound() is { Length: > 0 } no) { hub.Finish(null, no, true, false); return; } var d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Halo"); Directory.CreateDirectory(d); var f = Path.Combine(d, Shelf.Name(r.Name) + ".halo"); File.WriteAllText(f, r.Pack()); if (!Program.Testing) System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{f}\"")?.Dispose(); hub.Finish(null, "Saved. Send this file to your phone and open it with Halo.", false, false); }); if (r.Allow.Count > 0) Add("Ask me again", Look.Field, Look.Ink, () => { r.Allow.Clear(); r.Save(); Mine(); });
             if (!now) Add(sure == r ? "Really delete it" : "Delete", sure == r ? Look.Red : Look.Field, sure == r ? Look.White : Look.Red, () => { if (sure == r) { r.Delete(); sure = null; } else sure = r; Mine(); }); s.Children.Add(row);
             if (changing == r) { var w = Look.Box(Look.Ink, Look.Ink, "What should be different"); void Go() { var x = w.Text.Trim(); if (x.Length < 4) return; if (Claude.Where() == null) { hub.Finish(null, "For that I need Claude Code once.", true, false); return; } changing = null; editing = false; hub.Work("Changing it", stop => { Lesson.Change(r, x, hub, stop).Save(); Dispatcher.BeginInvoke(() => { open = r; Mine(); }); return "Changed. Look at its steps."; }); } w.KeyDown += (_, e) => { if (e.Key == Key.Enter) Go(); }; var b = Look.Button("Change it", Look.Ink, Look.White, 16, Go); var d = new DockPanel { Margin = new Thickness(0, 8, 0, 2) }; DockPanel.SetDock(b, Dock.Right); d.Children.Add(b); d.Children.Add(new Border { Background = Look.Field, CornerRadius = new CornerRadius(16), Padding = new Thickness(12, 7, 12, 7), Margin = new Thickness(0, 0, 8, 0), Child = Look.Hint(w, "Skip orders under 5 units", Look.Soft) }); s.Children.Add(d); }
             if (r.Notes.Count > 0) { s.Children.Add(Look.Text("For you to look at, from the last run:", 13, Look.Red, true)); foreach (var x in r.Notes.Take(12)) s.Children.Add(Look.Text(x, 13, Look.Ink)); if (r.Notes.Count > 12) s.Children.Add(Look.Text($"and {r.Notes.Count - 12} more", 13, Look.Soft)); }
@@ -164,11 +173,11 @@ public sealed class MainWindow : Window
         var b = Look.Button("Paste and convert", Look.Ink, Look.White, 16, () => { string t = ""; try { t = Clipboard.GetText(); } catch (System.Runtime.InteropServices.COMException) { } if (!PowerAutomate.Is(t)) { no.Text = "I find no Power Automate steps in what was copied."; return; } var n = name.Text.Trim(); if (n.Length == 0) { no.Text = "Give it a name first."; return; } pasting = false; editing = false; From(t, n); }); b.HorizontalAlignment = HorizontalAlignment.Left; s.Children.Add(b); s.Children.Add(no);
         list.Children.Add(new Border { Background = Look.White, CornerRadius = new CornerRadius(16), Padding = new Thickness(18, 14, 18, 14), Margin = new Thickness(0, 8, 0, 4), Child = s });
     }
-    public void From(string text, string name) => hub.Work("Reading your flow", stop => { var r = Lesson.Paste(text, name, hub, stop); if (Routine.All.Any(x => x.Name == r.Name)) r.Name += " 2"; r.Save(); Dispatcher.BeginInvoke(() => Tab(true, r)); return $"Your flow is here now, with {Routine.Tell(r.Steps).Count} steps. Read them, then run it once while you watch."; });
+    public void From(string text, string name) => hub.Work("Reading your flow", stop => { var r = Lesson.Paste(text, name, hub, stop); if (Routine.All.Any(x => x.Name == r.Name)) r.Name += " 2"; r.Own = r.Web; r.Save(); Dispatcher.BeginInvoke(() => Tab(true, r)); return $"Your flow is here now, with {Routine.Tell(r.Steps).Count} steps. Read them, then run it once while you watch."; });
     void Time(Routine r, StackPanel s)
     {
         if (editing) return; editing = true; var t = Look.Box(Look.Ink, Look.Ink, "When"); t.Text = r.When; var no = Look.Text("Leave it empty for never. The computer has to be on and unlocked.", 12.5, Look.Soft);
-        void Save() { if (hub.Plan(r, t.Text)) { editing = false; Mine(); } else no.Text = "I don't understand that time. Try: every weekday at 9:30 am"; }
+        void Save() { if (hub.Plan(r, t.Text)) { editing = false; Mine(); } else no.Text = "I don't understand that time. Try: every hour, every 3 days at 9, every weekday at 9:30 am"; }
         var b = Look.Button("Save", Look.Ink, Look.White, 16, Save); var d = new DockPanel { Margin = new Thickness(0, 8, 0, 2) }; DockPanel.SetDock(b, Dock.Right); d.Children.Add(b); d.Children.Add(new Border { Background = Look.Field, CornerRadius = new CornerRadius(16), Padding = new Thickness(12, 7, 12, 7), Margin = new Thickness(0, 0, 8, 0), Child = Look.Hint(t, "every monday at 9 am", Look.Soft) });
         t.KeyDown += (_, e) => { if (e.Key == Key.Enter) Save(); }; s.Children.Add(d); s.Children.Add(no); t.Focus();
     }

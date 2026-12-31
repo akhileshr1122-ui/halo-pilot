@@ -5,6 +5,7 @@ concurrency: { group: windows, cancel-in-progress: true }
 jobs:
   windows:
     runs-on: windows-latest
+    strategy: { fail-fast: false, matrix: { include: [ { app: pilot, exe: HaloPilot, name: Halo Pilot, setup: Halo-Pilot-Setup, iss: setup.iss, pub: pub, flag: "" }, { app: bot, exe: HaloBot, name: Halo Bot, setup: Halo-Bot-Setup, iss: setup-bot.iss, pub: pubbot, flag: "-p:Bot=1" } ] } }
     timeout-minutes: 70
     defaults: { run: { shell: bash } }
     env: { HALO_VERSION: "0.1.${{ github.run_number }}", DOTNET_NOLOGO: "1", DOTNET_CLI_TELEMETRY_OPTOUT: "1" }
@@ -16,20 +17,21 @@ jobs:
           curl -sSfL --retry 3 -o ear.tbz $R/$N.tar.bz2 && tar xjf ear.tbz && for f in encoder.onnx decoder.onnx joiner.onnx tokens.txt; do cp $N/$f windows/ear/; done; curl -sSfL --retry 3 -o windows/ear/speech.onnx $R/silero_vad.onnx
           cd windows/ear; grep -E "ear/(encoder|decoder|joiner|speech|tokens)" ../../.github/ear.sha256 | sed 's#[^ ]*/ear/##' | sha256sum -c
       - name: Build
-        run: dotnet publish windows/HaloPilot.csproj -c Release -o pub -p:Version=$HALO_VERSION 2>&1 | grep -vE "warning" | sort -u | tee out/build.txt; test -f pub/HaloPilot.exe; cp -r windows/test/voice pub/voice; du -sh pub | tee -a out/build.txt
+        run: dotnet publish windows/HaloPilot.csproj -c Release -o ${{ matrix.pub }} ${{ matrix.flag }} -p:Version=$HALO_VERSION 2>&1 | grep -vE "warning" | sort -u | tee out/build.txt; test -f ${{ matrix.pub }}/${{ matrix.exe }}.exe; cp -r windows/test/voice ${{ matrix.pub }}/voice; du -sh ${{ matrix.pub }} | tee -a out/build.txt
       - name: Run on this Windows
         run: |
           pip install -q pillow; npm i -g @anthropic-ai/claude-code 2>&1 | tail -1; claude --version | tee -a out/build.txt
           reg add 'HKLM\SOFTWARE\Policies\Microsoft\Edge' //v HideFirstRunExperience //t REG_DWORD //d 1 //f; reg add 'HKLM\SOFTWARE\Policies\Microsoft\Edge' //v PasswordManagerEnabled //t REG_DWORD //d 0 //f
           export HALO_OUT="$(cygpath -w $PWD/out)" HALO_BIG=1 HALO_SHOPS=http://127.0.0.1:8098 ANTHROPIC_BASE_URL=http://127.0.0.1:8080 ANTHROPIC_API_KEY=test CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
           python windows/test/claude_win.py out/requests.jsonl > out/server.txt 2>&1 & python windows/test/shops_win.py > out/shops.txt 2>&1 & sleep 3
-          timeout 2400 pub/HaloPilot.exe --test > out/console.txt 2>&1; echo "exit $?" | tee -a out/test.txt; cp "$LOCALAPPDATA/HaloPilot/log.txt" out/log.txt || true; grep -E "FAIL|CRASH|windows:|logic" out/test.txt || true
+          [ ${{ matrix.app }} = bot ] && mkdir -p "$LOCALAPPDATA/HaloPilot/bots" && echo '{"Id":"0ld00001","Name":"Old one","Job":"From before"}' > "$LOCALAPPDATA/HaloPilot/bots/0ld00001.json"
+          timeout 2400 ${{ matrix.pub }}/${{ matrix.exe }}.exe --test > out/console.txt 2>&1; echo "exit $?" | tee -a out/test.txt; cp "$LOCALAPPDATA/${{ matrix.exe }}/log.txt" out/log.txt || true; grep -E "FAIL|CRASH|windows:|logic" out/test.txt || true
       - name: Installer
         if: always()
         run: |
           I="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"; [ -f "$I" ] || choco install innosetup -y --no-progress | tail -2
-          "$I" "windows\\setup.iss" | tail -2 && ls -la out/*.exe && (./out/Halo-Pilot-Setup.exe //VERYSILENT //SUPPRESSMSGBOXES && sleep 5 && ls "$LOCALAPPDATA/Programs/Halo Pilot/HaloPilot.exe" && echo "PASS the installer installs it" >> out/test.txt) || echo "FAIL the installer" >> out/test.txt
+          "$I" "windows\\${{ matrix.iss }}" | tail -2 && ls -la out/*.exe && (./out/${{ matrix.setup }}.exe //VERYSILENT //SUPPRESSMSGBOXES && sleep 5 && ls "$LOCALAPPDATA/Programs/${{ matrix.name }}/${{ matrix.exe }}.exe" && echo "PASS the installer installs it" >> out/test.txt) || echo "FAIL the installer" >> out/test.txt
       - name: Put the app and the pictures on a builds branch
         if: always()
         run: |
-          mkdir o; cp out/*.txt out/*.png out/*.jsonl o/ 2>/dev/null || true; [ -f out/Halo-Pilot-Setup.exe ] && split -b 90m out/Halo-Pilot-Setup.exe o/Halo-Pilot-Setup.exe.part- || true; cd o; git init -q -b builds-windows; git add -A; git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Build ${{ github.run_number }}"; git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" builds-windows
+          mkdir o; cp out/*.txt out/*.png out/*.jsonl o/ 2>/dev/null || true; [ -f out/${{ matrix.setup }}.exe ] && split -b 90m out/${{ matrix.setup }}.exe o/${{ matrix.setup }}.exe.part- || true; cd o; git init -q -b builds-${{ matrix.app == 'bot' && 'halobot' || 'windows' }}; git add -A; git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Build ${{ github.run_number }}"; git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" HEAD

@@ -7,11 +7,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>12</LangVersion>
-    <AssemblyName>HaloPilot</AssemblyName>
+    <AssemblyName Condition="'$(Bot)'==''">HaloPilot</AssemblyName><AssemblyName Condition="'$(Bot)'!=''">HaloBot</AssemblyName>
     <RootNamespace>HaloPilot</RootNamespace>
-    <ApplicationIcon>assets\halo.ico</ApplicationIcon>
+    <ApplicationIcon Condition="'$(Bot)'==''">assets\halo.ico</ApplicationIcon><ApplicationIcon Condition="'$(Bot)'!=''">assets\bot.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Product>Halo Pilot</Product><Company>Halo Apps</Company><Version>0.1.0</Version>
+    <Product Condition="'$(Bot)'==''">Halo Pilot</Product><Product Condition="'$(Bot)'!=''">Halo Bot</Product><Company>Halo Apps</Company><Version>0.1.0</Version>
     <DefineConstants>$(DefineConstants);WINDOWS</DefineConstants>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
@@ -26,7 +26,7 @@
   </ItemGroup>
   <ItemGroup>
     <Using Include="System.IO" /><Using Include="System.Net.Http" /><Using Remove="System.Windows.Forms" /><Using Remove="System.Drawing" />
-    <Resource Include="assets\*.png;assets\halo.ico" />
+    <Resource Include="assets\*.png;assets\halo.ico;assets\bot.ico" />
     <EmbeddedResource Include="skills.txt;pilot.txt;bot.txt;teach.txt;logic.txt;page.js;logic.json" LogicalName="%(Filename)%(Extension)" />
     <Content Include="ear\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

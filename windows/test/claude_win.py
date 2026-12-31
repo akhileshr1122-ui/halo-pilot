@@ -48,11 +48,25 @@ def lesson(users):
         {"do": "click", "at": {"kind": "button", "name": "Submit shipment"}, "risk": "send"}, {"do": "wait", "at": {"name": "Shipment sent for {po}"}}, {"do": "click", "at": {"kind": "link", "name": "All orders"}}]}, {"do": "say", "text": "All new orders are shipped."}]
     return {"name": "Ship orders", "says": ["ship my orders", "submit my purchase orders"], "sum": "Opens every new order, fills in the quantity, UPS Ground and the label, and submits it. Shipped orders are left alone.", "did": ["4501"], "steps": steps}
 
+def learned(users):
+    """Steps from what a bot did."""
+    first = users[0][0]; assert "never" not in first[:3]
+    if "open orders" not in first.lower().split("what was told")[0]: return {"stop": "Somebody has to choose the box each time."}
+    if not all(x in first for x in ("open the address http://127.0.0.1:8099", "<screen>", "Open purchase orders", "orders are new")): return {"stop": "The trace lacks something: " + first[-300:]}
+    return {"name": "Count new orders", "says": ["count the new orders"], "sum": "Counts the orders on the portal that are new.", "steps": [{"do": "web", "url": "http://127.0.0.1:8099/orders"}, {"do": "set", "as": "n", "value": "0"},
+        {"do": "each", "of": {"kind": "link", "like": "^PO (\\d+)$", "row": "New"}, "as": "po", "there": {"name": "Open purchase orders"}, "steps": [{"do": "set", "as": "n", "value": "{n} + 1"}]}, {"do": "say", "text": "{n} orders are new, counted without Claude."}]}
+
 def bot(users):
     first = users[0][0]; task = re.search(r"\n(?:TASK[^:\n]*|FROM BOT \w+): (.*)", first.split("It is ")[-1])[1].lower(); last, pic = users[-1]; every = "\n".join(u for u, _ in users); n = len(users)
     step = lambda do, say, **k: {"do": do, "say": say, **k}; url = "http://127.0.0.1:8099"
     if "YOUR JOB: " not in first or "THE USER'S RULES:" not in first: return step("stop", "Something is missing in the message")
     if "USER SAYS NOW: only 5" in last: return step("done", "Okay, only 5.")
+    if "YOU BEGAN THIS TASK ALREADY" in first and "never send it again on a guess" in first: return step("done", "Went on, and looked for 4502 first." if "PO 4502" in first and "Filled in the form" in first else "Something is missing")
+    if "two tabs" in task:
+        if n == 1: return step("web", "Opening the orders", url=url + "/orders")
+        if n == 2: return step("web", "Opening the invoices beside it", url=url + "/files", new=True)
+        if n == 3: return step("tab", "Going back to the orders", to=1) if "Your tabs: 1" in last and "Invoices" in last else step("stop", "There are no two tabs: " + last[:200])
+        return step("done", "Two tabs work." if "Open purchase orders" in last else "Wrong tab")
     if "open orders" in task:
         if n == 1: return step("web", "Opening the open orders", url=url + "/orders")
         if "password box" in last: return step("signin", "The portal wants a sign-in")
@@ -78,6 +92,7 @@ def bot(users):
 
 def play(users):
     if users[0][0].startswith("YOUR NAME: "): return bot(users)
+    if users[0][0].startswith("BOT\n"): return learned(users)
     if users[0][0].startswith(("LESSON", "REPAIR")): return lesson(users)
     if users[0][0].startswith("CHANGE"): return change(users)
     if users[0][0].startswith("POWER AUTOMATE"): return power(users)

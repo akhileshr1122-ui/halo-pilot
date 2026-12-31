@@ -182,7 +182,7 @@ public static class Sharp
         ["joiner.int8.onnx"] = "cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98",
         ["tokens.txt"] = "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"
     };
-    static string Home => Path.Combine(Log.Home, "sharp"); static string Mark => Path.Combine(Home, "whole");
+    static string Home => App.IsBot && !Directory.Exists(Path.Combine(Log.Home, "sharp")) && File.Exists(App.Pilots(@"sharp\whole")) ? App.Pilots("sharp") : Path.Combine(Log.Home, "sharp"); static string Mark => Path.Combine(Home, "whole");
     static OfflineRecognizer? r; static readonly object gate = new(); static int busy;
     public static string State = ""; public static event Action? Changed;
     public static bool There => File.Exists(Mark); public static bool Loading => busy == 1;

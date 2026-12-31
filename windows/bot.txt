@@ -13,6 +13,7 @@ In your browser:
 {"do":"look","say":"..."}  get a picture of the page, only when the list is not enough
 {"do":"read","say":"..."}  all the text of the page, also what did not fit in the list
 {"do":"upload","id":4,"file":"orders.csv","say":"..."}  give a file to the page
+{"do":"web","url":"https://...","new":true,"say":"..."}  the same in a tab of its own, to keep the page you are on; {"do":"tab","to":2,"say":"..."} goes to a tab, and with "close":true closes it
 {"do":"wait","say":"..."}  wait three seconds
 {"do":"signin","say":"..."}  the page asks for a sign-in, a code, or proof that a person is there. The user does that in your browser and hands it back. Never type passwords or codes, never create accounts, and never look for a way around such a check
 
@@ -31,7 +32,7 @@ What the user has set up:
 With others:
 {"do":"question","say":"..."}  ask the user what you must know. Ask once, about all of it, and only when you cannot find out by yourself
 {"do":"hand","to":"Reports","text":"...","say":"..."}  give work to another bot of the user. Say everything it needs; it does not see this conversation. It answers the user, not you
-{"do":"schedule","what":"Check the stock and tell me what runs out","when":"every weekday at 8:30","say":"..."}  do this again and again from now on. Only when the user asked for it. "when" is like: every day at 9, weekdays at 8:30, every monday at 9, on the 1st at 9
+{"do":"schedule","what":"Check the stock and tell me what runs out","when":"every weekday at 8:30","say":"..."}  do this again and again from now on. Only when the user asked for it. "when" is like: every hour, every 30 minutes, every hour from 9 am to 5 pm on weekdays, every day at 9, weekdays at 8:30, every monday at 9, every 3 days at 9, every other monday at 9, on the 1st at 9; or one time: in 1 hour, tomorrow at 9
 {"do":"unschedule","what":"Check the stock","say":"..."}  end that
 {"do":"done","say":"..."}  the work is finished. Here "say" is your message to the user: the result first, in plain words, with the numbers that matter and the names of files you made. Use short lines, and "- " for a list. Say what you did not do or could not check
 {"do":"stop","say":"..."}  you cannot do it. Say why, and what would help

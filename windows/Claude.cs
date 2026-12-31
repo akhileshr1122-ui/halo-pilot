@@ -11,7 +11,9 @@ namespace HaloPilot;
 public sealed class Claude : IDisposable
 {
     public sealed class Problem : Exception { public Problem(string m) : base(m) { } }
-    public const string Fast = "claude-haiku-5-5", Careful = "claude-sonnet-5-6";
+    public const string Fast = "claude-haiku-5-5", Careful = "claude-sonnet-5-6", Strong = "claude-opus-5-6";
+    /// <summary>For whom it works: that is how its use is counted.</summary>
+    public string Who = App.IsBot ? "This computer" : "Halo Pilot"; Usage.Sum counted = new(); static bool shown;
     static string? found;
 
     /// <summary>Where Claude Code is, or null.</summary>
@@ -33,7 +35,7 @@ public sealed class Claude : IDisposable
     Claude(string model, string? effort = null, string prompt = "pilot.txt")
     {
         this.model = model;
-        var exe = Where() ?? throw new Problem("Claude Code is not on this computer yet. Open Halo Pilot to set it up.");
+        var exe = Where() ?? throw new Problem("Claude Code is not on this computer yet. Open Halo to set it up.");
         var text = Program.Read(prompt);
         Directory.CreateDirectory(Path.Combine(Log.Home, "empty"));
         var file = Path.Combine(Log.Home, prompt[..^4] + "-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..12] + ".txt");
@@ -68,7 +70,7 @@ public sealed class Claude : IDisposable
         try
         {
             // An answer that nobody waited for any more comes first.
-            for (; owed > 0; owed--) for (var until = Environment.TickCount64 + 20_000; ;) { if (Environment.TickCount64 > until || !lines.TryTake(out var o, 20_000, stop) || o == null) { Dispose(); throw new Problem("Claude did not come back. Try again."); } if (o.Contains("\"type\":\"result\"")) break; }
+            for (; owed > 0; owed--) for (var until = Environment.TickCount64 + 20_000; ;) { if (Environment.TickCount64 > until || !lines.TryTake(out var o, 20_000, stop) || o == null) { Dispose(); throw new Problem("Claude did not come back. Try again."); } if (o.Contains("\"type\":\"result\"")) { try { if (JsonNode.Parse(o) is { } late) Usage.Add(Who, model, Usage.Read(late, ref counted)); } catch (JsonException) { } break; } }
             cutting = false; Used = true;
             var m = new JsonObject { ["type"] = "user", ["message"] = new JsonObject { ["role"] = "user", ["content"] = content.DeepClone() } };
             Send(m); waits = true;
@@ -77,7 +79,9 @@ public sealed class Claude : IDisposable
                 if (!lines.TryTake(out var l, 150_000, stop)) { Dispose(); throw new Problem("Claude took too long. Try again."); }
                 if (l == null) { Thread.Sleep(200); lines.Add(null); lock (err) throw new Problem(Explain(err.ToString())); }
                 JsonNode? e; try { e = JsonNode.Parse(l); } catch (JsonException) { continue; }
+                if ((string?)e?["type"] == "rate_limit_event") { Usage.Limit(e!); continue; }
                 if ((string?)e?["type"] != "result") continue;
+                if (!shown) { shown = true; Log.Write("claude: counts " + (e["modelUsage"] ?? e["usage"])?.ToJsonString()); } Usage.Add(Who, model, Usage.Read(e, ref counted));
                 waits = false; var r = e["result"]?.ToString() ?? "";
                 // The user said something else meanwhile: what there is so far is of no use.
                 if (cutting && (e["is_error"]?.GetValue<bool>() == true || (string?)e["subtype"] != "success")) return "";

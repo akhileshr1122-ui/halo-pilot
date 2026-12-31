@@ -81,6 +81,8 @@ public sealed class Routine
         void Look(JsonNode? n) { if (n is JsonArray a) foreach (var x in a) Look(x); else if (n is JsonObject o) { if (S(o, "do") == "decide" && Logic.Named(S(o, "logic")) is { } l && !logic.Contains(l)) logic.Add(l); if (S(o, "do") == "map" && Tables.Find(S(o, "table")) is { } t && !tables.Contains(t)) tables.Add(t); foreach (var x in o) Look(x.Value); } }
         Look(Steps); if (Tables.Find("Holidays") is { } h) tables.Add(h); return JsonSerializer.Serialize(new { halo = 1, routine = new { Name, Sum, Says, Steps, Allow, Done, When }, logic, tables }, O);
     }
+    /// <summary>It works on web pages only, so it can run in Halo's browser, beside the user, and in a bot.</summary>
+    public bool Web { get { var t = Steps.ToJsonString(); return t.Contains("\"do\":\"web\"") && !t.Contains("\"do\":\"open\""); } }
     /// <summary>What only works on the computer, or "".</summary>
     public string Bound() { var t = Steps.ToJsonString(); return t.Contains("\"do\":\"open\"") ? "It opens programs on this computer." : t.Contains("\"do\":\"shop\"") ? "It asks a connected shop, and the phone has no shops yet." : Regex.IsMatch(t, @"""file"":""(?:[A-Za-z]:|~|%)") ? "It uses files on this computer." : ""; }
     public void Delete() { lock (gate) { _ = All; all!.Remove(this); if (file != null) File.Delete(file); Copies.Delete(Name); } }
@@ -214,7 +216,45 @@ public static class Times
     }
 
     /// <summary>The next time for "every monday at 9", "weekdays at 8:30", "every day at 5 pm", "on the 1st at 9"; null when these words say no time.</summary>
-    public static DateTime? Next(string when, DateTime after)
+    public static DateTime? Next(string when, DateTime after) => Next(when, after, null);
+    static readonly Dictionary<string, string> Numbers = new() { ["one"] = "1", ["two"] = "2", ["three"] = "3", ["four"] = "4", ["five"] = "5", ["six"] = "6", ["seven"] = "7", ["eight"] = "8", ["ten"] = "10", ["twelve"] = "12", ["fifteen"] = "15", ["twenty"] = "20", ["thirty"] = "30", ["other"] = "2", ["second"] = "2", ["couple of"] = "2" };
+    static string Say(string when)
+    {
+        var t = Regex.Replace(Regex.Replace(when.ToLowerInvariant(), @"(?<=[ap])\.(?=m)|(?<=m)\.|,", " "), @"\s+", " ").Trim().TrimEnd('.'); t = Regex.Replace(t, @"\b([ap]) m\b", "$1m");
+        t = Regex.Replace(t, @"\bhalf an hour\b|\bhalf hour\b", "30 minutes"); t = Regex.Replace(t, @"\ban hour and a half\b", "90 minutes"); t = Regex.Replace(t, @"\bhourly\b", "every hour"); t = Regex.Replace(t, @"\b(" + string.Join('|', Numbers.Keys) + @")\b(?= (?:min|hour|hr|day|week|mon|tue|wed|thu|fri|sat|sun))", m => Numbers[m.Value]);
+        return Regex.Replace(t, @"\b(?:a|an) (?=(?:min|hour|hr|day|week))", "1 ");
+    }
+    static readonly Regex Later = new(@"^(?:once )?(?:in|after) (\d{1,3}) ?(minutes?|mins?|hours?|hrs?|days?|weeks?)(?: from now)?$|^(\d{1,3}) ?(minutes?|mins?|hours?|hrs?|days?|weeks?) from now$"), Each = new(@"^(?:check |again )?(?:every|each) (?:(\d{1,3}) ?)?(minutes?|mins?|hours?|hrs?|days?|weeks?|mon(?:days?)?|tue(?:s(?:days?)?)?|wed(?:nesdays?)?|thu(?:rs(?:days?)?)?|fri(?:days?)?|sat(?:urdays?)?|sun(?:days?)?)\b(.*)$");
+    static TimeSpan Long(int n, string unit) => unit[0] switch { 'm' => TimeSpan.FromMinutes(n), 'h' => TimeSpan.FromHours(n), 'd' => TimeSpan.FromDays(n), _ => TimeSpan.FromDays(7 * n) };
+    static TimeSpan? Clock(string t) { var c = Regex.Match(t, @"\b(?:at |around )?(\d{1,2})(?::(\d\d))? ?(am|pm)?\s*$"); if (!c.Success) return Regex.IsMatch(t, @"\bnoon$") ? TimeSpan.FromHours(12) : null; int h = int.Parse(c.Groups[1].Value), m = c.Groups[2].Success ? int.Parse(c.Groups[2].Value) : 0; var a = c.Groups[3].Value; if (a.Length > 0 && h is < 1 or > 12 && a.Length > 0) return null; if (a == "pm" && h < 12) h += 12; if (a == "am" && h == 12) h = 0; return h > 23 || m > 59 ? null : new TimeSpan(h, m, 0); }
+    static HashSet<DayOfWeek> On(string t) { var d = Days.Where(d => Regex.IsMatch(t, $@"\b{d[..3]}(?:{d[3..]})?s?\b")).Select(d => (DayOfWeek)Array.IndexOf(Days, d)).ToHashSet(); if (Regex.IsMatch(t, @"\bweekdays?\b|\bworking days?\b")) for (int i = 1; i < 6; i++) d.Add((DayOfWeek)i); return d; }
+    /// <summary>It happens one time only: "in 1 hour", "tomorrow at 9", "on 2027-01-15 at 9".</summary>
+    public static bool Once(string when) { var t = Say(when); return Later.IsMatch(t) || Regex.IsMatch(t, @"^(?:once |on )?(?:today|tonight|tomorrow|next [a-z]+day|\d{4}-\d\d-\d\d)\b"); }
+    /// <summary>`last` is when it was due before: "every 3 days" counts from there. After a long time without the computer it goes on from now.</summary>
+    public static DateTime? Next(string when, DateTime after, DateTime? last)
+    {
+        var t = Say(when); if (t.Length == 0) return null; if (Later.Match(t) is { Success: true } l) { if (last != null) return null; int n = int.Parse(l.Groups[1].Success ? l.Groups[1].Value : l.Groups[3].Value); return n == 0 ? null : after + Long(n, l.Groups[2].Success ? l.Groups[2].Value : l.Groups[4].Value); }
+        if (Once(t)) { if (last != null || Clock(Regex.Replace(t, @"\d{4}-\d\d-\d\d", "")) is not { } c) return null; var day = Regex.Match(t, @"\d{4}-\d\d-\d\d") is { Success: true } iso ? DateTime.TryParseExact(iso.Value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var p) ? p : (DateTime?)null : t.Contains("tomorrow") ? after.Date.AddDays(1) : Regex.Match(t, @"\bnext ([a-z]+day)\b") is { Success: true } nd ? Array.IndexOf(Days, nd.Groups[1].Value) is >= 0 and var k ? after.Date.AddDays(((k - (int)after.DayOfWeek + 6) % 7) + 1) : null : after.Date; return day + c is { } d && d > after ? d : null; }
+        if (Each.Match(t) is { Success: true } e)
+        {
+            int n = e.Groups[1].Success ? int.Parse(e.Groups[1].Value) : 1; var unit = e.Groups[2].Value; if (unit.Length > 3) unit = unit[..3]; var rest = e.Groups[3].Value.Trim(); if (n == 0) return null;
+            if (unit is "min" or "hou" or "hrs" or "hr")
+            {
+                var step = Long(n, unit); if (step < TimeSpan.FromMinutes(5)) return null; var w = Regex.Match(rest, @"(?:from|between) (.+?) (?:to|and|until|till|-) (\d{1,2}(?::\d\d)? ?(?:am|pm)?|noon)"); TimeSpan? a = null, b = null; if (w.Success) { a = Clock(w.Groups[1].Value); b = Clock(w.Groups[2].Value); if (a == null || b == null || b <= a) return null; } var days = On(w.Success ? rest.Remove(w.Index, w.Length) : rest); if (!w.Success && days.Count == 0 && rest.Length > 0) return null;
+                bool Fits(DateTime d) => (days.Count == 0 || days.Contains(d.DayOfWeek)) && (a == null || d.TimeOfDay >= a && d.TimeOfDay <= b); var x = (last ?? after) + step; while (x <= after) x += step; for (int i = 0; i < 5000 && !Fits(x); i++) { if (a != null && (x.TimeOfDay > b || days.Count > 0 && !days.Contains(x.DayOfWeek))) x = x.Date.AddDays(1) + a.Value; else if (a != null && x.TimeOfDay < a) x = x.Date + a.Value; else x += step; } return Fits(x) ? x : null;
+            }
+            if (n > 1)
+            {
+                // "Every 3 days at 9", "every 2 weeks on monday at 9", "every other monday at 9".
+                HashSet<DayOfWeek> on = new(); if (unit is not ("day" or "wee")) on = new() { (DayOfWeek)Array.FindIndex(Days, d => d.StartsWith(unit)) }; foreach (var d in On(rest)) on.Add(d); if (on.Count > 1 || unit == "day" && on.Count > 0) return null; var c = Clock(rest); if (c == null && rest.Length > 0) return null; int gap = unit == "day" ? n : 7 * n;
+                if (last is { } z) { var y = z.Date.AddDays(gap) + (c ?? z.TimeOfDay); while (y <= after) y = y.AddDays(gap); return y; }
+                if (c == null) return after.AddDays(gap); for (int i = 0; i < 8; i++) { var y = after.Date.AddDays(i) + c.Value; if (y > after && (on.Count == 0 || on.Contains(y.DayOfWeek))) return y; } return null;
+            }
+            if (unit == "wee" && On(rest).Count == 0) { var c = Clock(rest); if (c == null && rest.Length > 0) return null; if (last is { } z) { var y = z; while (y <= after) y = y.AddDays(7); return y; } return c == null ? after.AddDays(7) : after.Date + c > after ? after.Date + c : after.Date.AddDays(1) + c; }
+        }
+        return Fixed(t, after);
+    }
+    static DateTime? Fixed(string when, DateTime after)
     {
         var t = Regex.Replace(when.ToLowerInvariant(), @"[,.]", " ").Trim(); if (t.Length == 0) return null;
         var c = Regex.Match(t, @"\b(?:at |around )?(\d{1,2})(?::(\d\d))? ?(am|pm|a m|p m)?\s*$"); if (!c.Success && !t.Contains("noon")) return null;
@@ -222,8 +262,8 @@ public static class Times
         if (ap.StartsWith("p") && h < 12) h += 12; if (ap.StartsWith("a") && h == 12) h = 0; if (h > 23 || m > 59) return null;
         var head = c.Success ? t[..c.Index] : t; var days = Days.Where(d => Regex.IsMatch(head, $@"\b{d[..3]}(?:{d[3..]})?s?\b")).Select(d => (DayOfWeek)Array.IndexOf(Days, d)).ToHashSet();
         if (Regex.IsMatch(head, @"\bweekdays?\b|\bworking days?\b")) for (int i = 1; i < 6; i++) days.Add((DayOfWeek)i);
-        var month = Regex.Match(head, @"\b(\d{1,2})(?:st|nd|rd|th)\b"); int? on = month.Success ? int.Parse(month.Groups[1].Value) : null;
-        if (days.Count == 0 && on == null && !Regex.IsMatch(head, @"\b(?:every ?day|daily|each day|every morning|every evening|every night)\b")) return null;
+        if (Regex.IsMatch(head, @"\b(?:every month|monthly)\b") && !Regex.IsMatch(head, @"\d(?:st|nd|rd|th)\b")) head += " 1st "; var month = Regex.Match(head, @"\b(\d{1,2})(?:st|nd|rd|th)\b"); int? on = month.Success ? int.Parse(month.Groups[1].Value) : null;
+        if (days.Count == 0 && on == null && !Regex.IsMatch(head, @"\b(?:every ?day|daily|each day|every morning|every evening|every night|every month|monthly)\b")) return null;
         for (int i = 0; i < 400; i++) { var d = after.Date.AddDays(i).AddHours(h).AddMinutes(m); if (d <= after) continue; if (on != null ? d.Day == Math.Min(on.Value, DateTime.DaysInMonth(d.Year, d.Month)) : days.Count == 0 || days.Contains(d.DayOfWeek)) return d; }
         return null;
     }

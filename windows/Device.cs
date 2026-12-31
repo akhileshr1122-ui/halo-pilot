@@ -164,7 +164,7 @@ public sealed class Ducker
 public static class Log
 {
     static readonly LinkedList<string> all = new();
-    public static readonly string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HaloPilot");
+    public static readonly string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), App.Key);
     public static void Write(string s)
     {
         s = DateTime.Now.ToString("HH:mm:ss.fff ", CultureInfo.InvariantCulture) + s.Replace("\r", "").Replace("\n", " ⏎ ");
