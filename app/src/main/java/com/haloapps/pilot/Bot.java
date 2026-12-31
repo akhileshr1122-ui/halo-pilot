@@ -120,7 +120,7 @@ final class Bot {
     /** What was under way when the app was closed goes on. */
     static void resume() { for (Bot b : all()) { Map<String, Object> u = b.under; if (u == null || run() != null && run().bot == b) continue; b.say("step", "Going on where I was stopped", false); order(new Order(b, Json.s(u, "Who"), Json.s(u, "Text"), 0, Json.s(u, "Plan"), null, u, Json.s(u, "Auto"))); } }
     /** Work that another device could not go on with. */
-    void take(Map<String, Object> w) { say("step", (BotRun.did(w).isEmpty() ? "" : "Going on ") + (BotRun.did(w).isEmpty() ? "The phone does it" : "on the phone"), false); order(new Order(this, Json.s(w, "Who"), Json.s(w, "Text"), 0, Json.s(w, "Plan"), null, w, Json.s(w, "Auto"))); }
+    void take(Map<String, Object> w) { say("step", BotRun.did(w).isEmpty() ? "The phone does it" : "The phone goes on with it", false); order(new Order(this, Json.s(w, "Who"), Json.s(w, "Text"), 0, Json.s(w, "Plan"), null, w, Json.s(w, "Auto"))); }
 
     /** Planned work that is due. When the laptop is on, it goes first: the phone only does what nobody took after two minutes. */
     static void tick(LocalDateTime t) {
