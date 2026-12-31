@@ -4,6 +4,9 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using Border = System.Windows.Controls.Border;
+using Button = System.Windows.Controls.Button;
+using ScrollViewer = System.Windows.Controls.ScrollViewer;
 
 namespace HaloPilot;
 
