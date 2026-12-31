@@ -33,8 +33,8 @@ public final class BotActivity extends Activity {
     private Ui ui; private FrameLayout root; private Page page = Page.LIST; private Bot bot; private String drawn = "", draft = ""; private int shape = -1, span = 7; private EditText write; private final Runnable fresh = this::fresh;
 
     @Override protected void onCreate(Bundle b) {
-        super.onCreate(b); BotLink.open(this); ui = new Ui(this); root = new FrameLayout(this); root.setBackgroundColor(BACK); getWindow().setDecorFitsSystemWindows(false); getWindow().getInsetsController().setSystemBarsAppearance(0, android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
-        root.setOnApplyWindowInsetsListener((v, i) -> { android.graphics.Insets in = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime()); v.setPadding(in.left, in.top, in.right, in.bottom); return WindowInsets.CONSUMED; }); setContentView(root);
+        super.onCreate(b); BotLink.open(this); ui = new Ui(this); root = new FrameLayout(this); root.setBackgroundColor(BACK); getWindow().setDecorFitsSystemWindows(false);
+        root.setOnApplyWindowInsetsListener((v, i) -> { android.graphics.Insets in = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime()); v.setPadding(in.left, in.top, in.right, in.bottom); return WindowInsets.CONSUMED; }); setContentView(root); getWindow().getInsetsController().setSystemBarsAppearance(0, android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
         getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::back); if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) requestPermissions(new String[] {android.Manifest.permission.POST_NOTIFICATIONS}, 1); wants(getIntent());
     }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); wants(i); }
