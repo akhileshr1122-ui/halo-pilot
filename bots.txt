@@ -1,0 +1,94 @@
+8096
+8378
+PASS the release build has all its parts
+Performing Streamed Install
+Success
+PASS Halo Bot installs
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.haloapps.bot/com.haloapps.pilot.BotActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.haloapps.bot/com.haloapps.pilot.BotActivity
+TotalTime: 2163
+WaitTime: 2166
+Complete
+PASS asks to sign in first
+press Continue without signing in at 540 2025
+press Do this later at 540 2145
+PASS then an AI, then Halo Pilot
+press Do this later at 540 2145
+PASS and then the bots
+PASS one icon
+--- a first bot
+press New bot at 539 1142
+press Name, like Orders at 540 1035
+press What is its job? at 540 1171
+press Make it at 540 1376
+PASS the bot is made
+PASS says that Claude is missing
+--- Claude
+press Back at 84 215
+press This phone at 539 2181
+Starting the helper...
+Asking Claude a test question...
+
+Claude: I am ready.
+
+READY (0.1 s). Go back to Halo Pilot.
+PASS the helper serves two apps
+PASS Claude is connected
+--- work
+press Details of Orders at 993 214
+press Asks me first at 540 1693
+PASS a bot can be told to ask first
+PASS asks before it sends
+PASS nothing went out before
+press Allow once at 306 1690
+PASS sends it after the yes
+PASS with the name
+PASS sees a page that nobody looks at
+PASS asks
+press Your answer at 466 2190
+press Send at 985 1410
+PASS takes the answer that is typed
+PASS wants a sign-in, and types no password
+press Open the browser at 540 1795
+press I'm done at 540 2163
+PASS goes on after the sign-in
+--- by itself
+press Details of Orders at 993 214
+press Add a routine at 540 978
+press What should it do? at 540 1117
+press Every hour at 217 1248
+press Add it at 540 1963
+PASS every hour, with a tap
+PASS Android wakes it when it is due
+--- the laptop
+press Back at 84 220
+press Back at 84 215
+press Devices at 201 2181
+press Continue with Google at 540 866
+PASS goes to the sign-in page
+PASS comes back signed in
+PASS the bot is on the laptop's side
+PASS a bot from the laptop is here
+PASS a question from the laptop rings on the phone
+press Allow once at 306 683
+PASS answered from the phone
+--- a browser for each bot
+PASS one bot is in an account
+PASS another bot in another, on the same site
+PASS the first is still in its own
+PASS one can use the sign-ins of another, when the user wants that
+press Details of Reports at 993 214
+PASS a deleted bot takes its sign-ins along
+--- the laptop goes off, the phone's screen is dark
+PASS the phone takes the work over, with its screen off
+PASS goes on where the laptop was, and sends nothing twice
+PASS and the laptop will know
+press Back at 84 215
+press Claude usage at 878 2181
+PASS who is signed in with an AI goes on to Halo Pilot
+PASS the password never went to Claude
+PASS nor to the server
+PASS the sign-in is locked
+PASS no crash

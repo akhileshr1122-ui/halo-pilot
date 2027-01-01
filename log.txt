@@ -1,0 +1,20 @@
+01-01 21:24:26.516 I/halo    ( 2606): sync: takes “Ship 4502” of Orders
+01-01 21:24:26.519 I/halo    ( 2606): bot: Orders begins: Ship 4502
+01-01 21:24:26.786 I/halo    ( 2606): bot: browser of 671906c9
+01-01 21:24:26.985 I/halo    ( 2606): bot: Orders step 1 after 85 ms: {"do": "done", "say": "Went on, and looked for 4502 first"}
+01-01 21:24:26.986 I/halo    ( 2606): bot: Orders ends: Went on, and looked for 4502 first
+01-01 21:24:32.395 I/halo    ( 2606): at Back @ 84 215
+01-01 21:24:32.395 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:24:32.395 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:24:32.395 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:24:36.894 I/halo    ( 2606): at New bot @ 976 228
+01-01 21:24:36.894 I/halo    ( 2606): at Orders. Went on, and looked for 4502 first @ 540 423
+01-01 21:24:36.894 I/halo    ( 2606): at Devices @ 201 2181
+01-01 21:24:36.894 I/halo    ( 2606): at This phone @ 539 2181
+01-01 21:24:36.894 I/halo    ( 2606): at Claude usage @ 878 2181
+01-01 21:24:40.246 I/halo    ( 2606): at Back @ 84 220
+01-01 21:24:40.246 I/halo    ( 2606): at Today @ 134 489
+01-01 21:24:40.249 I/halo    ( 2606): at 7 days @ 334 489
+01-01 21:24:40.249 I/halo    ( 2606): at 30 days @ 550 489
+01-01 21:24:42.548 I/halo    ( 2606): at Set it up @ 540 1995
+01-01 21:24:42.548 I/halo    ( 2606): at Do this later @ 540 2145

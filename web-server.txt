@@ -1,0 +1,4 @@
+GET /form None None
+GET /favicon.ico http://10.0.2.2:8090/form None
+POST {'name': ['Asha']}
+GET / None None

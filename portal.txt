@@ -1,0 +1,13 @@
+GET /orders
+GET /favicon.ico
+POST /login
+GET /orders
+GET /favicon.ico
+GET /account
+GET /favicon.ico
+GET /account
+GET /favicon.ico
+GET /account
+GET /favicon.ico
+GET /account
+GET /favicon.ico

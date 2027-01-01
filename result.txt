@@ -1,0 +1,41 @@
+PASS the release build has all its parts
+PASS Halo Bot installs
+PASS asks to sign in first
+PASS then an AI, then Halo Pilot
+PASS and then the bots
+PASS one icon
+PASS the bot is made
+PASS says that Claude is missing
+PASS the helper serves two apps
+PASS Claude is connected
+PASS a bot can be told to ask first
+PASS asks before it sends
+PASS nothing went out before
+PASS sends it after the yes
+PASS with the name
+PASS sees a page that nobody looks at
+PASS asks
+PASS takes the answer that is typed
+PASS wants a sign-in, and types no password
+PASS goes on after the sign-in
+PASS every hour, with a tap
+PASS Android wakes it when it is due
+PASS goes to the sign-in page
+PASS comes back signed in
+PASS the bot is on the laptop's side
+PASS a bot from the laptop is here
+PASS a question from the laptop rings on the phone
+PASS answered from the phone
+PASS one bot is in an account
+PASS another bot in another, on the same site
+PASS the first is still in its own
+PASS one can use the sign-ins of another, when the user wants that
+PASS a deleted bot takes its sign-ins along
+PASS the phone takes the work over, with its screen off
+PASS goes on where the laptop was, and sends nothing twice
+PASS and the laptop will know
+PASS who is signed in with an AI goes on to Halo Pilot
+PASS the password never went to Claude
+PASS nor to the server
+PASS the sign-in is locked
+PASS no crash

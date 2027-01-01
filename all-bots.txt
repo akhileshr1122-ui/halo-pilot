@@ -1,0 +1,1208 @@
+--------- beginning of main
+01-01 21:20:29.513 I/halo    ( 2219): at Continue with Google @ 540 1875
+01-01 21:20:29.514 I/halo    ( 2219): at Continue without signing in @ 540 2025
+01-01 21:20:36.600 I/halo    ( 2219): at Do this later @ 540 2145
+01-01 21:20:39.962 I/halo    ( 2219): at Set it up @ 540 1995
+01-01 21:20:39.963 I/halo    ( 2219): at Do this later @ 540 2145
+01-01 21:20:43.638 I/halo    ( 2219): the first start is done
+01-01 21:20:43.652 I/halo    ( 2219): at New bot @ 976 228
+01-01 21:20:43.652 I/halo    ( 2219): at New bot @ 539 1142
+01-01 21:20:43.653 I/halo    ( 2219): at Sign in @ 539 1294
+01-01 21:20:43.654 I/halo    ( 2219): at Devices @ 201 2181
+01-01 21:20:43.654 I/halo    ( 2219): at This phone @ 539 2181
+01-01 21:20:43.654 I/halo    ( 2219): at Claude usage @ 878 2181
+01-01 21:20:53.995 I/halo    ( 2219): at New bot @ 976 228
+01-01 21:20:53.995 I/halo    ( 2219): at New bot @ 539 1142
+01-01 21:20:53.995 I/halo    ( 2219): at Sign in @ 539 1294
+01-01 21:20:53.995 I/halo    ( 2219): at Devices @ 201 2181
+01-01 21:20:53.995 I/halo    ( 2219): at This phone @ 539 2181
+01-01 21:20:53.995 I/halo    ( 2219): at Claude usage @ 878 2181
+01-01 21:20:57.390 I/halo    ( 2219): at Back @ 84 220
+01-01 21:20:57.390 I/halo    ( 2219): at Name, like Orders @ 540 1035
+01-01 21:20:57.390 I/halo    ( 2219): at What is its job? @ 540 1171
+01-01 21:20:57.390 I/halo    ( 2219): at Make it @ 540 1376
+01-01 21:21:09.211 I/halo    ( 2219): at Back @ 84 215
+01-01 21:21:09.211 I/halo    ( 2219): at Details of Orders @ 993 214
+01-01 21:21:09.211 I/halo    ( 2219): at Message @ 466 2190
+01-01 21:21:09.211 I/halo    ( 2219): at Send @ 985 2185
+01-01 21:21:12.496 I/halo    ( 2219): bot: Orders begins: fill in the web form
+01-01 21:21:12.499 I/halo    ( 2219): at Back @ 84 215
+01-01 21:21:12.499 I/halo    ( 2219): at Details of Orders @ 993 214
+01-01 21:21:12.499 I/halo    ( 2219): at Message @ 466 2190
+01-01 21:21:12.499 I/halo    ( 2219): at Send @ 985 2185
+01-01 21:21:12.702 I/halo    ( 2219): at Back @ 84 215
+01-01 21:21:12.702 I/halo    ( 2219): at Stop @ 864 215
+01-01 21:21:12.702 I/halo    ( 2219): at Details of Orders @ 993 214
+01-01 21:21:12.702 I/halo    ( 2219): at Message @ 466 2190
+01-01 21:21:12.702 I/halo    ( 2219): at Send @ 985 2185
+01-01 21:21:12.827 I/halo    ( 2219): bot: browser of 671906c9
+01-01 21:21:13.241 I/halo    ( 2219): bot: Orders ends: Claude is not connected on this phone yet. Open This phone and connect it, or let the laptop do this.
+01-01 21:21:13.278 I/halo    ( 2219): at Back @ 84 215
+01-01 21:21:13.278 I/halo    ( 2219): at Details of Orders @ 993 214
+01-01 21:21:13.278 I/halo    ( 2219): at Message @ 466 2190
+01-01 21:21:13.278 I/halo    ( 2219): at Send @ 985 2185
+01-01 21:21:14.582 I/halo    ( 2219): at New bot @ 976 228
+01-01 21:21:14.583 I/halo    ( 2219): at Orders. Claude is not connected on this phone yet. Open This phone and connect it, or let the laptop do this. @ 540 423
+01-01 21:21:14.583 I/halo    ( 2219): at Devices @ 201 2181
+01-01 21:21:14.583 I/halo    ( 2219): at This phone @ 539 2181
+01-01 21:21:14.583 I/halo    ( 2219): at Claude usage @ 878 2181
+01-01 21:21:23.946 I/halo    ( 2606): at Open Accessibility @ 426 1469
+01-01 21:21:23.946 I/halo    ( 2606): at Open App info @ 382 1648
+01-01 21:21:30.414 I/halo    ( 2606): at New bot @ 976 228
+01-01 21:21:30.414 I/halo    ( 2606): at Orders. Claude is not connected on this phone yet. Open This phone and connect it, or let the laptop do this. @ 540 423
+01-01 21:21:30.414 I/halo    ( 2606): at Devices @ 201 2181
+01-01 21:21:30.414 I/halo    ( 2606): at This phone @ 539 2181
+01-01 21:21:30.414 I/halo    ( 2606): at Claude usage @ 878 2181
+01-01 21:21:34.508 I/halo    ( 2606): at Back @ 84 215
+01-01 21:21:34.508 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:21:34.508 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:21:34.508 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:21:37.571 I/halo    ( 2606): at Back @ 84 220
+01-01 21:21:37.571 I/halo    ( 2606): at Add a routine @ 540 978
+01-01 21:21:37.571 I/halo    ( 2606): at Works on its own, chosen @ 540 2231
+01-01 21:21:37.572 I/halo    ( 2606): at Asks me first @ 540 2408
+01-01 21:21:37.572 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2763
+01-01 21:21:37.572 I/halo    ( 2606): at The shared sign-ins @ 540 2900
+01-01 21:21:37.572 I/halo    ( 2606): at Tell it something to keep @ 540 3243
+01-01 21:21:37.572 I/halo    ( 2606): at Delete Orders @ 540 3469
+01-01 21:21:39.653 I/halo    ( 2606): at Add a routine @ 540 972
+01-01 21:21:39.653 I/halo    ( 2606): at Works on its own, chosen @ 540 2225
+01-01 21:21:39.653 I/halo    ( 2606): at Asks me first @ 540 2402
+01-01 21:21:39.653 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2757
+01-01 21:21:39.653 I/halo    ( 2606): at The shared sign-ins @ 540 2894
+01-01 21:21:39.653 I/halo    ( 2606): at Tell it something to keep @ 540 3237
+01-01 21:21:39.653 I/halo    ( 2606): at Delete Orders @ 540 3463
+01-01 21:21:39.672 I/halo    ( 2606): at Add a routine @ 540 960
+01-01 21:21:39.673 I/halo    ( 2606): at Works on its own, chosen @ 540 2213
+01-01 21:21:39.673 I/halo    ( 2606): at Asks me first @ 540 2390
+01-01 21:21:39.673 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2745
+01-01 21:21:39.673 I/halo    ( 2606): at The shared sign-ins @ 540 2882
+01-01 21:21:39.673 I/halo    ( 2606): at Tell it something to keep @ 540 3225
+01-01 21:21:39.673 I/halo    ( 2606): at Delete Orders @ 540 3451
+01-01 21:21:39.689 I/halo    ( 2606): at Add a routine @ 540 952
+01-01 21:21:39.689 I/halo    ( 2606): at Works on its own, chosen @ 540 2205
+01-01 21:21:39.689 I/halo    ( 2606): at Asks me first @ 540 2382
+01-01 21:21:39.689 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2737
+01-01 21:21:39.689 I/halo    ( 2606): at The shared sign-ins @ 540 2874
+01-01 21:21:39.689 I/halo    ( 2606): at Tell it something to keep @ 540 3217
+01-01 21:21:39.689 I/halo    ( 2606): at Delete Orders @ 540 3443
+01-01 21:21:39.711 I/halo    ( 2606): at Add a routine @ 540 939
+01-01 21:21:39.711 I/halo    ( 2606): at Works on its own, chosen @ 540 2192
+01-01 21:21:39.711 I/halo    ( 2606): at Asks me first @ 540 2369
+01-01 21:21:39.711 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2724
+01-01 21:21:39.711 I/halo    ( 2606): at The shared sign-ins @ 540 2861
+01-01 21:21:39.711 I/halo    ( 2606): at Tell it something to keep @ 540 3204
+01-01 21:21:39.711 I/halo    ( 2606): at Delete Orders @ 540 3430
+01-01 21:21:39.730 I/halo    ( 2606): at Add a routine @ 540 931
+01-01 21:21:39.730 I/halo    ( 2606): at Works on its own, chosen @ 540 2184
+01-01 21:21:39.730 I/halo    ( 2606): at Asks me first @ 540 2361
+01-01 21:21:39.730 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2716
+01-01 21:21:39.730 I/halo    ( 2606): at The shared sign-ins @ 540 2853
+01-01 21:21:39.730 I/halo    ( 2606): at Tell it something to keep @ 540 3196
+01-01 21:21:39.730 I/halo    ( 2606): at Delete Orders @ 540 3422
+01-01 21:21:39.780 I/halo    ( 2606): at Add a routine @ 540 915
+01-01 21:21:39.781 I/halo    ( 2606): at Works on its own, chosen @ 540 2168
+01-01 21:21:39.781 I/halo    ( 2606): at Asks me first @ 540 2345
+01-01 21:21:39.781 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2700
+01-01 21:21:39.781 I/halo    ( 2606): at The shared sign-ins @ 540 2837
+01-01 21:21:39.781 I/halo    ( 2606): at Tell it something to keep @ 540 3180
+01-01 21:21:39.781 I/halo    ( 2606): at Delete Orders @ 540 3406
+01-01 21:21:39.812 I/halo    ( 2606): at Add a routine @ 540 889
+01-01 21:21:39.816 I/halo    ( 2606): at Works on its own, chosen @ 540 2142
+01-01 21:21:39.816 I/halo    ( 2606): at Asks me first @ 540 2319
+01-01 21:21:39.816 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2674
+01-01 21:21:39.816 I/halo    ( 2606): at The shared sign-ins @ 540 2811
+01-01 21:21:39.816 I/halo    ( 2606): at Tell it something to keep @ 540 3154
+01-01 21:21:39.816 I/halo    ( 2606): at Delete Orders @ 540 3380
+01-01 21:21:39.841 I/halo    ( 2606): at Add a routine @ 540 872
+01-01 21:21:39.844 I/halo    ( 2606): at Works on its own, chosen @ 540 2125
+01-01 21:21:39.844 I/halo    ( 2606): at Asks me first @ 540 2302
+01-01 21:21:39.844 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2657
+01-01 21:21:39.844 I/halo    ( 2606): at The shared sign-ins @ 540 2794
+01-01 21:21:39.844 I/halo    ( 2606): at Tell it something to keep @ 540 3137
+01-01 21:21:39.844 I/halo    ( 2606): at Delete Orders @ 540 3363
+01-01 21:21:39.874 I/halo    ( 2606): at Add a routine @ 540 853
+01-01 21:21:39.874 I/halo    ( 2606): at Works on its own, chosen @ 540 2106
+01-01 21:21:39.874 I/halo    ( 2606): at Asks me first @ 540 2283
+01-01 21:21:39.874 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2638
+01-01 21:21:39.875 I/halo    ( 2606): at The shared sign-ins @ 540 2775
+01-01 21:21:39.875 I/halo    ( 2606): at Tell it something to keep @ 540 3118
+01-01 21:21:39.875 I/halo    ( 2606): at Delete Orders @ 540 3344
+01-01 21:21:39.907 I/halo    ( 2606): at Add a routine @ 540 836
+01-01 21:21:39.908 I/halo    ( 2606): at Works on its own, chosen @ 540 2089
+01-01 21:21:39.908 I/halo    ( 2606): at Asks me first @ 540 2266
+01-01 21:21:39.908 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2621
+01-01 21:21:39.908 I/halo    ( 2606): at The shared sign-ins @ 540 2758
+01-01 21:21:39.908 I/halo    ( 2606): at Tell it something to keep @ 540 3101
+01-01 21:21:39.908 I/halo    ( 2606): at Delete Orders @ 540 3327
+01-01 21:21:39.945 I/halo    ( 2606): at Add a routine @ 540 816
+01-01 21:21:39.946 I/halo    ( 2606): at Works on its own, chosen @ 540 2069
+01-01 21:21:39.946 I/halo    ( 2606): at Asks me first @ 540 2246
+01-01 21:21:39.946 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2601
+01-01 21:21:39.946 I/halo    ( 2606): at The shared sign-ins @ 540 2738
+01-01 21:21:39.946 I/halo    ( 2606): at Tell it something to keep @ 540 3081
+01-01 21:21:39.946 I/halo    ( 2606): at Delete Orders @ 540 3307
+01-01 21:21:39.978 I/halo    ( 2606): at Add a routine @ 540 795
+01-01 21:21:39.979 I/halo    ( 2606): at Works on its own, chosen @ 540 2048
+01-01 21:21:39.979 I/halo    ( 2606): at Asks me first @ 540 2225
+01-01 21:21:39.980 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2580
+01-01 21:21:39.980 I/halo    ( 2606): at The shared sign-ins @ 540 2717
+01-01 21:21:39.980 I/halo    ( 2606): at Tell it something to keep @ 540 3060
+01-01 21:21:39.980 I/halo    ( 2606): at Delete Orders @ 540 3286
+01-01 21:21:40.007 I/halo    ( 2606): at Add a routine @ 540 774
+01-01 21:21:40.007 I/halo    ( 2606): at Works on its own, chosen @ 540 2027
+01-01 21:21:40.007 I/halo    ( 2606): at Asks me first @ 540 2204
+01-01 21:21:40.007 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2559
+01-01 21:21:40.007 I/halo    ( 2606): at The shared sign-ins @ 540 2696
+01-01 21:21:40.007 I/halo    ( 2606): at Tell it something to keep @ 540 3039
+01-01 21:21:40.007 I/halo    ( 2606): at Delete Orders @ 540 3265
+01-01 21:21:40.036 I/halo    ( 2606): at Add a routine @ 540 758
+01-01 21:21:40.036 I/halo    ( 2606): at Works on its own, chosen @ 540 2011
+01-01 21:21:40.036 I/halo    ( 2606): at Asks me first @ 540 2188
+01-01 21:21:40.036 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2543
+01-01 21:21:40.036 I/halo    ( 2606): at The shared sign-ins @ 540 2680
+01-01 21:21:40.036 I/halo    ( 2606): at Tell it something to keep @ 540 3023
+01-01 21:21:40.036 I/halo    ( 2606): at Delete Orders @ 540 3249
+01-01 21:21:40.061 I/halo    ( 2606): at Add a routine @ 540 738
+01-01 21:21:40.061 I/halo    ( 2606): at Works on its own, chosen @ 540 1991
+01-01 21:21:40.062 I/halo    ( 2606): at Asks me first @ 540 2168
+01-01 21:21:40.062 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2523
+01-01 21:21:40.062 I/halo    ( 2606): at The shared sign-ins @ 540 2660
+01-01 21:21:40.062 I/halo    ( 2606): at Tell it something to keep @ 540 3003
+01-01 21:21:40.062 I/halo    ( 2606): at Delete Orders @ 540 3229
+01-01 21:21:40.105 I/halo    ( 2606): at Add a routine @ 540 726
+01-01 21:21:40.105 I/halo    ( 2606): at Works on its own, chosen @ 540 1979
+01-01 21:21:40.105 I/halo    ( 2606): at Asks me first @ 540 2156
+01-01 21:21:40.105 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2511
+01-01 21:21:40.105 I/halo    ( 2606): at The shared sign-ins @ 540 2648
+01-01 21:21:40.105 I/halo    ( 2606): at Tell it something to keep @ 540 2991
+01-01 21:21:40.105 I/halo    ( 2606): at Delete Orders @ 540 3217
+01-01 21:21:40.146 I/halo    ( 2606): at Add a routine @ 540 700
+01-01 21:21:40.148 I/halo    ( 2606): at Works on its own, chosen @ 540 1953
+01-01 21:21:40.148 I/halo    ( 2606): at Asks me first @ 540 2130
+01-01 21:21:40.148 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2485
+01-01 21:21:40.148 I/halo    ( 2606): at The shared sign-ins @ 540 2622
+01-01 21:21:40.148 I/halo    ( 2606): at Tell it something to keep @ 540 2965
+01-01 21:21:40.148 I/halo    ( 2606): at Delete Orders @ 540 3191
+01-01 21:21:40.170 I/halo    ( 2606): at Add a routine @ 540 676
+01-01 21:21:40.171 I/halo    ( 2606): at Works on its own, chosen @ 540 1929
+01-01 21:21:40.171 I/halo    ( 2606): at Asks me first @ 540 2106
+01-01 21:21:40.171 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2461
+01-01 21:21:40.171 I/halo    ( 2606): at The shared sign-ins @ 540 2598
+01-01 21:21:40.171 I/halo    ( 2606): at Tell it something to keep @ 540 2941
+01-01 21:21:40.171 I/halo    ( 2606): at Delete Orders @ 540 3167
+01-01 21:21:40.205 I/halo    ( 2606): at Add a routine @ 540 662
+01-01 21:21:40.205 I/halo    ( 2606): at Works on its own, chosen @ 540 1915
+01-01 21:21:40.205 I/halo    ( 2606): at Asks me first @ 540 2092
+01-01 21:21:40.205 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2447
+01-01 21:21:40.205 I/halo    ( 2606): at The shared sign-ins @ 540 2584
+01-01 21:21:40.205 I/halo    ( 2606): at Tell it something to keep @ 540 2927
+01-01 21:21:40.205 I/halo    ( 2606): at Delete Orders @ 540 3153
+01-01 21:21:40.244 I/halo    ( 2606): at Add a routine @ 540 643
+01-01 21:21:40.244 I/halo    ( 2606): at Works on its own, chosen @ 540 1896
+01-01 21:21:40.244 I/halo    ( 2606): at Asks me first @ 540 2073
+01-01 21:21:40.244 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2428
+01-01 21:21:40.244 I/halo    ( 2606): at The shared sign-ins @ 540 2565
+01-01 21:21:40.244 I/halo    ( 2606): at Tell it something to keep @ 540 2908
+01-01 21:21:40.244 I/halo    ( 2606): at Delete Orders @ 540 3134
+01-01 21:21:40.268 I/halo    ( 2606): at Add a routine @ 540 619
+01-01 21:21:40.268 I/halo    ( 2606): at Works on its own, chosen @ 540 1872
+01-01 21:21:40.268 I/halo    ( 2606): at Asks me first @ 540 2049
+01-01 21:21:40.268 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2404
+01-01 21:21:40.268 I/halo    ( 2606): at The shared sign-ins @ 540 2541
+01-01 21:21:40.268 I/halo    ( 2606): at Tell it something to keep @ 540 2884
+01-01 21:21:40.268 I/halo    ( 2606): at Delete Orders @ 540 3110
+01-01 21:21:40.303 I/halo    ( 2606): at Add a routine @ 540 605
+01-01 21:21:40.306 I/halo    ( 2606): at Works on its own, chosen @ 540 1858
+01-01 21:21:40.306 I/halo    ( 2606): at Asks me first @ 540 2035
+01-01 21:21:40.306 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2390
+01-01 21:21:40.306 I/halo    ( 2606): at The shared sign-ins @ 540 2527
+01-01 21:21:40.306 I/halo    ( 2606): at Tell it something to keep @ 540 2870
+01-01 21:21:40.307 I/halo    ( 2606): at Delete Orders @ 540 3096
+01-01 21:21:40.340 I/halo    ( 2606): at Add a routine @ 540 586
+01-01 21:21:40.340 I/halo    ( 2606): at Works on its own, chosen @ 540 1839
+01-01 21:21:40.340 I/halo    ( 2606): at Asks me first @ 540 2016
+01-01 21:21:40.340 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2371
+01-01 21:21:40.340 I/halo    ( 2606): at The shared sign-ins @ 540 2508
+01-01 21:21:40.340 I/halo    ( 2606): at Tell it something to keep @ 540 2851
+01-01 21:21:40.340 I/halo    ( 2606): at Delete Orders @ 540 3077
+01-01 21:21:40.367 I/halo    ( 2606): at Add a routine @ 540 564
+01-01 21:21:40.367 I/halo    ( 2606): at Works on its own, chosen @ 540 1817
+01-01 21:21:40.367 I/halo    ( 2606): at Asks me first @ 540 1994
+01-01 21:21:40.367 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2349
+01-01 21:21:40.367 I/halo    ( 2606): at The shared sign-ins @ 540 2486
+01-01 21:21:40.367 I/halo    ( 2606): at Tell it something to keep @ 540 2829
+01-01 21:21:40.367 I/halo    ( 2606): at Delete Orders @ 540 3055
+01-01 21:21:40.391 I/halo    ( 2606): at Add a routine @ 540 548
+01-01 21:21:40.391 I/halo    ( 2606): at Works on its own, chosen @ 540 1801
+01-01 21:21:40.391 I/halo    ( 2606): at Asks me first @ 540 1978
+01-01 21:21:40.391 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2333
+01-01 21:21:40.391 I/halo    ( 2606): at The shared sign-ins @ 540 2470
+01-01 21:21:40.391 I/halo    ( 2606): at Tell it something to keep @ 540 2813
+01-01 21:21:40.391 I/halo    ( 2606): at Delete Orders @ 540 3039
+01-01 21:21:40.434 I/halo    ( 2606): at Add a routine @ 540 534
+01-01 21:21:40.434 I/halo    ( 2606): at Works on its own, chosen @ 540 1787
+01-01 21:21:40.434 I/halo    ( 2606): at Asks me first @ 540 1964
+01-01 21:21:40.434 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2319
+01-01 21:21:40.434 I/halo    ( 2606): at The shared sign-ins @ 540 2456
+01-01 21:21:40.434 I/halo    ( 2606): at Tell it something to keep @ 540 2799
+01-01 21:21:40.434 I/halo    ( 2606): at Delete Orders @ 540 3025
+01-01 21:21:40.483 I/halo    ( 2606): at Add a routine @ 540 506
+01-01 21:21:40.493 I/halo    ( 2606): at Works on its own, chosen @ 540 1759
+01-01 21:21:40.493 I/halo    ( 2606): at Asks me first @ 540 1936
+01-01 21:21:40.493 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2291
+01-01 21:21:40.493 I/halo    ( 2606): at The shared sign-ins @ 540 2428
+01-01 21:21:40.493 I/halo    ( 2606): at Tell it something to keep @ 540 2771
+01-01 21:21:40.493 I/halo    ( 2606): at Delete Orders @ 540 2997
+01-01 21:21:40.507 I/halo    ( 2606): at Add a routine @ 540 481
+01-01 21:21:40.507 I/halo    ( 2606): at Works on its own, chosen @ 540 1734
+01-01 21:21:40.507 I/halo    ( 2606): at Asks me first @ 540 1911
+01-01 21:21:40.507 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2266
+01-01 21:21:40.507 I/halo    ( 2606): at The shared sign-ins @ 540 2403
+01-01 21:21:40.507 I/halo    ( 2606): at Tell it something to keep @ 540 2746
+01-01 21:21:40.507 I/halo    ( 2606): at Delete Orders @ 540 2972
+01-01 21:21:40.533 I/halo    ( 2606): at Add a routine @ 540 467
+01-01 21:21:40.533 I/halo    ( 2606): at Works on its own, chosen @ 540 1720
+01-01 21:21:40.533 I/halo    ( 2606): at Asks me first @ 540 1897
+01-01 21:21:40.533 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2252
+01-01 21:21:40.533 I/halo    ( 2606): at The shared sign-ins @ 540 2389
+01-01 21:21:40.534 I/halo    ( 2606): at Tell it something to keep @ 540 2732
+01-01 21:21:40.534 I/halo    ( 2606): at Delete Orders @ 540 2958
+01-01 21:21:40.566 I/halo    ( 2606): at Add a routine @ 540 451
+01-01 21:21:40.566 I/halo    ( 2606): at Works on its own, chosen @ 540 1704
+01-01 21:21:40.566 I/halo    ( 2606): at Asks me first @ 540 1881
+01-01 21:21:40.566 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2236
+01-01 21:21:40.566 I/halo    ( 2606): at The shared sign-ins @ 540 2373
+01-01 21:21:40.566 I/halo    ( 2606): at Tell it something to keep @ 540 2716
+01-01 21:21:40.566 I/halo    ( 2606): at Delete Orders @ 540 2942
+01-01 21:21:40.600 I/halo    ( 2606): at Add a routine @ 540 432
+01-01 21:21:40.600 I/halo    ( 2606): at Works on its own, chosen @ 540 1685
+01-01 21:21:40.600 I/halo    ( 2606): at Asks me first @ 540 1862
+01-01 21:21:40.600 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2217
+01-01 21:21:40.600 I/halo    ( 2606): at The shared sign-ins @ 540 2354
+01-01 21:21:40.600 I/halo    ( 2606): at Tell it something to keep @ 540 2697
+01-01 21:21:40.600 I/halo    ( 2606): at Delete Orders @ 540 2923
+01-01 21:21:40.636 I/halo    ( 2606): at Add a routine @ 540 412
+01-01 21:21:40.636 I/halo    ( 2606): at Works on its own, chosen @ 540 1665
+01-01 21:21:40.637 I/halo    ( 2606): at Asks me first @ 540 1842
+01-01 21:21:40.637 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2197
+01-01 21:21:40.637 I/halo    ( 2606): at The shared sign-ins @ 540 2334
+01-01 21:21:40.637 I/halo    ( 2606): at Tell it something to keep @ 540 2677
+01-01 21:21:40.637 I/halo    ( 2606): at Delete Orders @ 540 2903
+01-01 21:21:40.665 I/halo    ( 2606): at Add a routine @ 540 392
+01-01 21:21:40.666 I/halo    ( 2606): at Works on its own, chosen @ 540 1645
+01-01 21:21:40.666 I/halo    ( 2606): at Asks me first @ 540 1822
+01-01 21:21:40.666 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2177
+01-01 21:21:40.666 I/halo    ( 2606): at The shared sign-ins @ 540 2314
+01-01 21:21:40.666 I/halo    ( 2606): at Tell it something to keep @ 540 2657
+01-01 21:21:40.666 I/halo    ( 2606): at Delete Orders @ 540 2883
+01-01 21:21:40.696 I/halo    ( 2606): at Add a routine @ 540 374
+01-01 21:21:40.696 I/halo    ( 2606): at Works on its own, chosen @ 540 1627
+01-01 21:21:40.696 I/halo    ( 2606): at Asks me first @ 540 1804
+01-01 21:21:40.697 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2159
+01-01 21:21:40.697 I/halo    ( 2606): at The shared sign-ins @ 540 2296
+01-01 21:21:40.697 I/halo    ( 2606): at Tell it something to keep @ 540 2639
+01-01 21:21:40.697 I/halo    ( 2606): at Delete Orders @ 540 2865
+01-01 21:21:40.727 I/halo    ( 2606): at Add a routine @ 540 349
+01-01 21:21:40.728 I/halo    ( 2606): at Works on its own, chosen @ 540 1602
+01-01 21:21:40.730 I/halo    ( 2606): at Asks me first @ 540 1779
+01-01 21:21:40.730 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2134
+01-01 21:21:40.730 I/halo    ( 2606): at The shared sign-ins @ 540 2271
+01-01 21:21:40.730 I/halo    ( 2606): at Tell it something to keep @ 540 2614
+01-01 21:21:40.730 I/halo    ( 2606): at Delete Orders @ 540 2840
+01-01 21:21:40.762 I/halo    ( 2606): at Add a routine @ 540 336
+01-01 21:21:40.762 I/halo    ( 2606): at Works on its own, chosen @ 540 1589
+01-01 21:21:40.762 I/halo    ( 2606): at Asks me first @ 540 1766
+01-01 21:21:40.762 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2121
+01-01 21:21:40.762 I/halo    ( 2606): at The shared sign-ins @ 540 2258
+01-01 21:21:40.762 I/halo    ( 2606): at Tell it something to keep @ 540 2601
+01-01 21:21:40.762 I/halo    ( 2606): at Delete Orders @ 540 2827
+01-01 21:21:40.793 I/halo    ( 2606): at Add a routine @ 540 317
+01-01 21:21:40.793 I/halo    ( 2606): at Works on its own, chosen @ 540 1570
+01-01 21:21:40.793 I/halo    ( 2606): at Asks me first @ 540 1747
+01-01 21:21:40.793 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2102
+01-01 21:21:40.793 I/halo    ( 2606): at The shared sign-ins @ 540 2239
+01-01 21:21:40.793 I/halo    ( 2606): at Tell it something to keep @ 540 2582
+01-01 21:21:40.793 I/halo    ( 2606): at Delete Orders @ 540 2808
+01-01 21:21:40.822 I/halo    ( 2606): at Add a routine @ 540 300
+01-01 21:21:40.822 I/halo    ( 2606): at Works on its own, chosen @ 540 1553
+01-01 21:21:40.822 I/halo    ( 2606): at Asks me first @ 540 1730
+01-01 21:21:40.822 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2085
+01-01 21:21:40.822 I/halo    ( 2606): at The shared sign-ins @ 540 2222
+01-01 21:21:40.822 I/halo    ( 2606): at Tell it something to keep @ 540 2565
+01-01 21:21:40.822 I/halo    ( 2606): at Delete Orders @ 540 2791
+01-01 21:21:40.913 I/halo    ( 2606): at Add a routine @ 540 285
+01-01 21:21:40.913 I/halo    ( 2606): at Works on its own, chosen @ 540 1538
+01-01 21:21:40.913 I/halo    ( 2606): at Asks me first @ 540 1715
+01-01 21:21:40.913 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2070
+01-01 21:21:40.913 I/halo    ( 2606): at The shared sign-ins @ 540 2207
+01-01 21:21:40.913 I/halo    ( 2606): at Tell it something to keep @ 540 2550
+01-01 21:21:40.913 I/halo    ( 2606): at Delete Orders @ 540 2776
+01-01 21:21:40.948 I/halo    ( 2606): at Add a routine @ 540 279
+01-01 21:21:40.948 I/halo    ( 2606): at Works on its own, chosen @ 540 1532
+01-01 21:21:40.948 I/halo    ( 2606): at Asks me first @ 540 1709
+01-01 21:21:40.948 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2064
+01-01 21:21:40.948 I/halo    ( 2606): at The shared sign-ins @ 540 2201
+01-01 21:21:40.948 I/halo    ( 2606): at Tell it something to keep @ 540 2544
+01-01 21:21:40.948 I/halo    ( 2606): at Delete Orders @ 540 2770
+01-01 21:21:40.984 I/halo    ( 2606): at Add a routine @ 540 270
+01-01 21:21:40.984 I/halo    ( 2606): at Works on its own, chosen @ 540 1523
+01-01 21:21:40.984 I/halo    ( 2606): at Asks me first @ 540 1700
+01-01 21:21:40.984 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2055
+01-01 21:21:40.984 I/halo    ( 2606): at The shared sign-ins @ 540 2192
+01-01 21:21:40.984 I/halo    ( 2606): at Tell it something to keep @ 540 2535
+01-01 21:21:40.984 I/halo    ( 2606): at Delete Orders @ 540 2761
+01-01 21:21:41.014 I/halo    ( 2606): at Add a routine @ 540 266
+01-01 21:21:41.014 I/halo    ( 2606): at Works on its own, chosen @ 540 1519
+01-01 21:21:41.014 I/halo    ( 2606): at Asks me first @ 540 1696
+01-01 21:21:41.014 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2051
+01-01 21:21:41.014 I/halo    ( 2606): at The shared sign-ins @ 540 2188
+01-01 21:21:41.014 I/halo    ( 2606): at Tell it something to keep @ 540 2531
+01-01 21:21:41.014 I/halo    ( 2606): at Delete Orders @ 540 2757
+01-01 21:21:41.067 I/halo    ( 2606): at Add a routine @ 540 264
+01-01 21:21:41.067 I/halo    ( 2606): at Works on its own, chosen @ 540 1517
+01-01 21:21:41.067 I/halo    ( 2606): at Asks me first @ 540 1694
+01-01 21:21:41.067 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2049
+01-01 21:21:41.067 I/halo    ( 2606): at The shared sign-ins @ 540 2186
+01-01 21:21:41.067 I/halo    ( 2606): at Tell it something to keep @ 540 2529
+01-01 21:21:41.067 I/halo    ( 2606): at Delete Orders @ 540 2755
+01-01 21:21:41.079 I/halo    ( 2606): at Add a routine @ 540 263
+01-01 21:21:41.079 I/halo    ( 2606): at Works on its own, chosen @ 540 1516
+01-01 21:21:41.079 I/halo    ( 2606): at Asks me first @ 540 1693
+01-01 21:21:41.079 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2048
+01-01 21:21:41.079 I/halo    ( 2606): at The shared sign-ins @ 540 2185
+01-01 21:21:41.079 I/halo    ( 2606): at Tell it something to keep @ 540 2528
+01-01 21:21:41.079 I/halo    ( 2606): at Delete Orders @ 540 2754
+01-01 21:21:43.936 I/halo    ( 2606): at Back @ 84 220
+01-01 21:21:43.936 I/halo    ( 2606): at Add a routine @ 540 978
+01-01 21:21:43.936 I/halo    ( 2606): at Works on its own @ 540 2231
+01-01 21:21:43.936 I/halo    ( 2606): at Asks me first, chosen @ 540 2408
+01-01 21:21:43.936 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2763
+01-01 21:21:43.936 I/halo    ( 2606): at The shared sign-ins @ 540 2900
+01-01 21:21:43.936 I/halo    ( 2606): at Tell it something to keep @ 540 3243
+01-01 21:21:43.936 I/halo    ( 2606): at Delete Orders @ 540 3469
+01-01 21:21:43.955 I/halo    ( 2606): at Add a routine @ 540 263
+01-01 21:21:43.955 I/halo    ( 2606): at Works on its own @ 540 1516
+01-01 21:21:43.955 I/halo    ( 2606): at Asks me first, chosen @ 540 1693
+01-01 21:21:43.955 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2048
+01-01 21:21:43.955 I/halo    ( 2606): at The shared sign-ins @ 540 2185
+01-01 21:21:43.955 I/halo    ( 2606): at Tell it something to keep @ 540 2528
+01-01 21:21:43.955 I/halo    ( 2606): at Delete Orders @ 540 2754
+01-01 21:21:46.213 I/halo    ( 2606): at Back @ 84 215
+01-01 21:21:46.213 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:21:46.213 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:21:46.214 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:21:48.275 I/halo    ( 2606): at Back @ 84 215
+01-01 21:21:48.275 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:21:48.276 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:21:48.276 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:21:48.280 I/halo    ( 2606): bot: Orders begins: fill in the web form
+01-01 21:21:48.292 I/halo    ( 2606): at Back @ 84 215
+01-01 21:21:48.293 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:21:48.293 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:21:48.293 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:21:48.293 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:21:48.671 I/halo    ( 2606): bot: browser of 671906c9
+01-01 21:21:49.478 I/halo    ( 2606): bot: Orders step 1 after 91 ms: {"do": "web", "say": "Opening the form", "url": "http://10.0.2.2:8090/form"}
+01-01 21:21:49.506 I/halo    ( 2606): at Back @ 84 215
+01-01 21:21:49.506 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:21:49.506 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:21:49.506 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:21:49.506 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:21:49.561 I/halo    ( 2606): at Back @ 84 215
+01-01 21:21:49.561 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:21:49.561 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:21:49.561 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:21:49.561 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:21:51.180 I/halo    ( 2606): bot: Orders RESULT: Opened.
+01-01 21:21:51.247 I/halo    ( 2606): bot: Orders step 2 after 32 ms: {"steps": [{"do": "type", "say": "Writing the name", "id": 1, "text": "Asha"}, {"do": "tap", "say": "Sending it", "find": "Apply now", "ask": "Send this application?"}]}
+01-01 21:21:51.270 I/halo    ( 2606): at Back @ 84 215
+01-01 21:21:51.270 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:21:51.270 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:21:51.270 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:21:51.270 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:21:51.287 I/halo    ( 2606): at Back @ 84 215
+01-01 21:21:51.290 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:21:51.290 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:21:51.290 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:21:51.290 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:21:51.343 I/halo    ( 2606): bot: Orders RESULT: Typed.
+01-01 21:21:51.417 I/halo    ( 2606): bot: Orders needs: Send this application? | Your name: Asha / By pressing “Apply now” on 10.0.2.2
+01-01 21:21:51.495 I/halo    ( 2606): at Back @ 84 215
+01-01 21:21:51.495 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:21:51.495 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:21:51.495 I/halo    ( 2606): at Allow once @ 306 1718
+01-01 21:21:51.495 I/halo    ( 2606): at No @ 773 1718
+01-01 21:21:51.495 I/halo    ( 2606): at Always allow this here @ 540 1857
+01-01 21:21:51.495 I/halo    ( 2606): at See the page @ 540 1983
+01-01 21:21:51.495 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:21:51.495 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:21:51.586 I/halo    ( 2606): at Allow once @ 306 1715
+01-01 21:21:51.586 I/halo    ( 2606): at No @ 773 1715
+01-01 21:21:51.586 I/halo    ( 2606): at Always allow this here @ 540 1854
+01-01 21:21:51.586 I/halo    ( 2606): at See the page @ 540 1980
+01-01 21:21:51.622 I/halo    ( 2606): at Allow once @ 306 1690
+01-01 21:21:51.623 I/halo    ( 2606): at No @ 773 1690
+01-01 21:21:51.623 I/halo    ( 2606): at Always allow this here @ 540 1829
+01-01 21:21:51.624 I/halo    ( 2606): at See the page @ 540 1955
+01-01 21:21:51.669 I/halo    ( 2606): at Allow once @ 306 1691
+01-01 21:21:51.670 I/halo    ( 2606): at No @ 773 1691
+01-01 21:21:51.670 I/halo    ( 2606): at Always allow this here @ 540 1830
+01-01 21:21:51.670 I/halo    ( 2606): at See the page @ 540 1956
+01-01 21:21:51.712 I/halo    ( 2606): at Allow once @ 306 1690
+01-01 21:21:51.712 I/halo    ( 2606): at No @ 773 1690
+01-01 21:21:51.712 I/halo    ( 2606): at Always allow this here @ 540 1829
+01-01 21:21:51.712 I/halo    ( 2606): at See the page @ 540 1955
+01-01 21:21:55.948 I/halo    ( 2606): bot: was told: yes
+01-01 21:21:56.004 I/halo    ( 2606): at Back @ 84 215
+01-01 21:21:56.006 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:21:56.006 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:21:56.006 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:21:56.006 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:21:56.814 I/halo    ( 2606): bot: Orders RESULT: Done.
+01-01 21:21:57.048 I/halo    ( 2606): bot: Orders step 4 after 59 ms: {"do": "done", "say": "The form is sent.\n- Name: Asha"}
+01-01 21:21:57.049 I/halo    ( 2606): bot: Orders ends: The form is sent.
+01-01 21:21:57.049 I/halo    ( 2606): - Name: Asha
+01-01 21:21:57.102 I/halo    ( 2606): at Back @ 84 215
+01-01 21:21:57.103 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:21:57.103 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:21:57.103 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:00.684 I/halo    ( 2606): bot: Orders begins: look at the picture
+01-01 21:22:00.688 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:00.688 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:00.688 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:22:00.688 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:00.707 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:00.707 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:22:00.707 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:00.707 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:22:00.707 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:01.072 I/halo    ( 2606): bot: Orders step 1 after 178 ms: {"do": "web", "say": "Opening the page", "url": "http://10.0.2.2:8090/"}
+01-01 21:22:01.130 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:01.130 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:22:01.130 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:01.130 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:22:01.130 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:02.002 I/halo    ( 2606): bot: Orders RESULT: Opened.
+01-01 21:22:02.183 I/halo    ( 2606): bot: Orders step 2 after 70 ms: {"do": "look", "say": "Looking at it"}
+01-01 21:22:02.241 I/halo    ( 2606): bot: Orders RESULT: Here is the picture.
+01-01 21:22:02.245 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:02.245 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:22:02.245 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:02.246 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:22:02.246 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:02.402 I/halo    ( 2606): bot: Orders step 3 after 123 ms: {"do": "done", "say": "I see it"}
+01-01 21:22:02.406 I/halo    ( 2606): bot: Orders ends: I see it
+01-01 21:22:02.456 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:02.457 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:02.457 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:22:02.457 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:03.098 I/halo    ( 2606): bot: Orders begins: which box
+01-01 21:22:03.113 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:03.113 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:03.113 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:22:03.113 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:03.144 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:03.145 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:22:03.145 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:03.145 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:22:03.145 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:03.463 I/halo    ( 2606): bot: Orders step 1 after 140 ms: {"do": "question", "say": "Small or large?"}
+01-01 21:22:03.466 I/halo    ( 2606): bot: Orders needs: Small or large? | 
+01-01 21:22:03.536 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:03.536 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:22:03.536 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:03.536 I/halo    ( 2606): at Your answer @ 466 2190
+01-01 21:22:03.536 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:06.552 I/halo    ( 2606): at Your answer @ 466 1415
+01-01 21:22:06.552 I/halo    ( 2606): at Send @ 985 1410
+01-01 21:22:09.461 I/halo    ( 2606): bot: was told: (words)
+01-01 21:22:09.461 I/halo    ( 2606): bot: Orders RESULT: USER: small
+01-01 21:22:09.514 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:09.515 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:22:09.515 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:09.515 I/halo    ( 2606): at Message @ 466 1415
+01-01 21:22:09.515 I/halo    ( 2606): at Send @ 985 1410
+01-01 21:22:09.519 I/halo    ( 2606): bot: Orders step 2 after 45 ms: {"do": "done", "say": "The small box it is"}
+01-01 21:22:09.522 I/halo    ( 2606): bot: Orders ends: The small box it is
+01-01 21:22:09.561 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:09.562 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:09.562 I/halo    ( 2606): at Message @ 466 1415
+01-01 21:22:09.562 I/halo    ( 2606): at Send @ 985 1410
+01-01 21:22:10.032 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:22:10.032 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:10.906 I/halo    ( 2606): bot: Orders begins: check the orders
+01-01 21:22:10.907 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:10.907 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:10.907 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:22:10.907 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:10.950 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:10.950 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:22:10.950 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:10.950 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:22:10.950 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:11.344 I/halo    ( 2606): bot: Orders step 1 after 176 ms: {"do": "web", "say": "Opening the portal", "url": "http://10.0.2.2:8093/orders"}
+01-01 21:22:11.403 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:11.403 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:22:11.403 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:11.404 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:22:11.404 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:12.715 I/halo    ( 2606): bot: Orders RESULT: Opened.
+01-01 21:22:12.797 I/halo    ( 2606): bot: Orders step 2 after 71 ms: {"do": "type", "say": "Typing", "id": 2, "text": "hunter2zz"}
+01-01 21:22:12.799 I/halo    ( 2606): bot: Orders RESULT: Not done. Passwords, codes and card numbers are typed by the user. Use signin.
+01-01 21:22:12.828 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:12.828 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:22:12.829 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:12.829 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:22:12.829 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:12.887 I/halo    ( 2606): bot: Orders step 3 after 52 ms: {"do": "signin", "say": "It wants a sign-in"}
+01-01 21:22:12.891 I/halo    ( 2606): bot: Orders needs: Please sign in to 10.0.2.2 | I never type passwords or codes. Open my browser, sign in, then press I'm done. I stay signed in after that.
+01-01 21:22:12.968 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:12.968 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:22:12.968 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:12.968 I/halo    ( 2606): at Open the browser @ 540 3105
+01-01 21:22:12.968 I/halo    ( 2606): at I'm done @ 306 3263
+01-01 21:22:12.968 I/halo    ( 2606): at Not now @ 773 3263
+01-01 21:22:12.968 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:22:12.968 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:13.058 I/halo    ( 2606): at Open the browser @ 540 2866
+01-01 21:22:13.058 I/halo    ( 2606): at I'm done @ 306 3024
+01-01 21:22:13.058 I/halo    ( 2606): at Not now @ 773 3024
+01-01 21:22:13.062 I/halo    ( 2606): at Open the browser @ 540 2462
+01-01 21:22:13.062 I/halo    ( 2606): at I'm done @ 306 2620
+01-01 21:22:13.062 I/halo    ( 2606): at Not now @ 773 2620
+01-01 21:22:13.093 I/halo    ( 2606): at Open the browser @ 540 1795
+01-01 21:22:13.093 I/halo    ( 2606): at I'm done @ 306 1953
+01-01 21:22:13.093 I/halo    ( 2606): at Not now @ 773 1953
+01-01 21:22:13.135 I/halo    ( 2606): at Open the browser @ 540 1855
+01-01 21:22:13.135 I/halo    ( 2606): at I'm done @ 306 2013
+01-01 21:22:13.135 I/halo    ( 2606): at Not now @ 773 2013
+01-01 21:22:13.159 I/halo    ( 2606): at Open the browser @ 540 1821
+01-01 21:22:13.159 I/halo    ( 2606): at I'm done @ 306 1979
+01-01 21:22:13.159 I/halo    ( 2606): at Not now @ 773 1979
+01-01 21:22:13.206 I/halo    ( 2606): at Open the browser @ 540 1804
+01-01 21:22:13.206 I/halo    ( 2606): at I'm done @ 306 1962
+01-01 21:22:13.206 I/halo    ( 2606): at Not now @ 773 1962
+01-01 21:22:13.232 I/halo    ( 2606): at Open the browser @ 540 1796
+01-01 21:22:13.232 I/halo    ( 2606): at I'm done @ 306 1954
+01-01 21:22:13.233 I/halo    ( 2606): at Not now @ 773 1954
+01-01 21:22:13.274 I/halo    ( 2606): at Open the browser @ 540 1795
+01-01 21:22:13.275 I/halo    ( 2606): at I'm done @ 306 1953
+01-01 21:22:13.275 I/halo    ( 2606): at Not now @ 773 1953
+01-01 21:22:18.044 I/halo    ( 2606): at Stop @ 817 220
+01-01 21:22:18.055 I/halo    ( 2606): at Close @ 990 220
+01-01 21:22:18.055 I/halo    ( 2606): at Not now @ 540 2011
+01-01 21:22:18.055 I/halo    ( 2606): at I'm done @ 540 2163
+01-01 21:22:19.238 I/halo    ( 2606): routine: page drawn, 1080 by 1343, holds 1218, at 0 0
+01-01 21:22:20.924 I/halo    ( 2606): at Not now @ 540 1341
+01-01 21:22:20.924 I/halo    ( 2606): at I'm done @ 540 1493
+01-01 21:22:28.067 I/halo    ( 2606): at Not now @ 540 2011
+01-01 21:22:28.067 I/halo    ( 2606): at I'm done @ 540 2163
+01-01 21:22:33.215 I/halo    ( 2606): bot: was told: yes
+01-01 21:22:33.363 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:33.363 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:22:33.363 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:33.363 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:22:33.363 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:34.550 I/halo    ( 2606): bot: Orders RESULT: The user has done that.
+01-01 21:22:34.804 I/halo    ( 2606): bot: Orders step 4 after 40 ms: {"do": "done", "say": "24 orders are there"}
+01-01 21:22:34.808 I/halo    ( 2606): bot: Orders ends: 24 orders are there
+01-01 21:22:34.850 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:34.850 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:34.850 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:22:34.850 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:34.864 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:34.866 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:34.866 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:22:34.866 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:35.337 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:35.337 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:35.337 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:22:35.337 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:37.392 I/halo    ( 2606): at Back @ 84 220
+01-01 21:22:37.395 I/halo    ( 2606): at Add a routine @ 540 978
+01-01 21:22:37.395 I/halo    ( 2606): at Works on its own @ 540 2231
+01-01 21:22:37.395 I/halo    ( 2606): at Asks me first, chosen @ 540 2408
+01-01 21:22:37.395 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2763
+01-01 21:22:37.395 I/halo    ( 2606): at The shared sign-ins @ 540 2900
+01-01 21:22:37.395 I/halo    ( 2606): at Tell it something to keep @ 540 3243
+01-01 21:22:37.395 I/halo    ( 2606): at Delete Orders @ 540 3469
+01-01 21:22:41.760 I/halo    ( 2606): at Works on its own @ 540 3411
+01-01 21:22:41.762 I/halo    ( 2606): at Asks me first, chosen @ 540 3588
+01-01 21:22:41.762 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 3943
+01-01 21:22:41.762 I/halo    ( 2606): at The shared sign-ins @ 540 4080
+01-01 21:22:41.762 I/halo    ( 2606): at Tell it something to keep @ 540 4423
+01-01 21:22:41.762 I/halo    ( 2606): at Delete Orders @ 540 4649
+01-01 21:22:41.762 I/halo    ( 2606): at What should it do? @ 540 1117
+01-01 21:22:41.762 I/halo    ( 2606): at Every hour @ 217 1248
+01-01 21:22:41.762 I/halo    ( 2606): at Every few hours @ 540 1248
+01-01 21:22:41.762 I/halo    ( 2606): at Every few minutes @ 283 1374
+01-01 21:22:41.762 I/halo    ( 2606): at Every day @ 618 1374
+01-01 21:22:41.762 I/halo    ( 2606): at Weekdays @ 213 1500
+01-01 21:22:41.762 I/halo    ( 2606): at Every week @ 493 1500
+01-01 21:22:41.762 I/halo    ( 2606): at Every few days @ 255 1626
+01-01 21:22:41.762 I/halo    ( 2606): at Every month @ 585 1626
+01-01 21:22:41.762 I/halo    ( 2606): at Once, after hours @ 274 1752
+01-01 21:22:41.762 I/halo    ( 2606): at In my words @ 620 1752
+01-01 21:22:41.762 I/halo    ( 2606): at What time @ 540 1940
+01-01 21:22:41.762 I/halo    ( 2606): at Add it @ 540 2156
+01-01 21:22:49.120 I/halo    ( 2606): at Works on its own @ 540 3218
+01-01 21:22:49.120 I/halo    ( 2606): at Asks me first, chosen @ 540 3395
+01-01 21:22:49.120 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 3750
+01-01 21:22:49.120 I/halo    ( 2606): at The shared sign-ins @ 540 3887
+01-01 21:22:49.120 I/halo    ( 2606): at Tell it something to keep @ 540 4230
+01-01 21:22:49.120 I/halo    ( 2606): at Delete Orders @ 540 4456
+01-01 21:22:49.120 I/halo    ( 2606): at Every hour @ 217 1248
+01-01 21:22:49.120 I/halo    ( 2606): at Every few hours @ 540 1248
+01-01 21:22:49.120 I/halo    ( 2606): at Every few minutes @ 283 1374
+01-01 21:22:49.120 I/halo    ( 2606): at Every day @ 618 1374
+01-01 21:22:49.120 I/halo    ( 2606): at Weekdays @ 213 1500
+01-01 21:22:49.121 I/halo    ( 2606): at Every week @ 493 1500
+01-01 21:22:49.121 I/halo    ( 2606): at Every few days @ 255 1626
+01-01 21:22:49.121 I/halo    ( 2606): at Every month @ 585 1626
+01-01 21:22:49.121 I/halo    ( 2606): at Once, after hours @ 274 1752
+01-01 21:22:49.121 I/halo    ( 2606): at In my words @ 620 1752
+01-01 21:22:49.121 I/halo    ( 2606): at Add it @ 540 1963
+01-01 21:22:51.495 I/halo    ( 2606): at Back @ 84 220
+01-01 21:22:51.495 I/halo    ( 2606): at Remove look at the picture @ 933 920
+01-01 21:22:51.495 I/halo    ( 2606): at Add a routine @ 540 1075
+01-01 21:22:51.495 I/halo    ( 2606): at Works on its own @ 540 2328
+01-01 21:22:51.495 I/halo    ( 2606): at Asks me first, chosen @ 540 2505
+01-01 21:22:51.495 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2860
+01-01 21:22:51.495 I/halo    ( 2606): at The shared sign-ins @ 540 2997
+01-01 21:22:51.495 I/halo    ( 2606): at Tell it something to keep @ 540 3340
+01-01 21:22:51.495 I/halo    ( 2606): at Delete Orders @ 540 3566
+01-01 21:22:56.928 I/halo    ( 2606): at Back @ 84 215
+01-01 21:22:56.928 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:22:56.928 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:22:56.928 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:22:58.991 I/halo    ( 2606): at New bot @ 976 228
+01-01 21:22:58.994 I/halo    ( 2606): at Orders. 24 orders are there @ 540 423
+01-01 21:22:58.994 I/halo    ( 2606): at Devices @ 201 2181
+01-01 21:22:58.994 I/halo    ( 2606): at This phone @ 539 2181
+01-01 21:22:58.994 I/halo    ( 2606): at Claude usage @ 878 2181
+01-01 21:23:02.337 I/halo    ( 2606): at Back @ 84 220
+01-01 21:23:02.337 I/halo    ( 2606): at Continue with Google @ 540 866
+01-01 21:23:02.337 I/halo    ( 2606): at Continue with Microsoft @ 540 1018
+01-01 21:23:05.871 I/halo    ( 2606): sign-in page http://127.0.0.1:8096/auth/v1/authorize?provider=google&redirect_to=halobot%3A%2F%2Fsigned-in&code_challenge=6eZH4fnAdNaKJfPaO0SIX1oR_xQghdZ2euf9v45ap9I&code_challenge_method=s256&prompt=select_account
+01-01 21:23:05.905 I/halo    ( 2606): at Back @ 84 220
+01-01 21:23:05.907 I/halo    ( 2606): at Continue with Google @ 540 866
+01-01 21:23:05.916 I/halo    ( 2606): at Continue with Microsoft @ 540 1018
+01-01 21:23:07.749 I/halo    ( 2606): at Back @ 84 220
+01-01 21:23:07.749 I/halo    ( 2606): at Continue with Google @ 540 866
+01-01 21:23:07.765 I/halo    ( 2606): at Continue with Microsoft @ 540 1018
+01-01 21:23:08.107 I/halo    ( 2606): sync: signed in
+01-01 21:23:08.561 I/halo    ( 2606): at Back @ 84 220
+01-01 21:23:08.561 I/halo    ( 2606): at Sign out @ 213 779
+01-01 21:23:08.577 I/halo    ( 2606): sync: sent [bot/671906c9]
+01-01 21:23:08.828 I/halo    ( 2606): at Back @ 84 220
+01-01 21:23:08.829 I/halo    ( 2606): at Sign out @ 213 779
+01-01 21:23:09.116 I/halo    ( 2606): at Back @ 84 220
+01-01 21:23:09.116 I/halo    ( 2606): at Sign out @ 213 779
+01-01 21:23:09.267 I/halo    ( 2606): at Back @ 84 220
+01-01 21:23:09.267 I/halo    ( 2606): at Sign out @ 213 779
+01-01 21:23:09.488 I/halo    ( 2606): at Back @ 84 220
+01-01 21:23:09.500 I/halo    ( 2606): at Sign out @ 213 779
+01-01 21:23:14.396 I/halo    ( 2606): at Back @ 84 220
+01-01 21:23:14.396 I/halo    ( 2606): at Sign out @ 213 779
+01-01 21:23:17.103 I/halo    ( 2606): at Back @ 84 220
+01-01 21:23:17.103 I/halo    ( 2606): at Sign out @ 213 779
+01-01 21:23:28.774 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:28.774 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:23:28.774 I/halo    ( 2606): at Details of Reports @ 993 214
+01-01 21:23:28.774 I/halo    ( 2606): at Allow once @ 306 683
+01-01 21:23:28.774 I/halo    ( 2606): at No @ 773 683
+01-01 21:23:28.774 I/halo    ( 2606): at Always allow this here @ 540 822
+01-01 21:23:28.774 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:28.774 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:33.776 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:33.776 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:23:33.776 I/halo    ( 2606): at Details of Reports @ 993 214
+01-01 21:23:33.776 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:33.776 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:35.204 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:35.205 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:23:35.205 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:35.205 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:37.233 I/halo    ( 2606): bot: Orders begins: see my account
+01-01 21:23:37.245 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:37.245 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:23:37.245 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:37.245 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:37.290 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:37.290 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:23:37.290 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:23:37.290 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:37.290 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:37.605 I/halo    ( 2606): bot: browser of 671906c9
+01-01 21:23:38.185 I/halo    ( 2606): bot: Orders step 1 after 141 ms: {"do": "web", "say": "Opening the account", "url": "http://10.0.2.2:8093/account"}
+01-01 21:23:38.261 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:38.262 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:23:38.262 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:23:38.262 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:38.262 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:39.526 I/halo    ( 2606): bot: Orders RESULT: Opened.
+01-01 21:23:39.591 I/halo    ( 2606): bot: Orders step 2 after 39 ms: {"do": "done", "say": "New here, account 1"}
+01-01 21:23:39.592 I/halo    ( 2606): bot: Orders ends: New here, account 1
+01-01 21:23:39.640 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:39.641 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:23:39.641 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:23:39.641 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:39.641 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:39.675 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:39.675 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:23:39.675 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:39.675 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:40.694 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:40.695 I/halo    ( 2606): at Details of Reports @ 993 214
+01-01 21:23:40.695 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:40.695 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:42.712 I/halo    ( 2606): bot: Reports begins: see my account
+01-01 21:23:42.716 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:42.717 I/halo    ( 2606): at Details of Reports @ 993 214
+01-01 21:23:42.717 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:42.717 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:42.751 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:42.751 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:23:42.751 I/halo    ( 2606): at Details of Reports @ 993 214
+01-01 21:23:42.751 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:42.751 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:42.821 I/halo    ( 2606): bot: browser of lap00001
+01-01 21:23:43.423 I/halo    ( 2606): bot: Reports step 1 after 180 ms: {"do": "web", "say": "Opening the account", "url": "http://10.0.2.2:8093/account"}
+01-01 21:23:43.445 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:43.445 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:23:43.445 I/halo    ( 2606): at Details of Reports @ 993 214
+01-01 21:23:43.445 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:43.445 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:45.044 I/halo    ( 2606): bot: Reports RESULT: Opened.
+01-01 21:23:45.167 I/halo    ( 2606): bot: Reports step 2 after 65 ms: {"do": "done", "say": "New here, account 2"}
+01-01 21:23:45.168 I/halo    ( 2606): bot: Reports ends: New here, account 2
+01-01 21:23:45.251 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:45.251 I/halo    ( 2606): at Details of Reports @ 993 214
+01-01 21:23:45.252 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:45.252 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:46.239 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:46.239 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:23:46.239 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:46.239 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:48.265 I/halo    ( 2606): bot: Orders begins: see my account
+01-01 21:23:48.272 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:48.272 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:23:48.272 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:48.272 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:48.293 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:48.293 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:23:48.293 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:23:48.293 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:48.293 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:48.307 I/halo    ( 2606): bot: browser of 671906c9
+01-01 21:23:48.868 I/halo    ( 2606): bot: Orders step 1 after 134 ms: {"do": "web", "say": "Opening the account", "url": "http://10.0.2.2:8093/account"}
+01-01 21:23:48.915 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:48.915 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:23:48.915 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:23:48.915 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:48.915 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:50.192 I/halo    ( 2606): bot: Orders RESULT: Opened.
+01-01 21:23:50.284 I/halo    ( 2606): bot: Orders step 2 after 80 ms: {"do": "done", "say": "Welcome back in account 1"}
+01-01 21:23:50.295 I/halo    ( 2606): bot: Orders ends: Welcome back in account 1
+01-01 21:23:50.366 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:50.366 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:23:50.367 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:23:50.367 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:50.367 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:50.390 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:50.390 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:23:50.391 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:50.391 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:23:58.694 I/halo    ( 2606): at Back @ 84 215
+01-01 21:23:58.694 I/halo    ( 2606): at Details of Reports @ 993 214
+01-01 21:23:58.694 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:23:58.694 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:24:00.750 I/halo    ( 2606): bot: Reports begins: see my account
+01-01 21:24:00.755 I/halo    ( 2606): at Back @ 84 215
+01-01 21:24:00.755 I/halo    ( 2606): at Details of Reports @ 993 214
+01-01 21:24:00.755 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:24:00.755 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:24:00.777 I/halo    ( 2606): at Back @ 84 215
+01-01 21:24:00.777 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:24:00.778 I/halo    ( 2606): at Details of Reports @ 993 214
+01-01 21:24:00.778 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:24:00.778 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:24:01.162 I/halo    ( 2606): bot: Reports step 1 after 194 ms: {"do": "web", "say": "Opening the account", "url": "http://10.0.2.2:8093/account"}
+01-01 21:24:01.238 I/halo    ( 2606): at Back @ 84 215
+01-01 21:24:01.238 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:24:01.238 I/halo    ( 2606): at Details of Reports @ 993 214
+01-01 21:24:01.238 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:24:01.238 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:24:02.590 I/halo    ( 2606): bot: Reports RESULT: Opened.
+01-01 21:24:02.708 I/halo    ( 2606): bot: Reports step 2 after 65 ms: {"do": "done", "say": "Welcome back in account 1"}
+01-01 21:24:02.708 I/halo    ( 2606): bot: Reports ends: Welcome back in account 1
+01-01 21:24:02.778 I/halo    ( 2606): at Back @ 84 215
+01-01 21:24:02.779 I/halo    ( 2606): at Stop @ 864 215
+01-01 21:24:02.779 I/halo    ( 2606): at Details of Reports @ 993 214
+01-01 21:24:02.779 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:24:02.779 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:24:02.843 I/halo    ( 2606): at Back @ 84 215
+01-01 21:24:02.843 I/halo    ( 2606): at Details of Reports @ 993 214
+01-01 21:24:02.843 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:24:02.844 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:24:02.867 I/halo    ( 2606): at Back @ 84 215
+01-01 21:24:02.867 I/halo    ( 2606): at Details of Reports @ 993 214
+01-01 21:24:02.867 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:24:02.867 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:24:04.889 I/halo    ( 2606): at Back @ 84 220
+01-01 21:24:04.890 I/halo    ( 2606): at Add a routine @ 540 978
+01-01 21:24:04.890 I/halo    ( 2606): at Works on its own, chosen @ 540 2231
+01-01 21:24:04.890 I/halo    ( 2606): at Asks me first @ 540 2408
+01-01 21:24:04.890 I/halo    ( 2606): at Its own sign-ins @ 540 2763
+01-01 21:24:04.890 I/halo    ( 2606): at The shared sign-ins @ 540 2900
+01-01 21:24:04.890 I/halo    ( 2606): at Those of Orders, chosen @ 540 3037
+01-01 21:24:04.890 I/halo    ( 2606): at Tell it something to keep @ 540 3380
+01-01 21:24:04.890 I/halo    ( 2606): at Delete Reports @ 540 3606
+01-01 21:24:06.952 I/halo    ( 2606): at Add a routine @ 540 965
+01-01 21:24:06.952 I/halo    ( 2606): at Works on its own, chosen @ 540 2218
+01-01 21:24:06.952 I/halo    ( 2606): at Asks me first @ 540 2395
+01-01 21:24:06.952 I/halo    ( 2606): at Its own sign-ins @ 540 2750
+01-01 21:24:06.953 I/halo    ( 2606): at The shared sign-ins @ 540 2887
+01-01 21:24:06.953 I/halo    ( 2606): at Those of Orders, chosen @ 540 3024
+01-01 21:24:06.953 I/halo    ( 2606): at Tell it something to keep @ 540 3367
+01-01 21:24:06.954 I/halo    ( 2606): at Delete Reports @ 540 3593
+01-01 21:24:06.970 I/halo    ( 2606): at Add a routine @ 540 950
+01-01 21:24:06.970 I/halo    ( 2606): at Works on its own, chosen @ 540 2203
+01-01 21:24:06.970 I/halo    ( 2606): at Asks me first @ 540 2380
+01-01 21:24:06.970 I/halo    ( 2606): at Its own sign-ins @ 540 2735
+01-01 21:24:06.970 I/halo    ( 2606): at The shared sign-ins @ 540 2872
+01-01 21:24:06.970 I/halo    ( 2606): at Those of Orders, chosen @ 540 3009
+01-01 21:24:06.970 I/halo    ( 2606): at Tell it something to keep @ 540 3352
+01-01 21:24:06.971 I/halo    ( 2606): at Delete Reports @ 540 3578
+01-01 21:24:06.986 I/halo    ( 2606): at Add a routine @ 540 936
+01-01 21:24:06.986 I/halo    ( 2606): at Works on its own, chosen @ 540 2189
+01-01 21:24:06.986 I/halo    ( 2606): at Asks me first @ 540 2366
+01-01 21:24:06.986 I/halo    ( 2606): at Its own sign-ins @ 540 2721
+01-01 21:24:06.986 I/halo    ( 2606): at The shared sign-ins @ 540 2858
+01-01 21:24:06.986 I/halo    ( 2606): at Those of Orders, chosen @ 540 2995
+01-01 21:24:06.986 I/halo    ( 2606): at Tell it something to keep @ 540 3338
+01-01 21:24:06.986 I/halo    ( 2606): at Delete Reports @ 540 3564
+01-01 21:24:07.008 I/halo    ( 2606): at Add a routine @ 540 921
+01-01 21:24:07.008 I/halo    ( 2606): at Works on its own, chosen @ 540 2174
+01-01 21:24:07.008 I/halo    ( 2606): at Asks me first @ 540 2351
+01-01 21:24:07.008 I/halo    ( 2606): at Its own sign-ins @ 540 2706
+01-01 21:24:07.008 I/halo    ( 2606): at The shared sign-ins @ 540 2843
+01-01 21:24:07.008 I/halo    ( 2606): at Those of Orders, chosen @ 540 2980
+01-01 21:24:07.008 I/halo    ( 2606): at Tell it something to keep @ 540 3323
+01-01 21:24:07.008 I/halo    ( 2606): at Delete Reports @ 540 3549
+01-01 21:24:07.042 I/halo    ( 2606): at Add a routine @ 540 906
+01-01 21:24:07.042 I/halo    ( 2606): at Works on its own, chosen @ 540 2159
+01-01 21:24:07.043 I/halo    ( 2606): at Asks me first @ 540 2336
+01-01 21:24:07.043 I/halo    ( 2606): at Its own sign-ins @ 540 2691
+01-01 21:24:07.043 I/halo    ( 2606): at The shared sign-ins @ 540 2828
+01-01 21:24:07.043 I/halo    ( 2606): at Those of Orders, chosen @ 540 2965
+01-01 21:24:07.043 I/halo    ( 2606): at Tell it something to keep @ 540 3308
+01-01 21:24:07.043 I/halo    ( 2606): at Delete Reports @ 540 3534
+01-01 21:24:07.068 I/halo    ( 2606): at Add a routine @ 540 888
+01-01 21:24:07.068 I/halo    ( 2606): at Works on its own, chosen @ 540 2141
+01-01 21:24:07.068 I/halo    ( 2606): at Asks me first @ 540 2318
+01-01 21:24:07.068 I/halo    ( 2606): at Its own sign-ins @ 540 2673
+01-01 21:24:07.068 I/halo    ( 2606): at The shared sign-ins @ 540 2810
+01-01 21:24:07.068 I/halo    ( 2606): at Those of Orders, chosen @ 540 2947
+01-01 21:24:07.068 I/halo    ( 2606): at Tell it something to keep @ 540 3290
+01-01 21:24:07.068 I/halo    ( 2606): at Delete Reports @ 540 3516
+01-01 21:24:07.099 I/halo    ( 2606): at Add a routine @ 540 861
+01-01 21:24:07.100 I/halo    ( 2606): at Works on its own, chosen @ 540 2114
+01-01 21:24:07.100 I/halo    ( 2606): at Asks me first @ 540 2291
+01-01 21:24:07.100 I/halo    ( 2606): at Its own sign-ins @ 540 2646
+01-01 21:24:07.100 I/halo    ( 2606): at The shared sign-ins @ 540 2783
+01-01 21:24:07.100 I/halo    ( 2606): at Those of Orders, chosen @ 540 2920
+01-01 21:24:07.100 I/halo    ( 2606): at Tell it something to keep @ 540 3263
+01-01 21:24:07.100 I/halo    ( 2606): at Delete Reports @ 540 3489
+01-01 21:24:07.128 I/halo    ( 2606): at Add a routine @ 540 834
+01-01 21:24:07.128 I/halo    ( 2606): at Works on its own, chosen @ 540 2087
+01-01 21:24:07.128 I/halo    ( 2606): at Asks me first @ 540 2264
+01-01 21:24:07.128 I/halo    ( 2606): at Its own sign-ins @ 540 2619
+01-01 21:24:07.128 I/halo    ( 2606): at The shared sign-ins @ 540 2756
+01-01 21:24:07.128 I/halo    ( 2606): at Those of Orders, chosen @ 540 2893
+01-01 21:24:07.128 I/halo    ( 2606): at Tell it something to keep @ 540 3236
+01-01 21:24:07.128 I/halo    ( 2606): at Delete Reports @ 540 3462
+01-01 21:24:07.172 I/halo    ( 2606): at Add a routine @ 540 809
+01-01 21:24:07.172 I/halo    ( 2606): at Works on its own, chosen @ 540 2062
+01-01 21:24:07.172 I/halo    ( 2606): at Asks me first @ 540 2239
+01-01 21:24:07.173 I/halo    ( 2606): at Its own sign-ins @ 540 2594
+01-01 21:24:07.173 I/halo    ( 2606): at The shared sign-ins @ 540 2731
+01-01 21:24:07.173 I/halo    ( 2606): at Those of Orders, chosen @ 540 2868
+01-01 21:24:07.173 I/halo    ( 2606): at Tell it something to keep @ 540 3211
+01-01 21:24:07.173 I/halo    ( 2606): at Delete Reports @ 540 3437
+01-01 21:24:07.196 I/halo    ( 2606): at Add a routine @ 540 775
+01-01 21:24:07.196 I/halo    ( 2606): at Works on its own, chosen @ 540 2028
+01-01 21:24:07.196 I/halo    ( 2606): at Asks me first @ 540 2205
+01-01 21:24:07.196 I/halo    ( 2606): at Its own sign-ins @ 540 2560
+01-01 21:24:07.196 I/halo    ( 2606): at The shared sign-ins @ 540 2697
+01-01 21:24:07.196 I/halo    ( 2606): at Those of Orders, chosen @ 540 2834
+01-01 21:24:07.196 I/halo    ( 2606): at Tell it something to keep @ 540 3177
+01-01 21:24:07.199 I/halo    ( 2606): at Delete Reports @ 540 3403
+01-01 21:24:07.232 I/halo    ( 2606): at Add a routine @ 540 755
+01-01 21:24:07.234 I/halo    ( 2606): at Works on its own, chosen @ 540 2008
+01-01 21:24:07.234 I/halo    ( 2606): at Asks me first @ 540 2185
+01-01 21:24:07.234 I/halo    ( 2606): at Its own sign-ins @ 540 2540
+01-01 21:24:07.234 I/halo    ( 2606): at The shared sign-ins @ 540 2677
+01-01 21:24:07.234 I/halo    ( 2606): at Those of Orders, chosen @ 540 2814
+01-01 21:24:07.234 I/halo    ( 2606): at Tell it something to keep @ 540 3157
+01-01 21:24:07.234 I/halo    ( 2606): at Delete Reports @ 540 3383
+01-01 21:24:07.274 I/halo    ( 2606): at Add a routine @ 540 724
+01-01 21:24:07.274 I/halo    ( 2606): at Works on its own, chosen @ 540 1977
+01-01 21:24:07.274 I/halo    ( 2606): at Asks me first @ 540 2154
+01-01 21:24:07.274 I/halo    ( 2606): at Its own sign-ins @ 540 2509
+01-01 21:24:07.274 I/halo    ( 2606): at The shared sign-ins @ 540 2646
+01-01 21:24:07.274 I/halo    ( 2606): at Those of Orders, chosen @ 540 2783
+01-01 21:24:07.274 I/halo    ( 2606): at Tell it something to keep @ 540 3126
+01-01 21:24:07.274 I/halo    ( 2606): at Delete Reports @ 540 3352
+01-01 21:24:07.297 I/halo    ( 2606): at Add a routine @ 540 690
+01-01 21:24:07.298 I/halo    ( 2606): at Works on its own, chosen @ 540 1943
+01-01 21:24:07.298 I/halo    ( 2606): at Asks me first @ 540 2120
+01-01 21:24:07.298 I/halo    ( 2606): at Its own sign-ins @ 540 2475
+01-01 21:24:07.298 I/halo    ( 2606): at The shared sign-ins @ 540 2612
+01-01 21:24:07.298 I/halo    ( 2606): at Those of Orders, chosen @ 540 2749
+01-01 21:24:07.298 I/halo    ( 2606): at Tell it something to keep @ 540 3092
+01-01 21:24:07.298 I/halo    ( 2606): at Delete Reports @ 540 3318
+01-01 21:24:07.339 I/halo    ( 2606): at Add a routine @ 540 670
+01-01 21:24:07.340 I/halo    ( 2606): at Works on its own, chosen @ 540 1923
+01-01 21:24:07.340 I/halo    ( 2606): at Asks me first @ 540 2100
+01-01 21:24:07.340 I/halo    ( 2606): at Its own sign-ins @ 540 2455
+01-01 21:24:07.342 I/halo    ( 2606): at The shared sign-ins @ 540 2592
+01-01 21:24:07.342 I/halo    ( 2606): at Those of Orders, chosen @ 540 2729
+01-01 21:24:07.342 I/halo    ( 2606): at Tell it something to keep @ 540 3072
+01-01 21:24:07.342 I/halo    ( 2606): at Delete Reports @ 540 3298
+01-01 21:24:07.355 I/halo    ( 2606): at Add a routine @ 540 635
+01-01 21:24:07.355 I/halo    ( 2606): at Works on its own, chosen @ 540 1888
+01-01 21:24:07.356 I/halo    ( 2606): at Asks me first @ 540 2065
+01-01 21:24:07.356 I/halo    ( 2606): at Its own sign-ins @ 540 2420
+01-01 21:24:07.356 I/halo    ( 2606): at The shared sign-ins @ 540 2557
+01-01 21:24:07.356 I/halo    ( 2606): at Those of Orders, chosen @ 540 2694
+01-01 21:24:07.356 I/halo    ( 2606): at Tell it something to keep @ 540 3037
+01-01 21:24:07.356 I/halo    ( 2606): at Delete Reports @ 540 3263
+01-01 21:24:07.394 I/halo    ( 2606): at Add a routine @ 540 600
+01-01 21:24:07.394 I/halo    ( 2606): at Works on its own, chosen @ 540 1853
+01-01 21:24:07.394 I/halo    ( 2606): at Asks me first @ 540 2030
+01-01 21:24:07.394 I/halo    ( 2606): at Its own sign-ins @ 540 2385
+01-01 21:24:07.394 I/halo    ( 2606): at The shared sign-ins @ 540 2522
+01-01 21:24:07.395 I/halo    ( 2606): at Those of Orders, chosen @ 540 2659
+01-01 21:24:07.395 I/halo    ( 2606): at Tell it something to keep @ 540 3002
+01-01 21:24:07.395 I/halo    ( 2606): at Delete Reports @ 540 3228
+01-01 21:24:07.413 I/halo    ( 2606): at Add a routine @ 540 594
+01-01 21:24:07.413 I/halo    ( 2606): at Works on its own, chosen @ 540 1847
+01-01 21:24:07.413 I/halo    ( 2606): at Asks me first @ 540 2024
+01-01 21:24:07.413 I/halo    ( 2606): at Its own sign-ins @ 540 2379
+01-01 21:24:07.413 I/halo    ( 2606): at The shared sign-ins @ 540 2516
+01-01 21:24:07.413 I/halo    ( 2606): at Those of Orders, chosen @ 540 2653
+01-01 21:24:07.413 I/halo    ( 2606): at Tell it something to keep @ 540 2996
+01-01 21:24:07.413 I/halo    ( 2606): at Delete Reports @ 540 3222
+01-01 21:24:07.447 I/halo    ( 2606): at Add a routine @ 540 575
+01-01 21:24:07.447 I/halo    ( 2606): at Works on its own, chosen @ 540 1828
+01-01 21:24:07.447 I/halo    ( 2606): at Asks me first @ 540 2005
+01-01 21:24:07.447 I/halo    ( 2606): at Its own sign-ins @ 540 2360
+01-01 21:24:07.447 I/halo    ( 2606): at The shared sign-ins @ 540 2497
+01-01 21:24:07.447 I/halo    ( 2606): at Those of Orders, chosen @ 540 2634
+01-01 21:24:07.447 I/halo    ( 2606): at Tell it something to keep @ 540 2977
+01-01 21:24:07.447 I/halo    ( 2606): at Delete Reports @ 540 3203
+01-01 21:24:07.485 I/halo    ( 2606): at Add a routine @ 540 544
+01-01 21:24:07.485 I/halo    ( 2606): at Works on its own, chosen @ 540 1797
+01-01 21:24:07.485 I/halo    ( 2606): at Asks me first @ 540 1974
+01-01 21:24:07.485 I/halo    ( 2606): at Its own sign-ins @ 540 2329
+01-01 21:24:07.485 I/halo    ( 2606): at The shared sign-ins @ 540 2466
+01-01 21:24:07.485 I/halo    ( 2606): at Those of Orders, chosen @ 540 2603
+01-01 21:24:07.485 I/halo    ( 2606): at Tell it something to keep @ 540 2946
+01-01 21:24:07.485 I/halo    ( 2606): at Delete Reports @ 540 3172
+01-01 21:24:07.526 I/halo    ( 2606): at Add a routine @ 540 514
+01-01 21:24:07.526 I/halo    ( 2606): at Works on its own, chosen @ 540 1767
+01-01 21:24:07.526 I/halo    ( 2606): at Asks me first @ 540 1944
+01-01 21:24:07.526 I/halo    ( 2606): at Its own sign-ins @ 540 2299
+01-01 21:24:07.526 I/halo    ( 2606): at The shared sign-ins @ 540 2436
+01-01 21:24:07.526 I/halo    ( 2606): at Those of Orders, chosen @ 540 2573
+01-01 21:24:07.526 I/halo    ( 2606): at Tell it something to keep @ 540 2916
+01-01 21:24:07.526 I/halo    ( 2606): at Delete Reports @ 540 3142
+01-01 21:24:07.554 I/halo    ( 2606): at Add a routine @ 540 479
+01-01 21:24:07.554 I/halo    ( 2606): at Works on its own, chosen @ 540 1732
+01-01 21:24:07.554 I/halo    ( 2606): at Asks me first @ 540 1909
+01-01 21:24:07.554 I/halo    ( 2606): at Its own sign-ins @ 540 2264
+01-01 21:24:07.554 I/halo    ( 2606): at The shared sign-ins @ 540 2401
+01-01 21:24:07.555 I/halo    ( 2606): at Those of Orders, chosen @ 540 2538
+01-01 21:24:07.555 I/halo    ( 2606): at Tell it something to keep @ 540 2881
+01-01 21:24:07.555 I/halo    ( 2606): at Delete Reports @ 540 3107
+01-01 21:24:07.592 I/halo    ( 2606): at Add a routine @ 540 442
+01-01 21:24:07.595 I/halo    ( 2606): at Works on its own, chosen @ 540 1695
+01-01 21:24:07.595 I/halo    ( 2606): at Asks me first @ 540 1872
+01-01 21:24:07.595 I/halo    ( 2606): at Its own sign-ins @ 540 2227
+01-01 21:24:07.595 I/halo    ( 2606): at The shared sign-ins @ 540 2364
+01-01 21:24:07.595 I/halo    ( 2606): at Those of Orders, chosen @ 540 2501
+01-01 21:24:07.595 I/halo    ( 2606): at Tell it something to keep @ 540 2844
+01-01 21:24:07.595 I/halo    ( 2606): at Delete Reports @ 540 3070
+01-01 21:24:07.623 I/halo    ( 2606): at Add a routine @ 540 420
+01-01 21:24:07.623 I/halo    ( 2606): at Works on its own, chosen @ 540 1673
+01-01 21:24:07.623 I/halo    ( 2606): at Asks me first @ 540 1850
+01-01 21:24:07.623 I/halo    ( 2606): at Its own sign-ins @ 540 2205
+01-01 21:24:07.623 I/halo    ( 2606): at The shared sign-ins @ 540 2342
+01-01 21:24:07.623 I/halo    ( 2606): at Those of Orders, chosen @ 540 2479
+01-01 21:24:07.623 I/halo    ( 2606): at Tell it something to keep @ 540 2822
+01-01 21:24:07.623 I/halo    ( 2606): at Delete Reports @ 540 3048
+01-01 21:24:07.636 I/halo    ( 2606): at Add a routine @ 540 397
+01-01 21:24:07.637 I/halo    ( 2606): at Works on its own, chosen @ 540 1650
+01-01 21:24:07.637 I/halo    ( 2606): at Asks me first @ 540 1827
+01-01 21:24:07.637 I/halo    ( 2606): at Its own sign-ins @ 540 2182
+01-01 21:24:07.637 I/halo    ( 2606): at The shared sign-ins @ 540 2319
+01-01 21:24:07.637 I/halo    ( 2606): at Those of Orders, chosen @ 540 2456
+01-01 21:24:07.637 I/halo    ( 2606): at Tell it something to keep @ 540 2799
+01-01 21:24:07.637 I/halo    ( 2606): at Delete Reports @ 540 3025
+01-01 21:24:07.676 I/halo    ( 2606): at Add a routine @ 540 383
+01-01 21:24:07.676 I/halo    ( 2606): at Works on its own, chosen @ 540 1636
+01-01 21:24:07.676 I/halo    ( 2606): at Asks me first @ 540 1813
+01-01 21:24:07.676 I/halo    ( 2606): at Its own sign-ins @ 540 2168
+01-01 21:24:07.676 I/halo    ( 2606): at The shared sign-ins @ 540 2305
+01-01 21:24:07.676 I/halo    ( 2606): at Those of Orders, chosen @ 540 2442
+01-01 21:24:07.676 I/halo    ( 2606): at Tell it something to keep @ 540 2785
+01-01 21:24:07.676 I/halo    ( 2606): at Delete Reports @ 540 3011
+01-01 21:24:07.709 I/halo    ( 2606): at Add a routine @ 540 353
+01-01 21:24:07.709 I/halo    ( 2606): at Works on its own, chosen @ 540 1606
+01-01 21:24:07.709 I/halo    ( 2606): at Asks me first @ 540 1783
+01-01 21:24:07.710 I/halo    ( 2606): at Its own sign-ins @ 540 2138
+01-01 21:24:07.710 I/halo    ( 2606): at The shared sign-ins @ 540 2275
+01-01 21:24:07.710 I/halo    ( 2606): at Those of Orders, chosen @ 540 2412
+01-01 21:24:07.710 I/halo    ( 2606): at Tell it something to keep @ 540 2755
+01-01 21:24:07.710 I/halo    ( 2606): at Delete Reports @ 540 2981
+01-01 21:24:07.728 I/halo    ( 2606): at Add a routine @ 540 328
+01-01 21:24:07.728 I/halo    ( 2606): at Works on its own, chosen @ 540 1581
+01-01 21:24:07.728 I/halo    ( 2606): at Asks me first @ 540 1758
+01-01 21:24:07.728 I/halo    ( 2606): at Its own sign-ins @ 540 2113
+01-01 21:24:07.728 I/halo    ( 2606): at The shared sign-ins @ 540 2250
+01-01 21:24:07.728 I/halo    ( 2606): at Those of Orders, chosen @ 540 2387
+01-01 21:24:07.728 I/halo    ( 2606): at Tell it something to keep @ 540 2730
+01-01 21:24:07.728 I/halo    ( 2606): at Delete Reports @ 540 2956
+01-01 21:24:07.766 I/halo    ( 2606): at Add a routine @ 540 305
+01-01 21:24:07.766 I/halo    ( 2606): at Works on its own, chosen @ 540 1558
+01-01 21:24:07.766 I/halo    ( 2606): at Asks me first @ 540 1735
+01-01 21:24:07.766 I/halo    ( 2606): at Its own sign-ins @ 540 2090
+01-01 21:24:07.766 I/halo    ( 2606): at The shared sign-ins @ 540 2227
+01-01 21:24:07.766 I/halo    ( 2606): at Those of Orders, chosen @ 540 2364
+01-01 21:24:07.766 I/halo    ( 2606): at Tell it something to keep @ 540 2707
+01-01 21:24:07.766 I/halo    ( 2606): at Delete Reports @ 540 2933
+01-01 21:24:07.812 I/halo    ( 2606): at Add a routine @ 540 280
+01-01 21:24:07.812 I/halo    ( 2606): at Works on its own, chosen @ 540 1533
+01-01 21:24:07.812 I/halo    ( 2606): at Asks me first @ 540 1710
+01-01 21:24:07.812 I/halo    ( 2606): at Its own sign-ins @ 540 2065
+01-01 21:24:07.812 I/halo    ( 2606): at The shared sign-ins @ 540 2202
+01-01 21:24:07.812 I/halo    ( 2606): at Those of Orders, chosen @ 540 2339
+01-01 21:24:07.812 I/halo    ( 2606): at Tell it something to keep @ 540 2682
+01-01 21:24:07.812 I/halo    ( 2606): at Delete Reports @ 540 2908
+01-01 21:24:07.846 I/halo    ( 2606): at Add a routine @ 540 249
+01-01 21:24:07.862 I/halo    ( 2606): at Works on its own, chosen @ 540 1502
+01-01 21:24:07.862 I/halo    ( 2606): at Asks me first @ 540 1679
+01-01 21:24:07.862 I/halo    ( 2606): at Its own sign-ins @ 540 2034
+01-01 21:24:07.866 I/halo    ( 2606): at The shared sign-ins @ 540 2171
+01-01 21:24:07.866 I/halo    ( 2606): at Those of Orders, chosen @ 540 2308
+01-01 21:24:07.866 I/halo    ( 2606): at Tell it something to keep @ 540 2651
+01-01 21:24:07.866 I/halo    ( 2606): at Delete Reports @ 540 2877
+01-01 21:24:07.893 I/halo    ( 2606): at Add a routine @ 540 213
+01-01 21:24:07.893 I/halo    ( 2606): at Works on its own, chosen @ 540 1466
+01-01 21:24:07.893 I/halo    ( 2606): at Asks me first @ 540 1643
+01-01 21:24:07.893 I/halo    ( 2606): at Its own sign-ins @ 540 1998
+01-01 21:24:07.893 I/halo    ( 2606): at The shared sign-ins @ 540 2135
+01-01 21:24:07.893 I/halo    ( 2606): at Those of Orders, chosen @ 540 2272
+01-01 21:24:07.893 I/halo    ( 2606): at Tell it something to keep @ 540 2615
+01-01 21:24:07.893 I/halo    ( 2606): at Delete Reports @ 540 2841
+01-01 21:24:07.926 I/halo    ( 2606): at Add a routine @ 540 167
+01-01 21:24:07.928 I/halo    ( 2606): at Works on its own, chosen @ 540 1420
+01-01 21:24:07.928 I/halo    ( 2606): at Asks me first @ 540 1597
+01-01 21:24:07.928 I/halo    ( 2606): at Its own sign-ins @ 540 1952
+01-01 21:24:07.929 I/halo    ( 2606): at The shared sign-ins @ 540 2089
+01-01 21:24:07.929 I/halo    ( 2606): at Those of Orders, chosen @ 540 2226
+01-01 21:24:07.929 I/halo    ( 2606): at Tell it something to keep @ 540 2569
+01-01 21:24:07.929 I/halo    ( 2606): at Delete Reports @ 540 2795
+01-01 21:24:07.952 I/halo    ( 2606): at Add a routine @ 540 146
+01-01 21:24:07.952 I/halo    ( 2606): at Works on its own, chosen @ 540 1399
+01-01 21:24:07.953 I/halo    ( 2606): at Asks me first @ 540 1576
+01-01 21:24:07.953 I/halo    ( 2606): at Its own sign-ins @ 540 1931
+01-01 21:24:07.954 I/halo    ( 2606): at The shared sign-ins @ 540 2068
+01-01 21:24:07.954 I/halo    ( 2606): at Those of Orders, chosen @ 540 2205
+01-01 21:24:07.954 I/halo    ( 2606): at Tell it something to keep @ 540 2548
+01-01 21:24:07.954 I/halo    ( 2606): at Delete Reports @ 540 2774
+01-01 21:24:07.979 I/halo    ( 2606): at Add a routine @ 540 125
+01-01 21:24:07.979 I/halo    ( 2606): at Works on its own, chosen @ 540 1378
+01-01 21:24:07.979 I/halo    ( 2606): at Asks me first @ 540 1555
+01-01 21:24:07.979 I/halo    ( 2606): at Its own sign-ins @ 540 1910
+01-01 21:24:07.979 I/halo    ( 2606): at The shared sign-ins @ 540 2047
+01-01 21:24:07.979 I/halo    ( 2606): at Those of Orders, chosen @ 540 2184
+01-01 21:24:07.979 I/halo    ( 2606): at Tell it something to keep @ 540 2527
+01-01 21:24:07.979 I/halo    ( 2606): at Delete Reports @ 540 2753
+01-01 21:24:08.012 I/halo    ( 2606): at Add a routine @ 540 102
+01-01 21:24:08.014 I/halo    ( 2606): at Works on its own, chosen @ 540 1355
+01-01 21:24:08.014 I/halo    ( 2606): at Asks me first @ 540 1532
+01-01 21:24:08.014 I/halo    ( 2606): at Its own sign-ins @ 540 1887
+01-01 21:24:08.014 I/halo    ( 2606): at The shared sign-ins @ 540 2024
+01-01 21:24:08.014 I/halo    ( 2606): at Those of Orders, chosen @ 540 2161
+01-01 21:24:08.014 I/halo    ( 2606): at Tell it something to keep @ 540 2504
+01-01 21:24:08.014 I/halo    ( 2606): at Delete Reports @ 540 2730
+01-01 21:24:08.040 I/halo    ( 2606): at Add a routine @ 540 66
+01-01 21:24:08.040 I/halo    ( 2606): at Works on its own, chosen @ 540 1319
+01-01 21:24:08.040 I/halo    ( 2606): at Asks me first @ 540 1496
+01-01 21:24:08.049 I/halo    ( 2606): at Its own sign-ins @ 540 1851
+01-01 21:24:08.049 I/halo    ( 2606): at The shared sign-ins @ 540 1988
+01-01 21:24:08.049 I/halo    ( 2606): at Those of Orders, chosen @ 540 2125
+01-01 21:24:08.049 I/halo    ( 2606): at Tell it something to keep @ 540 2468
+01-01 21:24:08.050 I/halo    ( 2606): at Delete Reports @ 540 2694
+01-01 21:24:08.084 I/halo    ( 2606): at Add a routine @ 540 45
+01-01 21:24:08.084 I/halo    ( 2606): at Works on its own, chosen @ 540 1298
+01-01 21:24:08.084 I/halo    ( 2606): at Asks me first @ 540 1475
+01-01 21:24:08.084 I/halo    ( 2606): at Its own sign-ins @ 540 1830
+01-01 21:24:08.084 I/halo    ( 2606): at The shared sign-ins @ 540 1967
+01-01 21:24:08.084 I/halo    ( 2606): at Those of Orders, chosen @ 540 2104
+01-01 21:24:08.084 I/halo    ( 2606): at Tell it something to keep @ 540 2447
+01-01 21:24:08.084 I/halo    ( 2606): at Delete Reports @ 540 2673
+01-01 21:24:08.115 I/halo    ( 2606): at Add a routine @ 540 13
+01-01 21:24:08.116 I/halo    ( 2606): at Works on its own, chosen @ 540 1266
+01-01 21:24:08.116 I/halo    ( 2606): at Asks me first @ 540 1443
+01-01 21:24:08.116 I/halo    ( 2606): at Its own sign-ins @ 540 1798
+01-01 21:24:08.116 I/halo    ( 2606): at The shared sign-ins @ 540 1935
+01-01 21:24:08.116 I/halo    ( 2606): at Those of Orders, chosen @ 540 2072
+01-01 21:24:08.116 I/halo    ( 2606): at Tell it something to keep @ 540 2415
+01-01 21:24:08.116 I/halo    ( 2606): at Delete Reports @ 540 2641
+01-01 21:24:10.937 I/halo    ( 2606): at Back @ 84 220
+01-01 21:24:10.937 I/halo    ( 2606): at Add a routine @ 540 978
+01-01 21:24:10.937 I/halo    ( 2606): at Works on its own, chosen @ 540 2231
+01-01 21:24:10.937 I/halo    ( 2606): at Asks me first @ 540 2408
+01-01 21:24:10.937 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 2763
+01-01 21:24:10.937 I/halo    ( 2606): at The shared sign-ins @ 540 2900
+01-01 21:24:10.937 I/halo    ( 2606): at Those of Orders @ 540 3037
+01-01 21:24:10.937 I/halo    ( 2606): at Tell it something to keep @ 540 3380
+01-01 21:24:10.937 I/halo    ( 2606): at Delete Reports @ 540 3606
+01-01 21:24:10.957 I/halo    ( 2606): at Add a routine @ 540 13
+01-01 21:24:10.957 I/halo    ( 2606): at Works on its own, chosen @ 540 1266
+01-01 21:24:10.957 I/halo    ( 2606): at Asks me first @ 540 1443
+01-01 21:24:10.957 I/halo    ( 2606): at Its own sign-ins, chosen @ 540 1798
+01-01 21:24:10.957 I/halo    ( 2606): at The shared sign-ins @ 540 1935
+01-01 21:24:10.957 I/halo    ( 2606): at Those of Orders @ 540 2072
+01-01 21:24:10.957 I/halo    ( 2606): at Tell it something to keep @ 540 2415
+01-01 21:24:10.958 I/halo    ( 2606): at Delete Reports @ 540 2641
+01-01 21:24:17.020 I/halo    ( 2606): at New bot @ 976 228
+01-01 21:24:17.020 I/halo    ( 2606): at Orders. Welcome back in account 1 @ 540 423
+01-01 21:24:17.020 I/halo    ( 2606): at Devices @ 201 2181
+01-01 21:24:17.020 I/halo    ( 2606): at This phone @ 539 2181
+01-01 21:24:17.020 I/halo    ( 2606): at Claude usage @ 878 2181
+01-01 21:24:18.530 I/halo    ( 2606): bot: sign-ins of lap00001 deleted
+01-01 21:24:26.516 I/halo    ( 2606): sync: takes “Ship 4502” of Orders
+01-01 21:24:26.519 I/halo    ( 2606): bot: Orders begins: Ship 4502
+01-01 21:24:26.786 I/halo    ( 2606): bot: browser of 671906c9
+01-01 21:24:26.985 I/halo    ( 2606): bot: Orders step 1 after 85 ms: {"do": "done", "say": "Went on, and looked for 4502 first"}
+01-01 21:24:26.986 I/halo    ( 2606): bot: Orders ends: Went on, and looked for 4502 first
+01-01 21:24:32.395 I/halo    ( 2606): at Back @ 84 215
+01-01 21:24:32.395 I/halo    ( 2606): at Details of Orders @ 993 214
+01-01 21:24:32.395 I/halo    ( 2606): at Message @ 466 2190
+01-01 21:24:32.395 I/halo    ( 2606): at Send @ 985 2185
+01-01 21:24:36.894 I/halo    ( 2606): at New bot @ 976 228
+01-01 21:24:36.894 I/halo    ( 2606): at Orders. Went on, and looked for 4502 first @ 540 423
+01-01 21:24:36.894 I/halo    ( 2606): at Devices @ 201 2181
+01-01 21:24:36.894 I/halo    ( 2606): at This phone @ 539 2181
+01-01 21:24:36.894 I/halo    ( 2606): at Claude usage @ 878 2181
+01-01 21:24:40.246 I/halo    ( 2606): at Back @ 84 220
+01-01 21:24:40.246 I/halo    ( 2606): at Today @ 134 489
+01-01 21:24:40.249 I/halo    ( 2606): at 7 days @ 334 489
+01-01 21:24:40.249 I/halo    ( 2606): at 30 days @ 550 489
+01-01 21:24:42.548 I/halo    ( 2606): at Set it up @ 540 1995
+01-01 21:24:42.548 I/halo    ( 2606): at Do this later @ 540 2145
