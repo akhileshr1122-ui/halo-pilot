@@ -1,0 +1,185 @@
+PASS what Halo Pilot had is taken over
+--- the first start
+PASS asks to sign in first
+PASS then for an AI, when there is none
+PASS and does not go on without one
+PASS looks again
+PASS finds Claude, signed in
+PASS goes on
+PASS then Halo Pilot
+PASS and is done
+--- bots
+PASS ready-made jobs to begin with
+PASS a bot is made
+PASS looks at the portal in its own browser
+PASS out of the user's sight
+PASS remembers what helps
+PASS a new bot works on its own
+PASS and can be told to ask first
+PASS asks before it submits
+PASS nothing is sent yet
+PASS shows what would go out
+PASS a no is a no
+PASS really nothing sent
+PASS asks again next time
+PASS sends after the yes
+PASS with the right number
+PASS always allowed is not asked again
+PASS once
+PASS hands work to another bot
+PASS which adds up exactly
+PASS it says who asked
+PASS and makes an Excel file
+PASS plans work
+PASS with its time
+PASS does it when it is due, and waits for the sign-in
+PASS the next time is set
+PASS its browser comes to the front
+PASS goes on after that
+PASS and is out of sight again
+PASS asks what it must know
+PASS and takes the answer
+PASS stays away from money sites
+PASS sees its page as a picture
+PASS two work at the same time
+PASS tells what they do
+PASS done
+PASS both
+PASS side by side
+PASS gets work by voice
+PASS and does it
+PASS a word in between counts
+PASS stops at once
+PASS its files are listed
+PASS another halo for it
+PASS each has a movement and a colour of its own
+PASS talks without the name
+PASS and answers by voice
+PASS aloud
+PASS off means off
+PASS a bot can be deleted
+PASS nothing private in what is kept
+--- a browser for each bot
+PASS one signs in
+PASS the other is not in that account
+PASS and signs in to its own
+PASS the first stays in its own
+PASS also after its browser was closed
+PASS a bot can use the sign-ins of another, when the user wants that
+PASS the shared ones are apart
+PASS deleting a bot leaves sign-ins that another still uses
+PASS they were on the disk
+PASS the last one takes them along, off the disk
+PASS out of sight at -16384
+PASS and in view when it is wanted
+PASS out of sight at -10900
+PASS and in view when it is wanted
+PASS out of sight at -9000
+PASS and in view when it is wanted
+--- scrolling
+PASS many small movements go as far as one turn of the wheel
+PASS and a little one only a little
+PASS not past the top
+--- Halo Bot by itself
+PASS after the first time it knows the steps
+PASS as an automation of the bot
+PASS the next time it is done without Claude, with the numbers of now
+PASS no Claude was used
+PASS and that is counted
+PASS asked by its name, too
+PASS when the steps get stuck, Claude does it
+PASS and it says why
+PASS and writes new steps
+PASS a job with a choice
+PASS without the internet it waits
+PASS and goes on by itself
+PASS goes on after the computer was off, and sends nothing twice
+PASS nothing is left open
+PASS works with tabs
+PASS can be learned by a click
+PASS but this one needs Claude, and it says so
+PASS two of them
+PASS a button for a new tab
+PASS a tab can be closed
+PASS every hour, by a click
+PASS every monday
+PASS every few days
+PASS in one hour, once
+PASS a one-time routine is gone afterwards
+PASS and was done
+PASS another model by a click
+PASS works with it
+PASS counted by bot and by model
+PASS a key never goes out unlocked
+PASS a wrong key is told
+PASS a good key shows its models
+PASS it is connected
+PASS the key is locked
+PASS a bot can use it
+PASS it works with another AI, pictures too, and waits when that is busy
+PASS counted by its name
+PASS it, too, asks before it sends
+PASS ChatGPT connects when signed in
+PASS a bot works with ChatGPT through Codex
+PASS removed, and the bot is back with Claude
+PASS Automations is inside
+PASS Rules is inside
+PASS Shops is inside
+PASS This computer is inside
+PASS and back to the bots
+PASS one window for all
+PASS Halo Pilot works in it
+PASS its own name and folder
+--- with other devices
+PASS not signed in yet
+PASS signs in with Google
+PASS after the sign-in it goes on to Halo Pilot, as an AI is there
+PASS knows who
+PASS the sign-in is locked
+PASS the bot is on the server
+PASS so are its automations
+PASS and the conversation
+PASS no key and no sign-in is
+PASS sees the phone
+PASS a bot from the phone comes here
+PASS but no leave to pay
+PASS and what is changed there
+PASS and the other way
+PASS what was said there is here
+PASS once
+PASS steps that are not known are not taken
+PASS work here is known there
+PASS with how it ended
+PASS a question from the phone is here
+PASS and is answered from here
+PASS then all is quiet
+PASS sees that the phone works
+PASS the phone went off: this computer goes on, and sends nothing twice
+PASS and it is done
+PASS work begins here
+PASS when another device has it, this one stops, without a word
+PASS it can be stopped from here
+PASS planned work that the phone did is not done again
+PASS an older version on another computer is not corrected over and over
+PASS no conversation in what describes a bot
+PASS nor is one that lacks a field
+PASS nothing goes over when nothing changed
+PASS deleted there stays deleted, also when it was changed here
+PASS and does not come back
+PASS deleted here, deleted there
+PASS and it does not come back either
+PASS signed out, and everything stays here
+--- on its own
+PASS ships without asking
+PASS once, and right
+PASS and says what it did by itself
+PASS does “Send the reply”
+PASS does “Remove the bags from order 4650”
+PASS does “Update”
+PASS asks about “Pay $20”
+PASS asks about “Delete this product? This can't be undone”
+PASS asks about “Please sign in”
+PASS told to ask, it asks about all
+windows: 175 of 175 right
+exit 0
+PASS the installer installs it

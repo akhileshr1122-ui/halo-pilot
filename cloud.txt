@@ -1,0 +1,2 @@
+ready
+POST /rest/v1/jobs {"id":"e35d154f-f66e-4942-8085-a7979de2d1dd","bot":"4bcb743c","task":"Look at the picture","state":"running","work":{"Who":"plan","Text":"Look at the picture","Deep":0,"Plan":"Look at the picture","Auto":"","Did":[],"At":"","Sending":"","Job":"e35d154f-f66e-4942-8085-a7979de2d1dd"},"holder":"25af7679-cd06-48e0-b4ca-051489d1fd57","until":"2027-01-01T20:54:33.537197Z","once":"4bcb743c|Look at the pi duplicate key value violates unique constraint "jobs_owner_once_key"
