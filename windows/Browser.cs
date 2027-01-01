@@ -24,13 +24,14 @@ public sealed class HaloBrowser : Window
     /// <summary>The browser of a bot: a window of its own that stays out of sight until the user wants to see it. It has its own sign-ins, so that each bot can work in another account of the same site.</summary>
     public static HaloBrowser For(Hub hub, Bot bot) => Application.Current.Dispatcher.Invoke(() => { if (!bots.TryGetValue(bot.Id, out var b)) { bots[bot.Id] = b = new HaloBrowser(hub, bot); b.Hidden(); b.Show(); } return b; });
     public static bool Has(Bot bot) => bots.ContainsKey(bot.Id);
-    void Hidden() { ShowActivated = false; ShowInTaskbar = false; WindowState = WindowState.Normal; Left = -30_000; Top = 0; Width = 1180; Height = 820; }
+    /// <summary>Windows moves a window that is too far out, and the more so the larger everything is shown. So where it is says nothing about whether it is out of sight.</summary>
+    bool away; void Hidden() { away = true; ShowActivated = false; ShowInTaskbar = false; WindowState = WindowState.Normal; Left = -9_000; Top = 0; Width = 1180; Height = 820; }
     /// <summary>Back out of sight; the bot goes on in it.</summary>
     public void Away() => Dispatcher.Invoke(() => { if (bot != null) Hidden(); });
     /// <summary>Whether the user can see it now.</summary>
-    public bool Shown => Dispatcher.Invoke(() => bot == null ? IsVisible : Left > -20_000);
+    public bool Shown => Dispatcher.Invoke(() => bot == null ? IsVisible : !away);
     public static void Drop(Bot bot) => Application.Current.Dispatcher.Invoke(() => { if (bots.Remove(bot.Id, out var b)) { foreach (var v in b.tabs.All.ToList()) b.Close(v); b.quit = true; b.Close(); } });
-    static string Folder(string profile) => Path.Combine(Log.Home, "browser", "EBWebView", profile);
+    static string Folder(string profile) => Path.Combine(Log.Home, "browser", "EBWebView", "WV2Profile_" + profile);
     /// <summary>The bot is gone: its sign-ins go too, unless another bot works with them.</summary>
     public static void Forget(Bot bot) => Application.Current?.Dispatcher.BeginInvoke(() =>
     {
@@ -42,7 +43,11 @@ public sealed class HaloBrowser : Window
     public string? Shoot() => On<string?>(async () => { if (Now?.CoreWebView2 is not { } c) return null; using var m = new MemoryStream(); try { await c.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Jpeg, m).WaitAsync(TimeSpan.FromSeconds(10)); } catch (Exception e) when (e is TimeoutException or System.Runtime.InteropServices.COMException or InvalidOperationException) { return null; } return Convert.ToBase64String(m.ToArray()); });
 
     /// <summary>The window comes to the front, such as for signing in.</summary>
-    public void Forward() => Dispatcher.Invoke(() => { if (bot != null && Left < -20_000) { var a = SystemParameters.WorkArea; Width = Math.Min(1180, a.Width - 40); Height = Math.Min(820, a.Height - 30); Left = a.Left + (a.Width - Width) / 2; Top = a.Top + (a.Height - Height) / 2; ShowInTaskbar = true; } if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); Win.Raise(new System.Windows.Interop.WindowInteropHelper(this).Handle); });
+    public void Forward() => Dispatcher.Invoke(() => { if (bot != null && (away || !Near)) { away = false; WindowState = WindowState.Normal; var a = SystemParameters.WorkArea; Width = Math.Min(1180, a.Width - 40); Height = Math.Min(820, a.Height - 30); Left = a.Left + (a.Width - Width) / 2; Top = a.Top + (a.Height - Height) / 2; ShowInTaskbar = true; UpdateLayout(); Log.Write($"browser: {bot.Name} in view{(Near ? "" : ", but on no screen")}"); } if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); Win.Raise(new System.Windows.Interop.WindowInteropHelper(this).Handle); });
+    /// <summary>Whether any of it is on a screen.</summary>
+    public bool Near => Dispatcher.Invoke(() => MonitorFromWindow(new System.Windows.Interop.WindowInteropHelper(this).Handle, 0) != 0); [System.Runtime.InteropServices.DllImport("user32.dll")] static extern nint MonitorFromWindow(nint h, uint how);
+    /// <summary>For the tests: where Windows puts a parked window on a screen with 200%.</summary>
+    internal void Shift(double left) => Dispatcher.Invoke(() => Left = left);
     public static void Leave() { foreach (var b in bots.Values) { b.quit = true; b.Close(); } bots.Clear(); if (one != null) { one.quit = true; one.Close(); one = null; } }
 
     HaloBrowser(Hub hub, Bot? bot = null)

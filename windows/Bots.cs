@@ -48,7 +48,7 @@ public sealed class Bot
     public static string Free(string name, Bot? but = null) { name = Eyes.Clean(name, 40); if (name.Length == 0) name = "Bot"; var n = name; for (int i = 2; All.Any(b => b != but && b.Name.Equals(n, StringComparison.OrdinalIgnoreCase)); i++) n = name + " " + i; return n; }
     public void Save() { lock (this) { while (Chat.Count > 300) Chat.RemoveAt(0); try { Shelf.Save("bots", Id, this); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Log.Write("bot: not saved: " + e.Message); } } }
     public void Delete() { Stop(); _ = All; lock (gate) all!.Remove(this); Shelf.Delete("bots", Id); HaloBrowser.Forget(this); Tell(); }
-    public List<Line> Lines { get { lock (this) return Chat.ToList(); } }
+    [JsonIgnore] public List<Line> Lines { get { lock (this) return Chat.ToList(); } }
     internal void Add(string who, string text, bool bad = false) { lock (this) Chat.Add(new Line { Who = who, Text = text, Bad = bad }); if (who != "step") { if (who != "you") Seen = false; Save(); } Tell(); }
 
     // ---- Work
