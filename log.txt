@@ -1,0 +1,4 @@
+01-01 21:27:29.014 I/halo    ( 2347): orb put at 611 1525
+01-01 21:27:38.805 I/halo    ( 2347): orb @ 369 775
+01-01 21:27:40.678 I/halo    ( 2347): live: off, the screen went dark
+01-01 21:27:40.695 I/halo    ( 2347): ear: needs the name again

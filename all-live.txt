@@ -1,0 +1,365 @@
+--------- beginning of main
+01-01 21:19:38.923 I/halo    ( 2240): at Allow @ 293 673
+01-01 21:19:47.081 I/halo    ( 2347): at Open Accessibility @ 426 1469
+01-01 21:19:47.086 I/halo    ( 2347): at Open App info @ 382 1648
+01-01 21:19:51.364 I/halo    ( 2347): ready
+01-01 21:19:51.752 I/halo    ( 2347): at Safety and settings @ 959 236
+01-01 21:19:51.753 I/halo    ( 2347): at Start talking @ 540 847
+01-01 21:19:51.753 I/halo    ( 2347): at Listen for “Halo” @ 540 1681
+01-01 21:19:51.753 I/halo    ( 2347): at Live view @ 540 1874
+01-01 21:19:51.753 I/halo    ( 2347): at Send task @ 943 2064
+01-01 21:20:03.888 I/halo    ( 2347): voice: ready, 4 to choose from
+01-01 21:20:09.367 I/halo    ( 2347): ear: ready
+01-01 21:20:15.132 I/halo    ( 2347): sharp row: 480 MB, once. Tap to download it
+01-01 21:20:15.152 I/halo    ( 2347): at Back @ 121 236
+01-01 21:20:15.152 I/halo    ( 2347): at Fast mode @ 540 682
+01-01 21:20:15.152 I/halo    ( 2347): at Speak answers @ 540 895
+01-01 21:20:15.152 I/halo    ( 2347): at Listen when locked @ 540 1082
+01-01 21:20:15.152 I/halo    ( 2347): at Teach Halo your voice @ 540 1286
+01-01 21:20:15.152 I/halo    ( 2347): at Wake-up phrase @ 540 1481
+01-01 21:20:15.152 I/halo    ( 2347): at Halo's voice @ 540 1676
+01-01 21:20:15.152 I/halo    ( 2347): at What Halo knows @ 540 1871
+01-01 21:20:15.152 I/halo    ( 2347): at Your TV @ 540 2066
+01-01 21:20:15.152 I/halo    ( 2347): at Halo TV @ 540 2261
+01-01 21:20:15.152 I/halo    ( 2347): at Routines @ 540 2456
+01-01 21:20:15.152 I/halo    ( 2347): at Browser and downloads @ 540 2651
+01-01 21:20:15.152 I/halo    ( 2347): at Alarms and reminders @ 540 2846
+01-01 21:20:15.152 I/halo    ( 2347): at Better hearing @ 540 3041
+01-01 21:20:15.152 I/halo    ( 2347): at Test hearing with music @ 540 3236
+01-01 21:20:15.152 I/halo    ( 2347): at Problems @ 540 3431
+01-01 21:20:15.152 I/halo    ( 2347): at What Halo heard @ 540 3626
+01-01 21:20:15.152 I/halo    ( 2347): at Lower music when I speak @ 540 3778
+01-01 21:20:15.152 I/halo    ( 2347): at Allow files @ 540 3956
+01-01 21:20:15.152 I/halo    ( 2347): at Choose blocked apps @ 540 4151
+01-01 21:20:17.990 I/halo    ( 2347): at Back @ 121 236
+01-01 21:20:18.398 I/halo    ( 2347): lesson: starts
+01-01 21:20:21.826 I/halo    ( 2347): ear: playing
+01-01 21:20:24.051 I/halo    ( 2347): ear: played
+01-01 21:20:26.212 I/halo    ( 2347): lesson: "Hello open the clock" 1.824
+01-01 21:20:29.049 I/halo    ( 2347): ear: playing
+01-01 21:20:30.942 I/halo    ( 2347): ear: played
+01-01 21:20:31.942 I/halo    ( 2347): lesson: "Halo scroll down" 1.536
+01-01 21:20:36.243 I/halo    ( 2347): ear: playing
+01-01 21:20:38.442 I/halo    ( 2347): ear: played
+01-01 21:20:40.447 I/halo    ( 2347): lesson: "Halo, what time is it" 1.824
+01-01 21:20:43.572 I/halo    ( 2347): ear: playing
+01-01 21:20:46.643 I/halo    ( 2347): ear: played
+01-01 21:20:48.165 I/halo    ( 2347): lesson: "Halo, set a timer for ten minutes" 2.624
+01-01 21:20:50.737 I/halo    ( 2347): ear: playing
+01-01 21:20:52.845 I/halo    ( 2347): ear: played
+01-01 21:20:54.453 I/halo    ( 2347): lesson: "Halo, call my brother" 1.728
+01-01 21:20:58.166 I/halo    ( 2347): ear: playing
+01-01 21:21:00.928 I/halo    ( 2347): ear: played
+01-01 21:21:01.953 I/halo    ( 2347): lesson: "Kaylo turn on the flashlight" 2.144
+01-01 21:21:01.958 I/halo    ( 2347): lesson: done, [kaylo, hello, halo], least alike 0.83843297
+01-01 21:21:05.575 I/halo    ( 2347): sharp row: 480 MB, once. Tap to download it
+01-01 21:21:05.588 I/halo    ( 2347): at Back @ 121 236
+01-01 21:21:05.588 I/halo    ( 2347): at Fast mode @ 540 682
+01-01 21:21:05.588 I/halo    ( 2347): at Speak answers @ 540 895
+01-01 21:21:05.589 I/halo    ( 2347): at Listen when locked @ 540 1082
+01-01 21:21:05.589 I/halo    ( 2347): at Only my voice @ 540 1243
+01-01 21:21:05.589 I/halo    ( 2347): at Teach your voice again @ 540 1421
+01-01 21:21:05.589 I/halo    ( 2347): at Wake-up phrase @ 540 1616
+01-01 21:21:05.589 I/halo    ( 2347): at Halo's voice @ 540 1811
+01-01 21:21:05.589 I/halo    ( 2347): at What Halo knows @ 540 2006
+01-01 21:21:05.589 I/halo    ( 2347): at Your TV @ 540 2201
+01-01 21:21:05.589 I/halo    ( 2347): at Halo TV @ 540 2396
+01-01 21:21:05.589 I/halo    ( 2347): at Routines @ 540 2591
+01-01 21:21:05.589 I/halo    ( 2347): at Browser and downloads @ 540 2786
+01-01 21:21:05.589 I/halo    ( 2347): at Alarms and reminders @ 540 2981
+01-01 21:21:05.589 I/halo    ( 2347): at Better hearing @ 540 3176
+01-01 21:21:05.589 I/halo    ( 2347): at Test hearing with music @ 540 3371
+01-01 21:21:05.590 I/halo    ( 2347): at Problems @ 540 3566
+01-01 21:21:05.590 I/halo    ( 2347): at What Halo heard @ 540 3761
+01-01 21:21:05.590 I/halo    ( 2347): at Lower music when I speak @ 540 3939
+01-01 21:21:05.590 I/halo    ( 2347): at Allow files @ 540 4143
+01-01 21:21:05.590 I/halo    ( 2347): at Choose blocked apps @ 540 4338
+01-01 21:21:06.627 I/halo    ( 2347): at Safety and settings @ 959 236
+01-01 21:21:06.627 I/halo    ( 2347): at Start talking @ 540 847
+01-01 21:21:06.627 I/halo    ( 2347): at Listen for “Halo” @ 540 1681
+01-01 21:21:06.628 I/halo    ( 2347): at Live view @ 540 1874
+01-01 21:21:06.628 I/halo    ( 2347): at Send task @ 943 2064
+01-01 21:21:10.685 I/fake    ( 2459): music plays
+01-01 21:21:13.746 I/halo    ( 2347): ear: cannot see the music, loudness 1 of 128, 0 gaps
+01-01 21:21:13.754 I/halo    ( 2347): ear: takes the phone's own sound out
+01-01 21:21:21.075 I/halo    ( 2347): ear: 0 dB quieter
+01-01 21:21:22.803 I/halo    ( 2347): ear: playing
+01-01 21:21:25.542 I/halo    ( 2347): ear: played
+01-01 21:21:25.802 I/halo    ( 2347): ear: "Halo, open messages test" -> Doing it
+01-01 21:21:25.865 I/halo    ( 2347): quick: open messages test: Opened messages test after 43 ms
+01-01 21:21:30.012 I/halo    ( 2347): ear: playing
+01-01 21:21:31.386 I/halo    ( 2347): ear: 0 dB quieter
+01-01 21:21:31.388 I/halo    ( 2347): ear: "Music is on. 0 dB quieter" -> Microphone
+01-01 21:21:31.731 I/halo    ( 2347): ear: played
+01-01 21:21:32.477 I/halo    ( 2347): ear: "Scroll down" -> Not your voice (12% you)
+01-01 21:21:35.167 I/halo    ( 2347): orb
+01-01 21:21:37.138 I/halo    ( 2347): ear: playing
+01-01 21:21:38.866 I/halo    ( 2347): ear: played
+01-01 21:21:39.438 I/halo    ( 2347): ear: "Scroll down" -> Not your voice (12% you)
+01-01 21:21:41.554 I/halo    ( 2347): ear: 0 dB quieter
+01-01 21:21:49.414 I/halo    ( 2347): ear: plain microphone
+01-01 21:21:50.667 I/fake    ( 2459): music plays
+01-01 21:21:52.528 I/halo    ( 2347): ear: call mode on
+01-01 21:21:52.671 I/halo    ( 2347): ear: takes the phone's own sound out
+01-01 21:21:54.173 I/halo    ( 2347): ear: cannot see the music, loudness 1 of 128, 0 gaps
+01-01 21:21:59.672 I/halo    ( 2347): ear: call mode takes 12 dB
+01-01 21:22:00.151 I/halo    ( 2347): ear: playing
+01-01 21:22:01.062 I/halo    ( 2347): ear: a voice, not yours, 20
+01-01 21:22:01.427 I/halo    ( 2347): ear: a voice, not yours, 12
+01-01 21:22:01.431 I/halo    ( 2347): ear: 0 dB quieter
+01-01 21:22:01.882 I/halo    ( 2347): ear: played
+01-01 21:22:02.418 I/halo    ( 2347): ear: "Scroll down" -> Not your voice (8% you)
+01-01 21:22:06.552 I/halo    ( 2347): ear: playing
+01-01 21:22:07.128 I/halo    ( 2347): ear: a voice, not yours, 0
+01-01 21:22:07.499 I/halo    ( 2347): ear: a voice, music from 5 to 2
+01-01 21:22:09.148 I/halo    ( 2347): ear: music back to 5
+01-01 21:22:09.148 I/halo    ( 2347): ear: music paused
+01-01 21:22:09.303 I/halo    ( 2347): ear: played
+01-01 21:22:09.837 I/halo    ( 2347): ear: "Halo open messages test" -> Doing it
+01-01 21:22:09.898 I/halo    ( 2347): quick: open messages test: Opened messages test after 54 ms
+01-01 21:22:11.653 I/halo    ( 2347): ear: 0 dB quieter
+01-01 21:22:11.655 I/halo    ( 2347): ear: "Music is on. 0 dB quieter" -> Microphone
+01-01 21:22:19.116 I/halo    ( 2347): orb
+01-01 21:22:24.938 I/halo    ( 2347): ear: call mode off
+01-01 21:22:24.989 I/halo    ( 2347): ear: plain microphone
+01-01 21:22:39.181 I/halo    ( 2347): ear: playing
+01-01 21:22:41.932 I/halo    ( 2347): ear: played
+01-01 21:22:42.629 I/halo    ( 2347): ear: "Halo open messages test" -> Doing it
+01-01 21:22:42.665 I/halo    ( 2347): quick: open messages test: Opened messages test after 17 ms
+01-01 21:22:47.825 I/halo    ( 2347): ear: playing
+01-01 21:22:49.177 I/halo    ( 2347): ear: played
+01-01 21:22:50.000 I/halo    ( 2347): ear: "Did you read already" -> Not for me, you were talking to someone
+01-01 21:22:51.769 I/halo    ( 2347): orb
+01-01 21:22:53.931 I/halo    ( 2347): ear: playing
+01-01 21:22:56.682 I/halo    ( 2347): ear: played
+01-01 21:22:57.390 I/halo    ( 2347): ear: "Yeah, I was telling him the same thing yesterday" -> Not for me, you were talking to someone
+01-01 21:23:02.314 I/halo    ( 2347): ear: playing
+01-01 21:23:04.024 I/halo    ( 2347): ear: played
+01-01 21:23:04.027 I/halo    ( 2347): ear: "Scroll down" -> Doing it
+01-01 21:23:04.104 I/halo    ( 2347): touch 4 device -1
+01-01 21:23:04.139 I/fake    ( 2459): scrolled 119
+01-01 21:23:04.158 I/fake    ( 2459): scrolled 193
+01-01 21:23:04.172 I/fake    ( 2459): scrolled 267
+01-01 21:23:04.205 I/fake    ( 2459): scrolled 340
+01-01 21:23:04.247 I/fake    ( 2459): scrolled 562
+01-01 21:23:04.302 I/fake    ( 2459): scrolled 782
+01-01 21:23:04.308 I/fake    ( 2459): scrolled 856
+01-01 21:23:04.342 I/fake    ( 2459): scrolled 1003
+01-01 21:23:04.376 I/halo    ( 2347): quick: down : Scrolled down after 345 ms
+01-01 21:23:04.379 I/fake    ( 2459): scrolled 1131
+01-01 21:23:04.418 I/fake    ( 2459): scrolled 1210
+01-01 21:23:04.418 I/fake    ( 2459): scrolled 1210
+01-01 21:23:04.448 I/fake    ( 2459): scrolled 1353
+01-01 21:23:04.448 I/fake    ( 2459): scrolled 1353
+01-01 21:23:04.550 I/fake    ( 2459): scrolled 1720
+01-01 21:23:04.550 I/fake    ( 2459): scrolled 1720
+01-01 21:23:04.578 I/fake    ( 2459): scrolled 1816
+01-01 21:23:04.578 I/fake    ( 2459): scrolled 1816
+01-01 21:23:04.617 I/fake    ( 2459): scrolled 1902
+01-01 21:23:04.617 I/fake    ( 2459): scrolled 1902
+01-01 21:23:04.693 I/fake    ( 2459): scrolled 2069
+01-01 21:23:04.700 I/fake    ( 2459): scrolled 2069
+01-01 21:23:04.884 I/fake    ( 2459): scrolled 2284
+01-01 21:23:04.884 I/fake    ( 2459): scrolled 2284
+01-01 21:23:04.991 I/fake    ( 2459): scrolled 2352
+01-01 21:23:04.991 I/fake    ( 2459): scrolled 2352
+01-01 21:23:05.089 I/fake    ( 2459): scrolled 2382
+01-01 21:23:05.090 I/fake    ( 2459): scrolled 2382
+01-01 21:23:05.124 I/fake    ( 2459): scrolled 2388
+01-01 21:23:05.124 I/fake    ( 2459): scrolled 2388
+01-01 21:23:05.151 I/fake    ( 2459): scrolled 2390
+01-01 21:23:05.151 I/fake    ( 2459): scrolled 2390
+01-01 21:23:05.289 I/fake    ( 2459): scrolled 2393
+01-01 21:23:05.289 I/fake    ( 2459): scrolled 2393
+01-01 21:23:13.484 I/halo    ( 2347): orb
+01-01 21:23:19.593 I/halo    ( 2347): touch 4 device -1
+01-01 21:23:19.593 I/halo    ( 2347): ear: needs the name again
+01-01 21:23:20.971 I/halo    ( 2347): ear: playing
+01-01 21:23:23.849 I/halo    ( 2347): ear: played
+01-01 21:23:24.230 I/halo    ( 2347): ear: "So I told him, halo, open messages test" -> Doing it
+01-01 21:23:24.246 I/halo    ( 2347): quick: open messages test: Opened messages test after 8 ms
+01-01 21:23:28.656 I/halo    ( 2347): ear: playing
+01-01 21:23:32.298 I/halo    ( 2347): ear: played
+01-01 21:23:32.962 I/halo    ( 2347): ear: "Halo scroll down. Yeah, so I was telling him about it" -> Doing it
+01-01 21:23:33.055 I/halo    ( 2347): touch 4 device -1
+01-01 21:23:33.091 I/fake    ( 2459): scrolled 123
+01-01 21:23:33.105 I/fake    ( 2459): scrolled 197
+01-01 21:23:33.133 I/fake    ( 2459): scrolled 271
+01-01 21:23:33.228 I/fake    ( 2459): scrolled 713
+01-01 21:23:33.290 I/fake    ( 2459): scrolled 1006
+01-01 21:23:33.327 I/fake    ( 2459): scrolled 1077
+01-01 21:23:33.403 I/fake    ( 2459): scrolled 1131
+01-01 21:23:33.483 I/fake    ( 2459): scrolled 1423
+01-01 21:23:33.483 I/fake    ( 2459): scrolled 1423
+01-01 21:23:33.507 I/halo    ( 2347): quick: down : Scrolled down after 540 ms
+01-01 21:23:33.531 I/fake    ( 2459): scrolled 1612
+01-01 21:23:33.531 I/fake    ( 2459): scrolled 1612
+01-01 21:23:33.581 I/fake    ( 2459): scrolled 1771
+01-01 21:23:33.581 I/fake    ( 2459): scrolled 1771
+01-01 21:23:33.671 I/fake    ( 2459): scrolled 1978
+01-01 21:23:33.671 I/fake    ( 2459): scrolled 1978
+01-01 21:23:33.717 I/fake    ( 2459): scrolled 2071
+01-01 21:23:33.721 I/fake    ( 2459): scrolled 2071
+01-01 21:23:33.734 I/fake    ( 2459): scrolled 2097
+01-01 21:23:33.734 I/fake    ( 2459): scrolled 2097
+01-01 21:23:33.867 I/fake    ( 2459): scrolled 2258
+01-01 21:23:33.877 I/fake    ( 2459): scrolled 2258
+01-01 21:23:33.916 I/fake    ( 2459): scrolled 2298
+01-01 21:23:33.916 I/fake    ( 2459): scrolled 2298
+01-01 21:23:34.014 I/fake    ( 2459): scrolled 2353
+01-01 21:23:34.014 I/fake    ( 2459): scrolled 2353
+01-01 21:23:34.096 I/fake    ( 2459): scrolled 2379
+01-01 21:23:34.096 I/fake    ( 2459): scrolled 2379
+01-01 21:23:34.159 I/fake    ( 2459): scrolled 2388
+01-01 21:23:34.159 I/fake    ( 2459): scrolled 2388
+01-01 21:23:34.220 I/fake    ( 2459): scrolled 2393
+01-01 21:23:34.220 I/fake    ( 2459): scrolled 2393
+01-01 21:23:39.519 I/halo    ( 2347): ear: playing
+01-01 21:23:40.879 I/halo    ( 2347): ear: played
+01-01 21:23:41.523 I/halo    ( 2347): ear: "Hello go live" -> Doing it
+01-01 21:23:41.536 I/halo    ( 2347): live: on
+01-01 21:23:41.560 I/halo    ( 2347): orb @ 980 1436
+01-01 21:23:41.577 I/fake    ( 2459): SAYS I see your screen. Just talk to me.
+01-01 21:23:41.588 I/halo    ( 2347): ear: takes the phone's own sound out
+01-01 21:23:42.238 I/halo    ( 2347): live: sees test.msg, 560 by 1244
+01-01 21:23:43.350 I/fake    ( 2459): SPEECH OVER
+01-01 21:23:48.308 I/halo    ( 2347): ear: playing
+01-01 21:23:49.555 I/halo    ( 2347): ear: played
+01-01 21:23:50.181 I/halo    ( 2347): ear: "What does this mean?" -> Doing it
+01-01 21:23:50.190 I/halo    ( 2347): task: What does this mean
+01-01 21:23:50.201 I/halo    ( 2347): ear: plain microphone
+01-01 21:23:51.315 I/halo    ( 2347): step 1 after 133 ms: {"do": "done", "say": "Sam asks when you come", "tell": true}
+01-01 21:23:51.315 I/halo    ( 2347): done: Sam asks when you come
+01-01 21:23:51.327 I/halo    ( 2347): tells
+01-01 21:23:51.534 I/halo    ( 2347): glance: Sam asks when you come
+01-01 21:23:51.535 I/fake    ( 2459): SAYS Sam asks when you come
+01-01 21:23:51.611 I/halo    ( 2347): ear: takes the phone's own sound out
+01-01 21:23:52.026 I/fake    ( 2459): SPEECH OVER
+01-01 21:23:54.777 I/halo    ( 2347): orb @ 980 1436
+01-01 21:23:57.965 I/halo    ( 2347): ear: plain microphone
+01-01 21:23:59.546 I/halo    ( 2347): touch 4 device -1
+01-01 21:24:05.917 I/fake    ( 2459): FLASH
+01-01 21:24:07.516 I/fake    ( 2459): FLASH OVER
+01-01 21:24:10.354 I/halo    ( 2347): ear: playing
+01-01 21:24:11.388 I/halo    ( 2347): ear: played
+01-01 21:24:12.178 I/halo    ( 2347): ear: "What was that?" -> Doing it
+01-01 21:24:12.186 I/halo    ( 2347): task: What was that
+01-01 21:24:12.695 I/halo    ( 2347): step 1 after 211 ms: {"do": "done", "say": "Something red came and went", "tell": true}
+01-01 21:24:12.695 I/halo    ( 2347): done: Something red came and went
+01-01 21:24:12.696 I/halo    ( 2347): tells
+01-01 21:24:12.843 I/halo    ( 2347): glance: Something red came and went
+01-01 21:24:12.844 I/fake    ( 2459): SAYS Something red came and went
+01-01 21:24:12.879 I/halo    ( 2347): ear: takes the phone's own sound out
+01-01 21:24:13.658 I/fake    ( 2459): SPEECH OVER
+01-01 21:24:16.388 I/halo    ( 2347): orb @ 980 1436
+01-01 21:24:19.597 I/halo    ( 2347): ear: plain microphone
+01-01 21:24:22.897 I/halo    ( 2347): ear: playing
+01-01 21:24:24.145 I/halo    ( 2347): ear: played
+01-01 21:24:24.762 I/halo    ( 2347): ear: "Where do I send it" -> Doing it
+01-01 21:24:24.771 I/halo    ( 2347): task: Where do I send it
+01-01 21:24:25.469 I/halo    ( 2347): step 1 after 57 ms: {"steps": [{"do": "show", "find": "Send", "say": "Here"}, {"do": "done", "if": "Sam", "say": "Press the arrow at the bottom right", "tell": true}]}
+01-01 21:24:25.493 I/halo    ( 2347): shows 967 2173
+01-01 21:24:25.493 I/halo    ( 2347): RESULT: Done.
+01-01 21:24:25.793 I/halo    ( 2347): done: Press the arrow at the bottom right
+01-01 21:24:25.822 I/halo    ( 2347): tells
+01-01 21:24:25.954 I/halo    ( 2347): glance: Press the arrow at the bottom right
+01-01 21:24:25.966 I/fake    ( 2459): SAYS Press the arrow at the bottom right
+01-01 21:24:26.006 I/halo    ( 2347): ear: takes the phone's own sound out
+01-01 21:24:27.395 I/fake    ( 2459): SPEECH OVER
+01-01 21:24:29.526 I/halo    ( 2347): orb @ 980 1436
+01-01 21:24:33.430 I/halo    ( 2347): ear: plain microphone
+01-01 21:24:36.562 I/halo    ( 2347): ear: playing
+01-01 21:24:37.894 I/halo    ( 2347): ear: played
+01-01 21:24:38.576 I/halo    ( 2347): ear: "Did you read already" -> Not for me, you were talking to someone
+01-01 21:24:42.663 I/halo    ( 2347): ear: playing
+01-01 21:24:45.414 I/halo    ( 2347): ear: played
+01-01 21:24:46.144 I/halo    ( 2347): ear: "Yeah, I was telling him the same thing yesterday" -> Not for me, you were talking to someone
+01-01 21:24:51.079 I/halo    ( 2347): ear: playing
+01-01 21:24:53.062 I/halo    ( 2347): ear: played
+01-01 21:24:54.199 I/halo    ( 2347): ear: "Tell me when the download is done" -> Doing it
+01-01 21:24:54.209 I/halo    ( 2347): task: Tell me when the download is done
+01-01 21:24:54.892 I/halo    ( 2347): step 1 after 124 ms: {"do": "watch", "for": "Download reaches 100%", "every": 3, "say": "I'll tell you when it's done"}
+01-01 21:24:55.000 I/halo    ( 2347): live: watches for Download reaches 100% in test.msg
+01-01 21:24:55.002 I/fake    ( 2459): SAYS I'll tell you when it's done
+01-01 21:24:55.048 I/halo    ( 2347): ear: takes the phone's own sound out
+01-01 21:24:55.076 I/halo    ( 2347): glance: I'll tell you when it's done
+01-01 21:24:56.011 I/fake    ( 2459): SPEECH OVER
+01-01 21:24:57.174 I/halo    ( 2347): live: look 1 after 182 ms: not yet
+01-01 21:24:58.732 I/halo    ( 2347): orb @ 980 1436
+01-01 21:25:01.217 I/halo    ( 2347): live: look 2 after 26 ms: not yet
+01-01 21:25:02.004 I/halo    ( 2347): ear: plain microphone
+01-01 21:25:05.855 I/halo    ( 2347): live: look 3 after 39 ms: not yet
+01-01 21:25:11.273 I/halo    ( 2347): live: look 4 after 52 ms: not yet
+01-01 21:25:17.562 I/halo    ( 2347): live: look 5 after 42 ms: not yet
+01-01 21:25:25.220 I/halo    ( 2347): live: look 6 after 23 ms: not yet
+01-01 21:25:26.270 I/fake    ( 2459): LOADED
+01-01 21:25:34.232 I/halo    ( 2347): live: look 7 after 32 ms: seen: The download is done
+01-01 21:25:34.251 I/halo    ( 2347): glance: The download is done
+01-01 21:25:34.252 I/fake    ( 2459): SAYS The download is done
+01-01 21:25:34.303 I/halo    ( 2347): ear: takes the phone's own sound out
+01-01 21:25:34.680 I/fake    ( 2459): SPEECH OVER
+01-01 21:25:37.405 I/halo    ( 2347): orb @ 980 1436
+01-01 21:25:40.611 I/halo    ( 2347): ear: plain microphone
+01-01 21:26:00.265 I/halo    ( 2347): ear: playing
+01-01 21:26:02.601 I/halo    ( 2347): ear: played
+01-01 21:26:03.172 I/halo    ( 2347): ear: "Kalo, be slow, please" -> Doing it
+01-01 21:26:03.178 I/halo    ( 2347): task: be slow, please
+01-01 21:26:06.729 I/halo    ( 2347): ear: playing
+01-01 21:26:08.219 I/halo    ( 2347): step 1 after 4458 ms: {"do": "wait", "say": "Waiting"}
+01-01 21:26:08.697 I/halo    ( 2347): ear: played
+01-01 21:26:09.730 I/halo    ( 2347): ear: "No, not that one" -> Doing it
+01-01 21:26:09.735 I/halo    ( 2347): steer: No, not that one
+01-01 21:26:10.480 I/halo    ( 2347): RESULT: Waited.
+01-01 21:26:11.570 I/halo    ( 2347): step 2 after 68 ms: {"do": "done", "say": "You said No, not that one", "tell": true}
+01-01 21:26:11.571 I/halo    ( 2347): done: You said No, not that one
+01-01 21:26:11.571 I/halo    ( 2347): tells
+01-01 21:26:11.849 I/halo    ( 2347): glance: You said No, not that one
+01-01 21:26:11.851 I/fake    ( 2459): SAYS You said No, not that one
+01-01 21:26:12.048 I/halo    ( 2347): ear: takes the phone's own sound out
+01-01 21:26:12.894 I/fake    ( 2459): SPEECH OVER
+01-01 21:26:15.536 I/halo    ( 2347): orb @ 980 1436
+01-01 21:26:18.959 I/halo    ( 2347): ear: plain microphone
+01-01 21:26:21.536 I/halo    ( 2347): ear: playing
+01-01 21:26:22.787 I/halo    ( 2347): ear: played
+01-01 21:26:23.403 I/halo    ( 2347): ear: "What does this mean" -> Doing it
+01-01 21:26:23.410 I/halo    ( 2347): task: What does this mean
+01-01 21:26:23.529 I/halo    ( 2347): step 1 after 108 ms: {"do": "done", "say": "I see no picture", "tell": true}
+01-01 21:26:23.529 I/halo    ( 2347): done: I see no picture
+01-01 21:26:23.530 I/halo    ( 2347): tells
+01-01 21:26:23.701 I/halo    ( 2347): glance: I see no picture
+01-01 21:26:23.703 I/fake    ( 2459): SAYS I see no picture
+01-01 21:26:23.732 I/halo    ( 2347): ear: takes the phone's own sound out
+01-01 21:26:23.777 I/fake    ( 2459): SPEECH OVER
+01-01 21:26:26.578 I/halo    ( 2347): orb @ 980 1436
+01-01 21:26:29.656 I/halo    ( 2347): ear: plain microphone
+01-01 21:26:35.635 I/halo    ( 2347): ear: playing
+01-01 21:26:36.882 I/halo    ( 2347): ear: played
+01-01 21:26:37.502 I/halo    ( 2347): ear: "What does this mean?" -> Doing it
+01-01 21:26:37.509 I/halo    ( 2347): task: What does this mean
+01-01 21:26:37.530 I/halo    ( 2347): ended: My Test Bank is off limits for Halo Pilot. I stopped, and read nothing there.
+01-01 21:26:37.654 I/halo    ( 2347): glance: That did not work
+01-01 21:26:37.660 I/fake    ( 2459): SAYS My Test Bank is off limits for Halo Pilot. I stopped, and read nothing there.
+01-01 21:26:37.784 I/halo    ( 2347): ear: takes the phone's own sound out
+01-01 21:26:41.238 I/halo    ( 2347): orb @ 980 1436
+01-01 21:26:42.458 I/fake    ( 2459): SPEECH OVER
+01-01 21:26:48.308 I/halo    ( 2347): ear: plain microphone
+01-01 21:26:51.272 I/halo    ( 2347): ear: playing
+01-01 21:26:52.484 I/halo    ( 2347): ear: played
+01-01 21:26:52.642 I/halo    ( 2347): orb @ 980 1436
+01-01 21:26:53.425 I/halo    ( 2347): ear: "Stop watching" -> Doing it
+01-01 21:26:53.427 I/halo    ( 2347): live: off, by voice
+01-01 21:26:53.447 I/fake    ( 2459): SAYS I stopped looking
+01-01 21:26:53.472 I/halo    ( 2347): ear: takes the phone's own sound out
+01-01 21:26:53.513 I/halo    ( 2347): ear: needs the name again
+01-01 21:26:53.712 I/fake    ( 2459): SPEECH OVER
+01-01 21:26:59.536 I/halo    ( 2347): ear: plain microphone
+01-01 21:27:04.207 I/halo    ( 2347): ear: playing
+01-01 21:27:05.455 I/halo    ( 2347): ear: played
+01-01 21:27:06.068 I/halo    ( 2347): ear: "What does this mean" -> No “Halo”
+01-01 21:27:18.071 I/halo    ( 2347): live: on
+01-01 21:27:18.227 I/halo    ( 2347): orb @ 980 1436
+01-01 21:27:21.918 I/halo    ( 2347): live: sees com.haloapps.pilot, 560 by 1244
+01-01 21:27:29.014 I/halo    ( 2347): orb put at 611 1525
+01-01 21:27:38.805 I/halo    ( 2347): orb @ 369 775
+01-01 21:27:40.678 I/halo    ( 2347): live: off, the screen went dark
+01-01 21:27:40.695 I/halo    ( 2347): ear: needs the name again

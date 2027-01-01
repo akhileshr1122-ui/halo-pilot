@@ -1,0 +1,66 @@
+PASS the test build installs
+PASS the app makes its own key
+PASS the helper is ready
+PASS phone control turns on
+PASS setup is over and the start screen shows
+PASS the halo's light works
+PASS the ear starts
+PASS the voice lesson starts
+PASS learns the voice
+PASS stays out of call mode while something plays
+PASS voices in a video change nothing (5 of 5, 0 pauses)
+PASS with the call filter chosen: on
+PASS it helps
+PASS someone else still changes nothing
+PASS and it knows why
+PASS your own voice does
+PASS and the command is heard
+PASS then it is as loud as before (5)
+PASS leaves call mode
+PASS opens an app
+PASS hears that a question is for someone else
+PASS and a story too
+PASS side talk starts nothing
+PASS and asks Claude nothing
+PASS a command right after it still works
+PASS takes the command out of the middle of a story
+PASS drops what is said after the command
+PASS and does not make a task of it
+PASS goes on by voice
+PASS sees the app in front
+PASS asks without the name
+PASS Claude sees the screen
+PASS one question, one answer, no extra look
+PASS a touch does not end it
+PASS it comes and goes
+PASS Claude sees what is gone already
+PASS the live view is one conversation
+PASS puts a ring around it
+PASS and says it
+PASS still knows side talk
+PASS and does nothing
+PASS and sends nothing
+PASS watches
+PASS looks by itself
+PASS the download ends
+PASS sees it
+PASS and says so by itself
+PASS then it asks nothing more
+PASS a slow task
+PASS hears the correction
+PASS and follows it
+PASS without starting anew
+PASS a question beside a password
+PASS no picture goes out
+PASS none at all
+PASS a bank is off limits here too
+PASS nothing of the bank goes to Claude
+PASS ends by voice
+PASS then the name is needed again
+PASS goes on by the switch
+PASS the small halo can be moved
+PASS a tap only shows the card
+PASS ends when the screen goes dark
+PASS nothing from the bank reached Claude
+PASS the password never reached Claude
+PASS no crash

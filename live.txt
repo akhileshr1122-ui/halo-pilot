@@ -1,0 +1,194 @@
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+test.msg/test.fake.Ears
+Performing Streamed Install
+Success
+PASS the test build installs
+Starting: Intent { cmp=com.haloapps.pilot/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.haloapps.pilot/.MainActivity
+TotalTime: 2178
+WaitTime: 2181
+Complete
+PASS the app makes its own key
+Starting the helper...
+Asking Claude a test question...
+
+Claude: I am ready.
+
+READY (0.1 s). Go back to Halo Pilot.
+PASS the helper is ready
+8378
+PASS phone control turns on
+PASS setup is over and the start screen shows
+PASS the halo's light works
+press Listen for “Halo” at 540 1681
+PASS the ear starts
+--- learns the voice
+press Safety and settings at 959 236
+press Teach Halo your voice at 540 1286
+PASS the voice lesson starts
+speak l1
+test/voice/l1.pcm: 1 file pushed, 0 skipped. 2.1 MB/s (71770 bytes in 0.033s)
+speak l2
+test/voice/l2.pcm: 1 file pushed, 0 skipped. 394.4 MB/s (61382 bytes in 0.000s)
+speak l3
+test/voice/l3.pcm: 1 file pushed, 0 skipped. 46.6 MB/s (69770 bytes in 0.001s)
+speak l4
+test/voice/l4.pcm: 1 file pushed, 0 skipped. 132.4 MB/s (98324 bytes in 0.001s)
+speak l5
+test/voice/l5.pcm: 1 file pushed, 0 skipped. 110.9 MB/s (66954 bytes in 0.001s)
+speak l6
+test/voice/l6.pcm: 1 file pushed, 0 skipped. 141.3 MB/s (82188 bytes in 0.001s)
+PASS learns the voice
+--- videos and music keep their volume
+PASS stays out of call mode while something plays
+speak other
+test/voice/other.pcm: 1 file pushed, 0 skipped. 142.5 MB/s (86274 bytes in 0.001s)
+speak otherdown
+test/voice/otherdown.pcm: 1 file pushed, 0 skipped. 278.6 MB/s (55810 bytes in 0.000s)
+speak otherdown
+test/voice/otherdown.pcm: 1 file pushed, 0 skipped. 336.3 MB/s (55810 bytes in 0.000s)
+PASS voices in a video change nothing (5 of 5, 0 pauses)
+Audio mode: 
+- Mode owner: 
+PASS with the call filter chosen: on
+PASS it helps
+speak otherdown
+test/voice/otherdown.pcm: 1 file pushed, 0 skipped. 165.0 MB/s (55810 bytes in 0.000s)
+PASS someone else still changes nothing
+PASS and it knows why
+speak open
+test/voice/open.pcm: 1 file pushed, 0 skipped. 125.1 MB/s (88774 bytes in 0.001s)
+PASS your own voice does
+PASS and the command is heard
+PASS then it is as loud as before (5)
+PASS leaves call mode
+--- side talk, without the live view
+speak open
+test/voice/open.pcm: 1 file pushed, 0 skipped. 127.1 MB/s (88774 bytes in 0.001s)
+PASS opens an app
+speak side1
+test/voice/side1.pcm: 1 file pushed, 0 skipped. 181.5 MB/s (43552 bytes in 0.000s)
+PASS hears that a question is for someone else
+speak side2
+test/voice/side2.pcm: 1 file pushed, 0 skipped. 133.4 MB/s (88314 bytes in 0.001s)
+PASS and a story too
+PASS side talk starts nothing
+PASS and asks Claude nothing
+speak down
+test/voice/down.pcm: 1 file pushed, 0 skipped. 372.0 MB/s (51722 bytes in 0.000s)
+PASS a command right after it still works
+speak amid
+test/voice/amid.pcm: 1 file pushed, 0 skipped. 132.5 MB/s (92826 bytes in 0.001s)
+PASS takes the command out of the middle of a story
+speak trail
+test/voice/trail.pcm: 1 file pushed, 0 skipped. 140.0 MB/s (117228 bytes in 0.001s)
+PASS drops what is said after the command
+PASS and does not make a task of it
+--- live view on, by voice
+speak golive
+test/voice/golive.pcm: 1 file pushed, 0 skipped. 282.5 MB/s (44710 bytes in 0.000s)
+PASS goes on by voice
+PASS sees the app in front
+speak mean
+test/voice/mean.pcm: 1 file pushed, 0 skipped. 257.7 MB/s (40210 bytes in 0.000s)
+PASS asks without the name
+PASS Claude sees the screen
+PASS one question, one answer, no extra look
+PASS a touch does not end it
+--- something that was only there for a moment
+PASS it comes and goes
+speak whatwas
+test/voice/whatwas.pcm: 1 file pushed, 0 skipped. 251.2 MB/s (32036 bytes in 0.000s)
+PASS Claude sees what is gone already
+PASS the live view is one conversation
+(2, 2, 'claude-sonnet-5-6', 'The task before this one is over.\nTASK (heard by the phone, so a word may be wrong): What was that\nIt is Friday 1 January 2027, 21:24.\nThe live view is on: with every message you get pictures of the screen.\n<screen>\nApp in front: Messages Test\n[1] text "Messages Test"\n</screen>\nThe first picture shows 3 moments from the live view, left to right: 10 s, 5.8 s and 4.9 s ago. The second one shows the screen now, 560 by 1244 pixels.')
+--- shows where
+speak where
+test/voice/where.pcm: 1 file pushed, 0 skipped. 235.9 MB/s (40580 bytes in 0.000s)
+PASS puts a ring around it
+PASS and says it
+--- side talk, with the live view
+speak side1
+test/voice/side1.pcm: 1 file pushed, 0 skipped. 112.6 MB/s (43552 bytes in 0.000s)
+PASS still knows side talk
+speak side2
+test/voice/side2.pcm: 1 file pushed, 0 skipped. 126.4 MB/s (88314 bytes in 0.001s)
+PASS and does nothing
+PASS and sends nothing
+--- watches for something
+speak watchit
+test/voice/watchit.pcm: 1 file pushed, 0 skipped. 376.1 MB/s (63986 bytes in 0.000s)
+PASS watches
+PASS looks by itself
+PASS the download ends
+PASS sees it
+PASS and says so by itself
+01-01 21:24:57.174 I/halo    ( 2347): live: look 1 after 182 ms: not yet
+01-01 21:25:01.217 I/halo    ( 2347): live: look 2 after 26 ms: not yet
+01-01 21:25:05.855 I/halo    ( 2347): live: look 3 after 39 ms: not yet
+01-01 21:25:11.273 I/halo    ( 2347): live: look 4 after 52 ms: not yet
+01-01 21:25:17.562 I/halo    ( 2347): live: look 5 after 42 ms: not yet
+01-01 21:25:25.220 I/halo    ( 2347): live: look 6 after 23 ms: not yet
+01-01 21:25:34.232 I/halo    ( 2347): live: look 7 after 32 ms: seen: The download is done
+PASS then it asks nothing more
+--- a correction while it works
+speak slow
+test/voice/slow.pcm: 1 file pushed, 0 skipped. 110.6 MB/s (75402 bytes in 0.001s)
+PASS a slow task
+speak notthat
+test/voice/notthat.pcm: 1 file pushed, 0 skipped. 264.7 MB/s (52496 bytes in 0.000s)
+PASS hears the correction
+PASS and follows it
+PASS without starting anew
+--- what it never sees
+speak mean
+test/voice/mean.pcm: 1 file pushed, 0 skipped. 308.4 MB/s (40210 bytes in 0.000s)
+PASS a question beside a password
+PASS no picture goes out
+PASS none at all
+speak mean
+test/voice/mean.pcm: 1 file pushed, 0 skipped. 313.0 MB/s (40210 bytes in 0.000s)
+PASS a bank is off limits here too
+PASS nothing of the bank goes to Claude
+--- what it costs the phone
+with the live view
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 2361 u0_a150      16  -4  16G 443M 158M S  7.6  11.3   1:25.16 RenderThread    com.haloapps.pilot
+ 2455 u0_a150       1 -19  16G 443M 158M S  3.8  11.3   0:33.71 ear             com.haloapps.pilot
+ 2351 u0_a150      29   9  16G 443M 158M S  3.8  11.3   0:04.18 Jit thread pool com.haloapps.pilot
+ 3161 u0_a150      20   0  16G 443M 158M S  0.0  11.3   0:00.00 cordingCallback com.haloapps.pilot
+ 3159 u0_a150       4 -16  16G 443M 158M S  0.0  11.3   0:00.00 AudioRecord     com.haloapps.pilot
+ 3145 u0_a150      20   0  16G 443M 158M S  0.0  11.3   0:00.00 cordingCallback com.haloapps.pilot
+           TOTAL PSS:   322645            TOTAL RSS:   454192      TOTAL SWAP (KB):        0
+--- off by voice
+speak nolive
+test/voice/nolive.pcm: 1 file pushed, 0 skipped. 274.3 MB/s (39094 bytes in 0.000s)
+PASS ends by voice
+without
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 2455 u0_a150       1 -19  16G 460M 158M S  3.8  11.7   0:34.40 ear             com.haloapps.pilot
+ 3202 u0_a150      20   0  16G 460M 158M S  0.0  11.7   0:00.00 cordingCallback com.haloapps.pilot
+ 3200 u0_a150       4 -16  16G 460M 158M S  0.0  11.7   0:00.00 AudioRecord     com.haloapps.pilot
+ 3196 u0_a150      20   0  16G 460M 158M S  0.0  11.7   0:00.00 cordingCallback com.haloapps.pilot
+ 3161 u0_a150      20   0  16G 460M 158M S  0.0  11.7   0:00.00 cordingCallback com.haloapps.pilot
+ 3145 u0_a150      20   0  16G 460M 158M S  0.0  11.7   0:00.00 cordingCallback com.haloapps.pilot
+sed: couldn't flush stdout: Broken pipe
+speak mean
+test/voice/mean.pcm: 1 file pushed, 0 skipped. 245.3 MB/s (40210 bytes in 0.000s)
+PASS then the name is needed again
+--- the switch in the app, and the lock
+press Live view at 540 1874
+PASS goes on by the switch
+halo at 980 1436
+PASS the small halo can be moved
+PASS a tap only shows the card
+PASS ends when the screen goes dark
+PASS nothing from the bank reached Claude
+PASS the password never reached Claude
+PASS no crash
+test/live.sh: line 1: kill: (3557) - No such process

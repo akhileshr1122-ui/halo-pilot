@@ -1,0 +1,2 @@
+/home/runner/work/halo-pilot/halo-pilot/test/claude.py:15: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  i = Image.open(io.BytesIO(base64.b64decode(p))).convert("RGB"); s = i.resize((64, 64), Image.BILINEAR); d = list(s.getdata())
