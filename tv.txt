@@ -1,0 +1,8 @@
+TV /query/device-info
+TV /keypress/VolumeUp
+TV /keypress/VolumeUp
+TV /keypress/VolumeUp
+TV /launch/12
+TV /keypress/Power
+TV /keypress/VolumeUp
+TV /keypress/VolumeUp

@@ -1,0 +1,448 @@
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+test.msg/test.fake.Ears
+Performing Streamed Install
+Success
+PASS the test build installs
+Starting: Intent { cmp=com.haloapps.pilot/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.haloapps.pilot/.MainActivity
+TotalTime: 1726
+WaitTime: 1787
+Complete
+PASS the app makes its own key
+Starting the helper...
+Asking Claude a test question...
+
+Claude: I am ready.
+
+READY (0.1 s). Go back to Halo Pilot.
+PASS the helper is ready
+8378
+PASS phone control turns on
+PASS setup is over and the start screen shows
+PASS the halo's light works
+contact 1
+press Listen for “Halo” at 540 1681
+PASS the ear starts
+--- not for Halo
+speak hello
+test/voice/hello.pcm: 1 file pushed, 0 skipped. 24.6 MB/s (71872 bytes in 0.003s)
+speak talk
+test/voice/talk.pcm: 1 file pushed, 0 skipped. 160.5 MB/s (96676 bytes in 0.001s)
+PASS ordinary talk starts nothing
+PASS and it says why
+--- quick things, without Claude
+speak open
+test/voice/open.pcm: 1 file pushed, 0 skipped. 138.3 MB/s (88774 bytes in 0.001s)
+PASS opens an app by voice
+speak down
+test/voice/down.pcm: 1 file pushed, 0 skipped. 309.4 MB/s (51722 bytes in 0.000s)
+PASS goes on without the name
+PASS and it scrolls
+PASS gets small when nothing is said
+speak again
+test/voice/again.pcm: 1 file pushed, 0 skipped. 355.6 MB/s (46522 bytes in 0.000s)
+PASS still listens much later, without the name
+PASS and scrolls up
+speak home
+test/voice/home.pcm: 1 file pushed, 0 skipped. 26.5 MB/s (46892 bytes in 0.002s)
+PASS goes home
+--- a touch ends it
+PASS a touch on the screen ends it
+speak down
+test/voice/down.pcm: 1 file pushed, 0 skipped. 526.3 MB/s (51722 bytes in 0.000s)
+PASS then the name is needed
+--- the phone does these by itself
+speak l3
+test/voice/l3.pcm: 1 file pushed, 0 skipped. 121.1 MB/s (69770 bytes in 0.001s)
+PASS tells the time
+speak math
+test/voice/math.pcm: 1 file pushed, 0 skipped. 120.1 MB/s (96982 bytes in 0.001s)
+PASS does sums
+speak bton
+test/voice/bton.pcm: 1 file pushed, 0 skipped. 163.2 MB/s (68440 bytes in 0.000s)
+PASS Bluetooth: knows it is on
+bluetooth is 1
+speak btoff
+test/voice/btoff.pcm: 1 file pushed, 0 skipped. 155.2 MB/s (81072 bytes in 0.000s)
+PASS says it is off
+PASS turns Bluetooth off
+speak bton
+test/voice/bton.pcm: 1 file pushed, 0 skipped. 155.8 MB/s (68440 bytes in 0.000s)
+PASS says it is on
+PASS and on
+speak alarm
+test/voice/alarm.pcm: 1 file pushed, 0 skipped. 179.8 MB/s (83762 bytes in 0.000s)
+PASS sets an alarm
+PASS for the right time
+speak remind
+test/voice/remind.pcm: 1 file pushed, 0 skipped. 210.8 MB/s (119682 bytes in 0.001s)
+PASS sets a reminder
+speak timer
+test/voice/timer.pcm: 1 file pushed, 0 skipped. 216.0 MB/s (106336 bytes in 0.000s)
+PASS sets a timer
+PASS it rings
+speak quiet
+test/voice/quiet.pcm: 1 file pushed, 0 skipped. 329.9 MB/s (39834 bytes in 0.000s)
+PASS and stop ends it
+PASS none of that asked Claude
+--- a text message
+speak textsam
+test/voice/textsam.pcm: 1 file pushed, 0 skipped. 190.7 MB/s (80492 bytes in 0.000s)
+PASS asks before a text
+PASS sends nothing before the yes
+speak no
+test/voice/no.pcm: 1 file pushed, 0 skipped. 384.6 MB/s (38348 bytes in 0.000s)
+PASS hears no
+PASS and does not send it
+speak textsam
+test/voice/textsam.pcm: 1 file pushed, 0 skipped. 188.3 MB/s (80492 bytes in 0.000s)
+PASS asks again
+PASS waits
+speak yes
+test/voice/yes.pcm: 1 file pushed, 0 skipped. 433.0 MB/s (60268 bytes in 0.000s)
+PASS sends after yes
+--- a question
+speak ask
+test/voice/ask.pcm: 1 file pushed, 0 skipped. 128.6 MB/s (82930 bytes in 0.001s)
+PASS a question goes to Claude
+PASS gets an answer
+PASS without sending the screen
+--- a whole task by voice, with a plan
+speak note
+test/voice/note.pcm: 1 file pushed, 0 skipped. 126.3 MB/s (78472 bytes in 0.001s)
+PASS hears the task in one breath
+PASS asks before sending
+PASS waits for a spoken answer
+PASS nothing is sent before the yes
+speak yes
+test/voice/yes.pcm: 1 file pushed, 0 skipped. 400.5 MB/s (60268 bytes in 0.000s)
+PASS takes yes by voice
+PASS sends
+PASS is done
+Claude was asked 1 times
+PASS one plan did it
+--- no by voice
+speak note
+test/voice/note.pcm: 1 file pushed, 0 skipped. 155.2 MB/s (78472 bytes in 0.000s)
+PASS asks
+PASS waits
+speak no
+test/voice/no.pcm: 1 file pushed, 0 skipped. 407.4 MB/s (38348 bytes in 0.000s)
+PASS takes no by voice
+PASS and stops
+PASS nothing was sent
+--- stop by voice
+speak slow
+test/voice/slow.pcm: 1 file pushed, 0 skipped. 150.7 MB/s (75402 bytes in 0.000s)
+PASS a slow task starts
+speak stop
+test/voice/stop.pcm: 1 file pushed, 0 skipped. 391.0 MB/s (53580 bytes in 0.000s)
+PASS Halo stop ends it
+--- a bank by voice
+speak bank
+test/voice/bank.pcm: 1 file pushed, 0 skipped. 143.6 MB/s (77744 bytes in 0.001s)
+PASS will not open a bank
+--- just the name
+speak halo
+test/voice/halo.pcm: 1 file pushed, 0 skipped. 301.7 MB/s (42064 bytes in 0.000s)
+PASS hears its name
+speak open
+test/voice/open.pcm: 1 file pushed, 0 skipped. 186.2 MB/s (88774 bytes in 0.000s)
+PASS then the command
+--- music plays
+PASS music
+PASS knows what the phone is playing
+speak open
+test/voice/open.pcm: 1 file pushed, 0 skipped. 163.1 MB/s (88774 bytes in 0.001s)
+PASS pauses the music
+PASS hears Halo over music
+speak insong
+test/voice/insong.pcm: 1 file pushed, 0 skipped. 211.9 MB/s (154774 bytes in 0.001s)
+PASS hears Halo in the middle of singing
+speak down
+test/voice/down.pcm: 1 file pushed, 0 skipped. 380.4 MB/s (51722 bytes in 0.000s)
+PASS but nothing else while it plays
+PASS so songs do nothing
+--- a song by name
+speak song
+test/voice/song.pcm: 1 file pushed, 0 skipped. 137.6 MB/s (74386 bytes in 0.001s)
+PASS asks the music app
+PASS and it plays
+PASS says nothing over the song
+PASS without Claude
+--- the user speaks while Halo speaks
+speak talks
+test/voice/talks.pcm: 1 file pushed, 0 skipped. 151.9 MB/s (79196 bytes in 0.000s)
+PASS tells a story
+speak open
+test/voice/open.pcm: 1 file pushed, 0 skipped. 166.5 MB/s (88774 bytes in 0.001s)
+PASS stops talking when it hears Halo
+PASS and does it
+--- paints
+speak paint
+test/voice/paint.pcm: 1 file pushed, 0 skipped. 128.3 MB/s (69184 bytes in 0.001s)
+PASS opens the painter
+/tmp/picture.png: 1 file pushed, 0 skipped. 118.7 MB/s (7221 bytes in 0.000s)
+speak now
+test/voice/now.pcm: 1 file pushed, 0 skipped. 345.3 MB/s (50608 bytes in 0.000s)
+PASS Claude decides how to paint it
+PASS paints by voice
+PASS finishes
+speak stormy
+test/voice/stormy.pcm: 1 file pushed, 0 skipped. 169.7 MB/s (69184 bytes in 0.000s)
+PASS paints it again the way it is told
+PASS finishes that too
+speak beach
+test/voice/beach.pcm: 1 file pushed, 0 skipped. 174.3 MB/s (86646 bytes in 0.000s)
+PASS looks up how it looks, in the background
+PASS shows the drawing while it is made
+PASS draws a new scene
+PASS looks for people in the photo, on the phone
+PASS looks at its own drawing
+PASS and paints that
+PASS finishes the scene
+PASS the search went out
+PASS nothing in a drawing can load from the web
+press How to paint it at 461 1979
+press Send at 958 1204
+PASS takes a typed wish
+PASS changes only that, on the photo
+PASS and paints it
+PASS finishes the change
+speak saveit
+test/voice/saveit.pcm: 1 file pushed, 0 skipped. 429.4 MB/s (40206 bytes in 0.000s)
+PASS saves it
+--- a person in front of another place
+test/scene/person.png: 1 file pushed, 0 skipped. 527.7 MB/s (497835 bytes in 0.001s)
+speak paint
+test/voice/paint.pcm: 1 file pushed, 0 skipped. 163.6 MB/s (69184 bytes in 0.000s)
+PASS opens the painter again
+press How to paint it at 461 1816
+press Send at 958 1041
+PASS finds the person in the photo
+PASS draws the place behind him
+PASS and paints both
+--- the TV, without internet and without an app
+speak tvup
+test/voice/tvup.pcm: 1 file pushed, 0 skipped. 159.6 MB/s (82588 bytes in 0.000s)
+PASS finds the TV in the home
+PASS turns it up
+PASS the TV gets louder three times
+speak tvapp
+test/voice/tvapp.pcm: 1 file pushed, 0 skipped. 149.5 MB/s (94128 bytes in 0.001s)
+PASS opens an app on the TV
+PASS the TV gets it
+speak tvoff
+test/voice/tvoff.pcm: 1 file pushed, 0 skipped. 137.2 MB/s (75128 bytes in 0.001s)
+PASS turns it off
+PASS the TV gets it too
+PASS nothing is said aloud for that
+PASS without Claude
+--- documents, on the phone itself
+/tmp/d/second.pdf: 1 file pushed, 0 skipped. 20.8 MB/s (1830 bytes in 0.000s)
+/tmp/d/lease.pdf: 1 file pushed, 0 skipped. 45.1 MB/s (1747 bytes in 0.000s)
+speak merge
+test/voice/merge.pcm: 1 file pushed, 0 skipped. 137.8 MB/s (91052 bytes in 0.001s)
+PASS merges two PDFs by voice
+PASS without Claude
+/sdcard/Download/Halo/Documents/second merged.pdf: 1 file pulled, 0 skipped. 4.2 MB/s (3093 bytes in 0.001s)
+['Second document, page 1', 'Second document, page 2', 'Lease agreement The lease starts on March 1, 2027 and the rent is $750 a month. Tenant: Asha Rao, phone 306 555 0100.']
+PASS the merged PDF has all pages in order
+speak lease
+test/voice/lease.pcm: 1 file pushed, 0 skipped. 151.6 MB/s (84270 bytes in 0.001s)
+PASS reads the lease
+PASS changes the date in it
+PASS blacks out the phone number
+PASS says so
+PASS and Claude can use the TV too
+/sdcard/Download/Halo/Documents/lease edited.pdf: 1 file pulled, 0 skipped. 0.0 MB/s (1568 bytes in 0.074s)
+Lease agreement The lease starts on April 15, 2027 and the rent is $750 a month. Tenant: Asha Rao, phone 306 555 0100.
+PASS only the date is different
+/sdcard/Download/Halo/Documents/lease edited edited.pdf: 1 file pulled, 0 skipped. 7.9 MB/s (52368 bytes in 0.006s)
+''
+PASS the phone number is really gone
+--- a film through Halo TV
+speak matrix
+test/voice/matrix.pcm: 1 file pushed, 0 skipped. 122.3 MB/s (91476 bytes in 0.001s)
+PASS asks Halo TV on the Fire TV for a film
+PASS and hears back that it plays
+--- Halo TV gone, then inside another app
+speak matrix
+test/voice/matrix.pcm: 1 file pushed, 0 skipped. 156.5 MB/s (91476 bytes in 0.001s)
+PASS looks on the TV and says it plainly
+PASS no card, only a glance
+PASS nothing to close
+speak down
+test/voice/down.pcm: 1 file pushed, 0 skipped. 314.5 MB/s (51722 bytes in 0.000s)
+PASS still listens after a failure, without the name
+speak matrix
+test/voice/matrix.pcm: 1 file pushed, 0 skipped. 149.9 MB/s (91476 bytes in 0.001s)
+PASS finds Halo TV under its other name
+PASS and it plays there
+--- Halo TV that cannot be asked: looks at the TV and presses its buttons
+speak matrix
+test/voice/matrix.pcm: 1 file pushed, 0 skipped. 206.4 MB/s (91476 bytes in 0.000s)
+PASS makes sure of the title
+PASS goes on by looking at the TV
+PASS sees what the TV shows
+PASS types the title there
+PASS presses the buttons
+PASS until it plays
+PASS and it knows that it plays
+--- the screen goes dark, no lock
+speak l3
+test/voice/l3.pcm: 1 file pushed, 0 skipped. 144.1 MB/s (69770 bytes in 0.000s)
+PASS hears with the screen off
+speak open
+test/voice/open.pcm: 1 file pushed, 0 skipped. 198.9 MB/s (88774 bytes in 0.000s)
+PASS wakes the phone for an app
+PASS and opens it
+--- locked with a PIN
+Pin set to '1234'
+speak math
+test/voice/math.pcm: 1 file pushed, 0 skipped. 170.1 MB/s (96982 bytes in 0.001s)
+PASS sums while locked
+speak ask
+test/voice/ask.pcm: 1 file pushed, 0 skipped. 196.8 MB/s (82930 bytes in 0.000s)
+PASS questions while locked
+speak open
+test/voice/open.pcm: 1 file pushed, 0 skipped. 170.3 MB/s (88774 bytes in 0.000s)
+PASS asks to unlock for an app
+PASS does nothing in apps while locked
+PASS goes on after unlocking
+speak note
+test/voice/note.pcm: 1 file pushed, 0 skipped. 163.9 MB/s (78472 bytes in 0.000s)
+PASS a task waits for the unlock
+PASS and goes on after it
+speak no
+test/voice/no.pcm: 1 file pushed, 0 skipped. 319.3 MB/s (38348 bytes in 0.000s)
+PASS ends
+Lock credential cleared
+--- only my voice
+press Safety and settings at 959 236
+press Teach Halo your voice at 540 1286
+PASS the voice lesson starts
+speak l1
+test/voice/l1.pcm: 1 file pushed, 0 skipped. 157.4 MB/s (71770 bytes in 0.000s)
+speak l2
+test/voice/l2.pcm: 1 file pushed, 0 skipped. 416.6 MB/s (61382 bytes in 0.000s)
+speak l3
+test/voice/l3.pcm: 1 file pushed, 0 skipped. 143.6 MB/s (69770 bytes in 0.000s)
+speak l4
+test/voice/l4.pcm: 1 file pushed, 0 skipped. 157.9 MB/s (98324 bytes in 0.001s)
+speak l5
+test/voice/l5.pcm: 1 file pushed, 0 skipped. 113.9 MB/s (66954 bytes in 0.001s)
+speak l6
+test/voice/l6.pcm: 1 file pushed, 0 skipped. 139.8 MB/s (82188 bytes in 0.001s)
+PASS learns the voice
+press Halo's voice at 540 1811
+press Alarms and reminders at 540 2981
+speak other
+test/voice/other.pcm: 1 file pushed, 0 skipped. 217.9 MB/s (86274 bytes in 0.000s)
+PASS someone else says Halo: nothing
+PASS and nothing opens
+speak open
+test/voice/open.pcm: 1 file pushed, 0 skipped. 150.7 MB/s (88774 bytes in 0.001s)
+PASS my voice works
+speak otherdown
+test/voice/otherdown.pcm: 1 file pushed, 0 skipped. 224.9 MB/s (55810 bytes in 0.000s)
+PASS someone else goes on: nothing
+PASS and nothing scrolls
+speak down
+test/voice/down.pcm: 1 file pushed, 0 skipped. 269.9 MB/s (51722 bytes in 0.000s)
+PASS I go on
+press Safety and settings at 959 236
+press What Halo heard at 540 622
+press Test hearing with music at 540 232
+speak l3
+test/voice/l3.pcm: 1 file pushed, 0 skipped. 141.5 MB/s (69770 bytes in 0.000s)
+PASS the hearing test ends
+--- another wake-up phrase
+press Safety and settings at 959 236
+press Wake-up phrase at 540 1616
+press Optimus at 540 1201
+PASS takes a new wake-up phrase
+speak opttime
+test/voice/opttime.pcm: 1 file pushed, 0 skipped. 47.6 MB/s (67516 bytes in 0.001s)
+speak opttime
+test/voice/opttime.pcm: 1 file pushed, 0 skipped. 139.4 MB/s (67516 bytes in 0.000s)
+speak opttime
+test/voice/opttime.pcm: 1 file pushed, 0 skipped. 142.0 MB/s (67516 bytes in 0.000s)
+PASS learns how it sounds
+press Done at 540 2152
+speak opttime
+test/voice/opttime.pcm: 1 file pushed, 0 skipped. 153.8 MB/s (67516 bytes in 0.000s)
+PASS answers to the new phrase
+speak l3
+test/voice/l3.pcm: 1 file pushed, 0 skipped. 173.9 MB/s (69770 bytes in 0.000s)
+PASS and no longer to Halo
+PASS nothing happens then
+speak optname
+test/voice/optname.pcm: 1 file pushed, 0 skipped. 188.2 MB/s (92582 bytes in 0.000s)
+PASS changes it by voice
+speak captime
+test/voice/captime.pcm: 1 file pushed, 0 skipped. 129.2 MB/s (67586 bytes in 0.000s)
+PASS answers to that one
+press Safety and settings at 959 236
+press Wake-up phrase at 540 1616
+press Halo at 540 811
+PASS back to Halo
+press Skip at 540 2152
+--- the ring still works, with Android's own speech recognition
+PASS hears: text Sam from the ring
+press Do it at 758 2100
+PASS a task from the ring
+press Don't send at 540 2247
+PASS ends
+press Close at 540 2236
+--- off
+speak off
+test/voice/off.pcm: 1 file pushed, 0 skipped. 150.6 MB/s (76242 bytes in 0.000s)
+PASS turns off by voice
+PASS and lets go of the microphone
+speak open
+test/voice/open.pcm: 1 file pushed, 0 skipped. 174.5 MB/s (88774 bytes in 0.000s)
+PASS off is off
+PASS no crash
+quick: open messages test: Opened messages test after 19 ms
+quick: down : Scrolled down after 518 ms
+quick: up : Scrolled up after 1141 ms
+quick: home : Home after 2 ms
+step 1 after 79 ms
+step 1 after 56 ms
+step 1 after 153 ms
+step 5 after 50 ms
+quick: open test bank: My Test Bank is off limits for Halo Pilot. after 9 ms
+quick: open messages test: Opened messages test after 41 ms
+quick: open messages test: Opened messages test after 15 ms
+quick: open messages test: Opened messages test after 16 ms
+step 1 after 44 ms
+quick: open messages test: Opened messages test after 89 ms
+step 1 after 63 ms
+step 2 after 140 ms
+step 3 after 46 ms
+step 5 after 77 ms
+quick: down : Scrolled down after 1052 ms
+step 1 after 61 ms
+step 2 after 128 ms
+step 3 after 192 ms
+step 4 after 41 ms
+quick: open messages test: Opened messages test after 163 ms
+step 1 after 23 ms
+quick: open messages test: Opened messages test after 82 ms
+step 1 after 23 ms
+step 2 after 40 ms
+step 5 after 59 ms
+quick: open messages test: Opened messages test after 13 ms
+quick: down : Scrolled down after 453 ms
+step 1 after 112 ms
+step 2 after 94 ms
+step 3 after 83 ms
+step 4 after 32 ms
+step 5 after 47 ms
+test/hands.sh: line 1: kill: (3641) - No such process

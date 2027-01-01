@@ -1,0 +1,167 @@
+PASS the test build installs
+PASS the app makes its own key
+PASS the helper is ready
+PASS phone control turns on
+PASS setup is over and the start screen shows
+PASS the halo's light works
+PASS the ear starts
+PASS ordinary talk starts nothing
+PASS and it says why
+PASS opens an app by voice
+PASS goes on without the name
+PASS and it scrolls
+PASS gets small when nothing is said
+PASS still listens much later, without the name
+PASS and scrolls up
+PASS goes home
+PASS a touch on the screen ends it
+PASS then the name is needed
+PASS tells the time
+PASS does sums
+PASS Bluetooth: knows it is on
+PASS says it is off
+PASS turns Bluetooth off
+PASS says it is on
+PASS and on
+PASS sets an alarm
+PASS for the right time
+PASS sets a reminder
+PASS sets a timer
+PASS it rings
+PASS and stop ends it
+PASS none of that asked Claude
+PASS asks before a text
+PASS sends nothing before the yes
+PASS hears no
+PASS and does not send it
+PASS asks again
+PASS waits
+PASS sends after yes
+PASS a question goes to Claude
+PASS gets an answer
+PASS without sending the screen
+PASS hears the task in one breath
+PASS asks before sending
+PASS waits for a spoken answer
+PASS nothing is sent before the yes
+PASS takes yes by voice
+PASS sends
+PASS is done
+PASS one plan did it
+PASS asks
+PASS waits
+PASS takes no by voice
+PASS and stops
+PASS nothing was sent
+PASS a slow task starts
+PASS Halo stop ends it
+PASS will not open a bank
+PASS hears its name
+PASS then the command
+PASS music
+PASS knows what the phone is playing
+PASS pauses the music
+PASS hears Halo over music
+PASS hears Halo in the middle of singing
+PASS but nothing else while it plays
+PASS so songs do nothing
+PASS asks the music app
+PASS and it plays
+PASS says nothing over the song
+PASS without Claude
+PASS tells a story
+PASS stops talking when it hears Halo
+PASS and does it
+PASS opens the painter
+PASS Claude decides how to paint it
+PASS paints by voice
+PASS finishes
+PASS paints it again the way it is told
+PASS finishes that too
+PASS looks up how it looks, in the background
+PASS shows the drawing while it is made
+PASS draws a new scene
+PASS looks for people in the photo, on the phone
+PASS looks at its own drawing
+PASS and paints that
+PASS finishes the scene
+PASS the search went out
+PASS nothing in a drawing can load from the web
+PASS takes a typed wish
+PASS changes only that, on the photo
+PASS and paints it
+PASS finishes the change
+PASS saves it
+PASS opens the painter again
+PASS finds the person in the photo
+PASS draws the place behind him
+PASS and paints both
+PASS finds the TV in the home
+PASS turns it up
+PASS the TV gets louder three times
+PASS opens an app on the TV
+PASS the TV gets it
+PASS turns it off
+PASS the TV gets it too
+PASS nothing is said aloud for that
+PASS without Claude
+PASS merges two PDFs by voice
+PASS without Claude
+PASS the merged PDF has all pages in order
+PASS reads the lease
+PASS changes the date in it
+PASS blacks out the phone number
+PASS says so
+PASS and Claude can use the TV too
+PASS only the date is different
+PASS the phone number is really gone
+PASS asks Halo TV on the Fire TV for a film
+PASS and hears back that it plays
+PASS looks on the TV and says it plainly
+PASS no card, only a glance
+PASS nothing to close
+PASS still listens after a failure, without the name
+PASS finds Halo TV under its other name
+PASS and it plays there
+PASS makes sure of the title
+PASS goes on by looking at the TV
+PASS sees what the TV shows
+PASS types the title there
+PASS presses the buttons
+PASS until it plays
+PASS and it knows that it plays
+PASS hears with the screen off
+PASS wakes the phone for an app
+PASS and opens it
+PASS sums while locked
+PASS questions while locked
+PASS asks to unlock for an app
+PASS does nothing in apps while locked
+PASS goes on after unlocking
+PASS a task waits for the unlock
+PASS and goes on after it
+PASS ends
+PASS the voice lesson starts
+PASS learns the voice
+PASS someone else says Halo: nothing
+PASS and nothing opens
+PASS my voice works
+PASS someone else goes on: nothing
+PASS and nothing scrolls
+PASS I go on
+PASS the hearing test ends
+PASS takes a new wake-up phrase
+PASS learns how it sounds
+PASS answers to the new phrase
+PASS and no longer to Halo
+PASS nothing happens then
+PASS changes it by voice
+PASS answers to that one
+PASS back to Halo
+PASS hears: text Sam from the ring
+PASS a task from the ring
+PASS ends
+PASS turns off by voice
+PASS and lets go of the microphone
+PASS off is off
+PASS no crash
