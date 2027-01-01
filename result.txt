@@ -1,0 +1,14 @@
+PASS Termux knows the permission
+PASS the button gives a setup line
+PASS the setup line works in the real Termux
+PASS the app sees that Claude is connected
+PASS hears: text Sam from Termux
+PASS a whole task runs through Termux
+PASS and sends
+PASS and is done
+PASS hears: text Sam from sleep
+PASS a task wakes Termux by itself
+PASS and finishes
+PASS a job runs in the real Ubuntu and gives its file back
+PASS the document tools are there
+PASS Java is there

@@ -1,0 +1,67 @@
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+/tmp/tx.sh: 1 file pushed, 0 skipped. 4.4 MB/s (297 bytes in 0.000s)
+
+Start shell: proot-distro login ubuntu
+
+/tmp/tx.sh: 1 file pushed, 0 skipped. 7.0 MB/s (479 bytes in 0.000s)
+✅ Installation complete!
+
+2.1.346 (Claude Code)
+PASS Termux knows the permission
+press Copy and open Termux at 473 955
+PASS the button gives a setup line
+/tmp/tx.sh: 1 file pushed, 0 skipped. 130.3 MB/s (10897 bytes in 0.000s)
+Starting the helper...
+Asking Claude a test question...
+
+Claude: I am ready.
+
+READY (1.7 s). Go back to Halo Pilot.
+PASS the setup line works in the real Termux
+PASS the app sees that Claude is connected
+PASS hears: text Sam from Termux
+press Do it at 758 2100
+PASS a whole task runs through Termux
+press Send at 540 1911
+PASS and sends
+PASS and is done
+01-01 21:23:20.939 I/halo    ( 6305): step 1 after 156 ms: {"do": "open", "say": "Opening Messages", "app": "messages test"}
+01-01 21:23:23.412 I/halo    ( 6305): step 2 after 577 ms: {"do": "tap", "say": "Opening Sam's chat", "id": 2}
+01-01 21:23:24.571 I/halo    ( 6305): step 3 after 558 ms: {"do": "type", "say": "Writing the message", "id": 3, "text": "I'll be there by 7"}
+01-01 21:23:25.688 I/halo    ( 6305): step 4 after 636 ms: {"do": "tap", "say": "Sending it", "id": 4, "ask": "Send this to Sam?"}
+01-01 21:23:28.672 I/halo    ( 6305): step 5 after 616 ms: {"do": "done", "say": "Sent to Sam"}
+PASS hears: text Sam from sleep
+press Do it at 758 2100
+PASS a task wakes Termux by itself
+press Send at 540 1911
+PASS and finishes
+01-01 21:23:49.567 I/halo    ( 6305): step 1 after 1664 ms: {"do": "open", "say": "Opening Messages", "app": "messages test"}
+01-01 21:23:51.495 I/halo    ( 6305): step 2 after 625 ms: {"do": "tap", "say": "Opening Sam's chat", "id": 2}
+01-01 21:23:52.670 I/halo    ( 6305): step 3 after 632 ms: {"do": "type", "say": "Writing the message", "id": 3, "text": "I'll be there by 7"}
+01-01 21:23:53.826 I/halo    ( 6305): step 4 after 590 ms: {"do": "tap", "say": "Sending it", "id": 4, "ask": "Send this to Sam?"}
+01-01 21:23:57.334 I/halo    ( 6305): step 5 after 619 ms: {"do": "done", "say": "Sent to Sam"}
+--- a job in the real Ubuntu, with its tools fetched for the first time
+/tmp/tx.sh: 1 file pushed, 0 skipped. 14.9 MB/s (1060 bytes in 0.000s)
+Halo Pilot helper is running.
+0 Starting
+2 Getting Python, Java, SQL and document tools, only this once
+110 Making it shorter
+JOB done ['resume short.txt'] Your resume is shorter now.
+b'This is a long resum'
+b6f7b300cbf3.txt
+empty
+fb61f157b2b6.txt
+tools-2
+openjdk version "25.0.5.1" 2026-11-17
+3.46.1 2024-08-13 09:16:08 c9c2ab54ba1f5f46360f1b4f35d849cd3f080e6fc2b6c60e91b16c63f69aalt1 (64-bit)
+/usr/local/lib/python3.14/dist-packages/fitz/__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+documents ok
+PASS a job runs in the real Ubuntu and gives its file back
+PASS the document tools are there
+PASS Java is there

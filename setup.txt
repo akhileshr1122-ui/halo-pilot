@@ -1,0 +1,6 @@
+Starting the helper...
+Asking Claude a test question...
+
+Claude: I am ready.
+
+READY (1.7 s). Go back to Halo Pilot.

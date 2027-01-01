@@ -1,0 +1,56 @@
+--------- beginning of main
+01-01 21:22:27.196 I/halo    ( 6305): at Copy and open Termux @ 473 955
+01-01 21:22:33.681 I/halo    ( 6305): at Copy it again @ 369 1013
+01-01 21:22:50.563 I/halo    ( 6305): ready
+01-01 21:22:53.921 I/halo    ( 6305): at Copy it again @ 369 1013
+01-01 21:22:54.641 I/halo    ( 6305): at Safety and settings @ 959 236
+01-01 21:22:54.641 I/halo    ( 6305): at Start talking @ 540 847
+01-01 21:22:54.641 I/halo    ( 6305): at Listen for “Halo” @ 540 1681
+01-01 21:22:54.641 I/halo    ( 6305): at Live view @ 540 1874
+01-01 21:22:54.641 I/halo    ( 6305): at Send task @ 943 2064
+01-01 21:23:13.152 I/halo    ( 6305): at Cancel @ 320 2100
+01-01 21:23:13.152 I/halo    ( 6305): at Do it @ 758 2100
+01-01 21:23:16.814 I/halo    ( 6305): heard: text Sam from Termux
+01-01 21:23:19.826 I/halo    ( 6305): task: text Sam from Termux
+01-01 21:23:20.939 I/halo    ( 6305): step 1 after 156 ms: {"do": "open", "say": "Opening Messages", "app": "messages test"}
+01-01 21:23:20.985 I/halo    ( 6305): RESULT: Opened.
+01-01 21:23:21.388 I/halo    ( 6305): at Stop @ 773 2089
+01-01 21:23:22.677 I/halo    ( 6305): at Stop @ 847 2089
+01-01 21:23:23.412 I/halo    ( 6305): step 2 after 577 ms: {"do": "tap", "say": "Opening Sam's chat", "id": 2}
+01-01 21:23:23.523 I/halo    ( 6305): RESULT: Done.
+01-01 21:23:23.969 I/halo    ( 6305): touch 4 device 0
+01-01 21:23:24.571 I/halo    ( 6305): step 3 after 558 ms: {"do": "type", "say": "Writing the message", "id": 3, "text": "I'll be there by 7"}
+01-01 21:23:24.842 I/halo    ( 6305): RESULT: Typed.
+01-01 21:23:25.688 I/halo    ( 6305): step 4 after 636 ms: {"do": "tap", "say": "Sending it", "id": 4, "ask": "Send this to Sam?"}
+01-01 21:23:25.749 I/halo    ( 6305): asks: Send this to Sam? | In Messages Test, by pressing “Send” | I'll be there by 7
+01-01 21:23:25.842 I/halo    ( 6305): at Send @ 540 1911
+01-01 21:23:25.842 I/halo    ( 6305): at Change it @ 540 2084
+01-01 21:23:25.842 I/halo    ( 6305): at Don't send @ 540 2247
+01-01 21:23:27.691 I/halo    ( 6305): approved: send
+01-01 21:23:27.694 I/fake    ( 6520): SENT to Sam: I'll be there by 7
+01-01 21:23:27.697 I/halo    ( 6305): RESULT: Done.
+01-01 21:23:28.672 I/halo    ( 6305): step 5 after 616 ms: {"do": "done", "say": "Sent to Sam"}
+01-01 21:23:28.673 I/halo    ( 6305): done: Sent to Sam
+01-01 21:23:28.673 I/halo    ( 6305): stays quiet
+01-01 21:23:40.019 I/halo    ( 6305): at Cancel @ 320 2100
+01-01 21:23:40.019 I/halo    ( 6305): at Do it @ 758 2100
+01-01 21:23:43.487 I/halo    ( 6305): heard: text Sam from sleep
+01-01 21:23:46.591 I/halo    ( 6305): task: text Sam from sleep
+01-01 21:23:49.567 I/halo    ( 6305): step 1 after 1664 ms: {"do": "open", "say": "Opening Messages", "app": "messages test"}
+01-01 21:23:49.671 I/halo    ( 6305): RESULT: Opened.
+01-01 21:23:51.495 I/halo    ( 6305): step 2 after 625 ms: {"do": "tap", "say": "Opening Sam's chat", "id": 2}
+01-01 21:23:51.733 I/halo    ( 6305): RESULT: Done.
+01-01 21:23:52.025 I/halo    ( 6305): touch 4 device 0
+01-01 21:23:52.670 I/halo    ( 6305): step 3 after 632 ms: {"do": "type", "say": "Writing the message", "id": 3, "text": "I'll be there by 7"}
+01-01 21:23:52.853 I/halo    ( 6305): RESULT: Typed.
+01-01 21:23:53.826 I/halo    ( 6305): step 4 after 590 ms: {"do": "tap", "say": "Sending it", "id": 4, "ask": "Send this to Sam?"}
+01-01 21:23:53.855 I/halo    ( 6305): asks: Send this to Sam? | In Messages Test, by pressing “Send” | I'll be there by 7
+01-01 21:23:54.024 I/halo    ( 6305): at Send @ 540 1911
+01-01 21:23:54.024 I/halo    ( 6305): at Change it @ 540 2084
+01-01 21:23:54.024 I/halo    ( 6305): at Don't send @ 540 2247
+01-01 21:23:56.355 I/halo    ( 6305): approved: send
+01-01 21:23:56.356 I/fake    ( 6520): SENT to Sam: I'll be there by 7
+01-01 21:23:56.359 I/halo    ( 6305): RESULT: Done.
+01-01 21:23:57.334 I/halo    ( 6305): step 5 after 619 ms: {"do": "done", "say": "Sent to Sam"}
+01-01 21:23:57.335 I/halo    ( 6305): done: Sent to Sam
+01-01 21:23:57.344 I/halo    ( 6305): stays quiet

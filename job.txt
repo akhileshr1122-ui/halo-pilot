@@ -1,0 +1,15 @@
+Halo Pilot helper is running.
+0 Starting
+2 Getting Python, Java, SQL and document tools, only this once
+110 Making it shorter
+JOB done ['resume short.txt'] Your resume is shorter now.
+b'This is a long resum'
+b6f7b300cbf3.txt
+empty
+fb61f157b2b6.txt
+tools-2
+openjdk version "25.0.5.1" 2026-11-17
+3.46.1 2024-08-13 09:16:08 c9c2ab54ba1f5f46360f1b4f35d849cd3f080e6fc2b6c60e91b16c63f69aalt1 (64-bit)
+/usr/local/lib/python3.14/dist-packages/fitz/__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+documents ok
