@@ -25,6 +25,9 @@ public sealed class Bot
     public string Model { get; set; } = "";
     /// <summary>Whose sign-ins its browser has: "" its own, "shared" those of Halo's browser, or the id of another bot.</summary>
     public string Browser { get; set; } = ""; [JsonIgnore] public string Profile => Regex.Replace(Browser.Length > 0 ? Browser : Id, "[^0-9A-Za-z]", "") is { Length: > 0 } p ? p : "shared";
+    /// <summary>It asks before anything is sent, changed or removed. Without that it works on its own, and asks only about money and about what cannot be taken back.</summary>
+    public bool Careful { get; set; }
+    internal bool Free(string risk, string text) => !Careful && risk is (Rules.Send or Rules.Settings or Rules.Delete) && !Rules.Grave(text);
     /// <summary>What it did last with Claude, from which steps can be made.</summary>
     [JsonIgnore] public Trail? Last { get; internal set; }
     public enum Is { Ready, Waits, Works, Needs }
@@ -76,7 +79,7 @@ public sealed class Bot
     internal static void Put(string id, JsonObject d)
     {
         var n = d.Deserialize<Bot>(Shelf.O)!; if (n.Name.Length == 0) return; bool moved = false; var b = All.FirstOrDefault(b => b.Id == id); if (b == null) { n.Id = id; n.Chat = new(); lock (gate) all!.Add(n); b = n; }
-        else lock (b) { b.Name = n.Name; b.Job = n.Job; b.Knows = n.Knows; b.Allow = n.Allow; b.Autos = n.Autos; b.Model = n.Model; moved = b.Browser != n.Browser; b.Browser = n.Browser; b.Shape = n.Shape; b.Tint = n.Tint; var old = b.Plans; b.Plans = n.Plans; foreach (var p in b.Plans) if (old.FirstOrDefault(o => o.What == p.What && o.When == p.When) is { } o) { p.Due = o.Due; p.Was = o.Was; } }
+        else lock (b) { b.Name = n.Name; b.Job = n.Job; b.Knows = n.Knows; b.Allow = n.Allow; b.Autos = n.Autos; b.Model = n.Model; b.Careful = n.Careful; moved = b.Browser != n.Browser; b.Browser = n.Browser; b.Shape = n.Shape; b.Tint = n.Tint; var old = b.Plans; b.Plans = n.Plans; foreach (var p in b.Plans) if (old.FirstOrDefault(o => o.What == p.What && o.When == p.When) is { } o) { p.Due = o.Due; p.Was = o.Was; } }
         foreach (var p in b.Plans) if (p.Due != default && p.Due < DateTime.Now.AddMinutes(-20)) p.Due = Times.Next(p.When, DateTime.Now, p.Due) ?? default; b.Allow.RemoveWhere(a => !a.StartsWith("send:")); b.Save(); if (moved) System.Windows.Application.Current?.Dispatcher.BeginInvoke(() => { if (b.run == null) HaloBrowser.Drop(b); });
     }
     /// <summary>A line from another device, at its place in time. False when it is here already.</summary>
@@ -240,7 +243,7 @@ public sealed class BotRun
 
     string First()
     {
-        var o = new StringBuilder(); o.Append("YOUR NAME: ").Append(bot.Name).Append("\nYOUR JOB: ").Append(bot.Job.Length > 0 ? bot.Job : "(whatever the user asks)").Append("\nWHAT YOU KNOW:\n- ").Append(string.Join("\n- ", bot.Knows.Concat(Store.Knows).Distinct().DefaultIfEmpty("(nothing yet)")));
+        var o = new StringBuilder(); o.Append("YOUR NAME: ").Append(bot.Name).Append("\nYOUR JOB: ").Append(bot.Job.Length > 0 ? bot.Job : "(whatever the user asks)").Append("\nHOW YOU WORK: ").Append(bot.Careful ? "the user is asked first" : "on your own").Append("\nWHAT YOU KNOW:\n- ").Append(string.Join("\n- ", bot.Knows.Concat(Store.Knows).Distinct().DefaultIfEmpty("(nothing yet)")));
         if (bot.Plans.Count > 0) o.Append("\nYOU DO REGULARLY:\n- ").Append(string.Join("\n- ", bot.Plans.Select(p => $"{p.What} ({p.When})")));
         var others = Bot.All.Where(x => x != bot).Select(x => $"{x.Name}: {Eyes.Clean(x.Job, 160)}").ToList(); if (others.Count > 0) o.Append("\nOTHER BOTS:\n- ").Append(string.Join("\n- ", others));
         var shops = Shop.All.Select(x => $"{x.Name} ({x.Kind}): {string.Join(", ", Shop.Gives[x.Kind])}").ToList(); if (shops.Count > 0) o.Append("\nCONNECTED SHOPS:\n- ").Append(string.Join("\n- ", shops)); if (Shop.All.Any(x => x.Kind == "amazon")) o.Append("\nReports of Amazon: get \"report\" with \"report\" one of: ").Append(string.Join(", ", Shop.Reports.Keys));
@@ -310,8 +313,10 @@ public sealed class BotRun
     internal bool May(string risk, string ask, string detail, string label, string host)
     {
         var key = $"{risk}:{label.ToLowerInvariant()}@{host}"; if (risk == Rules.Send && bot.Allow.Contains(key)) { bot.Add("step", "Allowed before: " + ask); return true; }
+        if (bot.Free(risk, label == "page" ? detail : label + " | " + ask)) { Log.Write($"bot: {bot.Name} on its own: {ask} | {label} on {host}"); if (!ask.StartsWith("Press “") && label != "page") bot.Add("step", "On its own: " + ask); return true; }
         var a = Ask(new Bot.Card { Risk = risk, Ask = ask, Detail = detail, CanAlways = risk == Rules.Send && host.Length > 0 }); if (a == "always" && risk == Rules.Send) { lock (bot) bot.Allow.Add(key); bot.Save(); } waits = a == "words"; return a is "yes" or "always";
     }
+    internal bool Free(string risk, string text) => bot.Free(risk, text);
     bool waits; string No => waits ? "Not done yet: the user says something about it first. Follow that, then do this step again if it still fits." : "Not done. The user said no to this. Do not try it another way.";
     string Host => Uri.TryCreate(world!.At(), UriKind.Absolute, out var u) ? u.Host : "";
     /// <summary>Null when it may go on, else what to tell Claude.</summary>
@@ -425,6 +430,7 @@ public sealed class BotWorld : BrowserWorld, IWorld
     public override bool? Approve(string risk, string ask, string detail, out bool always)
     {
         always = false; if (risk.Length == 0) { bool sign = ask == "Please sign in"; var a = run.Ask(new Bot.Card { Ask = ask, Detail = detail, SignIn = sign }); if (sign) Away(); return a is "yes" or "always"; }
+        if (run.Free(risk, ask + " | " + detail)) { Log.Write("bot: on its own: " + ask); return true; }
         var b = run.Ask(new Bot.Card { Risk = risk, Ask = ask, Detail = detail, CanAlways = risk == Rules.Send }); always = b == "always"; return b is "yes" or "always";
     }
     public override string Ask(string text) => run.Ask(new Bot.Card { Words = true, Ask = text }); public override void Show(string text) { bot.Now = text; Bot.Tell(); }

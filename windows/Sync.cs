@@ -94,6 +94,8 @@ public static class Sync
     static JsonObject Of(Bot b) { lock (b) { var o = Of(b, "Chat", "Under", "Busy", "Seen"); return o; } }
     /// <summary>When it is due next is worked out by each device, and is no change. Up to 0.1.48 the conversation was in here as well ("Lines"), and two computers went on correcting each other.</summary>
     static string Mark(JsonObject o) { var c = o.DeepClone().AsObject(); c.Remove("Lines"); if (c["Plans"] is JsonArray p) foreach (var x in p) (x as JsonObject)?.Remove("Due"); return Hash(Text(c)); }
+    /// <summary>Another version over there may not know a field yet, or know one more. What it does not know it has not changed.</summary>
+    static void Fit(JsonObject there, JsonObject here) { foreach (var x in here) if (!there.ContainsKey(x.Key)) there[x.Key] = x.Value?.DeepClone(); foreach (var k in there.Select(x => x.Key).Where(k => !here.ContainsKey(k)).ToList()) there.Remove(k); }
     static Dictionary<string, JsonObject> Mine()
     {
         var o = new Dictionary<string, JsonObject>(); foreach (var b in Bot.All) o["bot/" + b.Id] = Of(b); foreach (var r in Routine.All) o["routine/" + r.Name] = Of(r, "When", "Ran", "Due", "Runs", "Fixes", "Last", "Notes"); foreach (var l in Logic.All) o["logic/" + l.Name] = Of(l); foreach (var t in Tables.All) o["setting/table:" + t.Name] = Of(t); return o;
@@ -117,8 +119,8 @@ public static class Sync
                 string kind = x!["kind"]!.ToString(), id = x["id"]!.ToString(), key = kind + "/" + id; state.Things = x["changed"]!.ToString(); var had = state.Same.GetValueOrDefault(key); mine.TryGetValue(key, out var here); var now = here == null ? "" : Mark(here);
                 // Who deletes a thing means it, also when it was changed elsewhere meanwhile. Only something new that happens to have the same name stays.
                 if (Yes(x["gone"])) { if (here != null && (had != null || kind == "bot")) { Gone(kind, id); any = true; } state.Same.Remove(key); continue; } if (here == null && had != null) continue;
-                var d = x["data"]!.AsObject(); var there = Mark(d); if (there == now) { state.Same[key] = there; continue; } if (had == there) continue;
-                if (here != null && now != had && had != null) foreach (var list in new[] { "Knows", "Done", "Autos" }) if (here[list] is JsonArray a && d[list] is JsonArray b) foreach (var v in a) if (!b.Any(w => JsonNode.DeepEquals(w, v))) b.Add(v!.DeepClone());
+                var d = x["data"]!.AsObject(); if (kind == "bot" && here != null) Fit(d, here); var there = Mark(d); if (there == now) { state.Same[key] = there; continue; } if (had == there) continue;
+                if (here != null && now != had && had != null) foreach (var list in new[] { "Knows", "Done", "Autos", "Allow" }) if (here[list] is JsonArray a && d[list] is JsonArray b) foreach (var v in a) if (!b.Any(w => JsonNode.DeepEquals(w, v))) b.Add(v!.DeepClone());
                 try { Put(kind, id, d.DeepClone().AsObject(), here); any = true; state.Same[key] = there; } catch (Exception e) when (e is JsonException or InvalidOperationException or IOException) { Log.Write($"sync: {key}: {e.Message}"); state.Same[key] = there; }
             }
             Keep(false); if (any) Bot.Tell(); if (got.Count < 200) break;
