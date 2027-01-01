@@ -85,20 +85,22 @@ final class Sync {
 
     private static Object sorted(Object o, boolean plans) { if (o instanceof Map<?, ?> m) { Map<String, Object> t = new TreeMap<>(); m.forEach((k, v) -> { if (!(plans && k.equals("Due"))) t.put(String.valueOf(k), sorted(v, k.equals("Plans"))); }); return t; } if (o instanceof List<?> l) { List<Object> r = new ArrayList<>(); for (Object x : l) r.add(sorted(x, plans)); return r; } return o; }
     /** When it is due next is worked out by each device, and is no change. */
-    static String mark(Map<String, Object> d) { try { byte[] h = MessageDigest.getInstance("SHA-256").digest(Json.write(sorted(d, false)).getBytes(StandardCharsets.UTF_8)); StringBuilder b = new StringBuilder(); for (int i = 0; i < 10; i++) b.append(String.format("%02x", h[i])); return b.toString(); } catch (GeneralSecurityException e) { throw new IllegalStateException(e); } }
+    /** Up to 0.1.48 Windows had the conversation in here as well, and two computers went on correcting each other. */
+    private static Map<String, Object> bare(Map<String, Object> d) { if (!d.containsKey("Lines")) return d; Map<String, Object> m = new LinkedHashMap<>(d); m.remove("Lines"); return m; }
+    static String mark(Map<String, Object> d) { try { byte[] h = MessageDigest.getInstance("SHA-256").digest(Json.write(sorted(bare(d), false)).getBytes(StandardCharsets.UTF_8)); StringBuilder b = new StringBuilder(); for (int i = 0; i < 10; i++) b.append(String.format("%02x", h[i])); return b.toString(); } catch (GeneralSecurityException e) { throw new IllegalStateException(e); } }
     private static Map<String, Map<String, Object>> mine() { synchronized (Bot.class) { Map<String, Map<String, Object>> m = new TreeMap<>(); Bot.things().forEach((k, v) -> m.put(k, Json.map(Json.read(Json.write(v))))); return m; } }
     /** What came is taken as it is, but steps that are not known here are not, and never a leave to pay or delete. */
     private static boolean put(String key, Map<String, Object> d, Map<String, Object> here) {
         if (key.startsWith("routine/")) { List<Object> s = Json.list(Json.get(d, "Steps")); if (s == null || s.isEmpty() || !Json.s(d, "Name").equals(key.substring(8))) return false; } if (key.startsWith("bot/") && Json.s(d, "Name").isBlank()) return false;
         List<Object> a = Json.list(Json.get(d, "Allow")); if (a != null) a.removeIf(x -> !String.valueOf(x).startsWith("send:"));
         if (key.startsWith("bot/") && here != null) { List<Object> p = Json.list(Json.get(d, "Plans")), q = Json.list(Json.get(here, "Plans")); if (p != null && q != null) for (Object x : p) for (Object y : q) if (Json.s(Json.map(x), "What").equals(Json.s(Json.map(y), "What")) && Json.s(Json.map(x), "When").equals(Json.s(Json.map(y), "When")) && !Json.s(Json.map(y), "Due").isEmpty()) Json.map(x).put("Due", Json.map(y).get("Due")); }
-        Bot.put(key, d); return true;
+        Bot.put(key, bare(d)); return true;
     }
     private static void things() throws IOException {
         for (boolean first = true; ; first = false) {
             String c = Json.s(state, "things"); List<Map<String, Object>> got = rows(rest("GET", "things?select=kind,id,data,gone,changed&order=changed.asc&limit=200" + (c.isEmpty() ? "" : "&changed=gt." + enc(from(c, first))), null, "")); if (got.isEmpty()) break; Map<String, Map<String, Object>> all = mine(); boolean any = false;
             for (Map<String, Object> x : got) {
-                String key = Json.s(x, "kind") + "/" + Json.s(x, "id"), had = same.get(key); state.put("things", Json.s(x, "changed")); Map<String, Object> here = all.get(key), d = Json.map(x.get("data")); String now = here == null ? "" : mark(here); if (Json.s(x, "gone").equals("true")) { if (here != null && now.equals(had)) { Bot.drop(key); any = true; } if (here == null || now.equals(had)) same.remove(key); continue; }
+                String key = Json.s(x, "kind") + "/" + Json.s(x, "id"), had = same.get(key); state.put("things", Json.s(x, "changed")); Map<String, Object> here = all.get(key), d = Json.map(x.get("data")); String now = here == null ? "" : mark(here); if (Json.s(x, "gone").equals("true")) { if (here != null && (had != null || key.startsWith("bot/"))) { Bot.drop(key); any = true; } same.remove(key); continue; } if (here == null && had != null) continue; // Who deletes a thing means it, also when it was changed elsewhere meanwhile.
                 if (d == null) continue; String there = mark(d); if (there.equals(now)) { same.put(key, there); continue; } if (there.equals(had)) continue;
                 if (here != null && had != null && !now.equals(had)) for (String k : new String[] {"Knows", "Done", "Autos"}) { List<Object> a = Json.list(Json.get(here, k)), b = Json.list(Json.get(d, k)); if (a != null && b != null) for (Object v : a) if (!b.contains(v)) b.add(v); } if (put(key, d, here)) any = true; else Bot.host.log("sync: not taken: " + key); same.put(key, there);
             }
