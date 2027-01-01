@@ -1,0 +1,89 @@
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+test.msg/test.fake.Ears
+Performing Streamed Install
+Success
+PASS the test build installs
+Starting: Intent { cmp=com.haloapps.pilot/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.haloapps.pilot/.MainActivity
+TotalTime: 1906
+WaitTime: 1909
+Complete
+PASS the app makes its own key
+Starting the helper...
+Asking Claude a test question...
+
+Claude: I am ready.
+
+READY (0.1 s). Go back to Halo Pilot.
+PASS the helper is ready
+8378
+PASS phone control turns on
+PASS setup is over and the start screen shows
+PASS the halo's light works
+--- gets the large model, with hands-free off and the app closed
+press Safety and settings at 959 236
+press Better hearing at 540 1959
+PASS says that there is no internet
+press Better hearing at 540 1986
+PASS the page shows the download moving
+PASS a notification shows how far it is
+PASS loads 480 MB with the app closed
+PASS unpacks it and checks every file
+press Listen for “Halo” at 540 1681
+PASS the ear starts
+PASS and uses it
+press Safety and settings at 959 236
+--- a film by its Indian name
+speak dhurandhar
+test/voice/dhurandhar.pcm: 1 file pushed, 0 skipped. 2.4 MB/s (106612 bytes in 0.043s)
+PASS the large model hears Dhurandhar
+PASS and the list knows the film
+PASS opens Halo TV with it
+PASS types it
+PASS starts it
+PASS sees that it really plays, also after a wait
+PASS and says so
+--- another one while that plays
+speak dune
+test/voice/dune.pcm: 1 file pushed, 0 skipped. 172.3 MB/s (97296 bytes in 0.001s)
+PASS hears Dune
+PASS reaches the TV a second time
+PASS starts it
+PASS and it plays
+PASS all over one connection
+--- the connection is cut
+8378
+speak premalu
+test/voice/premalu.pcm: 1 file pushed, 0 skipped. 177.6 MB/s (89868 bytes in 0.000s)
+PASS hears Premalu
+PASS connects again by itself
+PASS starts it
+PASS and it plays
+--- short things stay quick
+speak l3
+test/voice/l3.pcm: 1 file pushed, 0 skipped. 132.8 MB/s (69770 bytes in 0.001s)
+PASS tells the time
+PASS without the large model
+speak note
+test/voice/note.pcm: 1 file pushed, 0 skipped. 108.6 MB/s (78472 bytes in 0.001s)
+PASS a task goes through it
+PASS and is done
+PASS waits for the answer
+speak yes
+test/voice/yes.pcm: 1 file pushed, 0 skipped. 358.6 MB/s (60268 bytes in 0.000s)
+PASS the yes is heard as before
+sharp: ready after 12633 ms
+sharp: "Hello, play Dhurandhar movie on Hello TV." after 807 ms
+sharp: "Hello, play Dune movie on Hello TV." after 2466 ms
+sharp: "Hello, play Premlu on Hello Tv." after 5834 ms
+sharp: "Halo, quick note to Sam." after 4507 ms
+sharp: "Halo, quick note to Sam." after 3274 ms
+           TOTAL PSS:  1031931            TOTAL RSS:  1166600      TOTAL SWAP (KB):        0
+PASS no crash
+test/ears.sh: line 1: kill: (3487) - No such process
+test/ears.sh: line 1: kill: (3489) - No such process

@@ -1,0 +1,36 @@
+PASS the test build installs
+PASS the app makes its own key
+PASS the helper is ready
+PASS phone control turns on
+PASS setup is over and the start screen shows
+PASS the halo's light works
+PASS says that there is no internet
+PASS the page shows the download moving
+PASS a notification shows how far it is
+PASS loads 480 MB with the app closed
+PASS unpacks it and checks every file
+PASS the ear starts
+PASS and uses it
+PASS the large model hears Dhurandhar
+PASS and the list knows the film
+PASS opens Halo TV with it
+PASS types it
+PASS starts it
+PASS sees that it really plays, also after a wait
+PASS and says so
+PASS hears Dune
+PASS reaches the TV a second time
+PASS starts it
+PASS and it plays
+PASS all over one connection
+PASS hears Premalu
+PASS connects again by itself
+PASS starts it
+PASS and it plays
+PASS tells the time
+PASS without the large model
+PASS a task goes through it
+PASS and is done
+PASS waits for the answer
+PASS the yes is heard as before
+PASS no crash

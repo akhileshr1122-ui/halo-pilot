@@ -1,0 +1,36 @@
+01-01 21:24:59.905 I/halo    ( 2363): ear: playing
+01-01 21:25:02.081 I/halo    ( 2363): ear: played
+01-01 21:25:02.831 I/halo    ( 2363): ear: "Halo, what time is it?" -> Doing it
+01-01 21:25:02.892 I/halo    ( 2363): device: time: It's 9:25 PM after 23 ms
+01-01 21:25:03.026 I/halo    ( 2363): glance: It's 9:25 PM
+01-01 21:25:03.031 I/fake    ( 2635): SAYS It's 9:25 PM
+01-01 21:25:03.112 I/fake    ( 2635): SPEECH OVER
+01-01 21:25:03.510 I/halo    ( 2363): ear: playing
+01-01 21:25:05.733 I/halo    ( 2363): ear: played
+01-01 21:25:10.807 I/halo    ( 2363): sharp: "Halo, quick note to Sam." after 4507 ms
+01-01 21:25:13.232 I/halo    ( 2363): orb
+01-01 21:25:14.410 I/halo    ( 2363): sharp: "Halo, quick note to Sam." after 3274 ms
+01-01 21:25:14.420 I/halo    ( 2363): ear: "Halo, quick note to Sam." -> Doing it
+01-01 21:25:14.426 I/halo    ( 2363): task: quick note to Sam
+01-01 21:25:15.037 I/halo    ( 2363): step 1 after 324 ms: {"steps": [{"do": "open", "say": "Opening Messages", "app": "messages test"}, {"do": "tap", "say": "Opening Sam's chat", "find": "Sam"}, {"do": "type", "say": "Writing the message", "find": "Message", "text": "hi Sam"}, {"do": "tap", "say": "Sending it", "find": "Send", "risk": "send", "ask": "Send this to Sam?"}, {"do": "done", "if": "You: hi Sam", "say": "Sent to Sam"}]}
+01-01 21:25:15.205 I/halo    ( 2363): RESULT: Opened.
+01-01 21:25:16.780 I/halo    ( 2363): RESULT: Done.
+01-01 21:25:17.045 I/halo    ( 2363): touch 4 device 0
+01-01 21:25:17.483 I/halo    ( 2363): RESULT: Typed.
+01-01 21:25:17.756 I/halo    ( 2363): asks: Send this to Sam? | In Messages Test, by pressing “Send” | hi Sam
+01-01 21:25:17.912 I/fake    ( 2635): SAYS Send this to Sam? hi Sam
+01-01 21:25:17.921 I/halo    ( 2363): at Send @ 540 1911
+01-01 21:25:17.921 I/halo    ( 2363): at Change it @ 540 2084
+01-01 21:25:17.921 I/halo    ( 2363): at Don't send @ 540 2247
+01-01 21:25:18.506 I/fake    ( 2635): SPEECH OVER
+01-01 21:25:19.758 I/halo    ( 2363): ear: waits for an answer
+01-01 21:25:20.033 I/halo    ( 2363): ear: playing
+01-01 21:25:21.888 I/halo    ( 2363): ear: played
+01-01 21:25:22.117 I/halo    ( 2363): ear: "Yes, send it" -> Answer
+01-01 21:25:22.117 I/halo    ( 2363): yes by voice
+01-01 21:25:22.404 I/halo    ( 2363): approved: send
+01-01 21:25:22.406 I/fake    ( 2635): SENT to Sam: hi Sam
+01-01 21:25:22.410 I/halo    ( 2363): RESULT: Done.
+01-01 21:25:22.763 I/halo    ( 2363): done: Sent to Sam
+01-01 21:25:22.764 I/halo    ( 2363): stays quiet
+01-01 21:25:22.776 I/halo    ( 2363): glance: Sent to Sam
