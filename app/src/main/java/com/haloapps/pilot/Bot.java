@@ -71,6 +71,9 @@ final class Bot {
 
     Map<String, Object> d() { Map<String, Object> m = things().get("bot/" + id); return m == null ? new LinkedHashMap<>() : m; }
     String name() { return Json.s(d(), "Name"); } String job() { return Json.s(d(), "Job"); } String model() { return Json.s(d(), "Model"); } int shape() { return num("Shape"); } int tint() { return num("Tint"); }
+    /** It asks before anything is sent, changed or removed. Without that it works on its own, and asks only about money and about what cannot be taken back. */
+    boolean careful() { return Json.s(d(), "Careful").equals("true"); }
+    boolean free(String risk, String text) { return !careful() && (risk.equals(Rules.SEND) || risk.equals(Rules.SETTINGS) || risk.equals(Rules.DELETE)) && !Rules.grave(text); }
     /** Whose sign-ins its browser has: its own, "shared", or those of another bot, by its id. */
     String profile() { String s = Json.s(d(), "Browser"); s = (s.isEmpty() ? id : s).replaceAll("[^0-9A-Za-z]", ""); return s.isEmpty() ? "shared" : s; }
     private int num(String k) { String s = Json.s(d(), k); return s.matches("\\d{1,4}") ? Integer.parseInt(s) : 0; }
@@ -85,7 +88,7 @@ final class Bot {
     static LocalDateTime time(String s) { try { return OffsetDateTime.parse(s).atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime(); } catch (DateTimeParseException e) { try { return LocalDateTime.parse(s); } catch (DateTimeParseException f) { return null; } } }
     static Bot make(String name, String job) {
         String n = name.trim().isEmpty() ? "Bot" : name.trim(); if (n.length() > 40) n = n.substring(0, 40); String m = n; for (int i = 2; find(m) != null; i++) m = n + " " + i; int[] s = new int[8], t = new int[8]; for (Bot b : all()) { s[b.shape() % 8]++; t[b.tint() % 8]++; } int a = 0, c = 0; for (int i = 1; i < 8; i++) { if (s[i] < s[a]) a = i; if (t[i] < t[c]) c = i; }
-        Map<String, Object> d = new LinkedHashMap<>(); String id = UUID.randomUUID().toString().substring(0, 8); d.put("Autos", new ArrayList<>()); d.put("Model", ""); d.put("Browser", ""); d.put("Id", id); d.put("Name", m); d.put("Job", job.trim()); d.put("Knows", new ArrayList<>()); d.put("Plans", new ArrayList<>()); d.put("Allow", new ArrayList<>()); d.put("Shape", (long) a); d.put("Tint", (long) c); synchronized (Bot.class) { put("bot/" + id, d); keep(); } Bot b = of(id); b.say("bot", "Hi, I'm " + m + ". Tell me what to do first. I ask you before anything is sent, paid or deleted.", false); b.seen = true; Sync.soon(); return b;
+        Map<String, Object> d = new LinkedHashMap<>(); String id = UUID.randomUUID().toString().substring(0, 8); d.put("Autos", new ArrayList<>()); d.put("Model", ""); d.put("Browser", ""); d.put("Careful", false); d.put("Id", id); d.put("Name", m); d.put("Job", job.trim()); d.put("Knows", new ArrayList<>()); d.put("Plans", new ArrayList<>()); d.put("Allow", new ArrayList<>()); d.put("Shape", (long) a); d.put("Tint", (long) c); synchronized (Bot.class) { put("bot/" + id, d); keep(); } Bot b = of(id); b.say("bot", "Hi, I'm " + m + ". Tell me what to do first. I ask you before anything is sent, paid or deleted.", false); b.seen = true; Sync.soon(); return b;
     }
     void delete() { drop("bot/" + id); keep(); Sync.soon(); host.changed(); }
     static Map<String, Object> routine(String name) { for (Map.Entry<String, Map<String, Object>> e : new TreeMap<>(things()).entrySet()) if (e.getKey().startsWith("routine/") && Json.s(e.getValue(), "Name").equalsIgnoreCase(name.trim())) return e.getValue(); return null; }
