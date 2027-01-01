@@ -1,0 +1,207 @@
+# What Halo does on Windows at once, without Claude.   group | name | what it does | ways of saying it (separated by ;)
+# [x] may be left out, (a|b) is a choice, {n} a number, {t} any words.   ! in front of what it does: asks first.
+Copy and paste | Copy | keys ctrl+c | copy [(this|that|it)];copy (selected|selection|the selection|the text)
+Copy and paste | Cut | keys ctrl+x | cut [(this|that|it)];cut (the selection|the text)
+Copy and paste | Paste | keys ctrl+v | paste [(this|that|it|here)]
+Copy and paste | Paste without formatting | keys ctrl+shift+v | paste (without formatting|plain|as [plain] text|text only)
+Copy and paste | Copy everything | keys ctrl+a, ctrl+c | copy (all|everything|the whole page|all of it)
+Copy and paste | Clipboard history | keys win+v | [open|show] [the|my] clipboard [history];what did i copy
+Copy and paste | Select all | keys ctrl+a | select (all|everything|all of it|the whole page)
+Copy and paste | Undo | keys ctrl+z | undo [(this|that|it)];take that back
+Copy and paste | Redo | keys ctrl+y | redo [(this|that|it)]
+Writing | Type words | type | type {t};write down {t};dictate {t}
+Writing | New line | keys shift+enter | new line;next line;line break
+Writing | Press Enter | enter | (press|hit) (enter|return)
+Writing | Press Escape | keys esc | (press|hit) (escape|esc);escape
+Writing | Press Tab | keys tab | (press|hit) tab;next (field|box)
+Writing | Previous field | keys shift+tab | (previous|last) (field|box)
+Writing | Press space | keys space | (press|hit) space [bar]
+Writing | Delete to the left | keys backspace | backspace;(press|hit) backspace;delete the last letter
+Writing | Delete the last word | keys ctrl+backspace | delete [the] (last|previous) word
+Writing | Delete the next word | keys ctrl+delete | delete [the] next word
+Writing | Delete the line | keys home, shift+end, delete | delete [the|this] line
+Writing | Bold | keys ctrl+b | [make] [(it|this|that)] bold
+Writing | Italic | keys ctrl+i | [make] [(it|this|that)] italic[s]
+Writing | Underline | keys ctrl+u | [make] [(it|this|that)] underline[d];underline (it|this|that)
+Writing | Start of the line | keys home | [go to] [the] (start|beginning) of [the|this] line
+Writing | End of the line | keys end | [go to] [the] end of [the|this] line
+Writing | Next word | keys ctrl+right | next word;[one] word right
+Writing | Previous word | keys ctrl+left | previous word;[one] word left
+Writing | Select the word | keys ctrl+left, ctrl+shift+right | select [the|this] word
+Writing | Select the line | keys home, shift+end | select [the|this] line
+Writing | Emoji and symbols | keys win+. | [open|show] [the] (emoji|emojis|emoji panel|symbols|gifs)
+Writing | Windows voice typing | keys win+h | [start|open] [windows] (voice typing|dictation)
+Writing | Switch keyboard language | keys win+space | (change|switch) [the] (keyboard|language|keyboard language|input language)
+Writing | Find on the page | find | find {t} on (this|the) page;find (text|the word) {t}
+Writing | Open Find | keys ctrl+f | find [on (this|the) page];search (this|the) (page|document)
+Writing | Find and replace | keys ctrl+h | find and replace;replace (text|words)
+Files | Save | keys ctrl+s | save [(this|that|it|the file|the document|my work)]
+Files | Save as | keys f12 | save (this|it) as;save as
+Files | Open a file | keys ctrl+o | open a file;open file
+Files | New | keys ctrl+n | new (window|document|file);open a new (window|document|file)
+Files | Print | keys ctrl+p | print [(this|it|the page|the document)]
+Files | New folder | keys ctrl+shift+n | [(make|create)] [a] new folder
+Files | Rename | keys f2 | rename [(this|it|the file|that)]
+Files | Properties | keys alt+enter | [show] [the|file] properties
+Files | Open the folder above | keys alt+up | [go] up (a folder|one folder|one level);parent folder
+Files | Delete the marked file | !keys delete | delete (this|that|the|it) [file|files|folder];delete it;move (this|it) to the recycle bin
+Files | Open Downloads | folder downloads | [open|show|go to] [my|the] downloads [folder]
+Files | Open Documents | folder documents | [open|show|go to] [my|the] documents [folder]
+Files | Open Pictures | folder pictures | [open|show|go to] [my|the] (pictures|photos) folder;open pictures
+Files | Open Desktop folder | folder desktop | open [the|my] desktop folder
+Files | Open Music folder | folder music | open [the|my] music folder
+Files | Open Videos folder | folder videos | open [the|my] videos folder
+Files | File Explorer | keys win+e | [open] (file explorer|explorer|my files|files|my computer|this pc)
+Files | Recycle Bin | folder recycle | open [the] (recycle bin|trash|bin)
+Files | Empty the Recycle Bin | !do emptybin | empty [the] (recycle bin|trash|bin)
+Files | Find a file | findfile | find [my|the|a] file[s] [(called|named)] {t};(search|look) for [the|a|my] file[s] [(called|named)] {t}
+Browser | Refresh | keys f5 | refresh [(this|the)] [page];reload [(this|the)] [page]
+Browser | Refresh fully | keys ctrl+f5 | hard (refresh|reload)
+Browser | New tab | keys ctrl+t | [open] [a] new tab
+Browser | Close the tab | keys ctrl+w | close [the|this] tab
+Browser | Reopen the closed tab | keys ctrl+shift+t | (reopen|bring back|restore|open) [the] (last|closed|last closed) tab;undo close tab
+Browser | Next tab | keys ctrl+tab | next tab;switch tab[s];go to the next tab
+Browser | Previous tab | keys ctrl+shift+tab | (previous|last) tab;tab left
+Browser | Tab by number | keysn ctrl+{n} | [(go to|open|switch to)] tab [number] {n}
+Browser | Private window | private | [open] [a|an] (new|) (private|incognito|inprivate) (window|tab)
+Browser | Address bar | keys alt+d | [go to] [the] address bar
+Browser | Back | keys alt+left | [go] back;previous page
+Browser | Forward | keys alt+right | [go] forward;next page
+Browser | Bookmark the page | keys ctrl+d | bookmark (this|it|the page|this page);add (this|it) to (favorites|favourites|bookmarks)
+Browser | History | keys ctrl+h | [open|show] [the|my] [browser|browsing] history
+Browser | Browser downloads | keys ctrl+j | [open|show] [the] browser downloads
+Browser | Zoom in | keys ctrl+plus | zoom in;(make it|text) bigger;bigger text
+Browser | Zoom out | keys ctrl+minus | zoom out;(make it|text) smaller;smaller text
+Browser | Normal size | keys ctrl+0 | (reset|normal) zoom;normal size;zoom to 100
+Browser | Search YouTube | youtube | (search|open) youtube for {t};(search for|find|look for|search|play) {t} on youtube
+Browser | Search the web | web | (search|google|look up) [the web|online] [for] {t};search [for] {t} (on google|online|on the web)
+Browser | Open a website | site | (open|go to|visit) [the] [website] {t} (dot com|dot ca|dot org|dot net|dot in)
+Moving around | Scroll down | wheel -5 | scroll [down];page down;[go] down
+Moving around | Scroll up | wheel 5 | scroll up;page up;[go] up
+Moving around | Scroll a little | wheel -2 | scroll [down] a (little|bit)
+Moving around | Scroll right | hwheel 4 | scroll right
+Moving around | Scroll left | hwheel -4 | scroll left
+Moving around | To the top | keys ctrl+home | [(go to|scroll to)] [the] (top|beginning) [of the page]
+Moving around | To the bottom | keys ctrl+end | [(go to|scroll to)] [the] (bottom|end) [of the page]
+Mouse | Click a button by its name | click | (click|press|tap) [on] [the] {t}
+Mouse | Click | mouse left | click [(here|it|that)];left click
+Mouse | Double-click | mouse double | double click [(here|it|that)]
+Mouse | Right-click | mouse right | right click [(here|it|that)];open the menu for this
+Mouse | Move the mouse | move | move [the] mouse (up|down|left|right) [a (little|bit|lot)] [{n}]
+Mouse | Menu key | keys shift+f10 | [open|show] [the] context menu
+Windows | Maximize | keys win+up | (maximize|maximise) [(this|it|the window)];make (this|it|the window) (big|full size)
+Windows | Minimize | keys win+down, win+down | (minimize|minimise|hide) [(this|it|the window|this window)]
+Windows | Close the window | keys alt+f4 | close [(this|it|the window|this window|the app|this app)]
+Windows | Full screen | keys f11 | [(go|make it)] full screen;(exit|leave) full screen
+Windows | Left half | keys win+left | (snap|move|put) [(this|it|the window)] [to the|on the] left [side|half];left half
+Windows | Right half | keys win+right | (snap|move|put) [(this|it|the window)] [to the|on the] right [side|half];right half
+Windows | Snap layouts | keys win+z | [open|show] [the] (snap layouts|window layouts)
+Windows | To the other screen | keys win+shift+right | (move|send|put) (this|it|the window) to the (other|next|second) (screen|monitor)
+Windows | Show the desktop | keys win+d | [(show|go to)] [the|my] desktop;(minimize|minimise|hide) (everything|all windows|all)
+Windows | All open windows | keys win+tab | [(show|see)] [(all|my)] [open] windows;task view
+Windows | Last window | keys alt+tab | (switch|change) [the] (window|windows|app|apps);(last|previous|next) (window|app);go back to the last (window|app)
+Windows | Keep on top | ontop | keep (this|it|the window) on top;always on top
+Windows | New desktop | keys win+ctrl+d | [(make|create|open)] [a] new [virtual] desktop
+Windows | Next desktop | keys win+ctrl+right | next [virtual] desktop;desktop right
+Windows | Previous desktop | keys win+ctrl+left | previous [virtual] desktop;desktop left
+Windows | Close the desktop | keys win+ctrl+f4 | close [this] [virtual] desktop
+Windows | Start menu | keys win | [open|show] [the] start [menu];press [the] windows [key]
+Windows | Search Windows | keys win+s | (open|start) [windows] search;search my computer
+Windows | Notifications | keys win+n | [open|show] [my|the] (notifications|calendar flyout)
+Windows | Quick settings | keys win+a | [open|show] [the] quick settings
+Windows | Widgets | keys win+w | [open|show] [the] widgets
+Windows | Power menu | keys win+x | [open] [the] (power user menu|quick link menu)
+Apps | Open an app | open | (open|launch|start|run) [the] [app] {t};open up {t}
+Apps | Close an app | close | (close|quit|exit) [the] [app] {t}
+Apps | Go to an open app | switch | (switch|go|change) to [the] [app] {t};(bring up|show me) [the] [app] {t}
+Apps | Minimize an app | minimize | (minimize|minimise|hide) [the] [app] {t}
+Apps | Task Manager | keys ctrl+shift+esc | [open] [the] task manager
+Sound | Louder | do volume +10 | volume up;louder;sound up;turn up;turn (it|the volume|the sound) up;increase [the] (volume|sound);raise the volume
+Sound | Quieter | do volume -10 | volume down;quieter;sound down;turn down;turn (it|the volume|the sound) down;(decrease|lower|reduce) [the] (volume|sound)
+Sound | Louder by a number | do volume +{n} | (volume|sound|turn it|turn the volume) up [by] {n} [percent];(increase|raise) [the] (volume|sound) by {n} [percent]
+Sound | Quieter by a number | do volume -{n} | (volume|sound|turn it|turn the volume) down [by] {n} [percent];(decrease|lower|reduce) [the] (volume|sound) by {n} [percent]
+Sound | Volume to a number | do volume {n} | [set|turn] [the] (volume|sound) [level] [up|down] [to|at] {n} [percent];(increase|decrease|lower|raise|reduce) [the] (volume|sound) to {n} [percent]
+Sound | Full volume | do volume 100 | (full|max|maximum) volume;volume [to] (full|max|maximum)
+Sound | Mute | do mute on | mute [(it|this|the sound|the volume|the computer|the laptop|the pc)];(silence|sound off|turn off the sound|turn the sound off)
+Sound | Sound on again | do mute off | unmute [(it|this|the sound|the volume|the computer|the laptop|the pc)];sound on;turn (on the sound|the sound on)
+Sound | Mute the microphone | do micmute on | mute [my|the] (mic|microphone)
+Sound | Microphone on | do micmute off | unmute [my|the] (mic|microphone)
+Sound | Sound output | keys win+ctrl+v | (change|switch) [the] (speaker|speakers|sound output|output|headphones);sound output
+Music and video | Play or pause | media playpause | (play|pause|resume) [(it|this|the|my)] [music|song|video|spotify];play pause;(stop|continue) the music
+Music and video | Next song | media next | next (song|track|video);skip [(this|the)] [song|track];play [the] next (song|track)
+Music and video | Previous song | media prev | (previous|last) (song|track|video);play [the] (previous|last) (song|track)
+Music and video | Stop playing | media stop | stop (playing|the video|playback)
+Screen | Brighter | do brightness +15 | brighter;(increase|raise) [the] [screen] brightness;brightness up;turn [the] brightness up;turn up [the] brightness;make the screen brighter
+Screen | Darker | do brightness -15 | (dimmer|darker);(decrease|lower|reduce) [the] [screen] brightness;brightness down;turn [the] brightness down;turn down [the] brightness;(dim the screen|make the screen darker)
+Screen | Brightness by a number | do brightness +{n} | (increase|raise) [the] [screen] brightness by {n} [percent];brightness up [by] {n} [percent]
+Screen | Darker by a number | do brightness -{n} | (decrease|lower|reduce) [the] [screen] brightness by {n} [percent];brightness down [by] {n} [percent]
+Screen | Brightness to a number | do brightness {n} | [set|turn] [the] [screen] brightness [level] [up|down] [to|at] {n} [percent];(increase|decrease|lower|raise|reduce) [the] [screen] brightness to {n} [percent]
+Screen | Full brightness | do brightness 100 | (full|max|maximum) brightness;brightness [to] (full|max|maximum)
+Screen | Screenshot, choose the part | keys win+shift+s | (take|make) a (snip|partial screenshot);snip;snipping tool;screenshot (a|this) (part|area)
+Screen | Screenshot of everything | keys win+printscreen | [(take|make)] [a] (screenshot|screen shot|picture of the screen)
+Screen | Record the screen | keys win+shift+r | [start] (record|recording) [(the|my)] screen;screen recording
+Screen | Magnifier in | keys win+plus | [open|turn on] [the] magnifier;magnify
+Screen | Magnifier off | keys win+esc | (close|turn off) [the] magnifier
+Screen | Dark mode | do dark on | [(turn on|switch to|enable)] dark mode;turn dark mode on
+Screen | Light mode | do dark off | [(turn on|switch to|enable)] light mode;turn (dark mode off|off dark mode)
+Screen | Night light | settings nightlight | [(open|turn on|turn off)] [the] night light;blue light
+Screen | Second screen | keys win+p | (connect|project|second|extend) [to] [a|the] (screen|projector|display|monitor);duplicate [the|my] screen
+Screen | Cast to a TV | keys win+k | (cast|connect) [to] [a|the|my] (tv|wireless display);cast my screen
+Screen | Turn the screen off | do screenoff | turn [the] (screen|display|monitor) off;turn off [the] (screen|display|monitor)
+Computer | Lock | do lock | lock [(it|this|the|my)] [(computer|laptop|pc|screen)]
+Computer | Sleep | do sleep | [(go to|put it to|put the computer to|put the laptop to)] sleep
+Computer | Shut down | !do shutdown | (shut down|shutdown|turn off|power off|switch off) [(the|my|this)] [(computer|laptop|pc)]
+Computer | Restart | !do restart | (restart|reboot) [(the|my|this)] [(computer|laptop|pc)]
+Computer | Sign out | !do signout | (sign out|log out|log off) [of windows]
+Computer | Stop the shutdown | do abort | (cancel|stop) [the] (shutdown|restart|shut down)
+Computer | Wi-Fi on | do wifi on | turn on [the] (wifi|wi fi);turn [the] (wifi|wi fi) on;(wifi|wi fi) on
+Computer | Wi-Fi off | do wifi off | turn off [the] (wifi|wi fi);turn [the] (wifi|wi fi) off;(wifi|wi fi) off
+Computer | Bluetooth on | do bluetooth on | turn on [the] (bluetooth|blue tooth);turn [the] (bluetooth|blue tooth) on;(bluetooth|blue tooth) on
+Computer | Bluetooth off | do bluetooth off | turn off [the] (bluetooth|blue tooth);turn [the] (bluetooth|blue tooth) off;(bluetooth|blue tooth) off
+Computer | Battery | do battery | (how much|what is my|what's my|check [the|my]) battery [is left|level|do i have];battery [level|status]
+Computer | Time | do time | what time is it [now];(what is|what's) the time;tell me the time
+Computer | Date | do date | (what is|what's) (the date|today's date|today);what day is (it|today)
+Computer | Storage | do storage | how much (storage|space|disk space) (is left|do i have [left]);(storage|disk space) left
+Computer | IP address | do ip | (what is|what's) my ip [address]
+Computer | About this computer | settings about | (about|show) (this|my) (computer|pc|laptop);computer specs;system info
+Computer | Timer | timer | (set|start) a timer (for|of) {t};[set|start] [a] {t} timer;timer (for|of) {t}
+Computer | Run | keys win+r | open [the] run [box|dialog|window]
+Settings | Settings | settings home | [open] [windows|the] settings
+Settings | Wi-Fi settings | settings network-wifi | [open] (wifi|wi fi|network|internet) settings;(connect to|change) [the] (wifi|wi fi)
+Settings | Bluetooth settings | settings bluetooth | [open] (bluetooth|blue tooth|device|devices) settings;(connect|pair|add) [a|my] (bluetooth|blue tooth) [device|headphones|headset|speaker]
+Settings | Sound settings | settings sound | [open] (sound|audio|volume|microphone) settings
+Settings | Display settings | settings display | [open] (display|screen|resolution|monitor) settings;change [the] [screen] resolution
+Settings | Battery settings | settings batterysaver | [open] (battery|power) settings;battery saver
+Settings | Mouse settings | settings mousetouchpad | [open] mouse settings
+Settings | Touchpad settings | settings devices-touchpad | [open] touchpad settings
+Settings | Keyboard settings | settings typing | [open] (typing|keyboard) settings
+Settings | Wallpaper | settings personalization-background | (change|set) [the|my] (wallpaper|background|desktop background);[open] (wallpaper|background) settings
+Settings | Personalization | settings personalization | [open] (personalization|personalisation|theme|themes) [settings]
+Settings | Lock screen settings | settings lockscreen | [open] lock screen settings;change [the|my] lock screen
+Settings | Taskbar settings | settings taskbar | [open] taskbar settings
+Settings | Installed apps | settings appsfeatures | [open] (installed apps|apps settings|app settings);(uninstall|remove) (an|a) (app|program)
+Settings | Default apps | settings defaultapps | [open] default apps;change [the|my] default (browser|app|apps)
+Settings | Startup apps | settings startupapps | [open] (startup apps|startup programs|start up apps)
+Settings | Date and time settings | settings dateandtime | [open] (date and time|time|clock|time zone) settings;change the time zone
+Settings | Language settings | settings regionlanguage | [open] (language|region) settings;add a language
+Settings | Printers | settings printers | [open] (printers|printer settings);add a printer
+Settings | Windows Update | settings windowsupdate | [open|check for] [windows] (update|updates|windows update)
+Settings | Privacy | settings privacy | [open] privacy settings
+Settings | Storage settings | settings storagesense | [open] storage settings;free up space
+Settings | Notifications settings | settings notifications | [open] notification[s] settings;(focus|do not disturb) [settings]
+Settings | Accounts | settings yourinfo | [open] (account|accounts) settings
+Settings | Accessibility | settings easeofaccess | [open] (accessibility|ease of access) settings
+Settings | Text size | settings easeofaccess-display | change [the] text size;text size settings
+Settings | Camera settings | settings camera | [open] camera settings
+Settings | VPN settings | settings network-vpn | [open] vpn settings
+Settings | Hotspot | settings network-mobilehotspot | [open|turn on] [the|my] [mobile] hotspot [settings]
+Accessibility | Narrator | keys win+ctrl+enter | (turn on|turn off|start|stop) [the] narrator
+Accessibility | On-screen keyboard | keys win+ctrl+o | [open|show] [the] on screen keyboard
+Accessibility | Live captions | keys win+ctrl+l | [turn on|turn off|show] [the] live captions
+Accessibility | Voice access | settings easeofaccess-speechrecognition | [open] voice access
+Halo | Stop | halo stop | stop;halt;cancel;never mind;nevermind;stop (it|that|listening to me|working)
+Halo | What can I say | halo learn | what can (i|you) (say|do);help;show (me|) [the|all] (commands|shortcuts)
+Halo | Turn hands-free off | halo off | (stop listening|turn off hands free|go to sleep halo|turn yourself off)
+Halo | Live view on | halo live | go live;go life;go alive;(start|turn on|open|begin) [the] live (view|video|mode);live (view|video|mode) [on];(watch|look at|see) my screen [with me];share my screen [with you];start (watching|sharing) my screen
+Halo | Live view off | halo unlive | stop (watching|looking|sharing) [my screen];stop looking at my screen;stop live;(stop|end|close|turn off|exit) [the] live (view|video|mode);live (view|video|mode) off
+Halo | Halo's window | halo window | open halo [pilot];show halo

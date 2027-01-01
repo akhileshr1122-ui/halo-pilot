@@ -1,0 +1,149 @@
+1s PAGE program msedge, window "Vendor Portal - Profile 1 - Microsoft Edge", address 127.0.0.1:8099/orders
+<screen>
+button "Search tabs"  tab "Vendor Portal - Memory usage - 19.7 MB"  button "Close tab"  button "New Tab"  button "Minimize"  button "Restore"  button "Close"
+button "Back"  button "Refresh"  button "View site information"  text box "Address and search bar"="127.0.0.1:8099/orders"  button "Add this page to favorites (Ctrl+D)"  button "Favorites"  button "Profile 1 Profile, Please sign in"  button "Settings and more (Alt+F)"  button "Chat"
+"For quick access, place your favorites here on the favorites bar."  link "Manage favorites now"
+"Sign in"
+text box "User"
+password box"Password"
+button "Sign in"
+
+</screen>
+4s click text box "User" row: User
+5s type in text box "User" row: User; it now holds "akilesh"
+5s click a password box
+6s types a password (not kept)
+6s click button "Sign in"
+7s PAGE program msedge, window "Vendor Portal - Profile 1 - Microsoft Edge", address 127.0.0.1:8099/orders
+<screen>
+button "Search tabs"  tab "Vendor Portal"  button "Close tab"  button "New Tab"  button "Minimize"  button "Restore"  button "Close"
+button "Back"  button "Refresh"  button "View site information"  text box "Address and search bar"="127.0.0.1:8099/orders"  button "Add this page to favorites (Ctrl+D)"  button "Favorites"  button "Profile 1 Profile, Please sign in"  button "Settings and more (Alt+F)"  button "Chat"
+"For quick access, place your favorites here on the favorites bar."  link "Manage favorites now"
+"Open purchase orders"
+cell "PO number"  cell "Units"  cell "Status"
+cell "PO 4501"  link "PO 4501"  cell "12"  cell "New"
+cell "PO 4502"  link "PO 4502"  cell "19"  cell "New"
+cell "PO 4503"  link "PO 4503"  cell "26"  cell "Shipped"
+cell "PO 4504"  link "PO 4504"  cell "33"  cell "Shipped"
+cell "PO 4505"  link "PO 4505"  cell "40"  cell "New"
+cell "PO 4506"  link "PO 4506"  cell "47"  cell "Shipped"
+cell "PO 4507"  link "PO 4507"  cell "54"  cell "Shipped"
+cell "PO 4508"  link "PO 4508"  cell "61"  cell "Shipped"
+cell "PO 4509"  link "PO 4509"  cell "68"  cell "Shipped"
+cell "PO 4510"  link "PO 4510"  cell "75"  cell "Shipped"
+cell "PO 4511"  link "PO 4511"  cell "82"  cell "Shipped"
+cell "PO 4512"  link "PO 4512"  cell "89"  cell "Shipped"
+cell "PO 4513"  link "PO 4513"  cell "96"  cell "Shipped"
+cell "PO 4514"  link "PO 4514"  cell "103"  cell "Shipped"
+cell "PO 4515"  link "PO 4515"  cell "110"  cell "Shipped"
+cell "PO 4516"  link "PO 4516"  cell "117"  cell "Shipped"
+cell "PO 4517"  link "PO 4517"  cell "124"  cell "Shipped"
+cell "PO 4518"  link "PO 4518"  cell "131"  cell "Shipped"
+cell "PO 4519"  link "PO 4519"  cell "138"  cell "Shipped"
+cell "PO 4520"  link "PO 4520"  cell "145"  cell "Shipped"
+cell "PO 4521"  link "PO 4521"  cell "152"  cell "Shipped"
+cell "PO 4522"  link "PO 4522"  cell "159"  cell "Shipped"
+cell "PO 4523"  link "PO 4523"  cell "166"  cell "Shipped"
+cell "PO 4524"  link "PO 4524"  cell "173"  cell "Shipped"
+cell "PO 4525"  link "PO 4525"  cell "180"  cell "Shipped"
+cell "PO 4526"  link "PO 4526"  cell "187"  cell "Shipped"
+cell "PO 4527"  link "PO 4527"  cell "194"  cell "Shipped"
+cell "PO 4528"  link "PO 4528"  cell "201"  cell "Shipped"
+cell "PO 4529"  link "PO 4529"  cell "208"  cell "Shipped"
+cell "PO 4530"  link "PO 4530"  cell "215"  cell "Shipped"
+cell "PO 4531"  link "PO 4531"  cell "222"  cell "New"
+cell "PO 4532"  link "PO 4532"  cell "229"  cell "Shipped"
+cell "PO 4533"  link "PO 4533"  cell "236"  cell "Shipped"
+cell "PO 4534"  link "PO 4534"  cell "243"  cell "New"
+
+</screen>
+9s click link "PO 4501" row: PO 4501 | 12 | New
+10s PAGE program msedge, window "PO 4501 - Profile 1 - Microsoft Edge", address 127.0.0.1:8099/po/4501
+<screen>
+button "Search tabs"  tab "PO 4501"  button "Close tab"  button "New Tab"  button "Minimize"  button "Restore"  button "Close"
+button "Back"  button "Refresh"  button "View site information"  text box "Address and search bar"="127.0.0.1:8099/po/4501"  button "Add this page to favorites (Ctrl+D)"  button "Favorites"  button "Profile 1 Profile, Please sign in"  button "Settings and more (Alt+F)"  button "Chat"
+"For quick access, place your favorites here on the favorites bar."  link "Manage favorites now"
+"Purchase order 4501"
+"Quantity ordered"  "12 units"
+"Quantity shipped"  text box ""
+drop-down "Carrier"="Choose"
+check box "Label printed"="off"
+button "Submit shipment"
+link "All orders"
+
+</screen>
+13s THE USER SAYS: only the ones that are new
+13s click text box "" near "Quantity shipped" row: Quantity shipped
+14s type in text box "" near "Quantity shipped" row: Quantity shipped; it now holds "12"
+14s click drop-down "Carrier" row: Carrier
+15s choose "UPS Ground" in drop-down "Carrier"
+15s PAGE program msedge, window "PO 4501 - Profile 1 - Microsoft Edge", address 127.0.0.1:8099/po/4501
+<screen>
+button "Search tabs"  tab "PO 4501 - Memory usage - 26.4 MB"  button "Close tab"  button "New Tab"  button "Minimize"  button "Restore"  button "Close"
+button "Back"  button "Refresh"  button "View site information"  text box "Address and search bar"="127.0.0.1:8099/po/4501"  button "Add this page to favorites (Ctrl+D)"  button "Favorites"  button "Profile 1 Profile, Please sign in"  button "Settings and more (Alt+F)"  button "Chat"
+"For quick access, place your favorites here on the favorites bar."  link "Manage favorites now"
+"Purchase order 4501"
+"Quantity ordered"  "12 units"
+"Quantity shipped"  text box ""="12"
+drop-down "Carrier"="UPS Ground"
+check box "Label printed"="off"
+button "Submit shipment"
+link "All orders"
+
+</screen>
+15s press enter
+16s click check box "Label printed" (was off)
+17s click button "Submit shipment"
+17s PAGE program msedge, window "Vendor Portal - Profile 1 - Microsoft Edge", address 127.0.0.1:8099/sent/4501
+<screen>
+button "Search tabs"  tab "Vendor Portal"  button "Close tab"  button "New Tab"  button "Minimize"  button "Restore"  button "Close"
+button "Back"  button "Refresh"  button "View site information"  text box "Address and search bar"="127.0.0.1:8099/sent/4501"  button "Add this page to favorites (Ctrl+D)"  button "Favorites"  button "Profile 1 Profile, Please sign in"  button "Settings and more (Alt+F)"  button "Chat"
+"For quick access, place your favorites here on the favorites bar."  link "Manage favorites now"
+"Shipment sent for 4501"
+link "All orders"
+
+</screen>
+20s click link "All orders"
+21s PAGE program msedge, window "Vendor Portal - Profile 1 - Microsoft Edge", address 127.0.0.1:8099/orders
+<screen>
+button "Search tabs"  tab "Vendor Portal"  button "Close tab"  button "New Tab"  button "Minimize"  button "Restore"  button "Close"
+button "Back"  button "Refresh"  button "View site information"  text box "Address and search bar"="127.0.0.1:8099/orders"  button "Add this page to favorites (Ctrl+D)"  button "Favorites"  button "Profile 1 Profile, Please sign in"  button "Settings and more (Alt+F)"  button "Chat"
+"For quick access, place your favorites here on the favorites bar."  link "Manage favorites now"
+"Open purchase orders"
+cell "PO number"  cell "Units"  cell "Status"
+cell "PO 4501"  link "PO 4501"  cell "12"  cell "Shipped"
+cell "PO 4502"  link "PO 4502"  cell "19"  cell "New"
+cell "PO 4503"  link "PO 4503"  cell "26"  cell "Shipped"
+cell "PO 4504"  link "PO 4504"  cell "33"  cell "Shipped"
+cell "PO 4505"  link "PO 4505"  cell "40"  cell "New"
+cell "PO 4506"  link "PO 4506"  cell "47"  cell "Shipped"
+cell "PO 4507"  link "PO 4507"  cell "54"  cell "Shipped"
+cell "PO 4508"  link "PO 4508"  cell "61"  cell "Shipped"
+cell "PO 4509"  link "PO 4509"  cell "68"  cell "Shipped"
+cell "PO 4510"  link "PO 4510"  cell "75"  cell "Shipped"
+cell "PO 4511"  link "PO 4511"  cell "82"  cell "Shipped"
+cell "PO 4512"  link "PO 4512"  cell "89"  cell "Shipped"
+cell "PO 4513"  link "PO 4513"  cell "96"  cell "Shipped"
+cell "PO 4514"  link "PO 4514"  cell "103"  cell "Shipped"
+cell "PO 4515"  link "PO 4515"  cell "110"  cell "Shipped"
+cell "PO 4516"  link "PO 4516"  cell "117"  cell "Shipped"
+cell "PO 4517"  link "PO 4517"  cell "124"  cell "Shipped"
+cell "PO 4518"  link "PO 4518"  cell "131"  cell "Shipped"
+cell "PO 4519"  link "PO 4519"  cell "138"  cell "Shipped"
+cell "PO 4520"  link "PO 4520"  cell "145"  cell "Shipped"
+cell "PO 4521"  link "PO 4521"  cell "152"  cell "Shipped"
+cell "PO 4522"  link "PO 4522"  cell "159"  cell "Shipped"
+cell "PO 4523"  link "PO 4523"  cell "166"  cell "Shipped"
+cell "PO 4524"  link "PO 4524"  cell "173"  cell "Shipped"
+cell "PO 4525"  link "PO 4525"  cell "180"  cell "Shipped"
+cell "PO 4526"  link "PO 4526"  cell "187"  cell "Shipped"
+cell "PO 4527"  link "PO 4527"  cell "194"  cell "Shipped"
+cell "PO 4528"  link "PO 4528"  cell "201"  cell "Shipped"
+cell "PO 4529"  link "PO 4529"  cell "208"  cell "Shipped"
+cell "PO 4530"  link "PO 4530"  cell "215"  cell "Shipped"
+cell "PO 4531"  link "PO 4531"  cell "222"  cell "New"
+cell "PO 4532"  link "PO 4532"  cell "229"  cell "Shipped"
+cell "PO 4533"  link "PO 4533"  cell "236"  cell "Shipped"
+cell "PO 4534"  link "PO 4534"  cell "243"  cell "New"
+
+</screen>

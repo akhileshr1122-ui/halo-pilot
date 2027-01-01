@@ -1,0 +1,620 @@
+20:49:52.080 Halo Pilot 0.1.51, Microsoft Windows NT 10.0.26100.0
+20:49:53.882 routine: 2 to do
+20:49:53.884 routine: 1 of 2: 1001
+20:49:53.924 routine: 2 of 2: 1003
+20:49:53.926 routine: 3 of 4: 1004
+20:49:53.928 routine: 4 of 4: 1005
+20:49:53.931 routine: 0 to do, 1 were done before
+20:49:53.932 routine: 2 to do
+20:49:53.932 routine: 1 of 2: 1001
+20:49:53.934 routine: 2 of 2: 1003
+20:49:53.938 routine: 3 of 4: 1004
+20:49:53.939 routine: 4 of 4: 1005
+20:49:53.942 routine: 2 to do
+20:49:53.942 routine: 1 of 2: 1001
+20:49:53.944 routine: 2 to do
+20:49:53.944 routine: 1 of 2: 1001
+20:49:53.946 routine: 2 to do
+20:49:53.946 routine: 1 of 2: 1001
+20:49:53.948 routine: 2 of 2: 1003
+20:49:53.950 routine: 3 of 4: 1004
+20:49:53.952 routine: 4 of 4: 1005
+20:49:53.956 routine: 0 to do
+20:49:53.957 routine: 2 to do
+20:49:53.957 routine: 1 of 2: 1001
+20:49:53.960 routine: stuck at {"do":"click","at":{"name":"Submit shipment","kind":"button"},"risk":"send"}: I can't find button “Submit shipment”.
+20:49:53.962 routine: learned a new way for that step
+20:49:53.964 routine: 2 of 2: 1003
+20:49:53.966 routine: 3 of 4: 1004
+20:49:53.968 routine: 4 of 4: 1005
+20:49:53.970 routine: 0 to do, 2 were done before
+20:49:53.971 routine: 2 to do
+20:49:53.971 routine: 1 of 2: 1001
+20:49:53.973 routine: stuck at {"do":"click","at":{"name":"Submit shipment","kind":"button"},"risk":"send"}: I can't find button “Submit shipment”.
+20:49:53.975 routine: 2 to do
+20:49:53.975 routine: 1 of 2: PO 1001
+20:49:53.977 routine: 2 of 2: PO 1003
+20:49:53.979 routine: 3 of 4: PO 1004
+20:49:53.981 routine: 4 of 4: PO 1005
+20:49:53.983 routine: 2 to do
+20:49:53.984 routine: 1 of 2: 1001
+20:49:53.994 routine: 2 to do
+20:49:53.994 routine: 1 of 2: 1001
+20:49:53.996 routine: 2 of 2: 1003
+20:49:53.998 routine: 3 of 4: 1004
+20:49:54.000 routine: 4 of 4: 1005
+20:49:54.071 routine: 5 to do
+20:49:54.072 routine: 1 of 5: 901
+20:49:54.078 routine: 901: Ship, rule 15: High value: ask for a signature. The ship-by day has passed
+20:49:54.082 routine: 901: Label, rule 13: Signature, because of the value. Any carrier
+20:49:54.091 routine: picked USPS Ground Advantage of 5, price 7.40
+20:49:54.092 routine: 2 of 5: 902
+20:49:54.093 routine: 902: Leave, rule 1: It is shipped already
+20:49:54.093 routine: 3 of 5: 903
+20:49:54.098 routine: 903: Ship, rule 17: It has to go by the next working day
+20:49:54.099 routine: 903: Label, rule 11: A PO box or military address: UPS and FedEx do not go there
+20:49:54.102 routine: picked USPS Ground Advantage of 5, price 7.40
+20:49:54.104 routine: 4 of 5: 904
+20:49:54.105 routine: 904: Hold, rule 5: It is on hold
+20:49:54.106 routine: 5 of 5: 905
+20:49:54.109 routine: 905: Check, rule 15: I can't compare “soon” with “2026-12-29”. That is needed for rule 15, “{ship by} is before today”.
+20:49:54.110 routine: saved labels 2026-12-29.xlsx
+20:49:54.113 routine: 5 to do
+20:49:54.113 routine: 1 of 5: 901
+20:49:54.117 routine: 901: Ship, rule 15: High value: ask for a signature. The ship-by day has passed
+20:49:54.119 routine: 901: Label, rule 13: Signature, because of the value. Any carrier
+20:49:54.122 routine: picked USPS Ground Advantage of 5, price 7.40
+20:49:54.128 routine: stuck at {"do":"click","at":{"name":"Buy it"},"risk":"pay"}: I can't find “Buy it”.
+20:49:54.128 routine: 5 to do
+20:49:54.129 routine: 1 of 5: 901
+20:49:54.132 routine: 901: Ship, rule 15: High value: ask for a signature. The ship-by day has passed
+20:49:54.134 routine: 901: Label, rule 13: Signature, because of the value. Any carrier
+20:49:54.136 routine: picked USPS Ground Advantage of 5, price 7.40
+20:49:54.139 routine: stuck at {"do":"click","at":{"name":"Buy it"},"risk":"pay"}: I can't find “Buy it”.
+20:49:54.140 routine: skips 901: I can't find “Buy it”.
+20:49:54.140 routine: 2 of 5: 902
+20:49:54.141 routine: 902: Leave, rule 1: It is shipped already
+20:49:54.141 routine: 3 of 5: 903
+20:49:54.145 routine: 903: Ship, rule 17: It has to go by the next working day
+20:49:54.146 routine: 903: Label, rule 11: A PO box or military address: UPS and FedEx do not go there
+20:49:54.149 routine: picked USPS Ground Advantage of 5, price 7.40
+20:49:54.162 routine: stuck at {"do":"click","at":{"name":"Buy it"},"risk":"pay"}: I can't find “Buy it”.
+20:49:54.163 routine: skips 903: I can't find “Buy it”.
+20:49:54.164 routine: 4 of 5: 904
+20:49:54.165 routine: 904: Hold, rule 5: It is on hold
+20:49:54.166 routine: 5 of 5: 905
+20:49:54.169 routine: 905: Check, rule 15: I can't compare “soon” with “2026-12-29”. That is needed for rule 15, “{ship by} is before today”.
+20:49:54.169 routine: saved labels 2026-12-29.xlsx
+20:49:54.184 routine: learned ups = UPS for TestCodes
+20:49:54.186 routine: learned fedex = UPS for TestCodes
+20:49:54.187 routine: skips a row: “x” is no number.
+20:49:54.189 routine: try 1: The sum is 16
+20:49:54.190 routine: try 2: The sum is 16
+20:49:54.190 routine: saved out.csv
+20:49:57.645 typed: open notepad
+20:49:57.695 opens Notepad
+20:49:58.160 does open:notepad: Opened Notepad after 511 ms
+20:49:58.161 ends: Opened Notepad
+20:49:58.237 typed: Type Good morning, Sam. It is 7:30 already
+20:49:58.306 does type:Good morning, Sam. It is 7:30 already: Typed after 66 ms
+20:49:58.307 ends: Typed
+20:49:58.394 typed: copy everything
+20:49:58.528 does keys ctrl+a, ctrl+c: Copy everything after 132 ms
+20:49:58.528 ends: Copy everything
+20:49:58.614 typed: delete the last word
+20:49:58.687 does keys ctrl+backspace: Delete the last word after 71 ms
+20:49:58.687 ends: Delete the last word
+20:49:58.719 typed: undo
+20:49:58.782 does keys ctrl+z: Undo after 61 ms
+20:49:58.782 ends: Undo
+20:49:58.822 typed: press enter and type second line
+20:49:58.885 does enter: Press Enter after 60 ms
+20:49:59.163 does type:second line: Typed after 27 ms
+20:49:59.164 ends: Typed
+20:49:59.256 typed: type నమస్కారం and press enter
+20:49:59.274 does type:నమస్కారం: Typed after 16 ms
+20:49:59.592 does enter: Press Enter after 63 ms
+20:49:59.592 ends: Press Enter
+20:49:59.721 typed: maximize the window
+20:49:59.798 does keys win+up: Maximize after 75 ms
+20:49:59.798 ends: Maximize
+20:50:00.431 typed: snap it to the left
+20:50:00.495 does keys win+left: Left half after 62 ms
+20:50:00.496 ends: Left half
+20:50:01.436 typed: minimize notepad
+20:50:01.441 does minimize:notepad: Minimize an app after 4 ms
+20:50:01.444 ends: Minimize an app
+20:50:01.540 typed: switch to notepad
+20:50:01.567 does switch:notepad: Go to an open app after 25 ms
+20:50:01.568 ends: Go to an open app
+20:50:01.652 typed: what time is it
+20:50:01.711 does do time: It's 8:50 PM. after 57 ms
+20:50:01.711 ends: It's 8:50 PM.
+20:50:01.753 typed: what's the date
+20:50:01.754 does do date: It's Friday, January 1, 2027. after 0 ms
+20:50:01.755 ends: It's Friday, January 1, 2027.
+20:50:01.856 typed: how much storage is left
+20:50:01.858 does do storage: 28 of 160 gigabytes are free. after 0 ms
+20:50:01.858 ends: 28 of 160 gigabytes are free.
+20:50:01.967 typed: battery level
+20:50:01.969 does do battery: This computer has no battery. after 0 ms
+20:50:01.969 ends: This computer has no battery.
+20:50:02.071 typed: what is 15 percent of 80
+20:50:02.072 ends: That's 12.
+20:50:02.173 typed: what is my IP address
+20:50:02.186 does do ip: Your address in this network is 10.1.0.11. after 6 ms
+20:50:02.186 ends: Your address in this network is 10.1.0.11.
+20:50:02.284 typed: how do I take a screenshot
+20:50:02.285 ends: Press Windows + PrtScn. Or say “take a screenshot” and I do it.
+20:50:02.399 typed: volume up
+20:50:02.401 trouble: I can't find a speaker on this computer.
+20:50:02.501 typed: increase the brightness
+20:50:02.766 trouble: This screen does not let programs change its brightness. Use the buttons on the monitor.
+20:50:02.821 typed: dark mode
+20:50:03.048 does do dark on: Dark mode after 225 ms
+20:50:03.049 ends: Dark mode
+20:50:03.227 typed: light mode
+20:50:03.326 does do dark off: Light mode after 97 ms
+20:50:03.327 ends: Light mode
+20:50:03.328 typed: empty the recycle bin
+20:50:03.338 asks: Empty the Recycle Bin? | What is in it is gone for good
+20:50:03.987 ear: "yes" -> Answer
+20:50:04.800 answer: True
+20:50:04.821 does do emptybin: The Recycle Bin is empty after 1487 ms
+20:50:04.821 ends: The Recycle Bin is empty
+20:50:05.122 typed: text Sam that I'll be there by 7
+20:50:05.269 claude: counts {"claude-haiku-5-5":{"inputTokens":9,"outputTokens":20,"cacheReadInputTokens":0,"cacheCreationInputTokens":0,"webSearchRequests":0,"costUSD":0.0000109,"contextWindow":1000000,"maxOutputTokens":128000,"thinkingTokens":0,"cacheCreationEphemeral5mInputTokens":0,"cacheCreationEphemeral1hInputTokens":0,"canonicalModel":"claude-haiku-5-5","provider":"firstParty","costBasis":"list"}}
+20:50:05.282 step 1 after 60 ms: {"steps": [{"do": "type", "say": "Writing the message", "find": "Message", "text": "I'll be there by 7"}, {"do": "tap", "say": "Sending it", "find": "Send", "ask": "Send this to Sam?"}, {"do": "done", "if": "You: I'll be there by 7", "say": "Sent to Sam"}]}
+20:50:05.458 RESULT: Typed.
+20:50:05.597 asks: Send this to Sam? | I'll be there by 7 | In Messages Test, by pressing “Send”
+20:50:06.394 answer: True
+20:50:06.405 RESULT: Done.
+20:50:06.786 done: Sent to Sam
+20:50:06.790 ends: Sent to Sam
+20:50:06.808 typed: text Sam that I'll be there by 9
+20:50:07.153 step 1 after 268 ms: {"steps": [{"do": "type", "say": "Writing the message", "find": "Message", "text": "I'll be there by 9"}, {"do": "tap", "say": "Sending it", "find": "Send", "ask": "Send this to Sam?"}, {"do": "done", "if": "You: I'll be there by 9", "say": "Sent to Sam"}]}
+20:50:07.332 RESULT: Typed.
+20:50:07.483 asks: Send this to Sam? | I'll be there by 9 | In Messages Test, by pressing “Send”
+20:50:07.551 ear: "no" -> Answer
+20:50:07.551 answer: False
+20:50:07.552 ended: Okay, I did not send it.
+20:50:07.553 trouble: Okay, I did not send it.
+20:50:07.554 says: Okay, I did not send it.
+20:50:07.654 typed: show me how to send
+20:50:07.976 step 1 after 247 ms: {"steps": [{"do": "show", "say": "Showing you", "find": "Send", "id": 4, "text": "Click here to send it"}]}
+20:50:07.977 RESULT: Shown.
+20:50:08.131 step 2 after 15 ms: {"do": "done", "say": "Click Send, the button in the ring.", "tell": true}
+20:50:08.132 done: Click Send, the button in the ring.
+20:50:08.133 ends: Click Send, the button in the ring.
+20:50:08.628 typed: be slow
+20:50:08.739 step 1 after 50 ms: {"do": "wait", "say": "Waiting"}
+20:50:10.753 RESULT: Waited.
+20:50:10.795 typed: make it nine instead
+20:50:10.796 steers: make it nine instead
+20:50:11.143 step 2 after 15 ms: {"do": "done", "say": "Nine it is"}
+20:50:11.143 done: Nine it is
+20:50:11.145 ends: Nine it is
+20:50:11.214 typed: be slow again
+20:50:11.501 step 1 after 214 ms: {"do": "wait", "say": "Waiting"}
+20:50:13.506 RESULT: Waited.
+20:50:13.588 typed: stop
+20:50:13.590 stopped
+20:50:13.697 typed: sign in for me
+20:50:13.956 step 1 after 189 ms: {"do": "type", "say": "Typing the code", "id": 5, "text": "secret"}
+20:50:13.956 RESULT: Not done. Passwords, codes and card numbers are typed by the user.
+20:50:14.115 step 2 after 16 ms: {"do": "stop", "say": "This needs your password. Please type it yourself."}
+20:50:14.115 ended: This needs your password. Please type it yourself.
+20:50:14.116 trouble: This needs your password. Please type it yourself.
+20:50:14.116 says: This needs your password. Please type it yourself.
+20:50:14.124 typed: look at the picture
+20:50:14.506 step 1 after 303 ms: {"do": "look", "say": "Looking"}
+20:50:14.658 RESULT: Here is the picture, 620 by 460 pixels.
+20:50:14.808 step 2 after 15 ms: {"do": "done", "say": "I see the picture"}
+20:50:14.808 done: I see the picture
+20:50:14.811 ends: I see the picture
+20:50:14.876 typed: who was Isaac Newton
+20:50:14.919 step 1 after 41 ms: {"do": "done", "say": "Isaac Newton was an English scientist who described gravity."}
+20:50:14.920 done: Isaac Newton was an English scientist who described gravity.
+20:50:14.921 ends: Isaac Newton was an English scientist who described gravity.
+20:50:15.193 typed: tell me what this window says
+20:50:15.195 ended: My Test Bank - Accounts is off limits for Halo. I stopped, and read nothing there.
+20:50:15.198 trouble: My Test Bank - Accounts is off limits for Halo. I stopped, and read nothing there.
+20:50:15.198 says: My Test Bank - Accounts is off limits for Halo. I stopped, and read nothing there.
+20:50:15.300 typed: open powershell
+20:50:15.337 trouble: PowerShell 7 (x64) is off limits for Halo. Please open it yourself.
+20:50:21.123 typed: go live
+20:50:21.125 live: on
+20:50:21.126 does halo live: I see your screen. Just talk to me. after 1 ms
+20:50:21.126 ends: I see your screen. Just talk to me.
+20:50:22.201 live: live view sees fakeapp, 620 by 460, after 1078 ms
+20:50:31.342 ear: "What does this mean?" -> Doing it
+20:50:31.343 said: What does this mean
+20:50:31.464 step 1 after 43 ms: {"do": "done", "say": "Sam asks when you come", "tell": true}
+20:50:31.464 done: Sam asks when you come
+20:50:31.467 ends: Sam asks when you come
+20:50:31.468 says: Sam asks when you come
+20:50:40.597 ear: "Did you eat already?" -> Not for me, you were talking to someone
+20:50:40.599 ear: "Yeah, I was telling him the same thing" -> Not for me, you were talking to someone
+20:50:42.113 ear: "What does this mean?" -> Doing it
+20:50:42.113 said: What does this mean
+20:50:42.213 step 1 after 17 ms: {"do": "done", "say": "Sam asks when you come", "tell": true}
+20:50:42.213 done: Sam asks when you come
+20:50:42.216 ends: Sam asks when you come
+20:50:42.216 says: Sam asks when you come
+20:50:42.224 ear: "I want to see my photos" -> Doing it
+20:50:42.224 said: I want to see my photos
+20:50:42.337 step 1 after 14 ms: {"do": "ignore", "say": ""}
+20:50:43.236 ear: "Where do I send it?" -> Doing it
+20:50:43.236 said: Where do I send it
+20:50:43.335 step 1 after 15 ms: {"do": "show", "id": 4, "text": "Click here to send", "say": "Here"}
+20:50:43.335 RESULT: Shown.
+20:50:43.521 step 2 after 13 ms: {"do": "done", "say": "Press Send", "tell": true}
+20:50:43.521 done: Press Send
+20:50:43.523 ends: Press Send
+20:50:43.523 says: Press Send
+20:50:52.600 ear: "What was that?" -> Doing it
+20:50:52.601 said: What was that
+20:50:52.716 step 1 after 67 ms: {"do": "done", "say": "Something red came and went", "tell": true}
+20:50:52.716 done: Something red came and went
+20:50:52.719 ends: Something red came and went
+20:50:52.720 says: Something red came and went
+20:50:53.208 ear: "Explain it and think hard" -> Doing it
+20:50:53.208 said: Explain it and think hard
+20:50:55.711 ear: "No, not that one." -> Doing it
+20:50:55.712 said: No, not that one
+20:50:55.713 steers: No, not that one
+20:50:55.719 step 1 after 2434 ms: 
+20:50:55.822 step 2 after 16 ms: {"do": "done", "say": "You said No, not that one", "tell": true}
+20:50:55.823 done: You said No, not that one
+20:50:55.824 ends: You said No, not that one
+20:50:55.825 says: You said No, not that one
+20:50:55.916 ear: "Explain it and think hard" -> Doing it
+20:50:55.917 said: Explain it and think hard
+20:50:58.419 typed: stop
+20:50:58.420 stopped
+20:50:59.026 ear: "What does this mean?" -> Doing it
+20:50:59.027 said: What does this mean
+20:50:59.140 step 1 after 18 ms: {"do": "done", "say": "Sam asks when you come", "tell": true}
+20:50:59.140 done: Sam asks when you come
+20:50:59.143 ends: Sam asks when you come
+20:50:59.143 says: Sam asks when you come
+20:50:59.262 eyes: could not check for a password box: Unrecognized error.
+20:51:01.352 ear: "What does this mean?" -> Doing it
+20:51:01.353 said: What does this mean
+20:51:01.430 step 1 after 14 ms: {"do": "done", "say": "I see no picture", "tell": true}
+20:51:01.431 done: I see no picture
+20:51:01.432 ends: I see no picture
+20:51:01.432 says: I see no picture
+20:51:03.479 ear: "What does this mean?" -> Doing it
+20:51:03.479 said: What does this mean
+20:51:03.481 ended: My Test Bank - Accounts is off limits for Halo. I stopped, and read nothing there.
+20:51:03.483 trouble: My Test Bank - Accounts is off limits for Halo. I stopped, and read nothing there.
+20:51:03.484 says: My Test Bank - Accounts is off limits for Halo. I stopped, and read nothing there.
+20:51:04.207 ear: "Tell me when the download is done" -> Doing it
+20:51:04.207 said: Tell me when the download is done
+20:51:04.310 step 1 after 16 ms: {"do": "watch", "for": "Download reaches 100%", "every": 3, "say": "I'll tell you when it's done"}
+20:51:04.311 done: I'll tell you when it's done
+20:51:04.312 live: watches for Download reaches 100% in fakeapp
+20:51:04.313 ends: I'll tell you when it's done
+20:51:04.313 says: I'll tell you when it's done
+20:51:04.378 live: watch sees fakeapp, 620 by 460, after 63 ms
+20:51:05.899 live: look 1 after 328 ms: not yet
+20:51:09.582 live: look 2 after 31 ms: not yet
+20:51:13.968 live: look 3 after 15 ms: not yet
+20:51:19.248 live: look 4 after 16 ms: not yet
+20:51:25.544 live: look 5 after 16 ms: not yet
+20:51:33.090 live: look 6 after 15 ms: not yet
+20:51:42.133 live: look 7 after 15 ms: seen: The download is done
+20:51:42.133 ends: The download is done
+20:51:42.133 says: The download is done
+20:52:01.620 ear: "Stop watching" -> Doing it
+20:52:01.621 said: Stop watching
+20:52:01.638 live: off, by voice
+20:52:01.639 does halo unlive: I stopped looking after 15 ms
+20:52:01.639 ends: I stopped looking
+20:52:01.640 says: I stopped looking
+20:52:15.248 ear: "What does this mean?" -> No “Halo”
+20:52:16.242 live: on
+20:52:16.292 live: live view sees notepad, 526 by 727, after 47 ms
+20:52:17.497 live: off, by a click
+20:52:22.835 ear: "Halo, let me teach you how to ship my orders" -> Doing it
+20:52:22.836 said: let me teach you how to ship my orders
+20:52:22.850 lesson: begins
+20:52:28.765 lesson: ElementNotAvailableException
+20:52:35.648 ear: "Halo, only the ones that are new" -> Doing it
+20:52:35.649 said: only the ones that are new
+20:52:35.649 lesson: note
+20:52:37.799 routine: 
+20:52:46.856 ear: "Halo, that's it" -> Doing it
+20:52:46.857 said: that's it
+20:52:47.213 lesson: ends with 14 steps and 6 pages
+20:52:47.563 question: Is the carrier always UPS Ground?
+20:52:47.564 says: Is the carrier always UPS Ground?
+20:52:48.107 ear: "yes, always" -> Answer
+20:52:48.126 lesson: steps[1].steps[3]: {amount} is not known there.
+20:52:48.141 routine: 5 to do
+20:52:48.142 routine: 1 of 5: 4501
+20:52:48.145 routine: 2 of 5: 4502
+20:52:48.147 routine: 3 of 5: 4505
+20:52:48.150 routine: 4 of 5: 4531
+20:52:48.152 routine: 5 of 5: 4534
+20:52:48.155 lesson: dry run good: All new orders are shipped.
+20:52:48.174 routine: learned Ship orders: [{"do":"web","url":"http://127.0.0.1:8099/orders"},{"do":"each","of":{"kind":"link","like":"^PO (\\d\u002B)$","row":"New"},"as":"po","there":{"name":"Open purchase orders"},"once":true,"steps":[{"do":"click","at":{"item":"po"}},{"do":"wait","at":{"name":"Purchase order {po}"}},{"do":"read","at":{"like":"^\\d\u002B units$"},"as":"qty","match":"(\\d\u002B)"},{"do":"type","at":{"kind":"text box","near":"Quantity shipped"},"text":"{qty}"},{"do":"choose","at":{"kind":"drop-down","name":"Carrier"},"option":"UPS Ground"},{"do":"tick","at":{"kind":"check box","name":"Label printed"},"on":true},{"do":"click","at":{"kind":"button","name":"Submit shipment"},"risk":"send"},{"do":"wait","at":{"name":"Shipment sent for {po}"}},{"do":"click","at":{"kind":"link","name":"All orders"}}]},{"do":"say","text":"All new orders are shipped."}]
+20:52:48.174 ends: I've learned it. Say “Halo, ship my orders” and I do it by myself.
+20:52:48.175 says: I've learned it. Say “Halo, ship my orders” and I do it by myself.
+20:52:50.833 ear: "Halo, ship my orders" -> Doing it
+20:52:50.834 said: ship my orders
+20:52:50.837 routine: Ship orders begins
+20:52:52.670 routine: 4 to do
+20:52:52.778 routine: 1 of 4: 4502
+20:52:55.855 asks: Submit shipment? | Ship orders: 4502
+20:52:56.571 answer: True, always here
+20:52:59.081 routine: 2 of 4: 4505
+20:53:04.681 routine: 3 of 4: 4531
+20:53:10.417 routine: 4 of 4: 4534
+20:53:17.614 routine: Ship orders ends after 27 s, 4 done
+20:53:17.614 ends: All new orders are shipped.
+20:53:17.614 says: All new orders are shipped.
+20:53:17.738 routine: 5 to do
+20:53:17.739 routine: 1 of 5: 4501
+20:53:17.741 routine: 2 of 5: 4502
+20:53:17.744 routine: 3 of 5: 4505
+20:53:17.747 routine: 4 of 5: 4531
+20:53:17.749 routine: 5 of 5: 4534
+20:53:17.760 ends: It would work. Nothing was really done.
+20:53:18.810 ear: "Halo, ship my orders" -> Doing it
+20:53:18.812 said: ship my orders
+20:53:18.819 routine: Ship orders begins
+20:53:26.227 asks: Please sign in | I never type passwords. When you are in, press Go on.
+20:53:29.566 answer: True
+20:53:30.083 routine: 2 to do
+20:53:30.195 routine: 1 of 2: 4601
+20:54:01.739 routine: stuck at {"do":"click","at":{"kind":"button","name":"Submit shipment"},"risk":"send"}: I can't find button “Submit shipment”.
+20:54:02.091 routine: repair [{"do":"click","at":{"kind":"button","name":"Transmit ASN"},"risk":"send"}]
+20:54:02.146 asks: Transmit ASN? | Ship orders: 4601
+20:54:02.824 answer: True, always here
+20:54:03.486 routine: learned a new way for that step
+20:54:05.389 routine: 2 of 2: 4602
+20:54:12.655 routine: Ship orders ends after 54 s, 2 done
+20:54:12.655 ends: All new orders are shipped. One step had changed. I found it, and now I know the new way.
+20:54:12.655 says: All new orders are shipped. One step had changed. I found it, and now I know the new way.
+20:54:12.729 ear: "Halo, ship my orders every weekday at 9 am" -> Doing it
+20:54:12.729 said: ship my orders every weekday at 9 am
+20:54:12.733 ends: Ship orders, every weekday at 9 am. Next time Monday 9:00 AM.
+20:54:12.733 says: Ship orders, every weekday at 9 am. Next time Monday 9:00 AM.
+20:54:32.334 routine: Ship orders is due since 20:53
+20:54:42.407 routine: Ship orders begins
+20:54:44.253 routine: 1 to do
+20:54:44.370 routine: 1 of 1: 4701
+20:54:51.772 routine: Ship orders ends after 9 s, 1 done
+20:54:51.772 ends: All new orders are shipped.
+20:54:51.772 says: All new orders are shipped.
+20:54:51.823 ear: "Halo, ship my orders" -> Doing it
+20:54:51.825 said: ship my orders
+20:54:51.827 routine: Ship orders begins
+20:54:54.091 routine: 1 to do
+20:54:54.215 routine: 1 of 1: 4702
+20:54:54.315 ear: "Halo, stop" -> Doing it
+20:54:54.316 said: stop
+20:54:54.316 routine: stopped by the user
+20:54:54.346 routine: Ship orders ends after 3 s, 0 done
+20:54:54.346 ends: Stopped
+20:54:54.346 says: Stopped
+20:54:54.770 routine: 34 to do
+20:54:54.771 routine: 1 of 34: 4501
+20:54:54.772 routine: 4501: Ship, rule 2: Enough
+20:54:54.774 routine: stuck at {"do":"click","at":{"kind":"button","name":"Transmit ASN"},"risk":"send"}: I can't find button “Transmit ASN”.
+20:54:54.774 lesson: dry run stuck: I can't find button “Transmit ASN”.
+20:54:54.810 ends: Changed
+20:54:54.834 ear: "Halo, ship my orders" -> Doing it
+20:54:54.835 said: ship my orders
+20:54:54.836 routine: Ship orders begins
+20:54:56.703 routine: 31 to do, 8 were done before
+20:55:04.250 routine: 1 of 31: 4702
+20:55:05.331 routine: 4702: Check, rule 1: Only 9 units
+20:55:07.301 routine: 2 of 31: 4703
+20:55:08.368 routine: 4703: Ship, rule 2: Enough
+20:55:14.829 routine: Ship orders ends after 20 s, 2 done
+20:55:14.829 ends: Shipped. 1 needs you.
+20:55:14.829 says: Shipped. 1 needs you.
+20:55:18.578 logic: The case total = 501 should give Hold, but gives Ship by rule 1: Over 500
+20:55:18.613 ends: Done
+20:55:18.669 power automate: 4 lines, 0 open: 
+20:55:18.671 ends: Your flow is here now, with 4 steps. Read them, then run it once while you watch.
+20:55:19.515 power automate: 6 lines, 2 open: Password box: you type it yourself. appmask['P']['Input | Scripting.RunPowershellScript.RunPowershellScript Script: $'''Get-Date''' ScriptOutput=> Out
+20:55:19.859 ends: Your flow is here now, with 2 steps. Read them, then run it once while you watch.
+20:55:19.996 shop: /orders/2026-01-01/orders: 429, again in 2 s
+20:55:22.003 shop: /orders/2026-01-01/orders: 403 {"errors": [{"code": "Unauthorized", "message": "Access to requested resource is denied."}]}
+20:55:22.004 shop: no role for names and addresses
+20:55:22.011 shop: Eat Test: 4 rows of orders
+20:55:22.013 shop: Eat Test: 1 rows of inventory
+20:55:24.030 shop: Eat Test: 2 rows of report
+20:55:24.032 shop: /orders/2026-01-01/orders: 403 {"errors": [{"code": "Unauthorized", "message": "Access to requested resource is denied."}]}
+20:55:24.032 shop: no role for names and addresses
+20:55:24.035 shop: Eat Test: 2 rows of order items
+20:55:24.045 shop: /v3/orders: 404 {"errors": {"error": [{"code": "CONTENT_NOT_FOUND.GMP_ORDER_API", "description": "No order found"}]}}
+20:55:24.046 shop: Walmart Test: 2 rows of orders
+20:55:24.054 shop: Shop Test: 2 rows of orders
+20:55:24.057 shop: sign-in: 400 {"error": "invalid_grant", "error_description": "The request has an invalid grant parameter : refresh_token"}
+20:55:24.061 ear: "Halo, what do I have to ship today" -> Doing it
+20:55:24.062 said: what do I have to ship today
+20:55:24.063 routine: Morning orders begins
+20:55:24.086 shop: /orders/2026-01-01/orders: 403 {"errors": [{"code": "Unauthorized", "message": "Access to requested resource is denied."}]}
+20:55:24.087 shop: no role for names and addresses
+20:55:24.107 shop: Eat Test: 4 rows of orders
+20:55:24.110 routine: Vendor Portal and 5 more pages - Profile 1 - Microsoft Edge: Ship, rule 15: The ship-by day has passed
+20:55:24.112 routine: Vendor Portal and 5 more pages - Profile 1 - Microsoft Edge: Wait, rule 6: The payment is not through yet
+20:55:24.112 routine: Vendor Portal and 5 more pages - Profile 1 - Microsoft Edge: Leave, rule 1: It is shipped already
+20:55:24.114 routine: Vendor Portal and 5 more pages - Profile 1 - Microsoft Edge: Check, rule 4: The buyer wants to cancel
+20:55:24.119 routine: saved C:\Users\runneradmin\Documents\Halo\To ship 2027-01-01.xlsx
+20:55:24.120 routine: Morning orders ends after 0 s, 4 done
+20:55:24.121 ends: 4 orders looked at. 1 needs you.
+20:55:24.122 says: 4 orders looked at. 1 needs you.
+20:55:25.967 typed: open notepad
+20:55:26.025 does open:notepad: Opened Notepad after 52 ms
+20:55:26.025 ends: Opened Notepad
+20:55:28.973 ear: "Halo, ship my orders" -> Doing it
+20:55:28.973 said: ship my orders
+20:55:29.012 routine: Ship orders begins
+20:55:41.098 asks: Please sign in | I never type passwords. When you are in, press Go on.
+20:55:44.952 typed: switch to notepad
+20:55:45.456 answer: True
+20:55:45.866 routine: 31 to do, 10 were done before
+20:55:46.223 routine: 1 of 31: 4801
+20:55:46.757 routine: 4801: Ship, rule 2: Enough
+20:55:49.374 routine: 2 of 31: 4802
+20:55:49.899 routine: 4802: Ship, rule 2: Enough
+20:55:53.777 routine: Ship orders ends after 25 s, 2 done
+20:55:53.777 ends: Shipped.
+20:55:53.777 says: Shipped.
+20:55:53.929 routine: Invoices begins
+20:55:54.735 browser: downloads orders.csv
+20:55:55.269 browser: has orders.csv
+20:55:56.248 browser: the page says (Confirm): Send this invoice?
+20:55:56.753 routine: Invoices ends after 3 s, 1 done
+20:55:56.753 ends: Invoices are sent.
+20:55:56.753 says: Invoices are sent.
+20:55:59.331 lesson: begins in Halo's browser
+20:56:04.711 ear: "Halo, only the ones that are new" -> Doing it
+20:56:04.711 said: only the ones that are new
+20:56:04.711 lesson: note
+20:56:24.154 ear: "Halo, that's it" -> Doing it
+20:56:24.155 said: that's it
+20:56:24.408 lesson: ends with 6 steps and 4 pages
+20:56:24.758 question: Is the carrier always UPS Ground?
+20:56:24.758 says: Is the carrier always UPS Ground?
+20:56:25.482 ear: "yes, always" -> Answer
+20:56:25.500 lesson: steps[1].steps[3]: {amount} is not known there.
+20:56:25.515 routine: 2 to do
+20:56:25.516 routine: 1 of 2: 4501
+20:56:25.518 routine: 2 of 2: 4702
+20:56:25.522 lesson: dry run good: All new orders are shipped.
+20:56:25.534 routine: learned Ship orders: [{"do":"web","url":"http://127.0.0.1:8099/orders"},{"do":"each","of":{"kind":"link","like":"^PO (\\d\u002B)$","row":"New"},"as":"po","there":{"name":"Open purchase orders"},"once":true,"steps":[{"do":"click","at":{"item":"po"}},{"do":"wait","at":{"name":"Purchase order {po}"}},{"do":"read","at":{"like":"^\\d\u002B units$"},"as":"qty","match":"(\\d\u002B)"},{"do":"type","at":{"kind":"text box","near":"Quantity shipped"},"text":"{qty}"},{"do":"choose","at":{"kind":"drop-down","name":"Carrier"},"option":"UPS Ground"},{"do":"tick","at":{"kind":"check box","name":"Label printed"},"on":true},{"do":"click","at":{"kind":"button","name":"Submit shipment"},"risk":"send"},{"do":"wait","at":{"name":"Shipment sent for {po}"}},{"do":"click","at":{"kind":"link","name":"All orders"}}]},{"do":"say","text":"All new orders are shipped."}]
+20:56:25.535 ends: I've learned it. Say “Halo, ship my orders” and I do it by myself.
+20:56:25.535 says: I've learned it. Say “Halo, ship my orders” and I do it by myself.
+20:56:29.251 ear: ready
+20:56:29.308 typed: switch to notepad
+20:56:29.371 does switch:notepad: Go to an open app after 61 ms
+20:56:29.371 ends: Go to an open app
+20:56:29.609 ear: "Halo, what time is it" -> Doing it
+20:56:29.610 said: what time is it
+20:56:29.611 does do time: It's 8:56 PM. after 0 ms
+20:56:29.612 ends: It's 8:56 PM.
+20:56:29.612 says: It's 8:56 PM.
+20:56:29.829 ear: "Halo increased the brightness" -> Doing it
+20:56:29.830 said: increased the brightness
+20:56:29.851 trouble: This screen does not let programs change its brightness. Use the buttons on the monitor.
+20:56:29.852 says: This screen does not let programs change its brightness. Use the buttons on the monitor.
+20:56:30.127 ear: "Halo Select all" -> Doing it
+20:56:30.128 said: Select all
+20:56:30.191 does keys ctrl+a: Select all after 61 ms
+20:56:30.191 ends: Select all
+20:56:30.464 ear: "Hello, open notebad" -> Doing it
+20:56:30.464 said: open notebad
+20:56:30.485 does open:notebad: Opened Notepad after 19 ms
+20:56:30.486 ends: Opened Notepad
+20:56:43.611 ear: "Open the calculator" -> No “Halo”
+20:57:20.773 sharp: loaded
+20:57:23.009 sharp: ready after 2235 ms
+20:57:23.641 sharp: "Hello, play Durandhar movie on Hello Tv." after 407 ms
+20:57:23.642 ear: "Hello, play Durandhar movie on Hello Tv." ("Hello Plaid render movie on HelloTV") -> Doing it
+20:57:23.642 said: play Durandhar movie on Hello Tv
+20:57:23.684 stopped
+20:57:23.816 ear: off
+20:57:27.187 ear: ready
+20:57:27.192 ear: Microphone Array
+20:57:33.289 ear: No sound comes from it yet. Say something, or press Change
+20:57:33.291 ear: listens to USB Microphone as well, to find the one that works
+20:57:44.383 sharp: "Halo, what time is it?" after 283 ms
+20:57:44.383 ear: "Halo, what time is it?" ("Halo, what time is it") -> Doing it
+20:57:44.384 said: what time is it
+20:57:44.386 does do time: It's 8:57 PM. after 0 ms
+20:57:44.386 ends: It's 8:57 PM.
+20:57:44.386 says: It's 8:57 PM.
+20:57:47.268 sharp: "Halo, what time is it?" after 301 ms
+20:57:47.269 ear: "Halo, what time is it?" ("Halo, what time is it") -> Doing it
+20:57:47.269 said: what time is it
+20:57:47.271 does do time: It's 8:57 PM. after 0 ms
+20:57:47.271 ends: It's 8:57 PM.
+20:57:47.271 says: It's 8:57 PM.
+20:57:47.289 ear: another microphone was chosen
+20:57:47.290 ear: USB Microphone
+20:57:53.385 ear: No sound comes from it yet. Say something, or press Change
+20:57:53.385 ear: listens to Microphone Array as well, to find the one that works
+20:57:59.510 sharp: "Halo, what time is it?" after 382 ms
+20:57:59.511 ear: "Halo, what time is it?" ("Halo, what time is it") -> Doing it
+20:57:59.511 said: what time is it
+20:57:59.512 does do time: It's 8:57 PM. after 0 ms
+20:57:59.513 ends: It's 8:57 PM.
+20:57:59.513 says: It's 8:57 PM.
+20:58:01.504 ear: goes to another microphone
+20:58:01.519 ear: Headset
+20:58:09.627 sharp: "Halo, what time is it?" after 297 ms
+20:58:09.628 ear: "Halo, what time is it?" ("Halo, what time is it") -> Doing it
+20:58:09.628 said: what time is it
+20:58:09.630 does do time: It's 8:58 PM. after 0 ms
+20:58:09.630 ends: It's 8:58 PM.
+20:58:09.630 says: It's 8:58 PM.
+20:58:09.858 ear: Headset stopped by itself the device is gone
+20:58:09.858 ear: The microphone stopped
+20:58:10.869 ear: Headset
+20:58:13.937 sharp: "Halo, what time is it?" after 278 ms
+20:58:13.938 ear: "Halo, what time is it?" ("Halo, what time is it") -> Doing it
+20:58:13.938 said: what time is it
+20:58:13.939 does do time: It's 8:58 PM. after 0 ms
+20:58:13.940 ends: It's 8:58 PM.
+20:58:13.940 says: It's 8:58 PM.
+20:58:25.128 ear: nothing comes from Headset any more
+20:58:25.144 ear: The microphone gives nothing
+20:58:26.915 ear: Headset
+20:58:30.563 sharp: "Halo, what time is it?" after 280 ms
+20:58:30.564 ear: "Halo, what time is it?" ("Halo, what time is it") -> Doing it
+20:58:30.564 said: what time is it
+20:58:30.566 does do time: It's 8:58 PM. after 0 ms
+20:58:30.566 ends: It's 8:58 PM.
+20:58:30.566 says: It's 8:58 PM.
+20:58:30.971 ear: goes to another microphone
+20:58:30.986 ear: Microphone Array
+20:58:34.062 sharp: "Halo, what time is it?" after 312 ms
+20:58:34.063 ear: "Halo, what time is it?" ("Halo, what time is it") -> Doing it
+20:58:34.063 said: what time is it
+20:58:34.065 does do time: It's 8:58 PM. after 0 ms
+20:58:34.065 ends: It's 8:58 PM.
+20:58:34.065 says: It's 8:58 PM.
+20:58:34.217 ear: off
+20:58:37.819 ear: ready
+20:58:37.820 ear: Microphone Array
+20:58:43.867 ear: No sound comes from it yet. Say something, or press Change
+20:58:43.868 ear: listens to USB Microphone as well, to find the one that works
+20:58:44.386 ear: Microphone Array gives no sound at all, but USB Microphone does
+20:58:44.397 ear: USB Microphone
+20:58:47.317 sharp: "Halo, increase the brightness." after 306 ms
+20:58:47.318 ear: "Halo, increase the brightness." ("Halo increased the brightness") -> Doing it
+20:58:47.318 said: increase the brightness
+20:58:47.337 trouble: This screen does not let programs change its brightness. Use the buttons on the monitor.
+20:58:47.337 says: This screen does not let programs change its brightness. Use the buttons on the monitor.
+20:58:53.528 sharp: "Halo, what time is it?" after 277 ms
+20:58:53.529 ear: "Halo, what time is it?" ("Halo, what time is it") -> Doing it
+20:58:53.530 said: what time is it
+20:58:53.531 does do time: It's 8:58 PM. after 0 ms
+20:58:53.532 ends: It's 8:58 PM.
+20:58:53.532 says: It's 8:58 PM.
+20:58:53.630 ear: off
+20:58:56.922 ear: ready
+20:58:56.923 ear: Microphone Array: UnauthorizedAccessException 80070005 denied
+20:58:56.924 ear: Windows does not let programs use the microphone. Open Settings, Privacy & security, Microphone, and turn on “Let desktop apps access your microphone”
+20:58:57.931 ear: Microphone Array: UnauthorizedAccessException 80070005 denied
+20:58:59.689 ear: Microphone Array: UnauthorizedAccessException 80070005 denied
+20:59:02.961 ear: Microphone Array: UnauthorizedAccessException 80070005 denied
+20:59:02.963 trouble: I can't hear you. Windows does not let programs use the microphone. Open Settings, Privacy & security, Microphone, and turn on “Let desktop apps access your microphone”.
+20:59:09.503 ear: Microphone Array
+20:59:12.549 sharp: "Halo, what time is it?" after 267 ms
+20:59:12.550 ear: "Halo, what time is it?" ("Halo, what time is it") -> Doing it
+20:59:12.550 said: what time is it
+20:59:12.552 does do time: It's 8:59 PM. after 0 ms
+20:59:12.552 ends: It's 8:59 PM.
+20:59:12.552 says: It's 8:59 PM.
+20:59:13.375 ear: off
+20:59:13.407 typed: close notepad
+20:59:13.416 does close:notepad: Closing Notepad after 6 ms
+20:59:13.416 ends: Closing Notepad

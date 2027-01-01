@@ -1,0 +1,232 @@
+logic mistakes: 0
+PASS knows the programs here
+PASS Claude Code is found
+--- programs and keys
+PASS opens Notepad
+PASS it is in front
+PASS types
+PASS the words are there
+PASS copies
+PASS it is in the clipboard
+PASS deletes a word
+PASS undoes
+PASS two orders in one
+PASS both are done
+PASS types Telugu
+PASS in its own letters
+PASS maximizes
+PASS snaps
+PASS it is smaller now
+PASS minimizes by name
+PASS brings it back
+PASS in front again
+--- the computer
+PASS what time is it
+PASS what's the date
+PASS how much storage is left
+PASS battery level
+PASS what is 15 percent of 80
+PASS what is my IP address
+PASS how do I take a screenshot
+PASS says when there is no speaker
+PASS brightness, or why not
+PASS dark mode
+PASS Windows is dark
+PASS and light again
+PASS asks before emptying the bin
+PASS a spoken yes is not enough for deleting
+PASS a click is
+--- Claude's steps
+PASS the test chat is open
+PASS writes, and asks before sending
+PASS with the real words
+PASS nothing is sent yet
+PASS sends after the yes
+PASS it arrived
+PASS asks again
+PASS a spoken no is enough
+PASS nothing was sent
+PASS shows where to click
+PASS and explains
+PASS works
+PASS can be steered while it works
+PASS works
+PASS stops at once
+PASS never types a password
+PASS the password box is seen as one
+PASS gets a picture when it asks
+PASS answers without the screen
+PASS the test bank is open
+PASS reads nothing in a bank
+PASS nothing of it went to Claude
+PASS will not open a terminal
+--- the live view
+PASS the window is open: Sam Test
+PASS goes on
+PASS sees the window in front
+processor: 0.0% of one core before, 2.1% with the live view, 25 pictures
+PASS it costs little
+PASS asks without the name, and Claude sees the window
+PASS one question, one answer
+PASS side talk is not for Halo
+PASS nor is a story
+PASS and nothing is sent
+PASS asks again
+PASS Claude decides when it is not sure
+PASS quietly
+PASS puts a ring around it
+PASS and says it
+PASS the window is open: Flash Test
+PASS sees what is gone already
+PASS a long thought
+PASS a correction breaks in
+PASS at once
+PASS another
+PASS stops at once
+PASS and the conversation goes on after that
+PASS it is one conversation
+PASS the window is open: Messages Test
+PASS no picture beside a password box
+PASS the window is open: My Test Bank - Accounts
+PASS a bank is off limits here too
+PASS nothing of it goes to Claude
+--- watches for something
+PASS the window is open: Load Test
+PASS watches
+PASS looks by itself
+PASS the window is open: Sam Test
+PASS sees it while another window lies over it
+PASS and says so by itself
+PASS then it asks nothing more
+PASS Edge is open
+PASS sees a page in Edge
+PASS the window is open: Sam Test
+PASS also under another window
+PASS ends by voice
+PASS then the name is needed again
+PASS nothing is sent
+PASS the switch turns it on
+PASS and it goes off
+--- learns by watching
+PASS reads a csv file
+PASS reads an Excel file
+PASS the portal is open
+PASS begins to watch
+PASS knows the password box
+PASS the shown order went through
+PASS ends by voice
+PASS asks what only the user knows
+PASS Claude makes a routine of it
+PASS tried on copies before it was kept
+PASS the password is nowhere
+PASS and it says so
+PASS a wrong answer was sent back
+PASS runs by its name
+PASS asks before the first one is sent
+PASS nothing is sent before
+PASS does all of them
+27 s for 4 orders
+PASS each once, with its own number, also those further down
+PASS the others are left alone
+PASS nothing went to Claude
+PASS it asked only once
+PASS a trial on copies
+PASS sends nothing
+PASS waits for the user to sign in
+PASS asks for a button it has not pressed before
+PASS finds the button that is called something else now
+PASS and goes on
+PASS both are done, once
+PASS Claude was asked one time
+PASS takes a time
+PASS starts by the clock
+PASS does it
+PASS with what it learned, without Claude
+PASS and the next time is set
+PASS starts again
+PASS stops when told
+PASS at once
+PASS and that one was not sent
+PASS changes a routine as told
+PASS runs with its new rules
+PASS ships the big one
+PASS and leaves the small one
+PASS the rules are in the list
+--- rules and Power Automate
+PASS rules from plain words
+PASS a wrong list was sent back
+PASS the right one came
+PASS takes a Power Automate flow
+PASS without Claude
+PASS Claude fills in what is not known
+PASS and gets no password
+--- shops
+PASS Amazon's orders, over two pages and after a busy answer: 114-0000001-1 Unshipped 2026-12-20 2 no yes You / 114-0000002-1 Pending 2030-01-10 2 no no You / 114-0000003-1 Shipped 2026-12-20 0 no yes You / 114-0000004-1 Unshipped 2030-01-10 2 yes yes You
+PASS no address column without the role for it
+PASS Amazon's stock: OAT-1 40 12 6 2 60
+PASS a report: OAT-1 Oats 12" bag 120 / RYE-2 Café rye 0
+PASS order items: 114-0000001-1 OAT-1 27.10 / 114-0000004-1 OAT-1 27.10
+PASS Walmart's orders: 2001 Acknowledged 22 3 PO Box 7, Reno, NV 89501 89501 / 2002 Shipped 22 3 5 Elm Rd, Reno, NV 89501 89501
+PASS Shopify's orders: #1001 Unfulfilled 80.0 CAD 4 yes medium-high CA / #1000 Fulfilled 80.0 CAD 4 yes medium-high CA
+PASS says when the keys are wrong: Amazon does not accept the keys of Bad. The request has an invalid grant parameter : refresh_token
+PASS the keys are locked, and nowhere to read
+PASS a routine with a shop is right
+PASS sorts the orders by the rules, without a page and without Claude
+PASS nothing went to Claude
+PASS as a sheet: 114-0000001-1 Ship 1 Late / 114-0000002-1 Wait  / 114-0000003-1 Leave  / 114-0000004-1 Check 
+PASS it is kept on this computer
+--- Halo's own browser
+PASS opens, and waits for the sign-in
+PASS its own window is in front
+PASS works them off
+PASS each once, with its own number
+PASS while the user stays in Notepad, and the mouse is free
+PASS takes a file down, reads it, and hands one over
+PASS the file arrived whole
+PASS the page's own question is not asked twice
+PASS watches in there
+no text box Quantity shipped in Halo's browser
+PASS sees all of it
+PASS and learns it
+PASS for its own browser
+--- hearing
+PASS the ear starts
+PASS Notepad again
+PASS Halo, what time is it
+PASS Halo, increase the brightness
+PASS Halo, select all
+PASS Halo, open Notepad
+PASS without the name nothing happens
+PASS really nothing
+PASS the large model is loaded
+PASS it hears Dhurandhar
+PASS and the order is right
+--- microphones
+PASS a microphone is opened
+PASS hears after a long time of pure silence
+PASS and never closed it
+PASS hears a very quiet voice too
+PASS goes to the one that is chosen
+PASS opened once, not again and again
+PASS and hears there
+PASS follows Windows to a headset
+PASS hears in the headset
+PASS without opening it again
+PASS opens it again when it stops by itself
+PASS and hears again
+PASS and when nothing comes any more
+PASS and hears again
+PASS goes back when the headset is unplugged
+PASS and hears there
+PASS a dead microphone: finds the one that works
+PASS and hears there
+PASS says why it can't hear
+PASS the switch stays on
+PASS and hears by itself once it may
+PASS at once
+PASS all are closed when it is turned off
+PASS closes Notepad
+PASS no crash
+windows: 214 of 214 right
+exit 0
+PASS the installer installs it

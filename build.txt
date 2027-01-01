@@ -1,0 +1,6 @@
+  Determining projects to restore...
+  HaloPilot -> D:\a\halo-pilot\halo-pilot\pub\
+  HaloPilot -> D:\a\halo-pilot\halo-pilot\windows\bin\Release\net8.0-windows10.0.19041.0\win-x64\HaloPilot.dll
+  Restored D:\a\halo-pilot\halo-pilot\windows\HaloPilot.csproj (in 9.81 sec).
+268M	pub
+2.1.358 (Claude Code)
